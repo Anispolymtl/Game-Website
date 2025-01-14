@@ -9,6 +9,8 @@ import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { MaterialPageComponent } from '@app/pages/material-page/material-page.component';
 import { environment } from './environments/environment';
 import { GameCreationPageComponent } from '@app/pages/game-creation-page/game-creation-page.component';
+import { CreationFormPageComponent } from '@app/pages/creation-form-page/creation-form-page.component';
+import { WaitPageComponent } from '@app/pages/wait-page/wait-page.component';
 
 if (environment.production) {
     enableProdMode();
@@ -21,6 +23,8 @@ const routes: Routes = [
     { path: 'game', component: GamePageComponent },
     { path: 'material', component: MaterialPageComponent },
     { path: 'gamecreation', component: GameCreationPageComponent},
+    { path: 'creationform', component: CreationFormPageComponent},
+    { path: 'wait', component: WaitPageComponent},
     { path: '**', redirectTo: '/home' }
 ];
 
