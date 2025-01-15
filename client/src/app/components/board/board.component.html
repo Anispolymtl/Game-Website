@@ -1,0 +1,13 @@
+<table class="board">
+    <tbody>
+        @for (tileArray of board; track $index) {
+            <tr>
+                @for (tile of tileArray; track $index) {
+                    <td>
+                        <app-board-tile [type]="tile"></app-board-tile>
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
