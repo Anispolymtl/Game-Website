@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { BoardTileComponent } from '../board-tile/board-tile.component';
 
 @Component({
@@ -8,6 +9,8 @@ import { BoardTileComponent } from '../board-tile/board-tile.component';
     styleUrl: './board.component.scss'
 })
 export class BoardComponent {
+    private service = inject(PaintingToolService);
+
     readonly board: number[][] = [
         [0, 0, 0, 1, 0, 1, 4, 1, 2, 2],
         [3, 2, 3, 4, 1, 1, 0, 4, 1, 1],
@@ -19,5 +22,15 @@ export class BoardComponent {
         [4, 3, 4, 2, 0, 0, 2, 1, 3, 0],
         [0, 0, 0, 4, 0, 4, 0, 2, 4, 0],
         [2, 4, 2, 2, 0, 1, 1, 2, 4, 4]
-      ];
+    ];
+
+    constructor() {}
+
+    handlePaint(tile: BoardTileComponent) {
+        this.service.handleTileAction(tile);
+    }
+
+    onMouseLeave() {
+        BoardTileComponent.isMouseDown = false;
+    }
 }

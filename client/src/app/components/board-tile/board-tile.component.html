@@ -1,3 +1,7 @@
-<div class="content">
-    <img class="tile-img" [src]="image">
+<div 
+    class="content"
+    [ngStyle]="{ 'background-image': 'url(' + image + ')' }"
+    (mousedown)="onMouseDown($event)"
+    (mouseup)="onMouseUp()"
+    (mouseenter)="onMouseEnter()">
 </div>

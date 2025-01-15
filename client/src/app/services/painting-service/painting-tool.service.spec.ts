@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { PaintingServiceService } from './painting-service.service';
+import { PaintingToolService } from './painting-tool.service';
 
 describe('PaintingServiceService', () => {
-  let service: PaintingServiceService;
+  let service: PaintingToolService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(PaintingServiceService);
+    service = TestBed.inject(PaintingToolService);
   });
 
   it('should be created', () => {

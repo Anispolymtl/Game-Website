@@ -1,1 +1,5 @@
-<p>editing-toolbox works!</p>
+<div id="toolbox">
+    @for (tool of toolValues; track tool) {
+        <app-tool [type]="tool"></app-tool>
+    }
+</div>
