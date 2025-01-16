@@ -10,7 +10,20 @@ import { FormGroup, ReactiveFormsModule, FormBuilder, Validators, FormsModule } 
 export class CreationFormPageComponent {
   characterForm: FormGroup;
   choix = '';
-  
+  images = [
+    {index: 0, link: 'https://picsum.photos/300/200?random=1'},
+    {index: 1, link: 'https://picsum.photos/300/200?random=2'},
+    {index: 2, link: 'https://picsum.photos/300/200?random=3'},
+    {index: 3, link: 'https://picsum.photos/300/200?random=4'},
+    {index: 4, link: 'https://picsum.photos/300/200?random=5'},
+    {index: 5, link: 'https://picsum.photos/300/200?random=6'},
+    {index: 6, link: 'https://picsum.photos/300/200?random=7'},
+    {index: 7, link: 'https://picsum.photos/300/200?random=8'},
+    {index: 8, link: 'https://picsum.photos/300/200?random=9'},
+    {index: 9, link: 'https://picsum.photos/300/200?random=10'},
+    {index: 10, link: 'https://picsum.photos/300/200?random=11'},
+    {index: 11, link: 'https://picsum.photos/300/200?random=12'},
+  ];
   constructor(private fb: FormBuilder) {};
 
   ngOnInit(): void {
@@ -22,7 +35,13 @@ export class CreationFormPageComponent {
       attaque: [4, Validators.required],    
       defense: [4, Validators.required],
       selectedAttribute: [''],
-  });
+    });
+  }
+
+  iterateOnFormValues(){
+    Object.keys(this.characterForm.controls).forEach(key =>{
+      console.log('clé:', key, 'value', this.characterForm.value[key] )
+    })
   }
 
   attributes = [

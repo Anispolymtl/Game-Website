@@ -16,6 +16,9 @@
     <div class="form-group">
       <label>Choisir un avatar :</label>
       <div class="avatar-grid">
+        @for(image of images; track image.index){
+          <div class="image"><a [href]=image.link><img [src]=image.link alt="image avatar" style="width:42px;height:42px;"></a></div>
+        }
       </div>
     </div>
   
