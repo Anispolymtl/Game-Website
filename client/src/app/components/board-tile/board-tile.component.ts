@@ -10,6 +10,9 @@ import { ImageService } from '@app/services/image-service/image.service';
 })
 export class BoardTileComponent {
     @Input() type: number;
+    @Input() x: number;
+    @Input() y: number;
+
     @Output() paintEvent = new EventEmitter<BoardTileComponent>();
     imageService = inject(ImageService);
 

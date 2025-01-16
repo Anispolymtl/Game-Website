@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
+import { BoardService } from '@app/services/board-service/board.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { BoardTileComponent } from '../board-tile/board-tile.component';
+
 
 @Component({
     selector: 'app-board',
@@ -9,25 +11,15 @@ import { BoardTileComponent } from '../board-tile/board-tile.component';
     styleUrl: './board.component.scss'
 })
 export class BoardComponent {
-    private service = inject(PaintingToolService);
+    private handlingService = inject(PaintingToolService);
+    private boardService = inject(BoardService);
 
-    readonly board: number[][] = [
-        [0, 0, 0, 1, 0, 1, 4, 1, 2, 2],
-        [3, 2, 3, 4, 1, 1, 0, 4, 1, 1],
-        [0, 2, 2, 2, 2, 0, 1, 1, 4, 2],
-        [0, 3, 2, 3, 0, 0, 0, 0, 4, 0],
-        [0, 0, 3, 2, 2, 4, 4, 1, 4, 4],
-        [1, 1, 2, 3, 3, 1, 2, 0, 1, 2],
-        [2, 1, 3, 3, 4, 4, 1, 4, 1, 0],
-        [4, 3, 4, 2, 0, 0, 2, 1, 3, 0],
-        [0, 0, 0, 4, 0, 4, 0, 2, 4, 0],
-        [2, 4, 2, 2, 0, 1, 1, 2, 4, 4]
-    ];
+    readonly initialBoard = this.boardService.getBoard;
 
     constructor() {}
 
     handlePaint(tile: BoardTileComponent) {
-        this.service.handleTileAction(tile);
+        this.handlingService.handleTileAction(tile);
     }
 
     onMouseLeave() {
