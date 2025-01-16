@@ -7,7 +7,8 @@ import { TILE_TYPE } from 'src/constants';
     selector: 'app-tool',
     imports: [],
     templateUrl: './tool.component.html',
-    styleUrl: './tool.component.scss'
+    styleUrl: './tool.component.scss',
+    standalone: true,
 })
 export class ToolComponent {
     @Input() type: TILE_TYPE;

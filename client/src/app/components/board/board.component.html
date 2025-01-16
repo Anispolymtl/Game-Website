@@ -1,4 +1,4 @@
-<table class="board" (mouseleave)="onMouseLeave()">
+<table class="board" (mouseleave)="onMouseLeave()" (contextmenu)="preventDefault($event)">
     <tbody>
         @for (tileArray of initialBoard; track $index; let x = $index) {
             <tr>

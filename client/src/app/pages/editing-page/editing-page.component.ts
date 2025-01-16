@@ -9,7 +9,7 @@ import { EditingToolboxComponent } from '@app/components/editing-toolbox/editing
 		BoardComponent,
 	],
 	templateUrl: './editing-page.component.html',
-	styleUrl: './editing-page.component.scss'
+	styleUrl: './editing-page.component.scss',
 })
 export class EditingPageComponent {
 

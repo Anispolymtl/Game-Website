@@ -1,15 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { ImageService } from '@app/services/image-service/image.service';
+import { MOUSE_BUTTON, TILE_TYPE } from 'src/constants';
 
 @Component({
     selector: 'app-board-tile',
     imports: [CommonModule],
     templateUrl: './board-tile.component.html',
-    styleUrl: './board-tile.component.scss'
+    styleUrl: './board-tile.component.scss',
+    standalone: true,
 })
 export class BoardTileComponent {
-    @Input() type: number;
+    @Input() type: TILE_TYPE;
     @Input() x: number;
     @Input() y: number;
 
@@ -17,7 +19,7 @@ export class BoardTileComponent {
     imageService = inject(ImageService);
 
     image: string;
-    static isMouseDown = false;
+    static pressedMouseButton = -1;
 
     ngOnInit() {
         this.updateType(this.type);
@@ -30,16 +32,16 @@ export class BoardTileComponent {
 
     onMouseDown(event: MouseEvent) {
         event.preventDefault();
-        BoardTileComponent.isMouseDown = true;
+        BoardTileComponent.pressedMouseButton = event.button;
         this.paintEvent.emit(this);
     }
 
     onMouseUp() {
-        BoardTileComponent.isMouseDown = false;
+        BoardTileComponent.pressedMouseButton = MOUSE_BUTTON.NONE;
     }
 
-    onMouseEnter() {
-        if (BoardTileComponent.isMouseDown) {
+    onMouseEnter(event: MouseEvent) {
+        if (BoardTileComponent.pressedMouseButton != MOUSE_BUTTON.NONE) {
             this.paintEvent.emit(this);
         }
     }

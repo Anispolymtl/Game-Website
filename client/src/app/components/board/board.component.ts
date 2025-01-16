@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { BoardService } from '@app/services/board-service/board.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
+import { MOUSE_BUTTON } from 'src/constants';
 import { BoardTileComponent } from '../board-tile/board-tile.component';
 
 
@@ -8,7 +9,8 @@ import { BoardTileComponent } from '../board-tile/board-tile.component';
     selector: 'app-board',
     imports: [BoardTileComponent],
     templateUrl: './board.component.html',
-    styleUrl: './board.component.scss'
+    styleUrl: './board.component.scss',
+    standalone: true,
 })
 export class BoardComponent {
     private handlingService = inject(PaintingToolService);
@@ -23,6 +25,10 @@ export class BoardComponent {
     }
 
     onMouseLeave() {
-        BoardTileComponent.isMouseDown = false;
+        BoardTileComponent.pressedMouseButton = MOUSE_BUTTON.NONE;
+    }
+
+    preventDefault(event: MouseEvent) {
+        event.preventDefault();
     }
 }

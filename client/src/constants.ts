@@ -5,3 +5,9 @@ export enum TILE_TYPE {
     WALL = 3,
     DOOR = 4,
 }
+
+export enum MOUSE_BUTTON {
+    NONE = -1,
+    LEFT = 0,
+    RIGHT = 2,
+}

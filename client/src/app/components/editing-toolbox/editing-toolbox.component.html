@@ -1,4 +1,4 @@
-<div id="toolbox">
+<div id="toolbox" (contextmenu)="preventDefault($event)" (mousedown)="preventDefault($event)">
     @for (tool of toolValues; track tool) {
         <app-tool [type]="tool"></app-tool>
     }
