@@ -1,13 +1,15 @@
-<table class="board" (mouseleave)="onMouseLeave()" (contextmenu)="preventDefault($event)">
-    <tbody>
-        @for (tileArray of initialBoard; track $index; let x = $index) {
-            <tr>
-                @for (tile of tileArray; track $index; let y = $index) {
-                    <td>
-                        <app-board-tile [type]="tile" [x]="x" [y]="y" (paintEvent)="handlePaint($event)"></app-board-tile>
-                    </td>
-                }
-            </tr>
-        }
-    </tbody>
-</table>
+<div class="board-container">
+    <table class="board" (mouseleave)="onMouseLeave()" (contextmenu)="preventDefault($event)">
+        <tbody>
+            @for (tileArray of initialBoard; track $index; let x = $index) {
+                <tr>
+                    @for (tile of tileArray; track $index; let y = $index) {
+                        <td>
+                            <app-board-tile [type]="tile" [x]="x" [y]="y" (paintEvent)="handlePaint($event)"></app-board-tile>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

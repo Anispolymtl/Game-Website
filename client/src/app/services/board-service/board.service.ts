@@ -6,7 +6,7 @@ import { TILE_TYPE } from 'src/constants';
     providedIn: 'root'
 })
 export class BoardService {
-    private currentBoard = new Board("Test Board", [20, 20]);
+    private currentBoard = new Board("Test Board", [10, 10]);
 
     constructor() {}
 

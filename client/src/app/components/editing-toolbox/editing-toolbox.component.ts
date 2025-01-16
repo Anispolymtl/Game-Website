@@ -10,6 +10,8 @@ import { ToolComponent } from '../tool/tool.component';
     standalone: true,
 })
 export class EditingToolboxComponent {
+    TILE_TYPE = TILE_TYPE;
+
     toolValues: TILE_TYPE[] = Object.values(TILE_TYPE)
         .filter(value => !isNaN(Number(value))) as TILE_TYPE[];
 

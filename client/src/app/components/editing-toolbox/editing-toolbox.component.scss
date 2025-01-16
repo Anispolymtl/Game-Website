@@ -1,0 +1,11 @@
+#toolbox {
+    display: flex;
+    flex-direction: column;
+    gap: 5em;
+}
+
+.grid-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3em;
+}

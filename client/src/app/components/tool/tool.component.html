@@ -1,3 +1,4 @@
-<div class="tool" (click)="onClick()">
+<div class="tool" [ngStyle]="{ 'background-color': color }" (click)="onClick()">
     <img [src]="image">
+    <h3>{{ typeName }}</h3>
 </div>
