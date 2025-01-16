@@ -1,5 +1,5 @@
-import { BoardTileComponent } from "@app/components/board-tile/board-tile.component";
+import { MOUSE_BUTTON } from "src/constants";
 
 export interface TileInteractionService {
-    handleTileAction(tile: BoardTileComponent): void;
+    handleTileAction(coords: [x: number, y: number], button: MOUSE_BUTTON): void;
 }

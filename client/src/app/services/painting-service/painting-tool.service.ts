@@ -14,16 +14,15 @@ export class PaintingToolService implements TileInteractionService {
 
     constructor() {}
 
-    handleTileAction(tile: BoardTileComponent): void {
+    handleTileAction(coords: [x: number, y: number], button: MOUSE_BUTTON): void {
         if (BoardTileComponent.pressedMouseButton === MOUSE_BUTTON.LEFT)
-            this.updateTile(this.tool, tile);
+            this.updateTile(coords, this.tool);
         else if (BoardTileComponent.pressedMouseButton === MOUSE_BUTTON.RIGHT)
-            this.updateTile(TILE_TYPE.BASE, tile);
+            this.updateTile(coords, TILE_TYPE.BASE);
     }
 
-    updateTile(tool: TILE_TYPE, tile: BoardTileComponent) {
-        tile.updateType(tool);
-        this.boardService.updateBoard(tile.x, tile.y, this.tool);
+    updateTile(coords: [x: number, y: number], tool: TILE_TYPE) {
+        this.boardService.updateBoard(coords, this.tool);
     }
 
     changeTool(type: TILE_TYPE) {

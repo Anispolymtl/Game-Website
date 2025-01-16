@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { ImageService } from '@app/services/image-service/image.service';
+import { Observable } from 'rxjs';
 import { MOUSE_BUTTON, TILE_TYPE } from 'src/constants';
 
 @Component({
@@ -11,29 +12,29 @@ import { MOUSE_BUTTON, TILE_TYPE } from 'src/constants';
     standalone: true,
 })
 export class BoardTileComponent {
-    @Input() type: TILE_TYPE;
+    @Input() type: Observable<TILE_TYPE>;
     @Input() x: number;
     @Input() y: number;
 
-    @Output() paintEvent = new EventEmitter<BoardTileComponent>();
+    @Output() paintEvent = new EventEmitter<[[number, number], MOUSE_BUTTON]>();
     imageService = inject(ImageService);
 
     image: string;
-    static pressedMouseButton = -1;
+    static pressedMouseButton = MOUSE_BUTTON.NONE;
 
     ngOnInit() {
-        this.updateType(this.type);
+        this.type.subscribe((val) =>
+            this.updateType(val));
     }
 
     updateType(type: number): void {
-        this.type = type;
         this.image = this.imageService.getTileImage(type);
     }
 
     onMouseDown(event: MouseEvent) {
         event.preventDefault();
         BoardTileComponent.pressedMouseButton = event.button;
-        this.paintEvent.emit(this);
+        this.paintEvent.emit([[this.x, this.y], BoardTileComponent.pressedMouseButton]);
     }
 
     onMouseUp() {
@@ -42,7 +43,7 @@ export class BoardTileComponent {
 
     onMouseEnter(event: MouseEvent) {
         if (BoardTileComponent.pressedMouseButton != MOUSE_BUTTON.NONE) {
-            this.paintEvent.emit(this);
+            this.paintEvent.emit([[this.x, this.y], BoardTileComponent.pressedMouseButton]);
         }
     }
 }

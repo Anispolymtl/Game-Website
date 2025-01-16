@@ -5,7 +5,7 @@
                 <tr>
                     @for (tile of tileArray; track $index; let y = $index) {
                         <td>
-                            <app-board-tile [type]="tile" [x]="x" [y]="y" (paintEvent)="handlePaint($event)"></app-board-tile>
+                            <app-board-tile [type]="boardService.getTileObservable(x, y)" [x]="x" [y]="y" (paintEvent)="handlePaint($event)"></app-board-tile>
                         </td>
                     }
                 </tr>

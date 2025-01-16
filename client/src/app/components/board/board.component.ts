@@ -14,14 +14,15 @@ import { BoardTileComponent } from '../board-tile/board-tile.component';
 })
 export class BoardComponent {
     private handlingService = inject(PaintingToolService);
-    private boardService = inject(BoardService);
+    boardService = inject(BoardService);
 
     readonly initialBoard = this.boardService.getBoard;
 
     constructor() {}
 
-    handlePaint(tile: BoardTileComponent) {
-        this.handlingService.handleTileAction(tile);
+    handlePaint(data: [coords: [x: number, y: number], button: MOUSE_BUTTON]) {
+        let [coords, button] = data;
+        this.handlingService.handleTileAction(coords, button);
     }
 
     onMouseLeave() {

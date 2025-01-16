@@ -1,17 +1,22 @@
 import { Injectable } from '@angular/core';
 import { Board } from '@app/classes/board';
+import { Observable } from 'rxjs';
 import { TILE_TYPE } from 'src/constants';
 
 @Injectable({
     providedIn: 'root'
 })
 export class BoardService {
-    private currentBoard = new Board("Test Board", [10, 10]);
+    private currentBoard = new Board("Test Board", [20, 20]);
 
     constructor() {}
 
-    updateBoard(x: number, y: number, type: TILE_TYPE) {
-        this.currentBoard.updateBoard(x, y, type);
+    updateBoard(coords: [x: number, y: number], type: TILE_TYPE) {
+        this.currentBoard.updateBoard(coords, type);
+    }
+
+    getTileObservable(x: number, y: number): Observable<TILE_TYPE> {
+        return this.currentBoard.getObservable(x, y);
     }
 
     get getBoard(): TILE_TYPE[][] {

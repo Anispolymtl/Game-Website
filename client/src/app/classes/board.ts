@@ -1,10 +1,11 @@
+import { BehaviorSubject, Observable } from "rxjs";
 import { TILE_TYPE } from "src/constants";
 
 export class Board {
     name: string;
     size: [x: number, y: number];
     readonly validSizes = [[10, 10], [15, 15], [20, 20]];
-    private board: TILE_TYPE[][];
+    private _board: BehaviorSubject<TILE_TYPE>[][];
 
     constructor(name: string, size: [x: number, y: number]) {
         this.name = name;
@@ -15,16 +16,23 @@ export class Board {
     initializeBoard(size: [x: number, y: number]) {
         let [x, y] = size;
         if (this.validSizes.some(([validX, validY]) => validX === x && validY === y))
-            this.board = Array.from({ length: x }, () => Array(y).fill(TILE_TYPE.BASE));
+            this._board = Array.from({ length: x }, () =>
+                Array.from({ length: y }, () =>
+                    new BehaviorSubject<TILE_TYPE>(TILE_TYPE.BASE)));
         else
             console.log("Taille de plateau invalide");
     }
 
-    updateBoard(x: number, y: number, type: TILE_TYPE) {
-        this.board[x][y] = type;
+    updateBoard(coords: [x: number, y: number], type: TILE_TYPE) {
+        let [x, y] = coords;
+        this._board[x][y].next(type);
+    }
+
+    getObservable(x: number, y: number): Observable<TILE_TYPE> {
+        return this._board[x][y].asObservable();
     }
 
     get getBoard(): TILE_TYPE[][] {
-        return this.board.map(row => [...row]);
+        return this._board.map(row => row.map(cell => cell.value));
     }
 }
