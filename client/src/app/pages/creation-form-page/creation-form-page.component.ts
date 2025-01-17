@@ -1,28 +1,30 @@
 import { Component } from '@angular/core';
 import { FormGroup, ReactiveFormsModule, FormBuilder, Validators, FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-creation-form-page',
-  imports: [ReactiveFormsModule, FormsModule],
+  imports: [ReactiveFormsModule, FormsModule, CommonModule],
   templateUrl: './creation-form-page.component.html',
   styleUrl: './creation-form-page.component.scss'
 })
 export class CreationFormPageComponent {
   characterForm: FormGroup;
   choix = '';
+  currentImg = 0;
   images = [
-    {index: 0, link: 'https://picsum.photos/300/200?random=1'},
-    {index: 1, link: 'https://picsum.photos/300/200?random=2'},
-    {index: 2, link: 'https://picsum.photos/300/200?random=3'},
-    {index: 3, link: 'https://picsum.photos/300/200?random=4'},
-    {index: 4, link: 'https://picsum.photos/300/200?random=5'},
-    {index: 5, link: 'https://picsum.photos/300/200?random=6'},
-    {index: 6, link: 'https://picsum.photos/300/200?random=7'},
-    {index: 7, link: 'https://picsum.photos/300/200?random=8'},
-    {index: 8, link: 'https://picsum.photos/300/200?random=9'},
-    {index: 9, link: 'https://picsum.photos/300/200?random=10'},
-    {index: 10, link: 'https://picsum.photos/300/200?random=11'},
-    {index: 11, link: 'https://picsum.photos/300/200?random=12'},
+    {index: 0, link: 'https://picsum.photos/300/200?random=1', visible: true},
+    {index: 1, link: 'https://picsum.photos/300/200?random=2', visible: false},
+    {index: 2, link: 'https://picsum.photos/300/200?random=3', visible: false},
+    {index: 3, link: 'https://picsum.photos/300/200?random=4', visible: false},
+    {index: 4, link: 'https://picsum.photos/300/200?random=5', visible: false},
+    {index: 5, link: 'https://picsum.photos/300/200?random=6', visible: false},
+    {index: 6, link: 'https://picsum.photos/300/200?random=7', visible: false},
+    {index: 7, link: 'https://picsum.photos/300/200?random=8', visible: false},
+    {index: 8, link: 'https://picsum.photos/300/200?random=9', visible: false},
+    {index: 9, link: 'https://picsum.photos/300/200?random=10', visible: false},
+    {index: 10, link: 'https://picsum.photos/300/200?random=11', visible: false},
+    {index: 11, link: 'https://picsum.photos/300/200?random=12', visible: false},
   ];
   constructor(private fb: FormBuilder) {};
 
@@ -36,6 +38,22 @@ export class CreationFormPageComponent {
       defense: [4, Validators.required],
       selectedAttribute: [''],
     });
+  }
+
+  hideImage(index: number): void{
+    this.images[index].visible = false;
+    console.log(this.images[index].visible)
+  }
+
+  changeImg(index: number): void{
+    for(let image of this.images){
+      image.visible = false;
+    }
+    if(this.currentImg > this.images.length - 2){
+      this.currentImg = -1;
+    }
+    this.images[this.currentImg + index].visible = true;
+    this.currentImg += 1;
   }
 
   iterateOnFormValues(){
