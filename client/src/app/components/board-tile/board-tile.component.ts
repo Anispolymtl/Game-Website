@@ -12,9 +12,10 @@ import { MOUSE_BUTTON, TILE_TYPE } from 'src/constants';
     standalone: true,
 })
 export class BoardTileComponent {
-    @Input() type: Observable<TILE_TYPE>;
+    @Input() type$: Observable<TILE_TYPE>;
     @Input() x: number;
     @Input() y: number;
+    @Input() tileVisualSize: [string, string];
 
     @Output() paintEvent = new EventEmitter<[[number, number], MOUSE_BUTTON]>();
     imageService = inject(ImageService);
@@ -23,7 +24,7 @@ export class BoardTileComponent {
     static pressedMouseButton = MOUSE_BUTTON.NONE;
 
     ngOnInit() {
-        this.type.subscribe((val) =>
+        this.type$.subscribe((val) =>
             this.updateType(val));
     }
 

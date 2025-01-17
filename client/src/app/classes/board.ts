@@ -3,7 +3,7 @@ import { TILE_TYPE } from "src/constants";
 
 export class Board {
     name: string;
-    size: [x: number, y: number];
+    private size: [x: number, y: number];
     readonly validSizes = [[10, 10], [15, 15], [20, 20]];
     private _board: BehaviorSubject<TILE_TYPE>[][];
 
@@ -32,7 +32,15 @@ export class Board {
         return this._board[x][y].asObservable();
     }
 
-    get getBoard(): TILE_TYPE[][] {
+    get board(): TILE_TYPE[][] {
         return this._board.map(row => row.map(cell => cell.value));
+    }
+
+    get width(): number {
+        return this.size[0];
+    }
+
+    get height(): number {
+        return this.size[1];
     }
 }

@@ -19,7 +19,15 @@ export class BoardService {
         return this.currentBoard.getObservable(x, y);
     }
 
-    get getBoard(): TILE_TYPE[][] {
-        return this.currentBoard.getBoard;
+    get board(): TILE_TYPE[][] {
+        return this.currentBoard.board;
+    }
+
+    get width(): number {
+        return this.currentBoard.width;
+    }
+
+    get height(): number {
+        return this.currentBoard.height;
     }
 }

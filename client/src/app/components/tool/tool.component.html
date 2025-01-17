@@ -1,4 +1,4 @@
-<div class="tool" [ngStyle]="{ 'background-color': color }" (click)="onClick()">
+<div class="tool" [ngStyle]="{ 'background-color': backgroundColor }" (click)="onClick()">
     <img [src]="image">
-    <h3>{{ typeName }}</h3>
+    <h3>{{ typeName() }}</h3>
 </div>

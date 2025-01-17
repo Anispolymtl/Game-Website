@@ -1,11 +1,22 @@
 <div class="board-container">
-    <table class="board" (mouseleave)="onMouseLeave()" (contextmenu)="preventDefault($event)">
+    <table class="board" (mouseleave)="onMouseLeave()"
+        (contextmenu)="preventDefault($event)"
+        [ngStyle]=" {
+            'width': boardVisualWidth,
+            'height': boardVisualHeight,          
+        } ">
         <tbody>
             @for (tileArray of initialBoard; track $index; let x = $index) {
                 <tr>
                     @for (tile of tileArray; track $index; let y = $index) {
                         <td>
-                            <app-board-tile [type]="boardService.getTileObservable(x, y)" [x]="x" [y]="y" (paintEvent)="handlePaint($event)"></app-board-tile>
+                            <app-board-tile
+                                [type$]="boardService.getTileObservable(x, y)"
+                                [x]="x"
+                                [y]="y"
+                                [tileVisualSize]="[tileVisualWidth, tileVisualHeight]"
+                                (paintEvent)="handlePaint($event)">
+                            </app-board-tile>
                         </td>
                     }
                 </tr>

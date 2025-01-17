@@ -1,15 +1,7 @@
-.board-container {
-    border: 0.2em solid black;
-    height: auto;
-    width: 100%;
-    height: 100%;
-}
-
 .board {
-    width: 85vh;
-    height: 85vh;
-    table-layout: fixed;
+    border-spacing: 0;
     border-collapse: collapse;
+    border: 0.2em solid black;
 }
 
 .board td {
