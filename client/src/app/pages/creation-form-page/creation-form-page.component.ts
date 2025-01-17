@@ -49,11 +49,15 @@ export class CreationFormPageComponent {
     for(let image of this.images){
       image.visible = false;
     }
-    if(this.currentImg > this.images.length - 2){
-      this.currentImg = -1;
+    this.currentImg += index;
+
+    if(this.currentImg > this.images.length - 1){
+      this.currentImg = 0;
     }
-    this.images[this.currentImg + index].visible = true;
-    this.currentImg += 1;
+    if(this.currentImg < 0) {
+      this.currentImg = this.images.length - 1;
+    }
+    this.images[this.currentImg].visible = true;
   }
 
   iterateOnFormValues(){
