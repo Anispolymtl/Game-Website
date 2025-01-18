@@ -12,13 +12,16 @@ import { TILE_TYPE } from 'src/constants';
     standalone: true,
 })
 export class ToolComponent {
+    readonly DEFAULT_BOX_SHADOW: string = "0px 8px 20px rgba(0, 0, 0, 0.3)"
+
     @Input() type: TILE_TYPE;
     imageService = inject(ImageService);
     paintService = inject(PaintingToolService);
 
     image: string;
     typeName: WritableSignal<string>;
-    backgroundColor: string = "#bfbdbd";
+    backgroundColor: string;
+    heldBoxShadow: string = this.DEFAULT_BOX_SHADOW;
 
     ngOnInit() {
         this.image = this.imageService.getTileImage(this.type);
@@ -26,13 +29,22 @@ export class ToolComponent {
 
         this.paintService.getToolObservable.subscribe((val) => {
             if (val === this.type)
-                this.backgroundColor = "#666666";
+                this.backgroundColor = "#583c48";
             else
-                this.backgroundColor = "#bfbdbd";
+                this.backgroundColor = "#6c706c";
         });
     }
 
     onClick() {
         this.paintService.changeTool(this.type);
+        this.heldBoxShadow = this.DEFAULT_BOX_SHADOW;
+    }
+
+    onMouseDown() {
+        this.heldBoxShadow = "none";
+    }
+
+    onMouseLeave() {
+        this.heldBoxShadow = this.DEFAULT_BOX_SHADOW;
     }
 }

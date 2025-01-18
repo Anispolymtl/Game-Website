@@ -1,7 +1,26 @@
 #toolbox {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 5em;
+    gap: 1.5em;
+    border-right: solid 0.2em black;
+    padding: 1.2em 2em 2em 2em;
+    background-color: #002c38;
+}
+
+.tool-type-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.tool-type-container h2 {
+    margin-top: 0;
+    padding-top: 0;
 }
 
 .grid-container {
