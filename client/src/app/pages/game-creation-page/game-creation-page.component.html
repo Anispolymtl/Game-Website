@@ -1,1 +1,6 @@
-<p>game-creation-page works!</p>
+<div class="game-creation-container">
+  <h2>Création d'une partie</h2>
+  <ul class="game-list" [innerHTML]="getGameList()"></ul>
+  <button class="create-game-button" (click)="createGame()">Créer la Partie</button>
+  <button class="button" routerLink="/creationform">Créer votre avatar</button>
+</div>
