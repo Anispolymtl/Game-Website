@@ -4,7 +4,7 @@
   </div>
  
     <form [formGroup]="characterForm" class="form">
-      <div class="firstSection">
+      <div class="form-group">
         <!-- Nom du personnage -->
         <div class="form-group">
           <label for="name">Nom du personnage :</label>
@@ -23,7 +23,7 @@
             <a class="prev" (click)="changeImg(-1)">&#10094;</a>
             @for(image of images; track image.index){
               <div class="image"><a [href]=image.link>
-                <img [src]=image.link alt="image avatar" style="width:200px;height:200px;" [ngStyle]="{'display': image.visible? 'flex':'none'}">
+                <img [src]=image.link alt="image avatar" style="width:150px;height:150px;" [ngStyle]="{'display': image.visible? 'flex':'none'}">
               </a></div>
             }
             <a class="next" (click)="changeImg(1)">&#10095;</a>
@@ -33,7 +33,7 @@
         
     <!-- Attributs -->
     <div class="form-group">
-      <h3>Attributs :</h3>
+      <p >Attributs :</p>
         @for(attribute of attributes; track attribute.key){
             <div class="attribute">
                 <label>{{ attribute.name }} : </label>
@@ -47,13 +47,12 @@
       <label>Attribuer un bonus de +2 :</label>
       <div class="radioButton">
         <label for="vie">Vie</label><br>
-        <input formControlName="selectedBonusAttribute" type="radio" id="vie" name="selectedBonusAttribute" value="vie">
+        <input formControlName="selectedBonusAttribute" type="radio" id="vie" name="selectedBonusAttribute" value="vie" (change)="onChange()">
       </div>
       <div class="radioButton">
         <label for="rapidite">Rapidité</label><br>
-        <input formControlName="selectedBonusAttribute" type="radio" id="rapidite" name="selectedBonusAttribute" value="rapidite">
+        <input formControlName="selectedBonusAttribute" type="radio" id="rapidite" name="selectedBonusAttribute" value="rapidite" (change)="onChange()">
       </div>
-      <button (click)="applyBonus()">Appliquer</button>
     </div>
   
     <!-- Dés pour Attaque et Défense -->
@@ -61,15 +60,15 @@
       <label>Assigner un dé (D6) :</label>
       <div class="radioButton">
         <label for="attaque">Attaque</label><br>
-        <input formControlName="selectedDiceAttribute" type="radio" id="attaque" name="selectedDiceAttribute" value="attaque">
+        <input formControlName="selectedDiceAttribute" type="radio" id="attaque" name="selectedDiceAttribute" value="attaque" (change)="applyDice()">
       </div>
       <div class="radioButton">
         <label for="defense">Défense</label><br>
-        <input formControlName="selectedDiceAttribute" type="radio" id="defense" name="selectedDiceAttribute" value="defense">
+        <input formControlName="selectedDiceAttribute" type="radio" id="defense" name="selectedDiceAttribute" value="defense" (change)="applyDice()">
       </div>
-      <button (click)="applyDice()">Assigner</button>
+      <label>D4 assigné à:</label>
+      <p> {{ choix }}</p>
     </div>
-    <label>D4 assigné à: {{ choix }}</label>
     </form>
   </div>
 <button class="return" routerLink="/gamecreation"> Retour </button>

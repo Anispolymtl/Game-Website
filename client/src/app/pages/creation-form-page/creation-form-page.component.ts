@@ -78,8 +78,13 @@ export class CreationFormPageComponent {
     }
   }
 
-  applyBonus(){
+  onChange(){
     const selectedAttribute = this.characterForm.get('selectedBonusAttribute')?.value;
+    if(selectedAttribute == 'vie'){
+      this.characterForm.patchValue({'rapidite': 4});
+    } else {
+      this.characterForm.patchValue({'vie': 4});
+    }
     this.changeAttributeValue(selectedAttribute, 2);
   }
 
