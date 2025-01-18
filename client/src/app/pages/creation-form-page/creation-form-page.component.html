@@ -4,31 +4,33 @@
   </div>
  
     <form [formGroup]="characterForm" class="form">
-    <!-- Nom du personnage -->
-    <div class="form-group">
-      <label for="name">Nom du personnage :</label>
-      <input
-        id="name"
-        type="text"
-        placeholder="Entrez le nom de votre personnage"
-        formControlName="name"
-      />
-    </div>
-  
-    <!-- Choisir un avatar -->
-    <div class="form-group">
-      <label>Choisir un avatar :</label>
-      <div class="avatar-grid">
-        <a class="prev" (click)="changeImg(-1)">&#10094;</a>
-        @for(image of images; track image.index){
-          <div class="image"><a [href]=image.link>
-            <img [src]=image.link alt="image avatar" style="width:42px;height:42px;" [ngStyle]="{'display': image.visible? 'flex':'none'}">
-          </a></div>
-        }
-        <a class="next" (click)="changeImg(1)">&#10095;</a>
+      <div class="firstSection">
+        <!-- Nom du personnage -->
+        <div class="form-group">
+          <label for="name">Nom du personnage :</label>
+          <input
+          id="name"
+          type="text"
+          placeholder="Entrez le nom de votre personnage"
+          formControlName="name"
+          />
+        </div>
+        
+        <!-- Choisir un avatar -->
+        <div class="form-group">
+          <label>Choisir un avatar :</label>
+          <div class="avatar-grid">
+            <a class="prev" (click)="changeImg(-1)">&#10094;</a>
+            @for(image of images; track image.index){
+              <div class="image"><a [href]=image.link>
+                <img [src]=image.link alt="image avatar" style="width:200px;height:200px;" [ngStyle]="{'display': image.visible? 'flex':'none'}">
+              </a></div>
+            }
+            <a class="next" (click)="changeImg(1)">&#10095;</a>
+          </div>
+        </div>
       </div>
-    </div>
-  
+        
     <!-- Attributs -->
     <div class="form-group">
       <h3>Attributs :</h3>
@@ -70,4 +72,6 @@
     <label>D4 assigné à: {{ choix }}</label>
     </form>
   </div>
+<button class="return" routerLink="/gamecreation"> Retour </button>
+<button class="confirm" routerLink="/wait"> Confirmer </button>
   

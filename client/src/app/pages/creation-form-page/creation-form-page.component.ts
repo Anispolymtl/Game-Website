@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { FormGroup, ReactiveFormsModule, FormBuilder, Validators, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-creation-form-page',
-  imports: [ReactiveFormsModule, FormsModule, CommonModule],
+  imports: [RouterLink, ReactiveFormsModule, FormsModule, CommonModule],
   templateUrl: './creation-form-page.component.html',
   styleUrl: './creation-form-page.component.scss'
 })
@@ -84,14 +85,6 @@ export class CreationFormPageComponent {
 
   applyDice(){
     const selectedAttribute = this.characterForm.get('selectedDiceAttribute')?.value;
-    this.changeAttributeValue(selectedAttribute, 6);
-    if(selectedAttribute === 'attaque'){
-      this.changeAttributeValue('defense', 4);
-      this.choix = 'attaque'
-    } else {
-      this.changeAttributeValue('attaque', 4);
-      this.choix = 'defense'
-    }
-    console.log(this.characterForm.value['selectedDiceAttribute'])
+    this.choix = selectedAttribute;
   }
 }
