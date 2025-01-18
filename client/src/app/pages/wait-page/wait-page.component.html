@@ -1,1 +1,20 @@
-<p>wait-page works!</p>
+<div class="wait-page-container">
+  <h2>Vue d'attente</h2>
+  <p>Votre code d'accès : <strong>{{ accessCode }}</strong></p>
+  
+  <h3>Liste des joueurs</h3>
+  <ul class="player-list">
+    <li *ngFor="let player of players" [class.organizer]="player.isOrganizer">
+      <img [src]="player.avatar" alt="{{ player.name }}" class="avatar">
+      <span>{{ player.name }}</span>
+    </li>
+  </ul>
+  
+  <div class="chat-container">
+    <h3>Clavardage</h3>
+    <!-- Zone de clavardage à implémenter -->
+  </div>
+  
+  <button *ngIf="isOrganizer" class="add-virtual-player-button" (click)="addVirtualPlayer()">Ajouter un joueur virtuel</button>
+  <button class="return-button" routerLink="/creationform">Retour</button>
+</div>
