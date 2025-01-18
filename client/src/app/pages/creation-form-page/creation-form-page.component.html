@@ -1,6 +1,9 @@
 <div class="creation-form">
+  <div class="title">
     <h2>Création de Personnage</h2>
-    <form [formGroup]="characterForm">
+  </div>
+ 
+    <form [formGroup]="characterForm" class="form">
     <!-- Nom du personnage -->
     <div class="form-group">
       <label for="name">Nom du personnage :</label>
@@ -30,8 +33,8 @@
     <div class="form-group">
       <h3>Attributs :</h3>
         @for(attribute of attributes; track attribute.key){
-            <div>
-                <label>{{ attribute.name }} :</label>
+            <div class="attribute">
+                <label>{{ attribute.name }} : </label>
                 <span>{{ characterForm.value[attribute.key] }} {{ attribute.description }}</span>
               </div>
         }
@@ -40,20 +43,28 @@
     <!-- Bonus +2 -->
     <div class="form-group">
       <label>Attribuer un bonus de +2 :</label>
-      <select formControlName="selectedAttribute">
-        <option value="vie">Vie</option>
-        <option value="rapidite">Rapidité</option>
-      </select>
+      <div class="radioButton">
+        <label for="vie">Vie</label><br>
+        <input formControlName="selectedBonusAttribute" type="radio" id="vie" name="selectedBonusAttribute" value="vie">
+      </div>
+      <div class="radioButton">
+        <label for="rapidite">Rapidité</label><br>
+        <input formControlName="selectedBonusAttribute" type="radio" id="rapidite" name="selectedBonusAttribute" value="rapidite">
+      </div>
       <button (click)="applyBonus()">Appliquer</button>
     </div>
   
     <!-- Dés pour Attaque et Défense -->
     <div class="form-group">
       <label>Assigner un dé (D6) :</label>
-      <select>
-        <option value="attaque">Attaque</option>
-        <option value="defense">Défense</option>
-      </select>
+      <div class="radioButton">
+        <label for="attaque">Attaque</label><br>
+        <input formControlName="selectedDiceAttribute" type="radio" id="attaque" name="selectedDiceAttribute" value="attaque">
+      </div>
+      <div class="radioButton">
+        <label for="defense">Défense</label><br>
+        <input formControlName="selectedDiceAttribute" type="radio" id="defense" name="selectedDiceAttribute" value="defense">
+      </div>
       <button (click)="applyDice()">Assigner</button>
     </div>
     <label>D4 assigné à: {{ choix }}</label>

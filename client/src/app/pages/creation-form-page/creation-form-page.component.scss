@@ -1,11 +1,32 @@
 .creation-form {
-    max-width: 600px;
+    // max-width: 600px;
     margin: auto;
     font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
 }
   
 .form-group {
   margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.title{
+  display: flex;
+  justify-content: center;
+}
+.form{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+}
+
+.radioButton{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  margin: 20px;
 }
 
 input[type="text"],
@@ -40,5 +61,9 @@ button:hover {
 }
 
 .prev, .next{
+  margin: 10px;
+}
+
+.attribute{
   margin: 10px;
 }

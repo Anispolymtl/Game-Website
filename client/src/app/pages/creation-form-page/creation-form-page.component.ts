@@ -11,6 +11,7 @@ import { CommonModule } from '@angular/common';
 export class CreationFormPageComponent {
   characterForm: FormGroup;
   choix = '';
+  selectedDiceAttribute = '';
   currentImg = 0;
   images = [
     {index: 0, link: 'https://picsum.photos/300/200?random=1', visible: true},
@@ -36,19 +37,13 @@ export class CreationFormPageComponent {
       rapidite: [4, Validators.required],
       attaque: [4, Validators.required],    
       defense: [4, Validators.required],
-      selectedAttribute: [''],
+      selectedBonusAttribute: [''],
+      selectedDiceAttribute: [''],
     });
   }
 
-  hideImage(index: number): void{
-    this.images[index].visible = false;
-    console.log(this.images[index].visible)
-  }
-
   changeImg(index: number): void{
-    for(let image of this.images){
-      image.visible = false;
-    }
+    this.images[this.currentImg].visible = false;
     this.currentImg += index;
 
     if(this.currentImg > this.images.length - 1){
@@ -73,18 +68,30 @@ export class CreationFormPageComponent {
     {name: 'Défense', key: 'defense', description: "description de l'attribut défense"},
   ]
 
-  applyBonus(){
-    const selectedAttribute = this.characterForm.get('selectedAttribute')?.value;
-    if(selectedAttribute){
-      const currentValue = this.characterForm.value[selectedAttribute];
+  changeAttributeValue(attribute: string, value: number){
+    if(attribute) {
+      const currentValue = this.characterForm.value[attribute];
       this.characterForm.patchValue({
-        [selectedAttribute]: currentValue + 2
+        [attribute]: currentValue + value
       })
     }
   }
 
+  applyBonus(){
+    const selectedAttribute = this.characterForm.get('selectedBonusAttribute')?.value;
+    this.changeAttributeValue(selectedAttribute, 2);
+  }
+
   applyDice(){
-    this.characterForm.patchValue({
-    })
+    const selectedAttribute = this.characterForm.get('selectedDiceAttribute')?.value;
+    this.changeAttributeValue(selectedAttribute, 6);
+    if(selectedAttribute === 'attaque'){
+      this.changeAttributeValue('defense', 4);
+      this.choix = 'attaque'
+    } else {
+      this.changeAttributeValue('attaque', 4);
+      this.choix = 'defense'
+    }
+    console.log(this.characterForm.value['selectedDiceAttribute'])
   }
 }
