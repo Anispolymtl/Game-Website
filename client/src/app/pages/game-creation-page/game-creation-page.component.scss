@@ -106,3 +106,19 @@ strong {
     background-color: #5a6268;
   }
 }
+
+.return-button {
+  padding: 10px 20px;
+  background-color: #6c757d;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s;
+  margin-top: 20px;
+
+  &:hover {
+    background-color: #5a6268;
+  }
+}
