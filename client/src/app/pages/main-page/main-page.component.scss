@@ -1,20 +1,59 @@
 .container {
-    min-height: 100vh;
-    height: auto;
-    background-image: URL("../../../assets/background_resized.jpg");
-    background-size: contain;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-color: black;
     margin: 0;
     padding: 0;
     height: 100%;
     width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.content {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-grow: 1;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+}
+
+.background {
+    background-image: URL("../../../assets/background_resized6.png");
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: black;
+}
+
+.header {
+    display:flex;
+    flex-direction: row;
+    justify-content:space-evenly;
+    align-items: center;
+    background-color: #000;
+}
+
+.header-logo {
+    width: 75px;
+    height: 65px;
+    background-color: #000;
+}
+
+.header-item {
+    margin: 0px;
+    padding: 20px;
+    background-color: #000;
+    justify-content: center;
+    text-align: center;
+    font-size: xx-large;
+    color: rgb(255, 115, 0);
+    text-shadow:
+    -4px 3px 3px #807474
 }
 
 .logo {
-    width: 200px;
-    height: 200px;
+    width: 300px;
+    height: 300px;
 }
 
 .justified {
@@ -24,11 +63,6 @@
     align-items: center;
 }
 
-.button {
-    margin-top: 10px;
-    text-align: center;
-}
-
 .team-name {
     margin-top: 0.25em;
     margin-bottom: 0.25em;
@@ -36,16 +70,11 @@
     color: crimson;
 }
 
-.header-item {
-    justify-content: center;
-    text-align: center;
-    font-size: xx-large;
-    color: rgb(255, 115, 0);
-    text-shadow:
-    -4px 3px 3px #000
-}
 
 .footer-item {
+    margin: 0;
+    padding: 0;
+    background-color: #000;
     text-align: center;
     text-shadow:
     -2px 1px 2px #b0a6a6
@@ -56,12 +85,6 @@
 }
 .footer-item p :nth-child(odd) {
     color: purple;
-}
-
-.server-message {
-    justify-content: center;
-    width: 20%;
-    min-width: min-content;
 }
 
 .custom-button {
@@ -75,10 +98,11 @@
     background-position: center;
     background-repeat: no-repeat;
     border: none;
-    cursor: pointer;
-    transition: opacity 0.3s; 
-  }
-  
-  .custom-button:hover {
-    opacity: 0.8;
-  }
+    transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.3s ease;; 
+
+    &:hover {
+        transform: scale(1.1);
+        cursor: pointer;
+        color: rgb(255, 115, 0);
+    }
+}

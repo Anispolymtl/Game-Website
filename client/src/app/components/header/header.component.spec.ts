@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { BACKGROUNDComponent } from './background.component';
+import { HeaderComponent } from './header.component';
 
-describe('BACKGROUNDComponent', () => {
-  let component: BACKGROUNDComponent;
-  let fixture: ComponentFixture<BACKGROUNDComponent>;
+describe('HeaderComponent', () => {
+  let component: HeaderComponent;
+  let fixture: ComponentFixture<HeaderComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BACKGROUNDComponent]
+      imports: [HeaderComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(BACKGROUNDComponent);
+    fixture = TestBed.createComponent(HeaderComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

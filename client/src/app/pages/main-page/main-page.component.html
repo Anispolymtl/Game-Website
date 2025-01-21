@@ -1,19 +1,22 @@
-<div class="container justified">
-    <h1 class="header-item">{{title}}</h1>
-    <img class = "logo" src="assets/Logo.png" alt="Logo Projet"/>
-    <section id="server-message" class="justified">
-        <div class="justified">
+<div class="container">
+    <app-header/>
+    <div class="content background">
+        <section id="logo" class="justified">
+            <img class = "logo" src="assets/Logo.png" alt="Logo Projet"/>
+        </section>
+        <section id="menu" class="justified">
             <button class="custom-button">Joindre une partie</button>
-            <button class="custom-button" routerLink="/create-view">Créer une partie</button>
+            <button class="custom-button" routerLink="/creation-view">Créer une partie</button>
             <button class="custom-button" routerLink="/admin-view">Administrer les jeux</button>
-        </div>
-    </section>
-
-    <footer class="footer-item">
-        <h4 class="team-name">Équipe 301</h4>
-        <p>
-            <span>Christine Huor</span>, <span>Luciano Garin Iarte</span>, <span>Masih Raoofat</span>, 
-            <span>Anis Menouar</span>, <span>Francis Goudreau Caron</span>, <span>Mathew Karazivan</span>
-        </p>
-    </footer>
+        </section>
+    </div>
+        <footer class="footer-item">
+            <h4 class="team-name">Équipe 301</h4>
+            <p>
+                <span>Christine Huor</span>, <span>Luciano Garin Iarte</span>, <span>Masih Raoofat</span>, 
+                <span>Anis Menouar</span>, <span>Francis Goudreau Caron</span>, <span>Mathew Karazivan</span>
+            </p>
+        </footer> 
 </div>
+
+
