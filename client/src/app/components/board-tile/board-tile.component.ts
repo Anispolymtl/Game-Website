@@ -17,7 +17,7 @@ export class BoardTileComponent {
     @Input() y: number;
     @Input() tileVisualSize: [string, string];
 
-    @Output() paintEvent = new EventEmitter<[[number, number], MOUSE_BUTTON]>();
+    @Output() clickEvent = new EventEmitter<[[number, number], MOUSE_BUTTON]>();
     imageService = inject(ImageService);
 
     image: string;
@@ -35,7 +35,7 @@ export class BoardTileComponent {
     onMouseDown(event: MouseEvent) {
         event.preventDefault();
         BoardTileComponent.pressedMouseButton = event.button;
-        this.paintEvent.emit([[this.x, this.y], BoardTileComponent.pressedMouseButton]);
+        this.clickEvent.emit([[this.x, this.y], BoardTileComponent.pressedMouseButton]);
     }
 
     onMouseUp() {
@@ -44,7 +44,7 @@ export class BoardTileComponent {
 
     onMouseEnter(event: MouseEvent) {
         if (BoardTileComponent.pressedMouseButton != MOUSE_BUTTON.NONE) {
-            this.paintEvent.emit([[this.x, this.y], BoardTileComponent.pressedMouseButton]);
+            this.clickEvent.emit([[this.x, this.y], BoardTileComponent.pressedMouseButton]);
         }
     }
 }

@@ -23,7 +23,7 @@ export class BoardComponent {
     tileVisualHeight: string;
     tileVisualWidth: string;
 
-    readonly BOARD_SIZE = this.boardService.board;
+    readonly initialBoard = this.boardService.board;
 
     constructor() {}
 
@@ -32,7 +32,7 @@ export class BoardComponent {
         this.tileVisualWidth = `${this.boardVisualWidth} / ${this.boardService.width}`;
     }
 
-    handlePaint(data: [coords: [x: number, y: number], button: MOUSE_BUTTON]) {
+    handleClick(data: [coords: [x: number, y: number], button: MOUSE_BUTTON]) {
         let [coords, button] = data;
         this.handlingService.handleTileAction(coords, button);
     }

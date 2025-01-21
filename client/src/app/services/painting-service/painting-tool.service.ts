@@ -1,5 +1,4 @@
 import { Injectable, inject } from '@angular/core';
-import { BoardTileComponent } from '@app/components/board-tile/board-tile.component';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { MOUSE_BUTTON, TILE_TYPE } from 'src/constants';
@@ -16,9 +15,9 @@ export class PaintingToolService implements TileInteractionService {
     constructor() {}
 
     handleTileAction(coords: [x: number, y: number], button: MOUSE_BUTTON): void {
-        if (BoardTileComponent.pressedMouseButton === MOUSE_BUTTON.LEFT)
+        if (button === MOUSE_BUTTON.LEFT)
             this.updateTile(coords, this.tool$.value);
-        else if (BoardTileComponent.pressedMouseButton === MOUSE_BUTTON.RIGHT)
+        else if (button === MOUSE_BUTTON.RIGHT)
             this.updateTile(coords, TILE_TYPE.BASE);
     }
 

@@ -7,7 +7,7 @@ import { TILE_TYPE } from 'src/constants';
     providedIn: 'root'
 })
 export class BoardService {
-    private currentBoard = new Board("Test Board", [10, 10]);
+    private currentBoard = new Board("Test Board", [15, 15]);
 
     constructor() {}
 
@@ -24,7 +24,7 @@ export class BoardService {
     }
 
     get size(): [number, number] {
-        return this.currentBoard.validSizes;
+        return this.currentBoard.size;
     }
 
     get width(): number {

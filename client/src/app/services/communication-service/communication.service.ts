@@ -6,4 +6,12 @@ import { Injectable } from '@angular/core';
 export class CommunicationService {
 
     constructor() {}
+
+    getBoard(id: number) {
+
+    }
+
+    getAllBoards(visibility: boolean) {
+
+    }
 }
