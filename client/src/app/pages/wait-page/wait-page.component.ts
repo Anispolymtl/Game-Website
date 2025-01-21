@@ -10,11 +10,11 @@ import { RouterLink } from '@angular/router';
 })
 export class WaitPageComponent {
   accessCode: string;
-  players: any[] = [];
-  isOrganizer: boolean = true; // Assume the current user is the organizer for this example
+  players: any[] = [];// Tableau pour stocker les informations des joueurs 
+  isOrganizer: boolean = true; // Indique si l'utilisateur actuel est l'organisateur de la partie
 
   ngOnInit(): void {
-    this.generateAccessCode();
+    this.generateAccessCode(); // Génère un code d'accès à 4 chiffres aléatoires lors de l'initialisation du composant
     this.addOrganizer();
   }
 
@@ -26,12 +26,13 @@ export class WaitPageComponent {
     this.players.push({
       id: 1,
       name: 'Organisateur',
-      avatar: 'path/to/avatar.png',
+      avatar: 'path/to/avatar.png',// Chemin vers l'avatar de l'organisateur
       isOrganizer: true
     });
   }
 
   addVirtualPlayer(): void {
+    // Ajoute un joueur virtuel à la liste des joueurs
     const newPlayer = {
       id: this.players.length + 1,
       name: `Joueur Virtuel ${this.players.length}`,
