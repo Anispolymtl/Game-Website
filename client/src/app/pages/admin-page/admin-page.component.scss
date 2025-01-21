@@ -15,56 +15,11 @@
     gap: 7px;
     min-height: calc(100vh - 140px);
     width: 100%;
-    background-image: URL("../../../assets/admin-view.png");
+    background-image: URL("../../../assets/admin-view3.png");
     background-size: 100%,100%;
     background-position: center;
     background-repeat: repeat;
     background-color: black;
-}
-
-.game-info {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
-}
-
-.game-visibility {
-    display: flex;
-    flex-direction: row;
-}
-
-.game-container {
-    width: 450px;
-    height: 450px;
-    padding: 15px;
-    border-style: solid;
-    border-color: blue;
-    border-radius: 5%;
-    border-width: 1px;
-}
-
-.image-container {
-    display: flex;
-    flex-direction: row;
-    padding: 10px;
-}
-
-.contained-text {
-    display: inline-block;
-    overflow: hidden;
-    word-wrap: break-word;
-    margin-left: 5px;
-    color:rgb(255, 160, 83);
-}
-
-.game-image {
-    width: 300px;
-    height: 300px;
-    object-fit: contain;
-    object-position: center;
-
-    border-style: solid;
-    border-color: red;
 }
 
 .new-game-button {
@@ -77,6 +32,7 @@
     width: 100%;
     background-color: black;
 }
+
 
 .custom-button {
     width: 150px;

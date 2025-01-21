@@ -1,14 +1,14 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HeaderComponent } from '@app/components/header/header.component';
-import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
+import { AdminPageTileComponent } from '@app/components/admin-page-tile/admin-page-tile.component';
+
 
 @Component({
   selector: 'app-admin-page',
-  imports: [HeaderComponent, SidebarComponent, RouterLink],
+  imports: [RouterLink, AdminPageTileComponent],
   templateUrl: './admin-page.component.html',
   styleUrl: './admin-page.component.scss'
 })
 export class AdminPageComponent {
-
+    mockInputs =  [""];
 }
