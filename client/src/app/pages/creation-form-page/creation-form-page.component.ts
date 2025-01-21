@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 
 @Component({
   selector: 'app-creation-form-page',
@@ -11,8 +11,6 @@ import { RouterLink } from '@angular/router';
 })
 export class CreationFormPageComponent {
   characterForm: FormGroup;
-  choix = '';
-  selectedDiceAttribute = '';
   currentImg = 0;
   images = [
     {index: 0, link: 'assets/avatar1.png', visible: true},
@@ -31,18 +29,19 @@ export class CreationFormPageComponent {
     //{index: 10, link: 'https://picsum.photos/300/200?random=11', visible: false},
     //{index: 11, link: 'https://picsum.photos/300/200?random=12', visible: false},
   ];
-  constructor(private fb: FormBuilder) {};
+  constructor(private fb: FormBuilder, private router: Router) {};
 
   ngOnInit(): void {
     this.characterForm = this.fb.group({
       name: ['', Validators.required],
-      avatar: ['', Validators.required],
-      vie: [4, Validators.required],
-      rapidite: [4, Validators.required],
-      attaque: [4, Validators.required],    
-      defense: [4, Validators.required],
-      selectedBonusAttribute: [''],
-      selectedDiceAttribute: [''],
+      avatar: [''],
+      vie: [4],
+      rapidite: [4],
+      attaque: [4],    
+      defense: [4],
+      selectedBonusAttribute: ['', Validators.required],
+      selectedDiceAttribute: ['', Validators.required],
+      selectedD4: [''],
     });
   }
 
@@ -57,6 +56,9 @@ export class CreationFormPageComponent {
       this.currentImg = this.images.length - 1;
     }
     this.images[this.currentImg].visible = true;
+    this.characterForm.patchValue({
+      avatar: this.images[this.currentImg]
+    })
   }
 
   iterateOnFormValues(){
@@ -90,9 +92,19 @@ export class CreationFormPageComponent {
     }
     this.changeAttributeValue(selectedAttribute, 2);
   }
-
+  
   applyDice(){
     const selectedAttribute = this.characterForm.get('selectedDiceAttribute')?.value;
-    this.choix = selectedAttribute;
+    if( selectedAttribute == 'attaque'){
+      this.characterForm.patchValue({selectedD4: 'defense'});
+    } else{
+      this.characterForm.patchValue({selectedD4: 'attaque'});
+    }
+  }
+
+  onConfirm(){
+    if(this.characterForm.valid){
+      this.router.navigate(["/wait"]);
+    } 
   }
 }

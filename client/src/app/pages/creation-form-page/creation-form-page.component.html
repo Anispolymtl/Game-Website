@@ -67,10 +67,10 @@
         <input formControlName="selectedDiceAttribute" type="radio" id="defense" name="selectedDiceAttribute" value="defense" (change)="applyDice()">
       </div>
       <label>D4 assigné à:</label>
-      <p> {{ choix }}</p>
+      <p> {{ characterForm.get('selectedD4')?.value }}</p>
     </div>
     </form>
   </div>
 <button class="return" routerLink="/gamecreation"> Retour </button>
-<button class="confirm" routerLink="/wait"> Confirmer </button>
+<button class="confirm" (click)="onConfirm()"> Confirmer </button>
   
