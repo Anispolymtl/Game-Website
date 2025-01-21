@@ -23,7 +23,7 @@ export class BoardComponent {
     tileVisualHeight: string;
     tileVisualWidth: string;
 
-    readonly initialBoard = this.boardService.board;
+    readonly BOARD_SIZE = this.boardService.board;
 
     constructor() {}
 

@@ -4,6 +4,7 @@ export enum TILE_TYPE {
     ICE = 2,
     WALL = 3,
     DOOR = 4,
+    OPEN_DOOR = 5,
 }
 
 export enum MOUSE_BUTTON {
