@@ -1,22 +1,28 @@
-<div class="game-container">
-    <p class="contained-text">Title:</p>
-    <div class="detail-container">
-        <div class="image-info" (mouseenter)="onHover()" (mouseleave)="onLeave()">
-            <img class="game-image" alt="image-x" src="../../../assets/Logo.png" />
-            @if (showDescription){
-            <div class="description">{{ descriptionText }}></div>
-            }
-        </div>
-        <div class="game-info">
-            <div class="game-visibility">
-                <input id="visibility" name="visibility" type="checkbox" />
-                <label for="visibility" class="contained-text"> Visible par les joueurs </label>
+@for(game of mock; track game.id) {
+    <div class="game-container">
+        <p class="contained-text">{{ game.name }}</p>
+        <div class="detail-container">
+            <div class="image-info" (mouseenter)="onHover(game.id)" (mouseleave)="onLeave()">
+                <img class="game-image" alt="image-x" src="{{ game.image }}" />
+                @if (hoveredGameId === game.id) {
+                <div class="description-popup">
+                    <p>{{ game.descriptionText }}</p>
+                </div>
+                }
             </div>
-            <p class="contained-text"><b>Taille:</b> 20x20</p>
-            <p class="contained-text"><b>Mode:</b> Capture the flag</p>
-            <p class="contained-text"><b>Dernière modification:</b> 2025/01/01</p>
+            <div class="game-info">
+                <div class="game-visibility">
+                    <input id="visibility" name="visibility" type="checkbox" />
+                    <label for="visibility" class="contained-text"> Visible par les joueurs </label>
+                </div>
+                <p class="contained-text"><b>Taille:</b> {{ game.size[0] }} x {{ game.size[1] }} </p>
+                <p class="contained-text"><b>Mode:</b> {{game.mode}}</p>
+                <p class="contained-text"><b>Dernière modification:</b> {{game.modifDate}}</p>
+            </div>
         </div>
+        <button class="custom-button button-type-2" routerLink="/edit-page">Modifier la partie</button>
+        <button class="custom-button button-type-2" routerLink="/implement-delete-component-logic">Supprimer la partie</button>
     </div>
-    <button class="custom-button button-type-2" routerLink="/edit-page">Modifier la partie</button>
-    <button class="custom-button button-type-2" routerLink="/implement-delete-component-logic">Supprimer la partie</button>
-</div>
+}
+
+

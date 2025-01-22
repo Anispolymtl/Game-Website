@@ -9,8 +9,7 @@
 
 .background {
     display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-flow: row wrap;
     justify-content: flex-start;
     gap: 7px;
     min-height: calc(100vh - 140px);
