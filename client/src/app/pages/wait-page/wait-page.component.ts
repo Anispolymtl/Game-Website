@@ -1,20 +1,35 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-wait-page',
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './wait-page.component.html',
-  styleUrl: './wait-page.component.scss'
+  styleUrls: ['./wait-page.component.scss']
 })
 export class WaitPageComponent {
   accessCode: string;
-  players: any[] = [];// Tableau pour stocker les informations des joueurs 
-  isOrganizer: boolean = true; // Indique si l'utilisateur actuel est l'organisateur de la partie
+  players: any[] = []; 
+  isOrganizer: boolean = true; 
+  messages: { user: string, text: string, time: string }[] = []; // Tableau pour stocker les messages du chat
+  newMessage: string = ''; 
+  playerName: string = ''; 
+  avatar: string = ''; // URL de l'avatar
+  
+  
+  constructor(private route: ActivatedRoute) {}
+
+
 
   ngOnInit(): void {
-    this.generateAccessCode(); // Génère un code d'accès à 4 chiffres aléatoires lors de l'initialisation du composant
+    this.route.queryParams.subscribe(params => {
+      this.playerName = params['playerName'] 
+      this.avatar = params['avatar'] ;
+      ;
+    });
+    this.generateAccessCode(); 
     this.addOrganizer();
   }
 
@@ -25,21 +40,41 @@ export class WaitPageComponent {
   addOrganizer(): void {
     this.players.push({
       id: 1,
-      name: 'Organisateur',
-      avatar: 'path/to/avatar.png',// Chemin vers l'avatar de l'organisateur
+      name: this.playerName,
+      avatar: this.avatar,
       isOrganizer: true
     });
   }
 
   addVirtualPlayer(): void {
-    // Ajoute un joueur virtuel à la liste des joueurs
     const newPlayer = {
       id: this.players.length + 1,
       name: `Joueur Virtuel ${this.players.length}`,
-      avatar: `${this.players.length + 1}`,
+      avatar: `https://picsum.photos/300/200?random=${this.players.length + 1}`,
       isOrganizer: false
     };
     this.players.push(newPlayer);
   }
 
+  sendMessage(): void {
+    if (this.newMessage.trim()) {
+      const message = {
+        user: this.playerName, // Remplacez par le nom de l'utilisateur actuel
+        text: this.newMessage.trim(),
+        time: new Date().toLocaleTimeString()
+      };
+      this.messages.push(message);
+      this.newMessage = '';
+      this.scrollToBottom();
+    }
+  }
+
+  scrollToBottom(): void {
+    setTimeout(() => {
+      const chatMessages = document.querySelector('.chat-messages');
+      if (chatMessages) {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+    }, 0);
+  }
 }

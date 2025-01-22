@@ -7,10 +7,7 @@
       <option *ngFor="let game of games" [value]="game.id">{{ game.name }}</option>
     </select>
   </div>
-  <!-- Bouton pour créer une nouvelle partie -->
   <button class="create-game-button" (click)="createGame()">Créer la Partie</button>
-  <!-- Bouton pour naviguer vers la page de création d'avatar -->
   <button class="button" routerLink="/creationform">Créer votre avatar</button>
-  <!-- Bouton pour retourner à la page d'accueil -->
   <button class="return-button" routerLink="/home">Retour à l'accueil</button>
 </div>

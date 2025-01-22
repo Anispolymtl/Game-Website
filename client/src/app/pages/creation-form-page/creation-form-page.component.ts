@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink, Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-creation-form-page',
@@ -34,7 +34,7 @@ export class CreationFormPageComponent {
   ngOnInit(): void {
     this.characterForm = this.fb.group({
       name: ['', Validators.required],
-      avatar: [''],
+      avatar: [this.images[this.currentImg].link, Validators.required],
       vie: [4],
       rapidite: [4],
       attaque: [4],    
@@ -57,7 +57,7 @@ export class CreationFormPageComponent {
     }
     this.images[this.currentImg].visible = true;
     this.characterForm.patchValue({
-      avatar: this.images[this.currentImg]
+      avatar: this.images[this.currentImg].link
     })
   }
 
@@ -103,8 +103,10 @@ export class CreationFormPageComponent {
   }
 
   onConfirm(){
-    if(this.characterForm.valid){
-      this.router.navigate(["/wait"]);
-    } 
+    if (this.characterForm.valid) {
+      const playerName = this.characterForm.get('name')?.value;
+      const avatar = this.characterForm.get('avatar')?.value;
+      this.router.navigate(['/wait'], { queryParams: { playerName, avatar } });
+    }
   }
 }
