@@ -7,8 +7,18 @@
     flex-direction: column;
     gap: 1.5em;
     border-right: solid 0.2em black;
-    padding: 1.2em 2em 2em 2em;
+    padding-top: 1.2em;
+    padding-bottom: 2em;
     background-color: #002c38;
+}
+
+.tool-type-title-container {
+    background-color: rgb(22, 72, 116);
+    width: 100%;
+    padding-left: em;
+    padding-right: 0;
+    border-top: solid 0.2em black;
+    border-bottom: solid 0.2em black;
 }
 
 .tool-type-container {
