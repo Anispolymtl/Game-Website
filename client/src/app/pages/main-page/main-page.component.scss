@@ -18,7 +18,7 @@
 }
 
 .background {
-    background-image: URL("../../../assets/background_resized6.png");
+    background-image: URL('../../../assets/background_resized6.png');
     background-size: contain;
     background-position: center;
     background-repeat: no-repeat;
@@ -26,9 +26,9 @@
 }
 
 .header {
-    display:flex;
+    display: flex;
     flex-direction: row;
-    justify-content:space-evenly;
+    justify-content: space-evenly;
     align-items: center;
     background-color: #000;
 }
@@ -47,8 +47,7 @@
     text-align: center;
     font-size: xx-large;
     color: rgb(255, 115, 0);
-    text-shadow:
-    -4px 3px 3px #807474
+    text-shadow: -4px 3px 3px #807474;
 }
 
 .logo {
@@ -70,14 +69,12 @@
     color: crimson;
 }
 
-
 .footer-item {
     margin: 0;
     padding: 0;
     background-color: #000;
     text-align: center;
-    text-shadow:
-    -2px 1px 2px #b0a6a6
+    text-shadow: -2px 1px 2px #b0a6a6;
 }
 
 .footer-item p :nth-child(even) {
@@ -89,16 +86,19 @@
 
 .custom-button {
     width: 150px;
-    height: 50px; 
+    height: 50px;
     margin: 5px;
     font-style: italic;
     color: rgb(185, 170, 170);
-    background-image: url('../../../assets/button3.jpg'); 
-    background-size: 100%,100%; 
+    background-image: url('../../../assets/button3.jpg');
+    background-size: 100%, 100%;
     background-position: center;
     background-repeat: no-repeat;
     border: none;
-    transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.3s ease;; 
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        background-color 0.3s ease;
 
     &:hover {
         transform: scale(1.1);

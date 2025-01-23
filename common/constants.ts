@@ -15,3 +15,9 @@ export enum MOUSE_BUTTON {
     LEFT = 0,
     RIGHT = 2,
 }
+
+export const Dimensions = {
+    SMALL : [10, 10] as const,
+    MEDIUM: [15, 15] as const,
+    LARGE: [20, 20] as const,
+};

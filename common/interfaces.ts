@@ -10,6 +10,6 @@ export interface GameInfo {
     showDescription: boolean,
     modifDate: Date,
     visibility: boolean,
-    size: [number, number],
+    size: readonly [number, number],
     board: TileJson[][]
 }

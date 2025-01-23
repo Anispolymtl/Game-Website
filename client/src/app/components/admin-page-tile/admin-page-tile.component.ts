@@ -9,7 +9,7 @@ import { GameInfo } from '@common/interfaces';
     styleUrl: './admin-page-tile.component.scss',
 })
 export class AdminPageTileComponent {
-
+    @Input() mock: GameInfo[];
     hoveredGameId: number | null = null;
 
     onHover(gameId: number) {
@@ -19,6 +19,4 @@ export class AdminPageTileComponent {
     onLeave() {
         this.hoveredGameId = null;
     }
-    
-    @Input() mock : Array<GameInfo>;
 }

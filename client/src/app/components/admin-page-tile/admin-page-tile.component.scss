@@ -12,22 +12,21 @@
 
 .description-popup {
     position: absolute;
-    top: 0%;         
-    left: 0%;       
+    top: 0%;
+    left: 0%;
     margin: 0px;
     overflow: hidden;
     word-wrap: break-word;
-    
+
     background-color: rgba(0, 0, 0, 0.8);
-    color:rgb(255, 115, 0);
+    color: rgb(255, 115, 0);
     padding: 5px;
     border-radius: 8px;
-    
+
     min-width: 100px;
     max-width: 250px;
     min-height: 100px;
     max-height: 300px;
-
 }
 
 .game-container {
@@ -56,17 +55,16 @@
     flex-direction: row;
 }
 
-
 .contained-text {
     display: inline-block;
     overflow: hidden;
     word-wrap: break-word;
     margin-left: 5px;
-    color:rgb(255, 160, 83);
+    color: rgb(255, 160, 83);
 }
 
 .game-image {
-    display:block;
+    display: block;
     width: 300px;
     height: 300px;
     object-fit: contain;
@@ -78,16 +76,19 @@
 
 .custom-button {
     width: 150px;
-    height: 50px; 
+    height: 50px;
     margin: 5px;
     font-style: italic;
     color: rgb(185, 170, 170);
-    background-image: url('../../../assets/button3.jpg'); 
-    background-size: 100%,100%; 
+    background-image: url('../../../assets/button3.jpg');
+    background-size: 100%, 100%;
     background-position: center;
     background-repeat: no-repeat;
     border: none;
-    transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.3s ease;; 
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        background-color 0.3s ease;
 
     &:hover {
         transform: scale(1.1);
@@ -96,7 +97,7 @@
     }
 
     &.button-type-2 {
-        background-image: url('../../../assets/button2.jpg'); 
-        background-size: 115%,100%; 
+        background-image: url('../../../assets/button2.jpg');
+        background-size: 115%, 100%;
     }
 }
