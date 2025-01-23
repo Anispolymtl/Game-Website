@@ -29,12 +29,26 @@ export class WaitPageComponent {
       this.avatar = params['avatar'] ;
       ;
     });
-    this.generateAccessCode(); 
+    this.loadAccessCode();
     this.addOrganizer();
+  }
+
+  loadAccessCode(): void {
+    const storedAccessCode = localStorage.getItem('accessCode');
+    if (storedAccessCode) {
+      this.accessCode = storedAccessCode;
+    } else {
+      this.generateAccessCode();
+    }
+  }
+
+  saveAccessCode(): void {
+    localStorage.setItem('accessCode', this.accessCode);
   }
 
   generateAccessCode(): void {
     this.accessCode = Math.floor(1000 + Math.random() * 9000).toString();
+    this.saveAccessCode();
   }
 
   addOrganizer(): void {
