@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Tile } from '@app/classes/tile';
 import { ImageService } from '@app/services/image-service/image.service';
+import { ItemType, MouseButton, TileType } from '@common/constants';
 import { Observable } from 'rxjs';
-import { MOUSE_BUTTON, TILE_TYPE } from 'src/constants';
 
 @Component({
     selector: 'app-board-tile',
@@ -12,24 +13,30 @@ import { MOUSE_BUTTON, TILE_TYPE } from 'src/constants';
     standalone: true,
 })
 export class BoardTileComponent {
-    @Input() type$: Observable<TILE_TYPE>;
+    @Input() type$: Observable<Tile>;
     @Input() x: number;
     @Input() y: number;
     @Input() tileVisualSize: [string, string];
 
-    @Output() clickEvent = new EventEmitter<[[number, number], MOUSE_BUTTON]>();
+    @Output() clickEvent = new EventEmitter<[[number, number], MouseButton]>();
     imageService = inject(ImageService);
 
     image: string;
-    static pressedMouseButton = MOUSE_BUTTON.NONE;
+    static pressedMouseButton = MouseButton.NONE;
 
     ngOnInit() {
-        this.type$.subscribe((val) =>
-            this.updateType(val));
+        this.type$.subscribe((val) => {
+            this.updateType(val.type);
+            this.updateItem(val.item);
+        });
     }
 
-    updateType(type: number): void {
+    updateType(type: TileType): void {
         this.image = this.imageService.getTileImage(type);
+    }
+
+    updateItem(item: ItemType) {
+
     }
 
     onMouseDown(event: MouseEvent) {
@@ -39,11 +46,11 @@ export class BoardTileComponent {
     }
 
     onMouseUp() {
-        BoardTileComponent.pressedMouseButton = MOUSE_BUTTON.NONE;
+        BoardTileComponent.pressedMouseButton = MouseButton.NONE;
     }
 
     onMouseEnter(event: MouseEvent) {
-        if (BoardTileComponent.pressedMouseButton != MOUSE_BUTTON.NONE) {
+        if (BoardTileComponent.pressedMouseButton != MouseButton.NONE) {
             this.clickEvent.emit([[this.x, this.y], BoardTileComponent.pressedMouseButton]);
         }
     }

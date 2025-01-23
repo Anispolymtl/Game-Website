@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Input, WritableSignal, inject, signal } from '@angular/core';
 import { ImageService } from '@app/services/image-service/image.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
-import { TILE_TYPE } from 'src/constants';
+import { TileType } from '@common/constants';
 
 @Component({
     selector: 'app-tool',
@@ -14,7 +14,7 @@ import { TILE_TYPE } from 'src/constants';
 export class ToolComponent {
     readonly DEFAULT_BOX_SHADOW: string = "0px 8px 20px rgba(0, 0, 0, 0.3)"
 
-    @Input() type: TILE_TYPE;
+    @Input() type: TileType;
     imageService = inject(ImageService);
     paintService = inject(PaintingToolService);
 
@@ -25,7 +25,7 @@ export class ToolComponent {
 
     ngOnInit() {
         this.image = this.imageService.getTileImage(this.type);
-        this.typeName = signal(TILE_TYPE[this.type][0] + TILE_TYPE[this.type].slice(1).toLocaleLowerCase());
+        this.typeName = signal(TileType[this.type][0] + TileType[this.type].slice(1).toLocaleLowerCase());
 
         this.paintService.getToolObservable.subscribe((val) => {
             if (val === this.type)

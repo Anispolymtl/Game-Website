@@ -1,5 +1,5 @@
-import { MOUSE_BUTTON } from "src/constants";
+import { MouseButton } from "@common/constants";
 
 export interface TileInteractionService {
-    handleTileAction(coords: [x: number, y: number], button: MOUSE_BUTTON): void;
+    handleTileAction(coords: [x: number, y: number], button: MouseButton): void;
 }

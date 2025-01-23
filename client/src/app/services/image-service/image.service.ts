@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { TILE_TYPE } from 'src/constants';
+import { TileType } from '@common/constants';
 
 @Injectable({
     providedIn: 'root'
@@ -8,7 +8,7 @@ export class ImageService {
 
     constructor() {}
 
-    getTileImage(type: TILE_TYPE): string {
+    getTileImage(type: TileType): string {
         return `../../../assets/tiles/${type}.png`;
     }
 }

@@ -13,12 +13,19 @@
 }
 
 .tool-type-title-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background-color: rgb(22, 72, 116);
     width: 100%;
-    padding-left: em;
-    padding-right: 0;
+    padding-top: 0.5em;
+    margin-bottom: 0.8em;
     border-top: solid 0.2em black;
     border-bottom: solid 0.2em black;
+}
+
+.toolbox-title {
+    margin: 0.5em 0.5em 0.5em 0.5em;
 }
 
 .tool-type-container {

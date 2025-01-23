@@ -1,4 +1,4 @@
-export enum TILE_TYPE {
+export enum TileType {
     BASE = 0,
     WATER = 1,
     ICE = 2,
@@ -6,11 +6,11 @@ export enum TILE_TYPE {
     DOOR = 4,
 }
 
-export enum ITEM_TYPE {
-    
+export enum ItemType {
+    NONE = 0,
 }
 
-export enum MOUSE_BUTTON {
+export enum MouseButton {
     NONE = -1,
     LEFT = 0,
     RIGHT = 2,

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { TILE_TYPE } from 'src/constants';
+import { TileType } from '@common/constants';
 import { ToolComponent } from '../tool/tool.component';
 
 @Component({
@@ -10,10 +10,10 @@ import { ToolComponent } from '../tool/tool.component';
     standalone: true,
 })
 export class EditingToolboxComponent {
-    TILE_TYPE = TILE_TYPE;
+    TileType = TileType;
 
-    toolValues: TILE_TYPE[] = Object.values(TILE_TYPE)
-        .filter(value => !isNaN(Number(value))) as TILE_TYPE[];
+    toolValues: TileType[] = Object.values(TileType)
+        .filter(value => !isNaN(Number(value))) as TileType[];
 
     preventDefault(event: MouseEvent) {
         event.preventDefault();

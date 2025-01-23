@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { MOUSE_BUTTON, TILE_TYPE } from 'src/constants';
+import { MouseButton, TileType } from '@common/constants';
 import { BoardService } from '../board-service/board.service';
 
 @Injectable({
@@ -9,27 +9,27 @@ import { BoardService } from '../board-service/board.service';
 })
 export class PaintingToolService implements TileInteractionService {
 
-    private tool$ = new BehaviorSubject<TILE_TYPE>(TILE_TYPE.BASE);
+    private tool$ = new BehaviorSubject<TileType>(TileType.BASE);
     boardService = inject(BoardService);
 
     constructor() {}
 
-    handleTileAction(coords: [x: number, y: number], button: MOUSE_BUTTON): void {
-        if (button === MOUSE_BUTTON.LEFT)
+    handleTileAction(coords: [x: number, y: number], button: MouseButton): void {
+        if (button === MouseButton.LEFT)
             this.updateTile(coords, this.tool$.value);
-        else if (button === MOUSE_BUTTON.RIGHT)
-            this.updateTile(coords, TILE_TYPE.BASE);
+        else if (button === MouseButton.RIGHT)
+            this.updateTile(coords, TileType.BASE);
     }
 
-    updateTile(coords: [x: number, y: number], tool: TILE_TYPE) {
+    updateTile(coords: [x: number, y: number], tool: TileType) {
         this.boardService.updateBoard(coords, tool);
     }
 
-    changeTool(type: TILE_TYPE) {
+    changeTool(type: TileType) {
         this.tool$.next(type);
     }
 
-    get getToolObservable(): Observable<TILE_TYPE> {
+    get getToolObservable(): Observable<TileType> {
         return this.tool$.asObservable();
     }
 }

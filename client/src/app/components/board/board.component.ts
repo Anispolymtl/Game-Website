@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { BoardService } from '@app/services/board-service/board.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
-import { MOUSE_BUTTON } from 'src/constants';
+import { MouseButton } from '@common/constants';
 import { BoardTileComponent } from '../board-tile/board-tile.component';
 
 
@@ -32,13 +32,13 @@ export class BoardComponent {
         this.tileVisualWidth = `${this.boardVisualWidth} / ${this.boardService.width}`;
     }
 
-    handleClick(data: [coords: [x: number, y: number], button: MOUSE_BUTTON]) {
+    handleClick(data: [coords: [x: number, y: number], button: MouseButton]) {
         let [coords, button] = data;
         this.handlingService.handleTileAction(coords, button);
     }
 
     onMouseLeave() {
-        BoardTileComponent.pressedMouseButton = MOUSE_BUTTON.NONE;
+        BoardTileComponent.pressedMouseButton = MouseButton.NONE;
     }
 
     preventDefault(event: MouseEvent) {

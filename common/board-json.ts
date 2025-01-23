@@ -1,6 +1,6 @@
 import { TileJson } from './tile-json';
 
-type BoardJson = {
+interface BoardJson {
     id: number,
     image: string,
     modifDate: Date,

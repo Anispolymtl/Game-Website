@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Board } from '@app/classes/board';
+import { Tile } from '@app/classes/tile';
+import { TileType } from '@common/constants';
 import { Observable } from 'rxjs';
-import { TILE_TYPE } from 'src/constants';
 
 @Injectable({
     providedIn: 'root'
@@ -11,15 +12,15 @@ export class BoardService {
 
     constructor() {}
 
-    updateBoard(coords: [x: number, y: number], type: TILE_TYPE) {
-        this.currentBoard.updateBoard(coords, type);
+    updateBoard(coords: [x: number, y: number], type: TileType) {
+        this.currentBoard.updateTileType(coords, type);
     }
 
-    getTileObservable(x: number, y: number): Observable<TILE_TYPE> {
+    getTileObservable(x: number, y: number): Observable<Tile> {
         return this.currentBoard.getObservable(x, y);
     }
 
-    get board(): TILE_TYPE[][] {
+    get board(): Tile[][] {
         return this.currentBoard.board;
     }
 
