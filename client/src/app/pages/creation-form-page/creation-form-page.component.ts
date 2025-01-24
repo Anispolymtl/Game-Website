@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink, Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { PlayerService } from '@app/services/player.service';
 import { InputNameComponent } from '@app/components/input-name/input-name.component';
 import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avatar.component';
 import { InitialAttributesComponent } from "../../components/initial-attributes/initial-attributes.component";
@@ -11,9 +12,9 @@ import { ChooseBonusComponent } from "../../components/choose-bonus/choose-bonus
   selector: 'app-creation-form-page',
   imports: [RouterLink, ReactiveFormsModule, FormsModule, CommonModule, InputNameComponent, ChooseAvatarComponent, InitialAttributesComponent, ChooseBonusComponent],
   templateUrl: './creation-form-page.component.html',
-  styleUrl: './creation-form-page.component.scss'
+  styleUrls: ['./creation-form-page.component.scss']
 })
-export class CreationFormPageComponent {
+export class CreationFormPageComponent implements OnInit {
   characterForm: FormGroup;
   currentImg = 0;
   images = [
@@ -30,16 +31,18 @@ export class CreationFormPageComponent {
     {index: 10, link: 'assets/avatar11.png', visible: false, isTaken: false},
     {index: 11, link: 'assets/avatar12.png', visible: false, isTaken: false},
   ];
-  constructor(private fb: FormBuilder, private router: Router) {};
+
+  constructor(private fb: FormBuilder, private router: Router, private playerService: PlayerService) {}
 
   ngOnInit(): void {
+    const attributes = this.playerService.getAttributes();
     this.characterForm = this.fb.group({
-      name: ['', [Validators.required, Validators.maxLength(10)]],
-      avatar: ['', Validators.required],
-      vie: [4],
-      rapidite: [4],
-      attaque: [4],    
-      defense: [4],
+      name: ['', Validators.required],
+      avatar: [this.images[this.currentImg].link, Validators.required],
+      vie: [attributes.vie],
+      rapidite: [attributes.rapidite],
+      attaque: [attributes.attaque],    
+      defense: [attributes.defense],
       selectedBonusAttribute: ['', Validators.required],
       selectedDiceAttribute: ['', Validators.required],
       selectedD4: [''],
@@ -53,14 +56,14 @@ export class CreationFormPageComponent {
     }
   }
 
-  changeImg(index: number): void{
+  changeImg(index: number): void {
     this.images[this.currentImg].visible = false;
     this.currentImg += index;
 
-    if(this.currentImg > this.images.length - 1){
+    if (this.currentImg > this.images.length - 1) {
       this.currentImg = 0;
     }
-    if(this.currentImg < 0) {
+    if (this.currentImg < 0) {
       this.currentImg = this.images.length - 1;
     }
     this.images[this.currentImg].visible = true;
@@ -72,14 +75,6 @@ export class CreationFormPageComponent {
       console.log('clé:', key, 'value', this.characterForm.value[key] )
     })
   }
-
-  attributes = [
-    {name: 'Vie', key: 'vie', description: "description de l'attribut vie"},
-    {name: 'Rapidité', key: 'rapidite', description: "description de l'attribut rapidité"},
-    {name: 'Attaque', key: 'attaque', description: "description de l'attribut attaque"},
-    {name: 'Défense', key: 'defense', description: "description de l'attribut défense"},
-  ]
-
   changeAttributeValue(attribute: string, value: number){
     if(attribute) {
       const currentValue = this.characterForm.value[attribute];
@@ -98,7 +93,8 @@ export class CreationFormPageComponent {
     }
     this.changeAttributeValue(selectedAttribute, 2);
   }
-  
+
+
   applyDice(){
     const selectedAttribute = this.characterForm.get('selectedDiceAttribute')?.value;
     if( selectedAttribute == 'attaque'){
@@ -108,13 +104,21 @@ export class CreationFormPageComponent {
     }
   }
 
-  onConfirm(){
-    if(this.characterForm.valid){
-      this.router.navigate(["/wait"]);
-    } 
-  }
 
-  get nameControl(): FormControl{
-    return this.characterForm.get('name') as FormControl;
+  onConfirm(): void {
+    if (this.characterForm.valid) {
+      const playerName = this.characterForm.get('name')?.value;
+      const avatar = this.characterForm.get('avatar')?.value;
+      const attributes = {
+        vie: this.characterForm.get('vie')?.value,
+        rapidite: this.characterForm.get('rapidite')?.value,
+        attaque: this.characterForm.get('attaque')?.value,
+        defense: this.characterForm.get('defense')?.value,
+      };
+      this.playerService.setPlayer(playerName, avatar);
+      this.playerService.setAttributes(attributes);
+      this.router.navigate(['/wait'], { queryParams: { playerName, avatar } });
+    }
   }
+  
 }
