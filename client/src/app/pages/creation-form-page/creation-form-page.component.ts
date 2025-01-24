@@ -44,8 +44,8 @@ export class CreationFormPageComponent implements OnInit {
   ngOnInit(): void {
     const attributes = this.playerService.getAttributes();
     this.characterForm = this.fb.group({
-      name: ['', Validators.required],
-      avatar: [this.images[this.currentImg].link, Validators.required],
+      name: ['', [Validators.required, Validators.maxLength(10)]],
+      avatar: ['', Validators.required],
       vie: [attributes.vie],
       rapidite: [attributes.rapidite],
       attaque: [attributes.attaque],    
