@@ -32,6 +32,13 @@ export class CreationFormPageComponent implements OnInit {
     {index: 11, link: 'assets/avatar12.png', visible: false, isTaken: false},
   ];
 
+  attributes = [
+    {name: 'Vie', key: 'vie', description: "description de l'attribut vie"},
+    {name: 'Rapidité', key: 'rapidite', description: "description de l'attribut rapidité"},
+    {name: 'Attaque', key: 'attaque', description: "description de l'attribut attaque"},
+    {name: 'Défense', key: 'defense', description: "description de l'attribut défense"},
+  ];
+
   constructor(private fb: FormBuilder, private router: Router, private playerService: PlayerService) {}
 
   ngOnInit(): void {
@@ -120,5 +127,7 @@ export class CreationFormPageComponent implements OnInit {
       this.router.navigate(['/wait'], { queryParams: { playerName, avatar } });
     }
   }
-  
+  get nameControl(): FormControl{
+    return this.characterForm.get('name') as FormControl;
+  }
 }
