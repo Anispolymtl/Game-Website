@@ -1,11 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
+import { InputNameComponent } from '@app/components/input-name/input-name.component';
+import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avatar.component';
+import { InitialAttributesComponent } from "../../components/initial-attributes/initial-attributes.component";
+import { ChooseBonusComponent } from "../../components/choose-bonus/choose-bonus.component";
 
 @Component({
   selector: 'app-creation-form-page',
-  imports: [RouterLink, ReactiveFormsModule, FormsModule, CommonModule],
+  imports: [RouterLink, ReactiveFormsModule, FormsModule, CommonModule, InputNameComponent, ChooseAvatarComponent, InitialAttributesComponent, ChooseBonusComponent],
   templateUrl: './creation-form-page.component.html',
   styleUrl: './creation-form-page.component.scss'
 })
@@ -13,28 +17,25 @@ export class CreationFormPageComponent {
   characterForm: FormGroup;
   currentImg = 0;
   images = [
-    {index: 0, link: 'assets/avatar1.png', visible: true},
-    {index: 1, link: 'assets/avatar2.png', visible: false},
-    {index: 2, link: 'assets/avatar3.png', visible: false},
-    {index: 3, link: 'assets/avatar4.png', visible: false},
-    {index: 4, link: 'assets/avatar5.png', visible: false},
-    {index: 5, link: 'assets/avatar6.png', visible: false},
-    {index: 6, link: 'assets/avatar7.png', visible: false},
-    {index: 7, link: 'assets/avatar8.png', visible: false},
-    {index: 8, link: 'assets/avatar9.png', visible: false},
-    {index: 9, link: 'assets/avatar10.png', visible: false},
-    {index: 10, link: 'assets/avatar11.png', visible: false},
-    {index: 11, link: 'assets/avatar12.png', visible: false},
-    //{index: 9, link: 'https://picsum.photos/300/200?random=10', visible: false},
-    //{index: 10, link: 'https://picsum.photos/300/200?random=11', visible: false},
-    //{index: 11, link: 'https://picsum.photos/300/200?random=12', visible: false},
+    {index: 0, link: 'assets/avatar1.png', visible: true, isTaken: false},
+    {index: 1, link: 'assets/avatar2.png', visible: false, isTaken: false},
+    {index: 2, link: 'assets/avatar3.png', visible: false, isTaken: false},
+    {index: 3, link: 'assets/avatar4.png', visible: false, isTaken: false},
+    {index: 4, link: 'assets/avatar5.png', visible: false, isTaken: false},
+    {index: 5, link: 'assets/avatar6.png', visible: false, isTaken: false},
+    {index: 6, link: 'assets/avatar7.png', visible: false, isTaken: false},
+    {index: 7, link: 'assets/avatar8.png', visible: false, isTaken: false},
+    {index: 8, link: 'assets/avatar9.png', visible: false, isTaken: false},
+    {index: 9, link: 'assets/avatar10.png', visible: false, isTaken: false},
+    {index: 10, link: 'assets/avatar11.png', visible: false, isTaken: false},
+    {index: 11, link: 'assets/avatar12.png', visible: false, isTaken: false},
   ];
   constructor(private fb: FormBuilder, private router: Router) {};
 
   ngOnInit(): void {
     this.characterForm = this.fb.group({
-      name: ['', Validators.required],
-      avatar: [''],
+      name: ['', [Validators.required, Validators.maxLength(10)]],
+      avatar: ['', Validators.required],
       vie: [4],
       rapidite: [4],
       attaque: [4],    
@@ -43,6 +44,13 @@ export class CreationFormPageComponent {
       selectedDiceAttribute: ['', Validators.required],
       selectedD4: [''],
     });
+    this.setImage();
+  }
+  
+  setImage(index: number=0): void {
+    if(this.images[index].isTaken == false){
+      this.characterForm.patchValue({avatar: this.images[index]})
+    }
   }
 
   changeImg(index: number): void{
@@ -56,9 +64,7 @@ export class CreationFormPageComponent {
       this.currentImg = this.images.length - 1;
     }
     this.images[this.currentImg].visible = true;
-    this.characterForm.patchValue({
-      avatar: this.images[this.currentImg]
-    })
+    this.setImage(this.currentImg)
   }
 
   iterateOnFormValues(){
@@ -106,5 +112,9 @@ export class CreationFormPageComponent {
     if(this.characterForm.valid){
       this.router.navigate(["/wait"]);
     } 
+  }
+
+  get nameControl(): FormControl{
+    return this.characterForm.get('name') as FormControl;
   }
 }

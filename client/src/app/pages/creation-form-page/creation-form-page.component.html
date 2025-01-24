@@ -7,13 +7,7 @@
       <div class="form-group">
         <!-- Nom du personnage -->
         <div class="form-group">
-          <label for="name">Nom du personnage :</label>
-          <input
-          id="name"
-          type="text"
-          placeholder="Entrez le nom de votre personnage"
-          formControlName="name"
-          />
+          <app-input-name [nameControl]="nameControl"></app-input-name>
         </div>
         
         <!-- Choisir un avatar -->
@@ -21,11 +15,7 @@
           <label>Choisir un avatar :</label>
           <div class="avatar-grid">
             <a class="prev" (click)="changeImg(-1)">&#10094;</a>
-            @for(image of images; track image.index){
-              <div class="image"><a [href]=image.link>
-                <img [src]=image.link alt="image avatar" style="width:150px;height:150px;" [ngStyle]="{'display': image.visible? 'flex':'none'}">
-              </a></div>
-            }
+            <app-choose-avatar [images]="images"></app-choose-avatar>
             <a class="next" (click)="changeImg(1)">&#10095;</a>
           </div>
         </div>
@@ -33,39 +23,19 @@
         
     <!-- Attributs -->
     <div class="form-group">
-      <p >Attributs :</p>
-        @for(attribute of attributes; track attribute.key){
-            <div class="attribute">
-                <label>{{ attribute.name }} : </label>
-                <span>{{ characterForm.value[attribute.key] }} {{ attribute.description }}</span>
-              </div>
-        }
+      <app-initial-attributes [attributes]="attributes" [characterForm]="characterForm"></app-initial-attributes>
     </div>
   
     <!-- Bonus +2 -->
     <div class="form-group">
       <label>Attribuer un bonus de +2 :</label>
-      <div class="radioButton">
-        <label for="vie">Vie</label><br>
-        <input formControlName="selectedBonusAttribute" type="radio" id="vie" name="selectedBonusAttribute" value="vie" (change)="onChange()">
-      </div>
-      <div class="radioButton">
-        <label for="rapidite">Rapidité</label><br>
-        <input formControlName="selectedBonusAttribute" type="radio" id="rapidite" name="selectedBonusAttribute" value="rapidite" (change)="onChange()">
-      </div>
+      <app-choose-bonus [form]="characterForm" controlName="selectedBonusAttribute" (changeEmitted)="onChange()" [att1]="'vie'" [att2]="'rapidite'"></app-choose-bonus>
     </div>
   
     <!-- Dés pour Attaque et Défense -->
     <div class="form-group">
       <label>Assigner un dé (D6) :</label>
-      <div class="radioButton">
-        <label for="attaque">Attaque</label><br>
-        <input formControlName="selectedDiceAttribute" type="radio" id="attaque" name="selectedDiceAttribute" value="attaque" (change)="applyDice()">
-      </div>
-      <div class="radioButton">
-        <label for="defense">Défense</label><br>
-        <input formControlName="selectedDiceAttribute" type="radio" id="defense" name="selectedDiceAttribute" value="defense" (change)="applyDice()">
-      </div>
+      <app-choose-bonus [form]="characterForm" controlName="selectedDiceAttribute" (changeEmitted)="applyDice()" [att1]="'attaque'" [att2]="'defense'"></app-choose-bonus>
       <label>D4 assigné à:</label>
       <p> {{ characterForm.get('selectedD4')?.value }}</p>
     </div>
