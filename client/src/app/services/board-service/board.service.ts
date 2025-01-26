@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { Tile } from '@app/classes/tile';
+import { Coords } from '@app/interfaces/coords';
 import { TileType, ValidBoardSizes } from '@common/constants';
 import { Observable } from 'rxjs';
 
@@ -26,11 +27,11 @@ export class BoardService {
         return this.currentBoard.height;
     }
 
-    updateBoard(coords: [x: number, y: number], type: TileType) {
+    updateBoard(coords: Coords, type: TileType) {
         this.currentBoard.updateTileType(coords, type);
     }
 
-    getTileObservable(x: number, y: number): Observable<Tile> {
-        return this.currentBoard.getObservable(x, y);
+    getTileObservable(coords: Coords): Observable<Tile> {
+        return this.currentBoard.getObservable(coords);
     }
 }

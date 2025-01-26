@@ -1,15 +1,12 @@
-import { TileType } from '@common/constants';
+import { TileType, ValidBoardSizes } from '@common/constants';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Tile } from './tile';
+import { Coords } from '@app/interfaces/coords';
 
 export class Board {
     name: string;
+
     private _size: [x: number, y: number];
-    readonly VALID_SIZES = [
-        [10, 10],
-        [15, 15],
-        [20, 20],
-    ];
     private _board: BehaviorSubject<Tile>[][];
 
     constructor(name: string, size: readonly [x: number, y: number]) {
@@ -36,19 +33,18 @@ export class Board {
 
     initializeBoard(size: [x: number, y: number]) {
         const [x, y] = size;
-        if (this.VALID_SIZES.some(([validX, validY]) => validX === x && validY === y))
+        if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y))
             this._board = Array.from({ length: x }, () => Array.from({ length: y }, () => new BehaviorSubject<Tile>(new Tile())));
         else console.log('Taille de plateau invalide');
     }
 
-    updateTileType(coords: [x: number, y: number], type: TileType) {
-        const [x, y] = coords;
-        const tile: BehaviorSubject<Tile> = this._board[x][y];
+    updateTileType(coords: Coords, type: TileType) {
+        const tile: BehaviorSubject<Tile> = this._board[coords.x][coords.y];
         tile.value.type = type;
-        this._board[x][y].next(tile.value);
+        this._board[coords.x][coords.y].next(tile.value);
     }
 
-    getObservable(x: number, y: number): Observable<Tile> {
-        return this._board[x][y].asObservable();
+    getObservable(coords: Coords): Observable<Tile> {
+        return this._board[coords.x][coords.y].asObservable();
     }
 }

@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { Tile } from '@app/classes/tile';
+import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ImageService } from '@app/services/image-service/image.service';
 import { ItemType, MouseButton, TileType } from '@common/constants';
 import { Observable } from 'rxjs';
+import { ClickType } from 'src/constants';
 
 @Component({
     selector: 'app-board-tile',
@@ -20,7 +22,7 @@ export class BoardTileComponent implements OnInit {
     @Input() y: number;
     @Input() tileVisualSize: [string, string];
 
-    @Output() clickEvent = new EventEmitter<[[number, number], MouseButton]>();
+    @Output() clickEvent = new EventEmitter<TileClickEvent>();
     imageService = inject(ImageService);
 
     image: string;
@@ -41,12 +43,21 @@ export class BoardTileComponent implements OnInit {
     onMouseDown(event: MouseEvent) {
         event.preventDefault();
         BoardTileComponent.pressedMouseButton = event.button;
-        this.clickEvent.emit([[this.x, this.y], BoardTileComponent.pressedMouseButton]);
+        this.clickEvent.emit(this.generateClickEvent(ClickType.CLICK));
     }
 
     onMouseEnter() {
         if (BoardTileComponent.pressedMouseButton !== MouseButton.NONE) {
-            this.clickEvent.emit([[this.x, this.y], BoardTileComponent.pressedMouseButton]);
+            this.clickEvent.emit(this.generateClickEvent(ClickType.SWIPE));
         }
+    }
+
+    generateClickEvent(clickType: ClickType) {
+        const clickEvent: TileClickEvent = {
+            coords: { x: this.x, y: this.y },
+            button: BoardTileComponent.pressedMouseButton,
+            type: clickType,
+        }
+        return clickEvent;
     }
 }

@@ -1,28 +1,34 @@
-<div class="board-container"
+<div class="editing-container"
     (mouseleave)="onMouseLeave()"
     (mouseup)="onMouseUp()">
-    <table class="board"
-        (contextmenu)="preventDefault($event)"
-        [ngStyle]=" {
-            'width': boardVisualWidth,
-            'height': boardVisualHeight,          
-        } ">
-        <tbody>
-            @for (rows of getSizeArray(boardService.size[0]); track $index; let x = $index) {
-                <tr>
-                    @for (cols of getSizeArray(boardService.size[1]); track $index; let y = $index) {
-                        <td>
-                            <app-board-tile
-                                [type$]="boardService.getTileObservable(x, y)"
-                                [x]="x"
-                                [y]="y"
-                                [tileVisualSize]="[tileVisualWidth, tileVisualHeight]"
-                                (clickEvent)="handleClick($event)">
-                            </app-board-tile>
-                        </td>
-                    }
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="board-container">
+        @if (isEditMode) {
+            <div class="object-container">
+            </div>
+        }
+        <table class="board"
+            (contextmenu)="preventDefault($event)"
+            [ngStyle]=" {
+                'width': boardVisualWidth,
+                'height': boardVisualHeight,          
+            } ">
+            <tbody>
+                @for (rows of getSizeArray(boardService.size[0]); track $index; let x = $index) {
+                    <tr>
+                        @for (cols of getSizeArray(boardService.size[1]); track $index; let y = $index) {
+                            <td>
+                                <app-board-tile
+                                    [type$]="boardService.getTileObservable({x, y})"
+                                    [x]="x"
+                                    [y]="y"
+                                    [tileVisualSize]="[tileVisualWidth, tileVisualHeight]"
+                                    (clickEvent)="handleClick($event)">
+                                </app-board-tile>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>

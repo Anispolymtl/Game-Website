@@ -10,7 +10,7 @@ import { ToolComponent } from '../tool/tool.component';
     standalone: true,
 })
 export class EditingToolboxComponent {
-    TileType = TileType;
+    tileType = TileType;
 
     toolValues: TileType[] = Object.values(TileType).filter((value) => !isNaN(Number(value))) as TileType[];
 

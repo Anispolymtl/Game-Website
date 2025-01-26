@@ -6,6 +6,7 @@ import { BoardService } from '@app/services/board-service/board.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { BOARD_VISUAL_HEIGHT, BOARD_VISUAL_WIDTH, MouseButton } from '@common/constants';
 import { BoardTileComponent } from '../board-tile/board-tile.component';
+import { TileClickEvent } from '@app/interfaces/tile-click-event';
 
 @Component({
     selector: 'app-board',
@@ -45,9 +46,8 @@ export class BoardComponent implements OnInit {
         return Array.from({ length: size });
     }
 
-    handleClick(data: [coords: [x: number, y: number], button: MouseButton]) {
-        const [coords, button] = data;
-        this.handlingService.handleTileAction(coords, button);
+    handleClick(clickEvent: TileClickEvent) {
+        this.handlingService.handleTileAction(clickEvent);
     }
 
     onMouseLeave() {
