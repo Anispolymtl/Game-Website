@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board-service/board.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
-import { MouseButton } from '@common/constants';
+import { BOARD_VISUAL_HEIGHT, BOARD_VISUAL_WIDTH, MouseButton } from '@common/constants';
 import { BoardTileComponent } from '../board-tile/board-tile.component';
-
 
 @Component({
     selector: 'app-board',
@@ -13,31 +14,47 @@ import { BoardTileComponent } from '../board-tile/board-tile.component';
     styleUrl: './board.component.scss',
     standalone: true,
 })
-export class BoardComponent {
-    private handlingService = inject(PaintingToolService);
-    boardService = inject(BoardService);
+export class BoardComponent implements OnInit {
+    readonly isEditMode: boolean;
 
-    readonly boardVisualHeight = '45em';
-    readonly boardVisualWidth = '45em';
+    boardVisualHeight = BOARD_VISUAL_HEIGHT;
+    boardVisualWidth = BOARD_VISUAL_WIDTH;
 
     tileVisualHeight: string;
     tileVisualWidth: string;
 
-    readonly initialBoard = this.boardService.board;
+    boardService = inject(BoardService);
 
-    constructor() {}
+    private handlingService: TileInteractionService;
+
+    constructor(private router: Router) {
+        if (this.router.url.includes('/edit')) {
+            this.handlingService = inject(PaintingToolService);
+            this.isEditMode = true;
+        } else {
+            this.isEditMode = false;
+        }
+    }
 
     ngOnInit() {
-        this.tileVisualHeight = `${this.boardVisualHeight} / ${this.boardService.height}`;
-        this.tileVisualWidth = `${this.boardVisualWidth} / ${this.boardService.width}`;
+        this.tileVisualHeight = `${BOARD_VISUAL_HEIGHT} / ${this.boardService.height}`;
+        this.tileVisualWidth = `${BOARD_VISUAL_WIDTH} / ${this.boardService.width}`;
+    }
+
+    getSizeArray(size: number): number[] {
+        return Array.from({ length: size });
     }
 
     handleClick(data: [coords: [x: number, y: number], button: MouseButton]) {
-        let [coords, button] = data;
+        const [coords, button] = data;
         this.handlingService.handleTileAction(coords, button);
     }
 
     onMouseLeave() {
+        BoardTileComponent.pressedMouseButton = MouseButton.NONE;
+    }
+
+    onMouseUp() {
         BoardTileComponent.pressedMouseButton = MouseButton.NONE;
     }
 

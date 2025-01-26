@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { Tile } from '@app/classes/tile';
 import { ImageService } from '@app/services/image-service/image.service';
 import { ItemType, MouseButton, TileType } from '@common/constants';
@@ -12,7 +12,9 @@ import { Observable } from 'rxjs';
     styleUrl: './board-tile.component.scss',
     standalone: true,
 })
-export class BoardTileComponent {
+export class BoardTileComponent implements OnInit {
+    static pressedMouseButton = MouseButton.NONE;
+
     @Input() type$: Observable<Tile>;
     @Input() x: number;
     @Input() y: number;
@@ -22,7 +24,6 @@ export class BoardTileComponent {
     imageService = inject(ImageService);
 
     image: string;
-    static pressedMouseButton = MouseButton.NONE;
 
     ngOnInit() {
         this.type$.subscribe((val) => {
@@ -35,9 +36,7 @@ export class BoardTileComponent {
         this.image = this.imageService.getTileImage(type);
     }
 
-    updateItem(item: ItemType) {
-
-    }
+    updateItem(item: ItemType) {}
 
     onMouseDown(event: MouseEvent) {
         event.preventDefault();
@@ -45,12 +44,8 @@ export class BoardTileComponent {
         this.clickEvent.emit([[this.x, this.y], BoardTileComponent.pressedMouseButton]);
     }
 
-    onMouseUp() {
-        BoardTileComponent.pressedMouseButton = MouseButton.NONE;
-    }
-
-    onMouseEnter(event: MouseEvent) {
-        if (BoardTileComponent.pressedMouseButton != MouseButton.NONE) {
+    onMouseEnter() {
+        if (BoardTileComponent.pressedMouseButton !== MouseButton.NONE) {
             this.clickEvent.emit([[this.x, this.y], BoardTileComponent.pressedMouseButton]);
         }
     }

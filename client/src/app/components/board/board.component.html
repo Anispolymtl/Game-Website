@@ -1,14 +1,16 @@
-<div class="board-container">
-    <table class="board" (mouseleave)="onMouseLeave()"
+<div class="board-container"
+    (mouseleave)="onMouseLeave()"
+    (mouseup)="onMouseUp()">
+    <table class="board"
         (contextmenu)="preventDefault($event)"
         [ngStyle]=" {
             'width': boardVisualWidth,
             'height': boardVisualHeight,          
         } ">
         <tbody>
-            @for (tileArray of initialBoard; track $index; let x = $index) {
+            @for (rows of getSizeArray(boardService.size[0]); track $index; let x = $index) {
                 <tr>
-                    @for (tile of tileArray; track $index; let y = $index) {
+                    @for (cols of getSizeArray(boardService.size[1]); track $index; let y = $index) {
                         <td>
                             <app-board-tile
                                 [type$]="boardService.getTileObservable(x, y)"

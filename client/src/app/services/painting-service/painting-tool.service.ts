@@ -5,20 +5,19 @@ import { MouseButton, TileType } from '@common/constants';
 import { BoardService } from '../board-service/board.service';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class PaintingToolService implements TileInteractionService {
-
     private tool$ = new BehaviorSubject<TileType>(TileType.BASE);
     boardService = inject(BoardService);
 
-    constructor() {}
+    get getToolObservable(): Observable<TileType> {
+        return this.tool$.asObservable();
+    }
 
     handleTileAction(coords: [x: number, y: number], button: MouseButton): void {
-        if (button === MouseButton.LEFT)
-            this.updateTile(coords, this.tool$.value);
-        else if (button === MouseButton.RIGHT)
-            this.updateTile(coords, TileType.BASE);
+        if (button === MouseButton.LEFT) this.updateTile(coords, this.tool$.value);
+        else if (button === MouseButton.RIGHT) this.updateTile(coords, TileType.BASE);
     }
 
     updateTile(coords: [x: number, y: number], tool: TileType) {
@@ -27,9 +26,5 @@ export class PaintingToolService implements TileInteractionService {
 
     changeTool(type: TileType) {
         this.tool$.next(type);
-    }
-
-    get getToolObservable(): Observable<TileType> {
-        return this.tool$.asObservable();
     }
 }

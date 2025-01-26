@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, WritableSignal, inject, signal } from '@angular/core';
+import { Component, Input, WritableSignal, inject, signal, OnInit } from '@angular/core';
 import { ImageService } from '@app/services/image-service/image.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { TileType } from '@common/constants';
@@ -11,8 +11,8 @@ import { TileType } from '@common/constants';
     styleUrl: './tool.component.scss',
     standalone: true,
 })
-export class ToolComponent {
-    readonly DEFAULT_BOX_SHADOW: string = "0px 8px 20px rgba(0, 0, 0, 0.3)"
+export class ToolComponent implements OnInit {
+    readonly DEFAULT_BOX_SHADOW: string = '0px 8px 20px rgba(0, 0, 0, 0.3)';
 
     @Input() type: TileType;
     imageService = inject(ImageService);
@@ -28,10 +28,8 @@ export class ToolComponent {
         this.typeName = signal(TileType[this.type][0] + TileType[this.type].slice(1).toLocaleLowerCase());
 
         this.paintService.getToolObservable.subscribe((val) => {
-            if (val === this.type)
-                this.backgroundColor = "#583c48";
-            else
-                this.backgroundColor = "#6c706c";
+            if (val === this.type) this.backgroundColor = '#583c48';
+            else this.backgroundColor = '#6c706c';
         });
     }
 
@@ -41,7 +39,7 @@ export class ToolComponent {
     }
 
     onMouseDown() {
-        this.heldBoxShadow = "none";
+        this.heldBoxShadow = 'none';
     }
 
     onMouseLeave() {

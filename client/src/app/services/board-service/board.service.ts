@@ -1,24 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { Tile } from '@app/classes/tile';
-import { TileType } from '@common/constants';
+import { TileType, ValidBoardSizes } from '@common/constants';
 import { Observable } from 'rxjs';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class BoardService {
-    private currentBoard = new Board("Test Board", [15, 15]);
-
-    constructor() {}
-
-    updateBoard(coords: [x: number, y: number], type: TileType) {
-        this.currentBoard.updateTileType(coords, type);
-    }
-
-    getTileObservable(x: number, y: number): Observable<Tile> {
-        return this.currentBoard.getObservable(x, y);
-    }
+    private currentBoard = new Board('Test Board', ValidBoardSizes.MEDIUM);
 
     get board(): Tile[][] {
         return this.currentBoard.board;
@@ -34,5 +24,13 @@ export class BoardService {
 
     get height(): number {
         return this.currentBoard.height;
+    }
+
+    updateBoard(coords: [x: number, y: number], type: TileType) {
+        this.currentBoard.updateTileType(coords, type);
+    }
+
+    getTileObservable(x: number, y: number): Observable<Tile> {
+        return this.currentBoard.getObservable(x, y);
     }
 }

@@ -1,11 +1,11 @@
+:host {
+    height: 100%;
+}
+
 #toolbox {
-    position: absolute;
-    top: 0;
-    left: 0;
     height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 1.5em;
     border-right: solid 0.2em black;
     padding-top: 1.2em;
     padding-bottom: 2em;
@@ -19,7 +19,6 @@
     background-color: rgb(22, 72, 116);
     width: 100%;
     padding-top: 0.5em;
-    margin-bottom: 0.8em;
     border-top: solid 0.2em black;
     border-bottom: solid 0.2em black;
 }
@@ -36,12 +35,15 @@
 }
 
 .tool-type-container h2 {
+    font-size: 1.3em;
+    text-align: center;
     margin-top: 0;
     padding-top: 0;
 }
 
 .grid-container {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3em;
+    grid-template-columns: 1fr;
+    gap: 1.5em;
+    margin: 1.5em;
 }

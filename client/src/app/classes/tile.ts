@@ -1,4 +1,4 @@
-import { TileType, ItemType } from "@common/constants";
+import { TileType, ItemType } from '@common/constants';
 
 export class Tile {
     type: TileType;
