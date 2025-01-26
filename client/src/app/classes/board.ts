@@ -1,7 +1,7 @@
+import { Coords } from '@app/interfaces/coords';
 import { TileType, ValidBoardSizes } from '@common/constants';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Tile } from './tile';
-import { Coords } from '@app/interfaces/coords';
 
 export class Board {
     name: string;
@@ -46,5 +46,9 @@ export class Board {
 
     getObservable(coords: Coords): Observable<Tile> {
         return this._board[coords.x][coords.y].asObservable();
+    }
+
+    getTileType(coords: Coords): TileType {
+        return this._board[coords.x][coords.y].value.type;
     }
 }

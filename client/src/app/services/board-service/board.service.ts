@@ -34,4 +34,8 @@ export class BoardService {
     getTileObservable(coords: Coords): Observable<Tile> {
         return this.currentBoard.getObservable(coords);
     }
+
+    getTileType(coords: Coords): TileType {
+        return this.currentBoard.getTileType(coords);
+    }
 }
