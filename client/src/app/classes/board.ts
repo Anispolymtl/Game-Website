@@ -35,7 +35,7 @@ export class Board {
         const [x, y] = size;
         if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y))
             this._board = Array.from({ length: x }, () => Array.from({ length: y }, () => new BehaviorSubject<Tile>(new Tile())));
-        else console.log('Taille de plateau invalide');
+        else alert('Taille de plateau invalide');
     }
 
     updateTileType(coords: Coords, type: TileType) {

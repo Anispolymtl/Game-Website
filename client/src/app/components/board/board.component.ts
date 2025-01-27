@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { BoardTileComponent } from '@app/components/board-tile/board-tile.component';
+import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board-service/board.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { BOARD_VISUAL_HEIGHT, BOARD_VISUAL_WIDTH, MouseButton } from '@common/constants';
-import { BoardTileComponent } from '../board-tile/board-tile.component';
-import { TileClickEvent } from '@app/interfaces/tile-click-event';
 
 @Component({
     selector: 'app-board',

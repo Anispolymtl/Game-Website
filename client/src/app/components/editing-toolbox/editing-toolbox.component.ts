@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TileType } from '@common/constants';
-import { ToolComponent } from '../tool/tool.component';
+import { ToolComponent } from '@app/components/tool/tool.component';
 
 @Component({
     selector: 'app-editing-toolbox',

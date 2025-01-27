@@ -12,16 +12,17 @@ import { TileType } from '@common/constants';
     standalone: true,
 })
 export class ToolComponent implements OnInit {
-    readonly DEFAULT_BOX_SHADOW: string = '0px 8px 20px rgba(0, 0, 0, 0.3)';
-
     @Input() type: TileType;
+
+    readonly defaultBoxShadow: string = '0px 8px 20px rgba(0, 0, 0, 0.3)';
+
     imageService = inject(ImageService);
     paintService = inject(PaintingToolService);
 
     image: string;
     typeName: WritableSignal<string>;
     backgroundColor: string;
-    heldBoxShadow: string = this.DEFAULT_BOX_SHADOW;
+    heldBoxShadow: string = this.defaultBoxShadow;
 
     ngOnInit() {
         this.image = this.imageService.getTileImage(this.type);
@@ -35,7 +36,7 @@ export class ToolComponent implements OnInit {
 
     onClick() {
         this.paintService.changeTool(this.type);
-        this.heldBoxShadow = this.DEFAULT_BOX_SHADOW;
+        this.heldBoxShadow = this.defaultBoxShadow;
     }
 
     onMouseDown() {
@@ -43,6 +44,6 @@ export class ToolComponent implements OnInit {
     }
 
     onMouseLeave() {
-        this.heldBoxShadow = this.DEFAULT_BOX_SHADOW;
+        this.heldBoxShadow = this.defaultBoxShadow;
     }
 }

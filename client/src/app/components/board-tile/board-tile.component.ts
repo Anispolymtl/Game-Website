@@ -3,7 +3,7 @@ import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular
 import { Tile } from '@app/classes/tile';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ImageService } from '@app/services/image-service/image.service';
-import { ItemType, MouseButton, TileType } from '@common/constants';
+import { MouseButton, TileType } from '@common/constants';
 import { Observable } from 'rxjs';
 import { ClickType } from 'src/constants';
 
@@ -28,9 +28,9 @@ export class BoardTileComponent implements OnInit {
     image: string;
 
     ngOnInit() {
-        this.type$.subscribe((val) => {
-            this.updateType(val.type);
-            this.updateItem(val.item);
+        this.type$.subscribe((updatedTile) => {
+            this.updateType(updatedTile.type);
+            // this.updateItem(val.item);
         });
     }
 
@@ -38,7 +38,7 @@ export class BoardTileComponent implements OnInit {
         this.image = this.imageService.getTileImage(type);
     }
 
-    updateItem(item: ItemType) {}
+    // updateItem(item: ItemType) {}
 
     onMouseDown(event: MouseEvent) {
         event.preventDefault();
@@ -57,7 +57,7 @@ export class BoardTileComponent implements OnInit {
             coords: { x: this.x, y: this.y },
             button: BoardTileComponent.pressedMouseButton,
             type: clickType,
-        }
+        };
         return clickEvent;
     }
 }

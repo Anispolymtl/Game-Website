@@ -8,7 +8,7 @@ export class CommunicationService {
     //
     // }
     //
-    // getAllBoards(visibility: boolean) {
+    // getAllBoards(onlyVisibleBoards: boolean = false) {
     //
     // }
 }

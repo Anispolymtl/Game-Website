@@ -1,9 +1,19 @@
+export const BOARD_VISUAL_HEIGHT = '45em';
+export const BOARD_VISUAL_WIDTH = '45em';
+
+export const ValidBoardSizes = {
+    SMALL: [10, 10],
+    MEDIUM: [15, 15],
+    LARGE: [20, 20],
+} as const;
+
 export enum TileType {
     BASE = 0,
     WATER = 1,
     ICE = 2,
-    WALL = 3,
-    DOOR = 4,
+    OPENED_DOOR = 3,
+    WALL = 4,
+    DOOR = 5,
 }
 
 export enum ItemType {
