@@ -3,21 +3,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { InitialAttributesComponent } from './initial-attributes.component';
 
 describe('InitialAttributesComponent', () => {
-  let component: InitialAttributesComponent;
-  let fixture: ComponentFixture<InitialAttributesComponent>;
+    let component: InitialAttributesComponent;
+    let fixture: ComponentFixture<InitialAttributesComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [InitialAttributesComponent]
-    })
-    .compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [InitialAttributesComponent],
+        }).compileComponents();
 
-    fixture = TestBed.createComponent(InitialAttributesComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+        fixture = TestBed.createComponent(InitialAttributesComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });
