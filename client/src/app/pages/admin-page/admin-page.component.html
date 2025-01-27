@@ -1,7 +1,11 @@
 <div class="container">
     <div class="background">
         @for(game of games; track game.id) {
-            <app-admin-page-tile [game]="game" (visibilityChanged)="handleVisibilityChange($event)" (deletedGame)="handleDeleteGame($event)"></app-admin-page-tile>
+            <app-admin-page-tile 
+            [game]="game" 
+            (visibilityChanged)="handleVisibilityChange($event)" 
+            (deletedGame)="handleDeleteGame($event)">
+            </app-admin-page-tile>
         }
     </div>
     <footer class="new-game-button">
