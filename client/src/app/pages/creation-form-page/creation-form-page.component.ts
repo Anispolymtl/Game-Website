@@ -3,10 +3,12 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avatar.component';
+import { ChooseBonusComponent } from '@app/components/choose-bonus/choose-bonus.component';
+import { InitialAttributesComponent } from '@app/components/initial-attributes/initial-attributes.component';
 import { InputNameComponent } from '@app/components/input-name/input-name.component';
 import { PlayerService } from '@app/services/player.service';
-import { ChooseBonusComponent } from '../../components/choose-bonus/choose-bonus.component';
-import { InitialAttributesComponent } from '../../components/initial-attributes/initial-attributes.component';
+
+const MAX_LENGHT_NAME = 10;
 
 @Component({
     selector: 'app-creation-form-page',
@@ -54,10 +56,14 @@ export class CreationFormPageComponent implements OnInit {
         private playerService: PlayerService,
     ) {}
 
+    get nameControl(): FormControl {
+        return this.characterForm.get('name') as FormControl;
+    }
+
     ngOnInit(): void {
         const attributes = this.playerService.getAttributes();
         this.characterForm = this.fb.group({
-            name: ['', [Validators.required, Validators.maxLength(10)]],
+            name: ['', [Validators.required, Validators.maxLength(MAX_LENGHT_NAME)]],
             avatar: ['', Validators.required],
             vie: [attributes.vie],
             rapidite: [attributes.rapidite],
@@ -71,7 +77,7 @@ export class CreationFormPageComponent implements OnInit {
     }
 
     setImageAvatar(index: number = 0): void {
-        if (this.images[index].isTaken == false) {
+        if (this.images[index].isTaken === false) {
             this.characterForm.patchValue({ avatar: this.images[index].link });
         }
     }
@@ -90,11 +96,12 @@ export class CreationFormPageComponent implements OnInit {
         this.setImageAvatar(this.currentImg);
     }
 
-    iterateOnFormValues() {
-        Object.keys(this.characterForm.controls).forEach((key) => {
-            console.log('clé:', key, 'value', this.characterForm.value[key]);
-        });
-    }
+    // iterateOnFormValues() {
+    //     Object.keys(this.characterForm.controls).forEach((key) => {
+    //         console.log('clé:', key, 'value', this.characterForm.value[key]);
+    //     });
+    // }
+
     changeAttributeValue(attribute: string, value: number) {
         if (attribute) {
             const currentValue = this.characterForm.value[attribute];
@@ -106,7 +113,7 @@ export class CreationFormPageComponent implements OnInit {
 
     onChange() {
         const selectedAttribute = this.characterForm.get('selectedBonusAttribute')?.value;
-        if (selectedAttribute == 'vie') {
+        if (selectedAttribute === 'vie') {
             this.characterForm.patchValue({ rapidite: 4 });
         } else {
             this.characterForm.patchValue({ vie: 4 });
@@ -116,7 +123,7 @@ export class CreationFormPageComponent implements OnInit {
 
     applyDice() {
         const selectedAttribute = this.characterForm.get('selectedDiceAttribute')?.value;
-        if (selectedAttribute == 'attaque') {
+        if (selectedAttribute === 'attaque') {
             this.characterForm.patchValue({ selectedD4: 'defense' });
         } else {
             this.characterForm.patchValue({ selectedD4: 'attaque' });
@@ -137,8 +144,5 @@ export class CreationFormPageComponent implements OnInit {
             this.playerService.setAttributes(attributes);
             this.router.navigate(['/wait'], { queryParams: { playerName, avatar } });
         }
-    }
-    get nameControl(): FormControl {
-        return this.characterForm.get('name') as FormControl;
     }
 }

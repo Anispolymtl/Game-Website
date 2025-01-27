@@ -2,6 +2,15 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+const RANDOM_CODE1 = 1000;
+const RANDOM_CODE2 = 9000;
+
+interface Player {
+    id: number;
+    name: string;
+    avatar: string;
+    isOrganizer: boolean;
+}
 
 @Component({
     selector: 'app-wait-page',
@@ -11,7 +20,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 })
 export class WaitPageComponent implements OnInit {
     accessCode: string;
-    players: unknown[] = [];
+    players: Player[] = [];
     isOrganizer: boolean = true;
     messages: { user: string; text: string; time: string }[] = []; // Tableau pour stocker les messages du chat
     newMessage: string = '';
@@ -43,7 +52,7 @@ export class WaitPageComponent implements OnInit {
     }
 
     generateAccessCode(): void {
-        this.accessCode = Math.floor(1000 + Math.random() * 9000).toString();
+        this.accessCode = Math.floor(RANDOM_CODE1 + Math.random() * RANDOM_CODE2).toString();
         this.saveAccessCode();
     }
 

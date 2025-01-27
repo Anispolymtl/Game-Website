@@ -46,7 +46,7 @@ export class GameCreationPageComponent implements OnInit {
 
     createGame(): void {
         if (this.selectedGame) {
-            console.log(`Création de la partie avec le jeu : ${this.selectedGame.name}`);
+            // console.log(`Création de la partie avec le jeu : ${this.selectedGame.name}`);
         } else {
             alert('Veuillez sélectionner un jeu avant de créer une partie.');
         }
