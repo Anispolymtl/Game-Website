@@ -5,9 +5,7 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { Routes, provideRouter, withHashLocation } from '@angular/router';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { AppComponent } from '@app/pages/app/app.component';
-import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
-import { MaterialPageComponent } from '@app/pages/material-page/material-page.component';
 import { environment } from './environments/environment';
 
 if (environment.production) {
@@ -18,8 +16,6 @@ if (environment.production) {
 const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
     { path: 'home', component: MainPageComponent },
-    { path: 'gamecreation', component: GamePageComponent },
-    { path: 'material', component: MaterialPageComponent },
     { path: 'admin-page', component: AdminPageComponent },
     { path: 'creation-page', component: AdminPageComponent },
     { path: 'edit-page', component: MainPageComponent },

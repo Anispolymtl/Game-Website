@@ -1,15 +1,36 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { GameInfo } from '@common/interfaces';
+//import { Dimensions } from '@common/constants';
 
 @Component({
     selector: 'app-admin-page-tile',
-    imports: [RouterLink],
+    standalone: true,
+    imports: [RouterLink, FormsModule],
     templateUrl: './admin-page-tile.component.html',
     styleUrl: './admin-page-tile.component.scss',
 })
 export class AdminPageTileComponent {
-    @Input() mock: GameInfo[];
+
+    @Input() game!: GameInfo;
+    @Output() visibilityChanged = new EventEmitter<{id: number, visibility: boolean}>();
+    @Output() deletedGame = new EventEmitter<{id: number}>();
+
+    onVisibilityChange(game: GameInfo) {
+        this.visibilityChanged.emit({
+            id: game.id,
+            visibility: !game.visibility
+        });
+        //console.log('Child component: Visibility changed', game); // Debug log
+    }
+
+    onDeletedGame(game: GameInfo) {
+        this.deletedGame.emit({
+            id: game.id
+        });
+    }
+
     hoveredGameId: number | null = null;
 
     onHover(gameId: number) {

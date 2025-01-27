@@ -1,78 +1,46 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminPageTileComponent } from '@app/components/admin-page-tile/admin-page-tile.component';
+import { CommunicationService } from '@app/services/communication-service/communication.service';
+//import { BehaviorSubject, Observable } from 'rxjs';
+//import { Dimensions } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
-import { Dimensions } from '@common/constants';
 
 
 @Component({
     selector: 'app-admin-page',
+    standalone: true,
     imports: [RouterLink, AdminPageTileComponent],
     templateUrl: './admin-page.component.html',
     styleUrl: './admin-page.component.scss',
 })
-export class AdminPageComponent {
 
-    mockInputs: GameInfo[] = [
-        {
-            id: 0,
-            image: '../../../assets/logo.png',
-            mode: 'Capture the flag',
-            modifDate: new Date(),
-            visibility: true,
-            name: 'TITRE MAGNIFIQUE DU PREMIER',
-            descriptionText: 'Description',
-            showDescription: false,
-            size: Dimensions.SMALL,
-            board: [],
-        },
-        {
-            id: 1,
-            image: '../../../assets/logo.png',
-            mode: 'Pay to win',
-            modifDate: new Date(),
-            visibility: true,
-            name: 'TITRE MAGNIFIQUE DU SECOND',
-            descriptionText: 'AHHHHHHHHHHHHhgfhfhgfhfghgfhfhfghfghgfhfghHHH',
-            showDescription: false,
-            size: Dimensions.MEDIUM,
-            board: [],
-        },
-        {
-            id: 2,
-            image: '../../../assets/logo.png',
-            mode: 'Merge yo momma',
-            modifDate: new Date(),
-            visibility: true,
-            name: 'TITRE MAGNIFIQUE DU DERNIER',
-            descriptionText: 'AHHHHHHHHHHHHHHH',
-            showDescription: false,
-            size: Dimensions.LARGE,
-            board: [],
-        },
-        {
-            id: 3,
-            image: '../../../assets/logo.png',
-            mode: 'Take your ice cream',
-            modifDate: new Date(),
-            visibility: true,
-            name: 'TITRE MAGNIFIQUE DU PERDANT',
-            descriptionText: 'AHHHHHHHHHHHHHHH',
-            showDescription: false,
-            size: Dimensions.LARGE,
-            board: [],
-        },
-        {
-            id: 4,
-            image: '../../../assets/logo.png',
-            mode: 'Uninstall Sys32',
-            modifDate: new Date(),
-            visibility: true,
-            name: "MANQUE D'INSPIRATION POUR LE TITRE",
-            descriptionText: 'AHHHHHHHHHHHHHHH',
-            showDescription: false,
-            size: Dimensions.MEDIUM,
-            board: [],
-        },
-    ];
+export class AdminPageComponent {
+    games: Array<GameInfo>;  // Declare the games property
+
+    constructor(private gameService: CommunicationService) {  // Inject through constructor
+        console.log('Games loaded:', this.games);
+        this.games = this.gameService.getAllGames();  // Initialize games
+    }
+
+    handleVisibilityChange(event: { id: number, visibility: boolean }) {
+
+        this.gameService.updateGameVisibility(event.id, event.visibility);
+        
+        this.games = this.games.map(game => 
+            game.id === event.id ? { ...game, visibility: event.visibility } : game );
+
+        const visibleGames = this.gameService.getVisibleGames(true);
+        
+        //console.log('Parent component: Visibility changed', this.games.find(g => g.id === event.id)); // Debug log
+        console.log('Visible games', visibleGames);
+    }
+
+    handleDeleteGame(event: {id: number}) {
+        this.gameService.deleteGame(event.id);
+        this.games = this.games.filter(g => g.id !== event.id);
+        console.log('Games left:', this.games);
+    }
+    
+
 }
