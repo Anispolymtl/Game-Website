@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { ActivatedRoute } from '@angular/router';
 import { CreationFormPageComponent } from './creation-form-page.component';
 
 describe('CreationFormPageComponent', () => {
@@ -9,6 +9,7 @@ describe('CreationFormPageComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [CreationFormPageComponent],
+            providers: [{ provide: ActivatedRoute, useValue: { queryParams: { playerName: 'Test Player', avatar: 'test-avatar.png' } } }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(CreationFormPageComponent);

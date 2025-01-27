@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl } from '@angular/forms';
 
 import { InputNameComponent } from './input-name.component';
 
@@ -13,6 +14,7 @@ describe('InputNameComponent', () => {
 
         fixture = TestBed.createComponent(InputNameComponent);
         component = fixture.componentInstance;
+        component.nameControl = new FormControl('');
         fixture.detectChanges();
     });
 
