@@ -54,7 +54,7 @@ export class CreationFormPageComponent implements OnInit {
       selectedDiceAttribute: ['', Validators.required],
       selectedD4: [''],
     });
-    //this.setImage();
+    this.setImageAvatar();
   }
   
   setImageAvatar(index: number=0): void {
