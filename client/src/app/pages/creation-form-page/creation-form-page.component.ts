@@ -2,11 +2,11 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { PlayerService } from '@app/services/player.service';
-import { InputNameComponent } from '@app/components/input-name/input-name.component';
 import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avatar.component';
-import { InitialAttributesComponent } from "../../components/initial-attributes/initial-attributes.component";
+import { InputNameComponent } from '@app/components/input-name/input-name.component';
+import { PlayerService } from '@app/services/player.service';
 import { ChooseBonusComponent } from "../../components/choose-bonus/choose-bonus.component";
+import { InitialAttributesComponent } from "../../components/initial-attributes/initial-attributes.component";
 
 @Component({
   selector: 'app-creation-form-page',
@@ -54,12 +54,12 @@ export class CreationFormPageComponent implements OnInit {
       selectedDiceAttribute: ['', Validators.required],
       selectedD4: [''],
     });
-    this.setImage();
+    //this.setImage();
   }
   
-  setImage(index: number=0): void {
+  setImageAvatar(index: number=0): void {
     if(this.images[index].isTaken == false){
-      this.characterForm.patchValue({avatar: this.images[index]})
+      this.characterForm.patchValue({avatar: this.images[index].link})
     }
   }
 
@@ -74,7 +74,7 @@ export class CreationFormPageComponent implements OnInit {
       this.currentImg = this.images.length - 1;
     }
     this.images[this.currentImg].visible = true;
-    this.setImage(this.currentImg)
+    this.setImageAvatar(this.currentImg)
   }
 
   iterateOnFormValues(){
