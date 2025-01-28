@@ -67,7 +67,6 @@ describe('CommunicationService', () => {
             },
             error: fail,
         });
-
         const req = httpMock.expectOne(`${baseUrl}/example`);
         expect(req.request.method).toBe('GET');
         req.error(new ProgressEvent('Random error occurred'));
