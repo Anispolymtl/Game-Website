@@ -19,7 +19,7 @@ const routes: Routes = [
     { path: 'home', component: MainPageComponent },
     { path: 'material', component: MaterialPageComponent },
     { path: 'admin-view', component: AdminPageComponent },
-    { path: 'creation-view', component: AdminPageComponent },
+    { path: 'creation', component: AdminPageComponent },
     { path: '**', redirectTo: '/home' },
 ];
 
