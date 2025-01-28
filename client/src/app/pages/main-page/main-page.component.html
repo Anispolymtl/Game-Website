@@ -1,22 +1,20 @@
-<div class="container justified">
-    <h1 class="header-item">Bienvenue au cours {{ title }}</h1>
-    <img src="https://bit.ly/3QofL1J" alt="Logo Projet" />
-    <section id="server-message" class="justified">
-        <p>Petit message du serveur : {{ message.getValue() }}</p>
-        <div class="justified">
-            <button class="button" (click)="getMessagesFromServer()">Récupérer un message du serveur</button>
-            <button class="button" (click)="sendTimeToServer()">Envoyer un message au serveur</button>
-            <button class="button" routerLink="/material">Voir la page démo Angular Material</button>
-        </div>
-    </section>
-
-    <button class="button" routerLink="/game">Jouer!</button>
-
+<div class="container">
+    <app-header />
+    <div class="content background">
+        <section id="logo" class="justified">
+            <img class="logo" src="assets/logo.png" alt="Logo Projet" />
+        </section>
+        <section id="menu" class="justified">
+            <button class="custom-button">Joindre une partie</button>
+            <button class="custom-button" routerLink="/creation-view">Créer une partie</button>
+            <button class="custom-button" routerLink="/admin-view">Administrer les jeux</button>
+        </section>
+    </div>
     <footer class="footer-item">
-        <h4 class="team-name">Équipe Poly</h4>
+        <h4 class="team-name">Équipe 301</h4>
         <p>
-            <span>Coéquipier #1</span>, <span>Coéquipier #2</span>, <span>Coéquipier #3</span>, 
-            <span>Coéquipier #4</span>, <span>Coéquipier #5</span>, <span>Coéquipier #6</span>
+            <span>Christine Huor</span>, <span>Luciano Garin Iarte</span>, <span>Masih Raoofat</span>, <span>Anis Menouar</span>,
+            <span>Francis Goudreau Caron</span>, <span>Mathew Karazivan</span>
         </p>
     </footer>
 </div>
