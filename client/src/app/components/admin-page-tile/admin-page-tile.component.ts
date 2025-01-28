@@ -22,7 +22,6 @@ export class AdminPageTileComponent {
             id: game.id,
             visibility: !game.visibility
         });
-        //console.log('Child component: Visibility changed', game); // Debug log
     }
 
     onDeletedGame(game: GameInfo) {

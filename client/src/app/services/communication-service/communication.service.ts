@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Dimensions } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
-//import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class CommunicationService {
 
-    private games: Array<GameInfo> = ([
+    private serverGames: GameInfo[] = ([
         {
             id: 0,
             imageLink: '../../../assets/Logo.png',
@@ -64,77 +64,81 @@ export class CommunicationService {
             size: Dimensions.MEDIUM,
             board: [],
         },
-    ]);
+    ])
 
+    private games = new BehaviorSubject<GameInfo[]> ([]);
+
+    public games$ = this.games.asObservable();
+
+    constructor() {
+        // fetch server games ici
+        this.games.next(this.serverGames);
+    }
 
     getGame(id: number) {
-        const game = this.games.find(g => g.id === id);
+        const games = this.games.value;
+        const game = games.filter(g => g.id === id);
         if (game) {
             return game;
         }
         return [];
     }
 
-    getAllGames(): Array<GameInfo> {
+    getAllGames(): Observable<GameInfo[]> {
         try {
             // logique serveur a ajouter, doit fetch les games avant au cas ou il y a nouveaux
-            return [...this.games];
+            return this.games$;
         } catch (error) {
             console.error('Error fetching all games:', error);
-            return [];
+            return new Observable<GameInfo[]> ();
         }
     }
 
     getVisibleGames(onlyVisibleBoards: boolean) {
-        try {
-            if (onlyVisibleBoards) {
-                // logique serveur a ajouter
-                return this.games.filter(g => g.hasOwnProperty('visibility') &&
-                typeof g.visibility === 'boolean' &&
-                g.visibility === true);
-            } else {
-                return this.games;
-            }
-        } catch (error) {
-            console.error('Error fetching visible games:', error);
-            return [];
-        }
+        // try {
+        //     if (onlyVisibleBoards) {
+        //         // logique serveur a ajouter
+        //         return this.games.filter(g => g.hasOwnProperty('visibility') &&
+        //         typeof g.visibility === 'boolean' &&
+        //         g.visibility === true);
+        //     } else {
+        //         return this.games;
+        //     }
+        // } catch (error) {
+        //     console.error('Error fetching visible games:', error);
+        //     return [];
+        // }
     }
 
     
     saveGame(game: GameInfo) {
         // logique supplémentaire de vérif? + send patch au serveur
-        const newId = (this.games.length + 1);
-        game.id = newId;
-        this.games.push(game);
+        // const newId = (this.games.length + 1);
+        // game.id = newId;
+        // this.games.push(game);
+        // Ajouter un signal qui va envoyer une notif a admin page d'update son array?
     }
 
   
     updateGameVisibility(id: number, visibility: boolean) {
-        this.games = this.games.map(game => 
-            game.id === id ? { ...game, visibility: visibility } : game );
-        console.log('Service Array: Visibility changed', this.games.find(g => g.id === id));
+        const gameBoards = this.games.value;
+        const updatedBoards = gameBoards.map(game => game.id === id ? { ...game, visibility: visibility } : game );
+        this.games.next(updatedBoards);
+
+        console.log('Service: Visibility changed', updatedBoards.find(g => g.id === id));
         // send patch au serveur
     }
 
     deleteGame(id:number) {
-
-        try {
-            this.games = this.games.filter(g => g.id !== id);
+        try {
+            const gameBoards = this.games.value;
+            const updatedBoards = gameBoards.filter(g => g.id !== id);
+            this.games.next(updatedBoards);
             // logique serveur a ajouter
-            return this.games;
+            console.log('Service: Game Deleted', updatedBoards.find(g => g.id === id));
         } catch (error) {
             console.error('Error deleting the game:', error);
-            return this.games;
         }
     }
 
-
-    // getBoard(id: number) {
-    //
-    // }
-    //
-    // getAllBoards(visibility: boolean) {
-    //
-    // }
 }
