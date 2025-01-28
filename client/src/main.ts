@@ -3,6 +3,7 @@ import { enableProdMode } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { Routes, provideRouter, withHashLocation } from '@angular/router';
+import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { AppComponent } from '@app/pages/app/app.component';
 import { CreationFormPageComponent } from '@app/pages/creation-form-page/creation-form-page.component';
 import { EditingPageComponent } from '@app/pages/editing-page/editing-page.component';
@@ -21,6 +22,7 @@ const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
     { path: 'home', component: MainPageComponent },
     { path: 'material', component: MaterialPageComponent },
+    { path: 'admin-page', component: AdminPageComponent },
     { path: 'game-creation', component: GameCreationPageComponent },
     { path: 'creation-form', component: CreationFormPageComponent },
     { path: 'wait', component: WaitPageComponent },

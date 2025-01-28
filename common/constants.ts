@@ -1,6 +1,12 @@
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
 
+export const Dimensions = {
+    SMALL : [10, 10] as const,
+    MEDIUM: [15, 15] as const,
+    LARGE: [20, 20] as const,
+};
+
 export const ValidBoardSizes = {
     SMALL: [10, 10],
     MEDIUM: [15, 15],

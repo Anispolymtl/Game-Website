@@ -1,0 +1,14 @@
+<div class="container">
+    <div class="background">
+        @for(game of games; track game.id) {
+            <app-admin-page-tile 
+            [game]="game" 
+            (visibilityChanged)="handleVisibilityChange($event)" 
+            (deletedGame)="handleDeleteGame($event)">
+            </app-admin-page-tile>
+        }
+    </div>
+    <footer class="new-game-button">
+        <button class="custom-button" routerLink="/edit/3">Créer une nouvelle partie</button>
+    </footer>
+</div>

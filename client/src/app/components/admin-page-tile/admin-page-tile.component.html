@@ -1,0 +1,31 @@
+<div class="game-container">
+    <p class="contained-text">{{ game.name }}</p>
+    <div class="detail-container">
+        <div class="image-info" 
+        (mouseenter)="onHover(game.id)" 
+        (mouseleave)="onLeave()">
+            <img class="game-image" alt="image-x" src="{{ game.imageLink }}" />
+            @if (hoveredGameId === game.id) {
+                <div class="description-popup">
+                    <p>{{ game.descriptionText }}</p>
+                </div>
+            }
+        </div>
+        <div class="game-info">
+            <div class="game-visibility">
+                <input id="{{game.id}} + 'visibility'" 
+                       name="visibility" 
+                       type="checkbox" 
+                       [checked]="game.visibility" 
+                       (change)="onVisibilityChange(game)" />
+                <label for="{{game.id}} + 'visibility'" class="contained-text"> Visible par les joueurs </label>
+            </div>
+            <p class="contained-text"><b>Taille:</b> {{ game.size[0] }} x {{ game.size[1] }}</p>
+            <p class="contained-text"><b>Mode:</b> {{ game.mode }}</p>
+            <p class="contained-text"><b>Dernière modification:</b> {{ game.modifDate }}</p>
+        </div>
+    </div>
+    <button class="custom-button button-type-2" routerLink="/edit/:{{game.id}}">Modifier la partie</button>
+    <button class="custom-button button-type-2" (mousedown)="onDeletedGame(game)">Supprimer la partie</button>
+</div>
+
