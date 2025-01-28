@@ -1,0 +1,22 @@
+:host {
+    height: 100%;
+}
+
+.save-form-container {
+    text-align: center;
+    padding: 2em;
+    align-self: stretch;
+    height: 100%;
+    border-left: solid 0.2em black;
+    background-color: #002c38;
+}
+
+.save-form-container textarea {
+    width: 20em;
+    height: 10em;
+    background-color: #508b9b;
+    border: solid 0.2em black;
+    border-radius: 30px;
+    padding: 1em;
+    resize: none;
+}

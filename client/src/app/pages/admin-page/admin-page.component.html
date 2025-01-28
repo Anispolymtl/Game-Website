@@ -7,6 +7,13 @@
             (deletedGame)="handleDeleteGame($event)">
             </app-admin-page-tile>
         }
+        @for(game of games; track game.id) {
+            <app-admin-page-tile 
+            [game]="game" 
+            (visibilityChanged)="handleVisibilityChange($event)" 
+            (deletedGame)="handleDeleteGame($event)">
+            </app-admin-page-tile>
+        }
     </div>
     <footer class="new-game-button">
         <button class="custom-button" (mouseup)="handleNewGame()">Créer une nouvelle partie</button>
@@ -16,3 +23,4 @@
         }
     </footer>
 </div>
+

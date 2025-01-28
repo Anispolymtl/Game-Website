@@ -5,7 +5,12 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { Routes, provideRouter, withHashLocation } from '@angular/router';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { AppComponent } from '@app/pages/app/app.component';
+import { CreationFormPageComponent } from '@app/pages/creation-form-page/creation-form-page.component';
+import { EditingPageComponent } from '@app/pages/editing-page/editing-page.component';
+import { GameCreationPageComponent } from '@app/pages/game-creation-page/game-creation-page.component';
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
+import { MaterialPageComponent } from '@app/pages/material-page/material-page.component';
+import { WaitPageComponent } from '@app/pages/wait-page/wait-page.component';
 import { environment } from './environments/environment';
 
 if (environment.production) {
@@ -16,10 +21,13 @@ if (environment.production) {
 const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
     { path: 'home', component: MainPageComponent },
+    { path: 'material', component: MaterialPageComponent },
     { path: 'admin-page', component: AdminPageComponent },
-    { path: 'creation-page', component: AdminPageComponent },
-    { path: 'edit-page', component: MainPageComponent },
-    { path: '**', redirectTo: '/home' },
+    { path: 'game-creation', component: GameCreationPageComponent },
+    { path: 'creation-form', component: CreationFormPageComponent },
+    { path: 'wait', component: WaitPageComponent },
+    { path: 'edit/:id', component: EditingPageComponent },
+    { path: '**', redirectTo: '/home' }
 ];
 
 bootstrapApplication(AppComponent, {

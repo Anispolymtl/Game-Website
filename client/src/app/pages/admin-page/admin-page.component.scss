@@ -10,10 +10,13 @@
 .background {
     display: flex;
     flex-flow: row wrap;
+    flex-flow: row wrap;
     justify-content: flex-start;
     gap: 7px;
     min-height: calc(100vh - 140px);
     width: 100%;
+    background-image: URL('../../../assets/admin-view3.png');
+    background-size: 100%, 100%;
     background-image: URL('../../../assets/admin-view3.png');
     background-size: 100%, 100%;
     background-position: center;
@@ -21,6 +24,7 @@
     background-color: black;
 }
 
+.new-game-button {
 .new-game-button {
     display: flex;
     flex-direction: row;
@@ -35,6 +39,7 @@
 .custom-button {
     width: 150px;
     height: 50px;
+    height: 50px;
     margin: 5px;
     font-style: italic;
     color: rgb(185, 170, 170);
@@ -43,6 +48,10 @@
     background-position: center;
     background-repeat: no-repeat;
     border: none;
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        background-color 0.3s ease;
     transition:
         opacity 0.3s ease,
         transform 0.3s ease,
@@ -59,3 +68,4 @@
         background-size: 115%, 100%;
     }
 }
+

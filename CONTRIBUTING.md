@@ -69,7 +69,7 @@ Prenez l'habitude de synchroniser régulièrement votre branche avec le dépôt 
 
 Utilisez toujours `git pull` avant de soumettre votre travail pour récupérer les derniers changements de la branche cible et `git push` pour pousser vos modifications.
 
-Rappel : un fichier est ajouté avec `git add nom-fichier`. La commande accepte également des expressions régulières. 
+Rappel : un fichier est ajouté avec `git add nom-fichier`. La commande accepte également des expressions régulières.
 \
 Ex : `git add services/communication/*` ajoute tous les fichiers dans le dossier `services/communication`, `git add` ajoute tous les fichiers modifiés (attention à ne pas ajouter de fichiers inutiles).
 
@@ -125,9 +125,9 @@ Les Demandes de Fusion (_Merge Requests_) ou MR sont essentielles pour intégrer
 ### Création d'une MR
 
 1. Assurez-vous que votre branche est à jour avec la dernière version de la branche cible. **Toujours règler les conflits en local avant votre MR**
-   1. Récupérer les derniers changements dans votre branche(`git pull`).
-   2. Intégrer les changements de la branche cible dans votre branche (`git merge cible`).
-   3. Résoudre les conflits si nécessaire. Vérifiez que le projet est encore fonctionnel (lancement, tests, lint, etc.)
+    1. Récupérer les derniers changements dans votre branche(`git pull`).
+    2. Intégrer les changements de la branche cible dans votre branche (`git merge cible`).
+    3. Résoudre les conflits si nécessaire. Vérifiez que le projet est encore fonctionnel (lancement, tests, lint, etc.)
 2. Poussez la mise à jour de votre branche vers le dépôt distant. **Astuce**: Si vous utilisez le terminal pour pousser votre branche, GitLab vous fournira automatiquement l'URL pour créer une Merge Request.
 3. Dans GitLab, créez une nouvelle Merge Request depuis votre branche vers la branche cible. Si tout est correct, seulement le code différent de la branche cible sera sujet à intégration.
 

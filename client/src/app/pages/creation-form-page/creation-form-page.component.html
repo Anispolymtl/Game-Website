@@ -1,0 +1,46 @@
+<div class="creation-form">
+  <div class="title">
+    <h2>Création de Personnage</h2>
+  </div>
+ 
+    <form [formGroup]="characterForm" class="form">
+      <div class="form-group">
+        <!-- Nom du personnage -->
+        <div class="form-group">
+          <app-input-name [nameControl]="nameControl"></app-input-name>
+        </div>
+        
+        <!-- Choisir un avatar -->
+        <div class="form-group">
+          <label>Choisir un avatar :</label>
+          <div class="avatar-grid">
+            <a class="prev" (click)="changeImg(-1)">&#10094;</a>
+            <app-choose-avatar [images]="images"></app-choose-avatar>
+            <a class="next" (click)="changeImg(1)">&#10095;</a>
+          </div>
+        </div>
+      </div>
+        
+    <!-- Attributs -->
+    <div class="form-group">
+      <app-initial-attributes [attributes]="attributes" [characterForm]="characterForm"></app-initial-attributes>
+    </div>
+  
+    <!-- Bonus +2 -->
+    <div class="form-group">
+      <label>Attribuer un bonus de +2 :</label>
+      <app-choose-bonus [form]="characterForm" controlName="selectedBonusAttribute" (changeEmitted)="onChange()" [att1]="'vie'" [att2]="'rapidite'"></app-choose-bonus>
+    </div>
+  
+    <!-- Dés pour Attaque et Défense -->
+    <div class="form-group">
+      <label>Assigner un dé (D6) :</label>
+      <app-choose-bonus [form]="characterForm" controlName="selectedDiceAttribute" (changeEmitted)="applyDice()" [att1]="'attaque'" [att2]="'defense'"></app-choose-bonus>
+      <label>D4 assigné à:</label>
+      <p> {{ characterForm.get('selectedD4')?.value }}</p>
+    </div>
+    </form>
+  </div>
+<button class="return" routerLink="/game-creation"> Retour </button>
+<button class="confirm" (click)="onConfirm()"> Confirmer </button>
+  
