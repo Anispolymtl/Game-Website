@@ -13,6 +13,7 @@ interface Game {
 
 @Component({
     selector: 'app-game-creation-page',
+    standalone: true,
     imports: [RouterLink, CommonModule],
     templateUrl: './game-creation-page.component.html',
     styleUrls: ['./game-creation-page.component.scss'],
