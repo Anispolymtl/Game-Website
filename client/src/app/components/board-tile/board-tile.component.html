@@ -1,0 +1,10 @@
+<div 
+    class="content"
+    [ngStyle]="{
+        'background-image': 'url(' + image + ')',
+        'width': 'calc(' + tileVisualSize[0] + ')',
+        'height': 'calc(' + tileVisualSize[1] + ')',
+    }"
+    (mousedown)="onMouseDown($event)"
+    (mouseenter)="onMouseEnter()">
+</div>

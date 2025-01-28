@@ -70,9 +70,19 @@ $indigo-pink-theme: mat.m2-define-light-theme(
 
 /* You can add global styles to this file, and also import other style files */
 
+@font-face {
+    font-family: 'joystick';
+    src: url('/assets/fonts/joystix/joystix monospace.otf');
+}
+
+.pixelated-font {
+    font-family: 'joystick', sans-serif;
+}
+
 html,
 body {
     height: 100%;
+    background-color: #143444;
 }
 body {
     margin: 0;
