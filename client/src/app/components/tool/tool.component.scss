@@ -1,0 +1,22 @@
+.tool {
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    border: 0.2em solid black;
+    border-radius: 10%;
+    gap: 0;
+}
+
+.tool h3 {
+    text-align: center;
+    margin: 0px;
+    padding: 0px;
+}
+
+.tool img {
+    border: 0.2em solid black;
+    max-width: 4em;
+    max-height: 4em;
+    margin: 1em 1em 0em 1em;
+    padding: 0px;
+}

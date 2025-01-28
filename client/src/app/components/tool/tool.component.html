@@ -1,0 +1,11 @@
+<div class="tool" 
+    [ngStyle]="{ 
+        'background-color': backgroundColor,
+        'box-shadow': heldBoxShadow,
+    }" 
+    (click)="onClick()"
+    (mousedown)="onMouseDown()"
+    (mouseleave)="onMouseLeave()">
+    <img [src]="image">
+    <h3>{{ typeName() }}</h3>
+</div>
