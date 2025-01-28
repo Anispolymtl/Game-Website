@@ -11,9 +11,7 @@ describe('WaitPageComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [WaitPageComponent],
-            providers: [
-                { provide: ActivatedRoute, useValue: { queryParams: of({ playerName: 'Test Player', avatar: 'test-avatar.png' }) } }
-              ]        
+            providers: [{ provide: ActivatedRoute, useValue: { queryParams: of({ playerName: 'Test Player', avatar: 'test-avatar.png' }) } }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(WaitPageComponent);

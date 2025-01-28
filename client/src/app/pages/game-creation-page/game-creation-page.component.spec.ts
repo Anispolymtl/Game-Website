@@ -11,9 +11,7 @@ describe('GameCreationPageComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [GameCreationPageComponent],
-            providers: [
-                { provide: ActivatedRoute, useValue: { queryParams: of({}) } }
-              ]
+            providers: [{ provide: ActivatedRoute, useValue: { queryParams: of({}) } }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(GameCreationPageComponent);
