@@ -11,7 +11,7 @@ export class CommunicationService {
     private serverGames: GameInfo[] = ([
         {
             id: 0,
-            imageLink: '../../../assets/Logo.png',
+            imageLink: '../../../assets/logo.png',
             mode: 'Capture the flag',
             modifDate: new Date(),
             visibility: true,
@@ -22,7 +22,7 @@ export class CommunicationService {
         },
         {
             id: 1,
-            imageLink: '../../../assets/Logo.png',
+            imageLink: '../../../assets/logo.png',
             mode: 'Pay to win',
             modifDate: new Date(),
             visibility: true,
@@ -33,7 +33,7 @@ export class CommunicationService {
         },
         {
             id: 2,
-            imageLink: '../../../assets/Logo.png',
+            imageLink: '../../../assets/logo.png',
             mode: 'Merge yo momma',
             modifDate: new Date(),
             visibility: true,
@@ -44,7 +44,7 @@ export class CommunicationService {
         },
         {
             id: 3,
-            imageLink: '../../../assets/Logo.png',
+            imageLink: '../../../assets/logo.png',
             mode: 'Take your ice cream',
             modifDate: new Date(),
             visibility: true,
@@ -55,7 +55,7 @@ export class CommunicationService {
         },
         {
             id: 4,
-            imageLink: '../../../assets/Logo.png',
+            imageLink: '../../../assets/logo.png',
             mode: 'Uninstall Sys32',
             modifDate: new Date(),
             visibility: true,

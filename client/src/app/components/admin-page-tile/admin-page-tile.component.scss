@@ -80,7 +80,7 @@
     margin: 5px;
     font-style: italic;
     color: rgb(185, 170, 170);
-    background-image: url('src/assets/Button3.jpg');
+    background-image: url('src/assets/button3.jpg');
     background-size: 100%, 100%;
     background-position: center;
     background-repeat: no-repeat;
@@ -97,7 +97,7 @@
     }
 
     &.button-type-2 {
-        background-image: url('src/assets/Button2.jpg');
+        background-image: url('src/assets/button2.jpg');
         background-size: 115%, 100%;
     }
 }

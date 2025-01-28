@@ -1,17 +1,17 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+//import { RouterLink } from '@angular/router';
 import { AdminPageTileComponent } from '@app/components/admin-page-tile/admin-page-tile.component';
 import { CommunicationService } from '@app/services/communication-service/communication.service';
 import { Subscription } from 'rxjs';
 //import { Dimensions } from '@common/constants';
-import { GameInfo } from '@common/interfaces';
 import { NewGamePopupComponent } from '@app/components/new-game-popup/new-game-popup.component';
+import { GameInfo } from '@common/interfaces';
 
 
 @Component({
     selector: 'app-admin-page',
     standalone: true,
-    imports: [RouterLink, AdminPageTileComponent, NewGamePopupComponent],
+    imports: [AdminPageTileComponent, NewGamePopupComponent],
     templateUrl: './admin-page.component.html',
     styleUrl: './admin-page.component.scss',
 })

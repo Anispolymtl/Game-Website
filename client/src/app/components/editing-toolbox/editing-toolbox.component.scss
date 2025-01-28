@@ -1,5 +1,6 @@
 :host {
     height: 100%;
+    
 }
 
 #toolbox {
@@ -8,7 +9,7 @@
     flex-direction: column;
     border-right: solid 0.2em black;
     padding-top: 0.5em;
-    background-color: #002c38;
+    background-color: rgba(131, 115, 115, 0.4);
 }
 
 .tool-type-title-container {

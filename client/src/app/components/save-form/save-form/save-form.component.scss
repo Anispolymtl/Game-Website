@@ -8,7 +8,7 @@
     align-self: stretch;
     height: 100%;
     border-left: solid 0.2em black;
-    background-color: #002c38;
+    background-color: rgba(131, 115, 115, 0.4);
 }
 
 .save-form-container textarea {
@@ -19,4 +19,14 @@
     border-radius: 30px;
     padding: 1em;
     resize: none;
+}
+
+.name-container {
+    color: rgb(255, 115, 0);
+    text-shadow: -4px 3px 3px #807474;
+}
+
+.description-container {
+    color: rgb(255, 115, 0);
+    text-shadow: -4px 3px 3px #807474;
 }
