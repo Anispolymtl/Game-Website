@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Dimensions } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, throwError } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -71,26 +71,35 @@ export class CommunicationService {
     public games$ = this.games.asObservable();
 
     constructor() {
-        // fetch server games ici
+        // fetch server games ici quand il sera setup; syntax async/await.
         this.games.next(this.serverGames);
     }
 
-    getGame(id: number) {
-        const games = this.games.value;
-        const game = games.filter(g => g.id === id);
-        if (game) {
-            return game;
+    getGame(id: number): Observable<GameInfo[]> {
+        try {
+
+            const games = this.games.value;
+            const game = games.filter(g => g.id === id);
+            if (game) {
+                 return this.games$;
+            }
+            return throwError(() => new Error(`Game with id ${id} not found`));
+
+        } catch (error) {
+            console.error('Error fetching the game with specified id:', error);
+            return throwError(() => new Error(`Error fetching game with id ${id}`));
         }
-        return [];
     }
 
     getAllGames(): Observable<GameInfo[]> {
         try {
+
             // logique serveur a ajouter, doit fetch les games avant au cas ou il y a nouveaux
             return this.games$;
+
         } catch (error) {
             console.error('Error fetching all games:', error);
-            return new Observable<GameInfo[]> ();
+            return throwError(() => new Error(`Error in fecthing the games array.`));
         }
     }
 
@@ -121,21 +130,29 @@ export class CommunicationService {
 
   
     updateGameVisibility(id: number, visibility: boolean) {
-        const gameBoards = this.games.value;
-        const updatedBoards = gameBoards.map(game => game.id === id ? { ...game, visibility: visibility } : game );
-        this.games.next(updatedBoards);
+        try {
 
-        console.log('Service: Visibility changed', updatedBoards.find(g => g.id === id));
-        // send patch au serveur
+            const gameBoards = this.games.value;
+            const updatedBoards = gameBoards.map(game => game.id === id ? { ...game, visibility: visibility } : game );
+            this.games.next(updatedBoards);
+
+            console.log('Service: Visibility changed', updatedBoards.find(g => g.id === id));
+            // send patch au serveur
+
+        } catch (error) {
+            console.error('Error updating game visibility:', error);
+        }
     }
 
     deleteGame(id:number) {
         try {
+
             const gameBoards = this.games.value;
             const updatedBoards = gameBoards.filter(g => g.id !== id);
             this.games.next(updatedBoards);
             // logique serveur a ajouter
             console.log('Service: Game Deleted', updatedBoards.find(g => g.id === id));
+            
         } catch (error) {
             console.error('Error deleting the game:', error);
         }

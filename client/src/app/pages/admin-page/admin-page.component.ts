@@ -5,17 +5,20 @@ import { CommunicationService } from '@app/services/communication-service/commun
 import { Subscription } from 'rxjs';
 //import { Dimensions } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
+import { NewGamePopupComponent } from '@app/components/new-game-popup/new-game-popup.component';
 
 
 @Component({
     selector: 'app-admin-page',
     standalone: true,
-    imports: [RouterLink, AdminPageTileComponent],
+    imports: [RouterLink, AdminPageTileComponent, NewGamePopupComponent],
     templateUrl: './admin-page.component.html',
     styleUrl: './admin-page.component.scss',
 })
 
 export class AdminPageComponent {
+
+    showNewGamePopup: boolean = false;
     
     games: GameInfo[];
     private subscription: Subscription;
@@ -38,5 +41,8 @@ export class AdminPageComponent {
         this.gameService.deleteGame(event.id);
     }
     
+    handleNewGame() {
+        this.showNewGamePopup = true;
+    }
 
 }

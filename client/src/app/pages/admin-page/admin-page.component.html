@@ -9,6 +9,11 @@
         }
     </div>
     <footer class="new-game-button">
-        <button class="custom-button" routerLink="/edit">Créer une nouvelle partie</button>
+        <button class="custom-button" (mouseup)="handleNewGame()">Créer une nouvelle partie</button>
+        @if (showNewGamePopup) {
+            <app-new-game-popup>
+                
+            </app-new-game-popup>
+        }
     </footer>
 </div>
