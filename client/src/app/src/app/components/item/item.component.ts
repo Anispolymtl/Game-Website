@@ -1,11 +1,9 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-item',
-  imports: [],
-  templateUrl: './item.component.html',
-  styleUrl: './item.component.scss'
+    selector: 'app-item',
+    imports: [],
+    templateUrl: './item.component.html',
+    styleUrl: './item.component.scss',
 })
-export class ItemComponent {
-
-}
+export class ItemComponent {}
