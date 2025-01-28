@@ -45,4 +45,8 @@ export class AdminPageComponent {
         this.showNewGamePopup = true;
     }
 
+    cancelNewGame() {
+        this.showNewGamePopup = false;
+    }
+
 }
