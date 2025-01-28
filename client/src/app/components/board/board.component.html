@@ -3,7 +3,26 @@
     (mouseup)="onMouseUp()">
     <div class="board-container">
         @if (isEditMode) {
-            <div class="object-container">
+            <div class="items-container">
+                <div class="item-group">
+                    <app-item-tile [type]="'attr1'"></app-item-tile>
+                    <app-item-tile [type]="'attr2'"></app-item-tile>
+                </div>
+                <div class="item-group">
+                    <app-item-tile [type]="'cond1'"></app-item-tile>
+                    <app-item-tile [type]="'cond2'"></app-item-tile>
+                </div>
+                <div class="item-group">
+                    <app-item-tile [type]="'fonc1'"></app-item-tile>
+                    <app-item-tile [type]="'fonc2'"></app-item-tile>
+                </div>
+                <div class="item-group">
+                    <app-item-tile [type]="'rand'"></app-item-tile>
+                    <app-item-tile [type]="'start'"></app-item-tile>
+                </div>
+                <div class="item-group">
+                    <app-item-tile [type]="'flag'"></app-item-tile>
+                </div>
             </div>
         }
         <table class="board"

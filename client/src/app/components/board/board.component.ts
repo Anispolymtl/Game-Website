@@ -7,10 +7,11 @@ import { TileInteractionService } from '@app/interfaces/tile-interaction-service
 import { BoardService } from '@app/services/board-service/board.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { BOARD_VISUAL_HEIGHT, BOARD_VISUAL_WIDTH, MouseButton } from '@common/constants';
+import { ItemTileComponent } from "../item-tile/item-tile.component";
 
 @Component({
     selector: 'app-board',
-    imports: [BoardTileComponent, CommonModule],
+    imports: [BoardTileComponent, CommonModule, ItemTileComponent],
     templateUrl: './board.component.html',
     styleUrl: './board.component.scss',
     standalone: true,
