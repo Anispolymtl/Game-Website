@@ -16,7 +16,5 @@
         "vue",
         "markdown"
     ],
-    "[typescript]": {
-        "editor.defaultFormatter": "vscode.typescript-language-features"
-    }
+    "r.lsp.promptToInstall": false
 }

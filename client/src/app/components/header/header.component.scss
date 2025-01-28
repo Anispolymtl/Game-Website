@@ -1,0 +1,25 @@
+.header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: center;
+    background-color: #000;
+    height: 80px;
+}
+
+.header-logo {
+    width: 75px;
+    height: 65px;
+    background-color: #000;
+}
+
+.header-title {
+    margin: 0px;
+    padding: 20px;
+    background-color: #000;
+    justify-content: center;
+    text-align: center;
+    font-size: xx-large;
+    color: rgb(255, 115, 0);
+    text-shadow: -4px 3px 3px #807474;
+}
