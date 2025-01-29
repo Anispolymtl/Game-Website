@@ -52,7 +52,7 @@ export class BoardTileComponent implements OnInit {
         }
     }
 
-    onMouseUp(event: MouseEvent) {
+    onMouseUp() {
         BoardTileComponent.pressedMouseButton = MouseButton.NONE;
         this.clickEvent.emit(this.generateClickEvent(ClickType.UP));
     }

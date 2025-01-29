@@ -1,4 +1,4 @@
-import { Component, inject, Input } from '@angular/core';
+import { Component, inject, Input, OnInit } from '@angular/core';
 import { ImageService } from '@app/services/image-service/image.service';
 import { ItemType } from '@common/constants';
 
@@ -8,7 +8,7 @@ import { ItemType } from '@common/constants';
     templateUrl: './item-tile.component.html',
     styleUrl: './item-tile.component.scss',
 })
-export class ItemTileComponent {
+export class ItemTileComponent implements OnInit {
     @Input() type: ItemType;
 
     imageService = inject(ImageService);

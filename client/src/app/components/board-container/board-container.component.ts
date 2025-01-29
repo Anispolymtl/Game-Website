@@ -1,15 +1,15 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { BoardTileComponent } from '@app/components/board-tile/board-tile.component';
+import { BoardComponent } from '@app/components/board/board.component';
+import { ItemsContainerComponent } from '@app/components/items-container/items-container.component';
 import { MouseButton } from '@common/constants';
-import { BoardTileComponent } from '../board-tile/board-tile.component';
-import { BoardComponent } from "../board/board.component";
-import { ItemsContainerComponent } from "../items-container/items-container.component";
 
 @Component({
     selector: 'app-board-container',
     imports: [ItemsContainerComponent, BoardComponent],
     templateUrl: './board-container.component.html',
-    styleUrl: './board-container.component.scss'
+    styleUrl: './board-container.component.scss',
 })
 export class BoardContainerComponent {
     isEditMode: boolean;

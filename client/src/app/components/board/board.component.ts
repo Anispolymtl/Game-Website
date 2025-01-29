@@ -27,8 +27,7 @@ export class BoardComponent implements OnInit {
     private handlingService: TileInteractionService;
 
     constructor(private router: Router) {
-        if (this.router.url.includes('/edit'))
-            this.handlingService = inject(PaintingToolService);
+        if (this.router.url.includes('/edit')) this.handlingService = inject(PaintingToolService);
     }
 
     ngOnInit() {
