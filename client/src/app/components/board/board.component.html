@@ -1,68 +1,24 @@
-<div class="editing-container"
-    (mouseleave)="onMouseLeave()"
-    (mouseup)="onMouseUp()">
-    <div class="board-container">
-        @if (isEditMode) {
-            <div class="items-container">
-                <div class="item-group">
-                    <div class="item-icons">
-                        <app-item-tile [type]="itemType.ATTR1"></app-item-tile>
-                        <app-item-tile [type]="itemType.ATTR2"></app-item-tile>
-                    </div>
-                    <h3>Attribute</h3>
-                </div>
-                <div class="item-group">
-                    <div class="item-icons">
-                        <app-item-tile [type]="itemType.COND1"></app-item-tile>
-                        <app-item-tile [type]="itemType.COND2"></app-item-tile>
-                    </div>
-                    <h3>Condition</h3>
-                </div>
-                <div class="item-group">
-                    <div class="item-icons">
-                        <app-item-tile [type]="itemType.FONC1"></app-item-tile>
-                        <app-item-tile [type]="itemType.FONC2"></app-item-tile>
-                    </div>
-                    <h3>Function</h3>
-                </div>
-                <div class="item-group">
-                    <div class="item-icons">
-                        <app-item-tile [type]="itemType.RAND"></app-item-tile>
-                        <app-item-tile [type]="itemType.START"></app-item-tile>
-                    </div>
-                    <h3>Random</h3>
-                </div>
-                <div class="item-group">
-                    <div class="item-icons">
-                        <app-item-tile [type]="itemType.FLAG"></app-item-tile>
-                    </div>
-                    <h3>CTF</h3>
-                </div>
-            </div>
-        }
-        <table class="board"
-            (contextmenu)="preventDefault($event)"
-            [ngStyle]=" {
-                'width': boardVisualWidth,
-                'height': boardVisualHeight,          
-            } ">
-            <tbody>
-                @for (rows of getSizeArray(boardService.size[0]); track $index; let x = $index) {
-                    <tr>
-                        @for (cols of getSizeArray(boardService.size[1]); track $index; let y = $index) {
-                            <td>
-                                <app-board-tile
-                                    [type$]="boardService.getTileObservable({x, y})"
-                                    [x]="x"
-                                    [y]="y"
-                                    [tileVisualSize]="[tileVisualWidth, tileVisualHeight]"
-                                    (clickEvent)="handleClick($event)">
-                                </app-board-tile>
-                            </td>
-                        }
-                    </tr>
+<table class="board"
+    (contextmenu)="preventDefault($event)"
+    [ngStyle]=" {
+        'width': boardVisualWidth,
+        'height': boardVisualHeight,          
+    } ">
+    <tbody>
+        @for (rows of getSizeArray(boardService.size[0]); track $index; let x = $index) {
+            <tr>
+                @for (cols of getSizeArray(boardService.size[1]); track $index; let y = $index) {
+                    <td>
+                        <app-board-tile
+                            [type$]="boardService.getTileObservable({x, y})"
+                            [x]="x"
+                            [y]="y"
+                            [tileVisualSize]="[tileVisualWidth, tileVisualHeight]"
+                            (clickEvent)="handleClick($event)">
+                        </app-board-tile>
+                    </td>
                 }
-            </tbody>
-        </table>
-    </div>
-</div>
+            </tr>
+        }
+    </tbody>
+</table>
