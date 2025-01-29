@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, Input, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { BoardTileComponent } from '@app/components/board-tile/board-tile.component';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
@@ -15,8 +16,6 @@ import { BOARD_VISUAL_HEIGHT, BOARD_VISUAL_WIDTH } from '@common/constants';
     standalone: true,
 })
 export class BoardComponent implements OnInit {
-    @Input() isEditMode: boolean;
-
     boardVisualHeight = BOARD_VISUAL_HEIGHT;
     boardVisualWidth = BOARD_VISUAL_WIDTH;
 
@@ -27,8 +26,8 @@ export class BoardComponent implements OnInit {
 
     private handlingService: TileInteractionService;
 
-    constructor() {
-        if (this.isEditMode)
+    constructor(private router: Router) {
+        if (this.router.url.includes('/edit'))
             this.handlingService = inject(PaintingToolService);
     }
 
