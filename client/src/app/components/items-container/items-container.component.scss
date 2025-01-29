@@ -1,14 +1,6 @@
 :host {
-    
-    align-self: stretch;
-}
-
-.items-container {
-    height: 100%;
     display: flex;
     flex-direction: column;
-    grid-template-columns: 5em 5em;
-    grid-template-rows: repeat(5, 5em);
     padding: 0.5em;
     gap: 0.5em;
     border-style: solid;
