@@ -1,12 +1,6 @@
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
 
-export const Dimensions = {
-    SMALL : [10, 10] as const,
-    MEDIUM: [15, 15] as const,
-    LARGE: [20, 20] as const,
-};
-
 export const ValidBoardSizes = {
     SMALL: [10, 10],
     MEDIUM: [15, 15],
@@ -24,6 +18,15 @@ export enum TileType {
 
 export enum ItemType {
     NONE = 0,
+    ATTR1 = 1,
+    ATTR2 = 2,
+    COND1 = 3,
+    COND2 = 4,
+    FONC1 = 5,
+    FONC2 = 6,
+    RAND = 7,
+    START = 8,
+    FLAG = 9,
 }
 
 export enum MouseButton {

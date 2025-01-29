@@ -7,7 +7,7 @@ import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board-service/board.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
-import { BOARD_VISUAL_HEIGHT, BOARD_VISUAL_WIDTH, MouseButton } from '@common/constants';
+import { BOARD_VISUAL_HEIGHT, BOARD_VISUAL_WIDTH, ItemType, MouseButton } from '@common/constants';
 
 @Component({
     selector: 'app-board',
@@ -17,6 +17,8 @@ import { BOARD_VISUAL_HEIGHT, BOARD_VISUAL_WIDTH, MouseButton } from '@common/co
     standalone: true,
 })
 export class BoardComponent implements OnInit {
+    itemType = ItemType;
+
     readonly isEditMode: boolean;
 
     boardVisualHeight = BOARD_VISUAL_HEIGHT;
