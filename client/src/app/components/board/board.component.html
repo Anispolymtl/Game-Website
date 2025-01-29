@@ -5,23 +5,38 @@
         @if (isEditMode) {
             <div class="items-container">
                 <div class="item-group">
-                    <app-item-tile [type]="'attr1'"></app-item-tile>
-                    <app-item-tile [type]="'attr2'"></app-item-tile>
+                    <div class="item-icons">
+                        <app-item-tile [type]="'attr1'"></app-item-tile>
+                        <app-item-tile [type]="'attr2'"></app-item-tile>
+                    </div>
+                    <h3>Attribute</h3>
                 </div>
                 <div class="item-group">
-                    <app-item-tile [type]="'cond1'"></app-item-tile>
-                    <app-item-tile [type]="'cond2'"></app-item-tile>
+                    <div class="item-icons">
+                        <app-item-tile [type]="'cond1'"></app-item-tile>
+                        <app-item-tile [type]="'cond2'"></app-item-tile>
+                    </div>
+                    <h3>Condition</h3>
                 </div>
                 <div class="item-group">
-                    <app-item-tile [type]="'fonc1'"></app-item-tile>
-                    <app-item-tile [type]="'fonc2'"></app-item-tile>
+                    <div class="item-icons">
+                        <app-item-tile [type]="'fonc1'"></app-item-tile>
+                        <app-item-tile [type]="'fonc2'"></app-item-tile>
+                    </div>
+                    <h3>Function</h3>
                 </div>
                 <div class="item-group">
-                    <app-item-tile [type]="'rand'"></app-item-tile>
-                    <app-item-tile [type]="'start'"></app-item-tile>
+                    <div class="item-icons">
+                        <app-item-tile [type]="'rand'"></app-item-tile>
+                        <app-item-tile [type]="'start'"></app-item-tile>
+                    </div>
+                    <h3>Random</h3>
                 </div>
                 <div class="item-group">
-                    <app-item-tile [type]="'flag'"></app-item-tile>
+                    <div class="item-icons">
+                        <app-item-tile [type]="'flag'"></app-item-tile>
+                    </div>
+                    <h3>CTF</h3>
                 </div>
             </div>
         }

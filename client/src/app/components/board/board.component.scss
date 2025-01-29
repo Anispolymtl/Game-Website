@@ -8,6 +8,8 @@
     flex-direction: column;
     grid-template-columns: 5em 5em;
     grid-template-rows: repeat(5, 5em);
+    padding: 0.5em;
+    gap: 0.5em;
     border-style: solid;
     border-width: 0.3em;
     border-right: 0;
@@ -16,8 +18,18 @@
 }
 
 .item-group {
+    justify-items: center;
+    border-bottom: 0.2em solid black;
+}
+
+.item-group h3 {
+    margin: 0;
+}
+
+.item-icons {
     display: flex;
     flex-direction: row;
+    gap: 0.5em;
 }
 
 .editing-container {
