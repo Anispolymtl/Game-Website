@@ -43,13 +43,18 @@ export class BoardTileComponent implements OnInit {
     onMouseDown(event: MouseEvent) {
         event.preventDefault();
         BoardTileComponent.pressedMouseButton = event.button;
-        this.clickEvent.emit(this.generateClickEvent(ClickType.CLICK));
+        this.clickEvent.emit(this.generateClickEvent(ClickType.DOWN));
     }
 
     onMouseEnter() {
         if (BoardTileComponent.pressedMouseButton !== MouseButton.NONE) {
             this.clickEvent.emit(this.generateClickEvent(ClickType.SWIPE));
         }
+    }
+
+    onMouseUp() {
+        BoardTileComponent.pressedMouseButton = MouseButton.NONE;
+        this.clickEvent.emit(this.generateClickEvent(ClickType.UP));
     }
 
     generateClickEvent(clickType: ClickType) {

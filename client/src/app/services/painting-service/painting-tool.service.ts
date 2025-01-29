@@ -22,50 +22,58 @@ export class PaintingToolService implements TileInteractionService {
     }
 
     handleTileAction(clickEvent: TileClickEvent): void {
-        const tileType = this.boardService.getTileType(clickEvent.coords);
-
-        if (clickEvent.type === ClickType.CLICK) {
-            if (clickEvent.button === MouseButton.LEFT && this.tool$.value === TileType.DOOR) {
-                if (tileType === TileType.DOOR) {
-                    this.updateTile(clickEvent.coords, TileType.OPENED_DOOR);
-                    this.isSwipeEnabled = false;
-                    return;
-                } else if (tileType === TileType.OPENED_DOOR) {
-                    this.updateTile(clickEvent.coords, TileType.DOOR);
-                    this.isSwipeEnabled = false;
-                    return;
-                } else {
-                    this.isSwipeEnabled = true;
-                }
-            } else {
-                this.isSwipeEnabled = true;
-            }
-        }
-
-        if (
-            !this.isSameToolTile(tileType, clickEvent.button) &&
-            (clickEvent.type === ClickType.CLICK || (clickEvent.type === ClickType.SWIPE && this.isSwipeEnabled))
-        ) {
-            if (clickEvent.button === MouseButton.LEFT) this.updateTile(clickEvent.coords, this.tool$.value);
-            else if (clickEvent.button === MouseButton.RIGHT) this.updateTile(clickEvent.coords, TileType.BASE);
-        }
-    }
-
-    isSameToolTile(tileType: TileType, button: MouseButton): boolean {
-        if (button === MouseButton.RIGHT) return tileType === TileType.BASE;
-
-        const toolType = this.tool$.value;
-        if (tileType !== TileType.OPENED_DOOR) return toolType === tileType;
-        else {
-            return toolType === TileType.DOOR;
-        }
+        if (clickEvent.type === ClickType.DOWN) this.handleMouseDown(clickEvent);
+        else if (clickEvent.type === ClickType.SWIPE) this.handleSwipe(clickEvent);
+        else if (clickEvent.type === ClickType.UP) this.handleMouseUp();
     }
 
     updateTile(coords: Coords, tool: TileType) {
-        this.boardService.updateBoard(coords, tool);
+        if (!this.isToolAndTileDoor(coords, tool)) this.boardService.updateBoard(coords, tool);
     }
 
     changeTool(type: TileType) {
         this.tool$.next(type);
+    }
+
+    private handleMouseDown(clickEvent: TileClickEvent) {
+        if (clickEvent.button === MouseButton.LEFT) this.handleLeftDown(clickEvent);
+        else if (clickEvent.button === MouseButton.RIGHT) this.updateTile(clickEvent.coords, TileType.BASE);
+    }
+
+    private handleLeftDown(clickEvent: TileClickEvent) {
+        if (this.isToolAndTileDoor(clickEvent.coords, this.tool$.value)) {
+            this.reverseDoorState(clickEvent.coords);
+            this.isSwipeEnabled = false;
+        } else this.updateTile(clickEvent.coords, this.tool$.value);
+    }
+
+    private isToolAndTileDoor(coords: Coords, tool: TileType) {
+        const tileType = this.boardService.getTileType(coords);
+
+        return tool === TileType.DOOR && this.isTileDoor(tileType);
+    }
+
+    private handleSwipe(clickEvent: TileClickEvent) {
+        if (!this.isSwipeEnabled) return;
+
+        if (clickEvent.button === MouseButton.LEFT) this.updateTile(clickEvent.coords, this.tool$.value);
+        else if (clickEvent.button === MouseButton.RIGHT) this.updateTile(clickEvent.coords, TileType.BASE);
+    }
+
+    private handleMouseUp() {
+        this.isSwipeEnabled = true;
+    }
+
+    // Check if i should do a check here even if there was a check previously
+    private reverseDoorState(coords: Coords) {
+        const tileType = this.boardService.getTileType(coords);
+        const newDoorState = tileType === TileType.DOOR ? TileType.OPENED_DOOR : TileType.DOOR;
+
+        this.boardService.updateBoard(coords, newDoorState);
+        this.isSwipeEnabled = false;
+    }
+
+    private isTileDoor(tile: TileType) {
+        return tile === TileType.DOOR || tile === TileType.OPENED_DOOR;
     }
 }

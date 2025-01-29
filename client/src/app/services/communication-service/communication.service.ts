@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Dimensions } from '@common/constants';
+import { ValidBoardSizes } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
 // import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -16,7 +16,7 @@ export class CommunicationService {
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PREMIER',
             descriptionText: 'Description',
-            size: Dimensions.SMALL,
+            size: ValidBoardSizes.SMALL,
             board: [],
         },
         {
@@ -27,7 +27,7 @@ export class CommunicationService {
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU SECOND',
             descriptionText: 'AHHHHHHHHHHHHhgfhfhgfhfghgfhfhfghfghgfhfghHHH',
-            size: Dimensions.MEDIUM,
+            size: ValidBoardSizes.MEDIUM,
             board: [],
         },
         {
@@ -38,7 +38,7 @@ export class CommunicationService {
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU DERNIER',
             descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: Dimensions.LARGE,
+            size: ValidBoardSizes.LARGE,
             board: [],
         },
         {
@@ -49,7 +49,7 @@ export class CommunicationService {
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PERDANT',
             descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: Dimensions.LARGE,
+            size: ValidBoardSizes.LARGE,
             board: [],
         },
         {
@@ -60,7 +60,7 @@ export class CommunicationService {
             visibility: true,
             name: "MANQUE D'INSPIRATION POUR LE TITRE",
             descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: Dimensions.MEDIUM,
+            size: ValidBoardSizes.MEDIUM,
             board: [],
         },
     ];
