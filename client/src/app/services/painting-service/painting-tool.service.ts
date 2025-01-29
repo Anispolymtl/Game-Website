@@ -24,7 +24,7 @@ export class PaintingToolService implements TileInteractionService {
     handleTileAction(clickEvent: TileClickEvent): void {
         if (clickEvent.type === ClickType.DOWN) this.handleMouseDown(clickEvent);
         else if (clickEvent.type === ClickType.SWIPE) this.handleSwipe(clickEvent);
-        else if (clickEvent.type === ClickType.UP) this.handleMouseUp(clickEvent);
+        else if (clickEvent.type === ClickType.UP) this.handleMouseUp();
     }
 
     updateTile(coords: Coords, tool: TileType) {
