@@ -7,5 +7,5 @@ export enum ClickType {
     SWIPE = 2,
     DRAG = 3,
     DROP = 4,
-    DRAG_END = 5,
+    DRAGEND = 5,
 }

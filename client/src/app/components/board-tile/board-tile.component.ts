@@ -46,8 +46,7 @@ export class BoardTileComponent implements OnInit {
     }
 
     onMouseDown(event: MouseEvent) {
-        if (event.target instanceof HTMLImageElement && event.button !== MouseButton.RIGHT)
-            return;
+        if (event.target instanceof HTMLImageElement && event.button !== MouseButton.RIGHT) return;
 
         event.preventDefault();
         BoardTileComponent.pressedMouseButton = event.button;
@@ -71,19 +70,20 @@ export class BoardTileComponent implements OnInit {
 
     onDrop(event: DragEvent) {
         event.preventDefault();
-
         this.clickEvent.emit(this.generateClickEvent(ClickType.DROP));
     }
 
     onDragStart(event: DragEvent) {
+        const mouseOffset = 20;
+
         if (event.dataTransfer) {
-            event.dataTransfer.setDragImage(this.itemImageElem.nativeElement, 20, 20);
+            event.dataTransfer.setDragImage(this.itemImageElem.nativeElement, mouseOffset, mouseOffset);
             this.clickEvent.emit(this.generateClickEvent(ClickType.DRAG));
         }
     }
 
     onDragEnd() {
-        this.clickEvent.emit(this.generateClickEvent(ClickType.DRAG_END));
+        this.clickEvent.emit(this.generateClickEvent(ClickType.DRAGEND));
     }
 
     generateClickEvent(clickType: ClickType) {
