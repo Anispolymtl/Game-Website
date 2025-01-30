@@ -47,6 +47,10 @@ export class BoardService {
         return this.currentBoard.getTileType(coords);
     }
 
+    getTileItem(coords: Coords): ItemType {
+        return this.currentBoard.getTileItem(coords);
+    }
+
     reverseDoorState(coords: Coords) {
         const tileType = this.getTileType(coords);
         const newDoorState = tileType === TileType.DOOR ? TileType.OPENED_DOOR : TileType.DOOR;
