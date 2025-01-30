@@ -60,7 +60,9 @@ export class PaintingToolService implements TileInteractionService {
     }
 
     private isDragEvent(clicktype: ClickType): boolean {
-        return clicktype === ClickType.DROP || clicktype === ClickType.DRAG || clicktype === ClickType.DRAG_END;
+        return clicktype === ClickType.DROP ||
+            clicktype === ClickType.DRAG ||
+            clicktype === ClickType.DRAGEND;
     }
 
     private handleMouseDown(clickEvent: TileClickEvent) {

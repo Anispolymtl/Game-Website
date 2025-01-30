@@ -1,5 +1,10 @@
 import { ItemType, TileType } from "./constants"
 
+export interface GameSize {
+    readonly size: readonly [number, number],
+    readonly maxItems: number,
+    readonly maxPlayers: number,
+}
 
 export interface GameInfo {
     id: number,

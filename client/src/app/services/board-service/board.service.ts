@@ -2,14 +2,28 @@ import { Injectable } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { Tile } from '@app/classes/tile';
 import { Coords } from '@app/interfaces/coords';
-import { ItemType, TileType, ValidBoardSizes } from '@common/constants';
+import { BoardSizeKey, GameSizeConfig, Gamemode, ItemType, TileType, ValidBoardSizes } from '@common/constants';
+import { GameSize } from '@common/interfaces';
 import { Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class BoardService {
-    private currentBoard = new Board('Test Board', ValidBoardSizes.MEDIUM);
+    private currentBoard: Board;
+
+    // Ask if we need to put an interface for minmax
+    private sizeConfig: GameSize;
+    private gameMode: Gamemode;
+    private itemCount: Record<ItemType, number>;
+    private itemsRequired: Record<ItemType, number>;
+    private isItemAtCap: Record<ItemType, boolean>;
+
+    constructor() {
+        this.itemsRequired = this.getInitializedItemRecord(1);
+        this.isItemAtCap = this.getInitializedItemRecord(false);
+        this.loadEmptyBoard("MEDIUM", Gamemode.CTF);
+    }
 
     get board(): Tile[][] {
         return this.currentBoard.board;
@@ -27,6 +41,18 @@ export class BoardService {
         return this.currentBoard.height;
     }
 
+    // loadBoard(info: GameInfo) {
+
+    // }
+
+    loadEmptyBoard(size: BoardSizeKey, gamemode: Gamemode) {
+        this.currentBoard = new Board('Test Board', ValidBoardSizes[size]);
+        this.sizeConfig = GameSizeConfig[size];
+        this.gameMode = gamemode;
+        this.itemCount = this.getInitializedItemRecord(0);
+        this.setItemCountRequirements();
+    }
+
     hasTileObject(coords: Coords) {
         return this.currentBoard.getTileItem(coords) !== ItemType.NONE;
     }
@@ -36,7 +62,11 @@ export class BoardService {
     }
 
     updateTileItem(coords: Coords, item: ItemType) {
-        this.currentBoard.updateTileItem(coords, item);
+        console.log(this.isItemAtCap[item]);
+        if (!this.isItemAtCap[item]) {
+            this.updateItemsState(coords, item);
+            this.currentBoard.updateTileItem(coords, item);
+        }
     }
 
     getTileObservable(coords: Coords): Observable<Tile> {
@@ -60,5 +90,46 @@ export class BoardService {
     isTileDoor(coords: Coords) {
         const tile = this.getTileType(coords);
         return tile === TileType.DOOR || tile === TileType.OPENED_DOOR;
+    }
+
+    private getInitializedItemRecord<T>(value: T) {
+        const newRecord: Record<ItemType, T> = {} as Record<ItemType, T>;
+
+        for (const itemType of Object.values(ItemType)) {
+            if (typeof itemType === "number") {
+                newRecord[itemType] = value;
+            }
+        }
+
+        return newRecord;
+    }
+
+    private setItemCountRequirements() {
+        this.itemsRequired[ItemType.RAND] = this.sizeConfig.maxItems;
+        this.itemsRequired[ItemType.START] = this.sizeConfig.maxPlayers;
+        this.itemsRequired[ItemType.FLAG] = this.gameMode === Gamemode.CTF ? 1 : 0;
+    }
+
+    private updateItemsState(coords: Coords, item: ItemType) {
+        const itemAtCoords = this.currentBoard.getTileItem(coords);
+
+        if (itemAtCoords !== ItemType.NONE)
+            this.reduceItemCount(itemAtCoords);
+
+        if (item !== ItemType.NONE)
+            this.increaseItemCount(item);
+    }
+
+    private reduceItemCount(item: ItemType) {
+        this.itemCount[item]--;
+        this.isItemAtCap[item] = false;
+    }
+
+    private increaseItemCount(item: ItemType) {
+        this.itemCount[item]++;
+        console.log(this.itemCount[item]);
+        console.log(this.itemsRequired[item]);
+        if (this.itemCount[item] === this.itemsRequired[item])
+            this.isItemAtCap[item] = true;
     }
 }

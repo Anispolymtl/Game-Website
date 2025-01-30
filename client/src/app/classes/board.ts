@@ -31,7 +31,7 @@ export class Board {
         return this.size[1];
     }
 
-    initializeBoard(size: [x: number, y: number]) {
+    initializeBoard(size: readonly [x: number, y: number]) {
         const [x, y] = size;
         if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y))
             this._board = Array.from({ length: x }, () => Array.from({ length: y }, () => new BehaviorSubject<Tile>(new Tile())));
