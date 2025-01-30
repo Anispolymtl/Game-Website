@@ -1,21 +1,40 @@
-import { Component, inject, Input, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, ElementRef, inject, Input, OnInit, ViewChild } from '@angular/core';
 import { ImageService } from '@app/services/image-service/image.service';
+import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { ItemType } from '@common/constants';
+import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH } from 'src/constants';
 
 @Component({
     selector: 'app-item-tile',
-    imports: [],
+    imports: [CommonModule],
     templateUrl: './item-tile.component.html',
     styleUrl: './item-tile.component.scss',
 })
 export class ItemTileComponent implements OnInit {
+    @ViewChild('itemImage', { static: true }) itemImage!: ElementRef<HTMLImageElement>;
     @Input() type: ItemType;
 
+    tileHeight = ITEM_TILE_HEIGHT;
+    tileWidth = ITEM_TILE_WIDTH;
+
     imageService = inject(ImageService);
+    paintingService = inject(PaintingToolService);
 
     image: string;
 
     ngOnInit() {
         this.image = this.imageService.getItemImage(this.type);
+    }
+
+    onDragStart(event: DragEvent) {
+        if (event.dataTransfer) {
+            event.dataTransfer.setDragImage(this.itemImage.nativeElement, 20, 20);
+            this.paintingService.selectedItem = this.type;
+        }
+    }
+
+    onDragEnd() {
+        this.paintingService.selectedItem = ItemType.NONE;
     }
 }

@@ -1,18 +1,17 @@
-:host {
+.item-tile {
     display: flex;
     flex-direction: column;
     gap: 0;
-
     border: 0.2em solid black;
-    padding: 0.5em;
-    padding-bottom: 0.2em;
+    padding: 0.35em;
+    padding-bottom: 0;
     border-radius: 0.5em;
     background-color: rgb(15, 58, 99);
 }
 
-img {
-    width: 4em;
-    height: 4em;
+.item-tile img {
+    width: 3em;
+    height: 3em;
     border: 0.2em solid black;
 }
 

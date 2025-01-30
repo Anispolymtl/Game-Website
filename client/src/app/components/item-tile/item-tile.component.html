@@ -1,2 +1,12 @@
-<img [src]="'../../../assets/items/' + type + '.png'">
-<p> {{ type }} </p>
+<div class="item-tile"
+    draggable="true"
+    (dragstart)="onDragStart($event)"
+    (dragend)="onDragEnd()">
+    <img #itemImage
+        [ngStyle]="{
+            'width': tileWidth,
+            'height': tileHeight,
+        }"
+        [src]="'../../../assets/items/' + type + '.png'">
+    <p> {{ type }} </p>
+</div>

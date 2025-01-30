@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { Tile } from '@app/classes/tile';
 import { Coords } from '@app/interfaces/coords';
-import { TileType, ValidBoardSizes } from '@common/constants';
+import { ItemType, TileType, ValidBoardSizes } from '@common/constants';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -27,8 +27,16 @@ export class BoardService {
         return this.currentBoard.height;
     }
 
-    updateBoard(coords: Coords, type: TileType) {
+    hasTileObject(coords: Coords) {
+        return this.currentBoard.getTileItem(coords) !== ItemType.NONE;
+    }
+
+    updateTileType(coords: Coords, type: TileType) {
         this.currentBoard.updateTileType(coords, type);
+    }
+
+    updateTileItem(coords: Coords, item: ItemType) {
+        this.currentBoard.updateTileItem(coords, item);
     }
 
     getTileObservable(coords: Coords): Observable<Tile> {
@@ -37,5 +45,16 @@ export class BoardService {
 
     getTileType(coords: Coords): TileType {
         return this.currentBoard.getTileType(coords);
+    }
+
+    reverseDoorState(coords: Coords) {
+        const tileType = this.getTileType(coords);
+        const newDoorState = tileType === TileType.DOOR ? TileType.OPENED_DOOR : TileType.DOOR;
+        this.updateTileType(coords, newDoorState);
+    }
+
+    isTileDoor(coords: Coords) {
+        const tile = this.getTileType(coords);
+        return tile === TileType.DOOR || tile === TileType.OPENED_DOOR;
     }
 }

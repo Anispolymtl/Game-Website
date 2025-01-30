@@ -10,6 +10,6 @@ export class ImageService {
     }
 
     getItemImage(item: ItemType) {
-        return `/assets/items/${item}.png`;
+        return item !== ItemType.NONE ? `/assets/items/${item}.png` : "";
     }
 }

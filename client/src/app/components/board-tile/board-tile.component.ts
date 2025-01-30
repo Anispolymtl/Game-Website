@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { Tile } from '@app/classes/tile';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ImageService } from '@app/services/image-service/image.service';
-import { MouseButton, TileType } from '@common/constants';
+import { ItemType, MouseButton, TileType } from '@common/constants';
 import { Observable } from 'rxjs';
 import { ClickType } from 'src/constants';
 
@@ -17,7 +17,9 @@ import { ClickType } from 'src/constants';
 export class BoardTileComponent implements OnInit {
     static pressedMouseButton = MouseButton.NONE;
 
-    @Input() type$: Observable<Tile>;
+    @ViewChild('itemImageElem', { static: false }) itemImageElem!: ElementRef<HTMLImageElement>;
+
+    @Input() tile$: Observable<Tile>;
     @Input() x: number;
     @Input() y: number;
     @Input() tileVisualSize: [string, string];
@@ -25,22 +27,28 @@ export class BoardTileComponent implements OnInit {
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
     imageService = inject(ImageService);
 
-    image: string;
+    itemImage: string;
+    tileImage: string;
 
     ngOnInit() {
-        this.type$.subscribe((updatedTile) => {
+        this.tile$.subscribe((updatedTile) => {
             this.updateType(updatedTile.type);
-            // this.updateItem(val.item);
+            this.updateItem(updatedTile.item);
         });
     }
 
     updateType(type: TileType): void {
-        this.image = this.imageService.getTileImage(type);
+        this.tileImage = this.imageService.getTileImage(type);
     }
 
-    // updateItem(item: ItemType) {}
+    updateItem(item: ItemType) {
+        this.itemImage = this.imageService.getItemImage(item);
+    }
 
     onMouseDown(event: MouseEvent) {
+        if (event.target instanceof HTMLImageElement)
+            return;
+
         event.preventDefault();
         BoardTileComponent.pressedMouseButton = event.button;
         this.clickEvent.emit(this.generateClickEvent(ClickType.DOWN));
@@ -55,6 +63,27 @@ export class BoardTileComponent implements OnInit {
     onMouseUp() {
         BoardTileComponent.pressedMouseButton = MouseButton.NONE;
         this.clickEvent.emit(this.generateClickEvent(ClickType.UP));
+    }
+
+    onDragOver(event: DragEvent) {
+        event.preventDefault();
+    }
+
+    onDrop(event: DragEvent) {
+        event.preventDefault();
+
+        this.clickEvent.emit(this.generateClickEvent(ClickType.DROP));
+    }
+
+    onDragStart(event: DragEvent) {
+        if (event.dataTransfer) {
+            event.dataTransfer.setDragImage(this.itemImageElem.nativeElement, 20, 20);
+            this.clickEvent.emit(this.generateClickEvent(ClickType.DRAG));
+        }
+    }
+
+    onDragEnd() {
+        this.clickEvent.emit(this.generateClickEvent(ClickType.DRAG_END));
     }
 
     generateClickEvent(clickType: ClickType) {

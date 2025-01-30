@@ -10,7 +10,7 @@
                 @for (cols of getSizeArray(boardService.size[1]); track $index; let y = $index) {
                     <td>
                         <app-board-tile
-                            [type$]="boardService.getTileObservable({x, y})"
+                            [tile$]="boardService.getTileObservable({x, y})"
                             [x]="x"
                             [y]="y"
                             [tileVisualSize]="[tileVisualWidth, tileVisualHeight]"
