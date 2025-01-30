@@ -46,7 +46,7 @@ export class BoardTileComponent implements OnInit {
     }
 
     onMouseDown(event: MouseEvent) {
-        if (event.target instanceof HTMLImageElement)
+        if (event.target instanceof HTMLImageElement && event.button !== MouseButton.RIGHT)
             return;
 
         event.preventDefault();
