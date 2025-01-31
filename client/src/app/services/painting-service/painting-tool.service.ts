@@ -33,6 +33,13 @@ export class PaintingToolService implements TileInteractionService {
         else this.handleDrawing(clickEvent);
     }
 
+    returnItem(item: ItemType) {
+        if (this.initDragCoords && this.boardService.getTileItem(this.initDragCoords) === item) {
+            this.boardService.updateTileItem(this.initDragCoords, ItemType.NONE);
+            this.initDragCoords = null;
+        }
+    }
+
     private handleObjectPlacement(clickEvent: TileClickEvent) {
         if (clickEvent.type === ClickType.DROP) this.handleItemDrop(clickEvent.coords);
         else if (clickEvent.type === ClickType.DRAG) this.initDragCoords = clickEvent.coords;
@@ -42,9 +49,7 @@ export class PaintingToolService implements TileInteractionService {
     private handleItemDrop(coords: Coords) {
         if (!this.initDragCoords) this.boardService.updateTileItem(coords, this.selectedItem);
         else {
-            const item = this.boardService.getTileItem(this.initDragCoords);
-            this.boardService.updateTileItem(this.initDragCoords, ItemType.NONE);
-            this.boardService.updateTileItem(coords, item);
+            this.boardService.moveItem(this.initDragCoords, coords);
             this.initDragCoords = null;
         }
     }

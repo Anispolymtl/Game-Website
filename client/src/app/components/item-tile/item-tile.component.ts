@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, inject, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, Input, OnInit, signal, ViewChild } from '@angular/core';
 import { BoardService } from '@app/services/board-service/board.service';
 import { ImageService } from '@app/services/image-service/image.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
@@ -17,7 +17,8 @@ export class ItemTileComponent implements OnInit {
     @ViewChild('itemImage', { static: true }) itemImage!: ElementRef<HTMLImageElement>;
     @Input() type: ItemType;
 
-    capObservator: Observable<boolean>;
+    capObservable: Observable<boolean>;
+    countObservable: Observable<number> | null;
     isInactive = false;
 
     tileHeight = ITEM_TILE_HEIGHT;
@@ -28,12 +29,14 @@ export class ItemTileComponent implements OnInit {
     boardService = inject(BoardService);
 
     image: string;
+    count = signal(0);
 
     ngOnInit() {
         this.image = this.imageService.getItemImage(this.type);
-        this.capObservator = this.boardService.getItemObservable(this.type);
+        this.capObservable = this.boardService.getItemObservable(this.type);
 
-        this.capObservator.subscribe((state) => (this.isInactive = state));
+        this.capObservable.subscribe((state) => (this.isInactive = state));
+        this.setCountObserver();
     }
 
     onDragStart(event: DragEvent) {
@@ -47,5 +50,24 @@ export class ItemTileComponent implements OnInit {
 
     onDragEnd() {
         this.paintingService.selectedItem = ItemType.NONE;
+    }
+
+    onDragOver(event: DragEvent) {
+        event.preventDefault();
+    }
+
+    onDrop(event: DragEvent) {
+        event.preventDefault();
+        this.paintingService.returnItem(this.type);
+    }
+
+    setCountObserver() {
+        this.countObservable = this.boardService.getItemCountObservable(this.type);
+
+        if (this.countObservable) {
+            this.countObservable.subscribe((newCount) => {
+                this.count.set(newCount);
+            });
+        }
     }
 }

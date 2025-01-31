@@ -10,6 +10,9 @@ import { BehaviorSubject, Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class BoardService {
+    private randomItemCount$: BehaviorSubject<number>;
+    private startItemCount$: BehaviorSubject<number>;
+
     private currentBoard: Board;
 
     // Ask if we need to put an interface for minmax
@@ -23,7 +26,10 @@ export class BoardService {
     constructor() {
         this.itemsRequired = this.getInitializedItemRecord(1);
         this.isItemAtCap = this.getInitializedItemCap(false);
-        this.loadEmptyBoard('MEDIUM', Gamemode.CTF);
+        this.randomItemCount$ = new BehaviorSubject(0);
+        this.startItemCount$ = new BehaviorSubject(0);
+
+        this.loadEmptyBoard('LARGE', Gamemode.CTF);
     }
 
     get board(): Tile[][] {
@@ -42,8 +48,21 @@ export class BoardService {
         return this.currentBoard.height;
     }
 
+    get gamemode(): Gamemode {
+        return this.gameMode;
+    }
+
     getItemObservable(item: ItemType): Observable<boolean> {
         return this.isItemAtCap[item];
+    }
+
+    getItemCountObservable(type: ItemType): Observable<number> | null {
+        let observable: Observable<number> | null = null;
+
+        if (type === ItemType.RAND) observable = this.randomItemCount$.asObservable();
+        else if (type === ItemType.START) observable = this.startItemCount$.asObservable();
+
+        return observable;
     }
 
     // loadBoard(info: GameInfo) {
@@ -57,6 +76,7 @@ export class BoardService {
         this.itemCount = this.getInitializedItemRecord(0);
         this.setItemCountRequirements();
         this.totalItemCount = 0;
+        this.updateStackableItemsView();
     }
 
     hasTileObject(coords: Coords) {
@@ -64,13 +84,22 @@ export class BoardService {
     }
 
     updateTileType(coords: Coords, type: TileType) {
+        if (this.isStructureTile(type) && this.currentBoard.getTileItem(coords) !== ItemType.NONE) this.updateTileItem(coords, ItemType.NONE);
         this.currentBoard.updateTileType(coords, type);
     }
 
     updateTileItem(coords: Coords, item: ItemType) {
-        if (!this.isItemAtCap[item].value) {
+        if (!this.isItemAtCap[item].value && !this.isStructureTile(this.getTileType(coords))) {
             this.updateItemsState(coords, item);
             this.currentBoard.updateTileItem(coords, item);
+        }
+    }
+
+    moveItem(initCoords: Coords, finalCoords: Coords) {
+        const item = this.getTileItem(initCoords);
+        if (this.isItemMoveValid(finalCoords)) {
+            this.updateTileItem(initCoords, ItemType.NONE);
+            this.updateTileItem(finalCoords, item);
         }
     }
 
@@ -95,6 +124,14 @@ export class BoardService {
     isTileDoor(coords: Coords) {
         const tile = this.getTileType(coords);
         return tile === TileType.DOOR || tile === TileType.OPENED_DOOR;
+    }
+
+    private isItemMoveValid(coords: Coords): boolean {
+        return !this.isStructureTile(this.getTileType(coords));
+    }
+
+    private isStructureTile(type: TileType): boolean {
+        return type === TileType.DOOR || type === TileType.OPENED_DOOR || type === TileType.WALL;
     }
 
     // Ask how to do this better without code dupe
@@ -134,6 +171,16 @@ export class BoardService {
         if (itemAtCoords !== ItemType.NONE) this.reduceItemCount(itemAtCoords);
 
         if (item !== ItemType.NONE) this.increaseItemCount(item);
+
+        this.updateStackableItemsView();
+    }
+
+    private updateStackableItemsView() {
+        const startItemsLeft = this.sizeConfig.maxPlayers - this.itemCount[ItemType.START];
+        if (this.startItemCount$.value !== startItemsLeft) this.startItemCount$.next(startItemsLeft);
+
+        const randomItemsLeft = this.sizeConfig.maxItems - this.totalItemCount;
+        if (this.randomItemCount$.value !== randomItemsLeft) this.randomItemCount$.next(randomItemsLeft);
     }
 
     private reduceItemCount(item: ItemType) {
