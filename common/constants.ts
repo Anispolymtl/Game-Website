@@ -1,4 +1,4 @@
-import { GameSize } from "./interfaces";
+import { GameInfo, GameSize } from "./interfaces";
 
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
@@ -65,4 +65,18 @@ export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
 // Ask if its okay to have a getter function like this
 export function getGameConfig(sizeKey: BoardSizeKey) {
     return GameSizeConfig[sizeKey];
+}
+
+export function getGenericGameinfo(sizeKey: BoardSizeKey, gamemode: Gamemode): GameInfo {
+    return {
+        id: -1,
+        name: '',
+        mode: gamemode,
+        imageLink: '',
+        descriptionText: '',
+        modifDate: new Date(),
+        visibility: false,
+        size: ValidBoardSizes[sizeKey],
+        board: null,
+    }
 }
