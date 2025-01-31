@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ValidBoardSizes } from '@common/constants';
+import { Gamemode, ValidBoardSizes } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
 // import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -11,7 +11,7 @@ export class CommunicationService {
         {
             id: 0,
             imageLink: '../../../assets/logo.png',
-            mode: 'Capture the flag',
+            mode: Gamemode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PREMIER',
@@ -22,7 +22,7 @@ export class CommunicationService {
         {
             id: 1,
             imageLink: '../../../assets/logo.png',
-            mode: 'Pay to win',
+            mode: Gamemode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU SECOND',
@@ -33,7 +33,7 @@ export class CommunicationService {
         {
             id: 2,
             imageLink: '../../../assets/logo.png',
-            mode: 'Merge yo momma',
+            mode: Gamemode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU DERNIER',
@@ -44,7 +44,7 @@ export class CommunicationService {
         {
             id: 3,
             imageLink: '../../../assets/logo.png',
-            mode: 'Take your ice cream',
+            mode: Gamemode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PERDANT',
@@ -55,7 +55,7 @@ export class CommunicationService {
         {
             id: 4,
             imageLink: '../../../assets/logo.png',
-            mode: 'Uninstall Sys32',
+            mode: Gamemode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: "MANQUE D'INSPIRATION POUR LE TITRE",

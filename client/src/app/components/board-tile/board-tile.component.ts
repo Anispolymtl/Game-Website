@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { Tile } from '@app/classes/tile';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ImageService } from '@app/services/image-service/image.service';
 import { ItemType, MouseButton, TileType } from '@common/constants';
+import { BoardTile } from '@common/interfaces';
 import { Observable } from 'rxjs';
 import { ClickType } from 'src/constants';
 
@@ -19,7 +19,7 @@ export class BoardTileComponent implements OnInit {
 
     @ViewChild('itemImageElem', { static: false }) itemImageElem!: ElementRef<HTMLImageElement>;
 
-    @Input() tile$: Observable<Tile>;
+    @Input() tile$: Observable<BoardTile>;
     @Input() x: number;
     @Input() y: number;
     @Input() tileVisualSize: [string, string];

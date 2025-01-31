@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Board } from '@app/classes/board';
-import { Tile } from '@app/classes/tile';
 import { Coords } from '@app/interfaces/coords';
 import { BoardSizeKey, GAMEPLAY_ITEMS, GameSizeConfig, Gamemode, ItemType, TileType, ValidBoardSizes } from '@common/constants';
-import { GameSize } from '@common/interfaces';
+import { BoardTile, GameSize } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
@@ -32,7 +31,7 @@ export class BoardService {
         this.loadEmptyBoard('LARGE', Gamemode.CTF);
     }
 
-    get board(): Tile[][] {
+    get board(): BoardTile[][] {
         return this.currentBoard.board;
     }
 
@@ -70,7 +69,7 @@ export class BoardService {
     // }
 
     loadEmptyBoard(size: BoardSizeKey, gamemode: Gamemode) {
-        this.currentBoard = new Board('Test Board', ValidBoardSizes[size]);
+        this.currentBoard = new Board(ValidBoardSizes[size]);
         this.sizeConfig = GameSizeConfig[size];
         this.gameMode = gamemode;
         this.itemCount = this.getInitializedItemRecord(0);
@@ -103,7 +102,7 @@ export class BoardService {
         }
     }
 
-    getTileObservable(coords: Coords): Observable<Tile> {
+    getTileObservable(coords: Coords): Observable<BoardTile> {
         return this.currentBoard.getObservable(coords);
     }
 
