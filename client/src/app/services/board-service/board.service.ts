@@ -10,6 +10,9 @@ import { BehaviorSubject, Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class BoardService {
+    private randomItemCount$: BehaviorSubject<number>;
+    private startItemCount$: BehaviorSubject<number>;
+
     private currentBoard: Board;
 
     // Ask if we need to put an interface for minmax
@@ -23,6 +26,9 @@ export class BoardService {
     constructor() {
         this.itemsRequired = this.getInitializedItemRecord(1);
         this.isItemAtCap = this.getInitializedItemCap(false);
+        this.randomItemCount$ = new BehaviorSubject(0);
+        this.startItemCount$ = new BehaviorSubject(0);
+
         this.loadEmptyBoard('MEDIUM', Gamemode.CTF);
     }
 
@@ -50,6 +56,17 @@ export class BoardService {
         return this.isItemAtCap[item];
     }
 
+    getItemCountObservable(type: ItemType): Observable<number> | null {
+        let observable: Observable<number> | null = null;
+
+        if (type === ItemType.RAND)
+            observable = this.randomItemCount$.asObservable();
+        else if (type === ItemType.START)
+            observable = this.startItemCount$.asObservable();
+
+        return observable;
+    }
+
     // loadBoard(info: GameInfo) {
 
     // }
@@ -61,6 +78,7 @@ export class BoardService {
         this.itemCount = this.getInitializedItemRecord(0);
         this.setItemCountRequirements();
         this.totalItemCount = 0;
+        this.updateStackableItemsView();
     }
 
     hasTileObject(coords: Coords) {
@@ -156,6 +174,18 @@ export class BoardService {
         if (itemAtCoords !== ItemType.NONE) this.reduceItemCount(itemAtCoords);
 
         if (item !== ItemType.NONE) this.increaseItemCount(item);
+
+        this.updateStackableItemsView();
+    }
+
+    private updateStackableItemsView() {
+        const startItemsLeft = this.sizeConfig.maxPlayers - this.itemCount[ItemType.START];
+        if (this.startItemCount$.value !== startItemsLeft)
+            this.startItemCount$.next(startItemsLeft);
+
+        const randomItemsLeft = this.sizeConfig.maxItems - this.totalItemCount;
+        if (this.randomItemCount$.value !== randomItemsLeft)
+            this.randomItemCount$.next(randomItemsLeft);
     }
 
     private reduceItemCount(item: ItemType) {

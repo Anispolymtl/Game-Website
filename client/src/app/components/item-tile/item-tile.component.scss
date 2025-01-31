@@ -15,9 +15,30 @@
     border: 0.2em solid black;
 }
 
-p {
-    margin: 0;
+.image-container {
+    position: relative;
+}
+
+.item-tile p {
     text-align: center;
+    margin: 0;
+}
+
+.count-container {
+    background-color: rgb(221, 113, 113);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1.05em;
+    height: 1.05em;
+    border: 0.2em solid black;
+}
+
+.count-container {
+    font-size: 0.8em;
 }
 
 .grayed-out {
