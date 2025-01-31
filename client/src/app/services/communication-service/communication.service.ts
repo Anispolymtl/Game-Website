@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Gamemode, ValidBoardSizes } from '@common/constants';
+import { Gamemode } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
 // import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -11,56 +11,56 @@ export class CommunicationService {
         {
             id: 0,
             imageLink: '../../../assets/logo.png',
-            mode: Gamemode.CTF,
+            gamemode: Gamemode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PREMIER',
             descriptionText: 'Description',
-            size: ValidBoardSizes.SMALL,
+            size: "SMALL",
             board: [],
         },
         {
             id: 1,
             imageLink: '../../../assets/logo.png',
-            mode: Gamemode.NORMAL,
+            gamemode: Gamemode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU SECOND',
             descriptionText: 'AHHHHHHHHHHHHhgfhfhgfhfghgfhfhfghfghgfhfghHHH',
-            size: ValidBoardSizes.MEDIUM,
+            size: "MEDIUM",
             board: [],
         },
         {
             id: 2,
             imageLink: '../../../assets/logo.png',
-            mode: Gamemode.NORMAL,
+            gamemode: Gamemode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU DERNIER',
             descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: ValidBoardSizes.LARGE,
+            size: "LARGE",
             board: [],
         },
         {
             id: 3,
             imageLink: '../../../assets/logo.png',
-            mode: Gamemode.CTF,
+            gamemode: Gamemode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PERDANT',
             descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: ValidBoardSizes.LARGE,
+            size: "LARGE",
             board: [],
         },
         {
             id: 4,
             imageLink: '../../../assets/logo.png',
-            mode: Gamemode.CTF,
+            gamemode: Gamemode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: "MANQUE D'INSPIRATION POUR LE TITRE",
             descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: ValidBoardSizes.MEDIUM,
+            size: "MEDIUM",
             board: [],
         },
     ];

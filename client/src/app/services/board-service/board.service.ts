@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { Coords } from '@app/interfaces/coords';
-import { BoardSizeKey, GAMEPLAY_ITEMS, GameSizeConfig, Gamemode, ItemType, TileType, ValidBoardSizes } from '@common/constants';
-import { BoardTile, GameSize } from '@common/interfaces';
+import { BoardSizeKey, GAMEPLAY_ITEMS, GameSizeConfig, Gamemode, ItemType, TileType, ValidBoardSizes, getGenericGameinfo } from '@common/constants';
+import { BoardTile, GameInfo, GameSize } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
@@ -15,8 +15,8 @@ export class BoardService {
     private currentBoard: Board;
 
     // Ask if we need to put an interface for minmax
+    private gameInfo: GameInfo;
     private sizeConfig: GameSize;
-    private gameMode: Gamemode;
     private itemCount: Record<ItemType, number>;
     private totalItemCount: number;
     private itemsRequired: Record<ItemType, number>;
@@ -48,7 +48,7 @@ export class BoardService {
     }
 
     get gamemode(): Gamemode {
-        return this.gameMode;
+        return this.gameInfo.gamemode;
     }
 
     getItemObservable(item: ItemType): Observable<boolean> {
@@ -64,14 +64,19 @@ export class BoardService {
         return observable;
     }
 
-    // loadBoard(info: GameInfo) {
-
-    // }
+    loadBoard(gameInfo: GameInfo) {
+        this.gameInfo = gameInfo;
+        this.initializeConfig();
+    }
 
     loadEmptyBoard(size: BoardSizeKey, gamemode: Gamemode) {
-        this.currentBoard = new Board(ValidBoardSizes[size]);
-        this.sizeConfig = GameSizeConfig[size];
-        this.gameMode = gamemode;
+        this.gameInfo = getGenericGameinfo(size, gamemode);
+        this.initializeConfig();
+    }
+
+    private initializeConfig() {
+        this.currentBoard = new Board(ValidBoardSizes[this.gameInfo.size]);
+        this.sizeConfig = GameSizeConfig[this.gameInfo.size];
         this.itemCount = this.getInitializedItemRecord(0);
         this.setItemCountRequirements();
         this.totalItemCount = 0;
@@ -161,7 +166,7 @@ export class BoardService {
     private setItemCountRequirements() {
         this.itemsRequired[ItemType.RAND] = this.sizeConfig.maxItems;
         this.itemsRequired[ItemType.START] = this.sizeConfig.maxPlayers;
-        this.itemsRequired[ItemType.FLAG] = this.gameMode === Gamemode.CTF ? 1 : 0;
+        this.itemsRequired[ItemType.FLAG] = this.gameInfo.gamemode === Gamemode.CTF ? 1 : 0;
     }
 
     private updateItemsState(coords: Coords, item: ItemType) {

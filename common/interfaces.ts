@@ -1,4 +1,4 @@
-import { Gamemode, ItemType, TileType } from "./constants";
+import { BoardSizeKey, Gamemode, ItemType, TileType } from "./constants";
 
 export interface GameSize {
     readonly size: readonly [number, number],
@@ -9,12 +9,12 @@ export interface GameSize {
 export interface GameInfo {
     id: number,
     name: string,
-    mode: Gamemode,
+    gamemode: Gamemode,
     imageLink: string,
     descriptionText: string,
     modifDate: Date,
     visibility: boolean,
-    size: readonly [number, number],
+    size: BoardSizeKey,
     board: BoardTile[][] | null,
 }
 

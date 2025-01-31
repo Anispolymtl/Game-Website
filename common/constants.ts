@@ -71,12 +71,12 @@ export function getGenericGameinfo(sizeKey: BoardSizeKey, gamemode: Gamemode): G
     return {
         id: -1,
         name: '',
-        mode: gamemode,
+        gamemode,
         imageLink: '',
         descriptionText: '',
         modifDate: new Date(),
         visibility: false,
-        size: ValidBoardSizes[sizeKey],
+        size: sizeKey,
         board: null,
     }
 }
