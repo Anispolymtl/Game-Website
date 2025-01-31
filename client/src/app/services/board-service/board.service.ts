@@ -42,6 +42,10 @@ export class BoardService {
         return this.currentBoard.height;
     }
 
+    get gamemode(): Gamemode {
+        return this.gameMode;
+    }
+
     getItemObservable(item: ItemType): Observable<boolean> {
         return this.isItemAtCap[item];
     }
