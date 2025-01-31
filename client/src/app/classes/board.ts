@@ -38,8 +38,7 @@ export class Board {
             board2Load.forEach((row, y) => {
                 row.forEach((cell, x) => {
                     this._board[y][x].next({ type: cell.type, item: ItemType.NONE });
-                    if (cell.item !== ItemType.NONE)
-                        itemsCoords.push([{ x, y }, cell.item]);
+                    if (cell.item !== ItemType.NONE) itemsCoords.push([{ x, y }, cell.item]);
                 });
             });
 
@@ -49,9 +48,11 @@ export class Board {
     initializeBoard(size: readonly [x: number, y: number]) {
         const [x, y] = size;
         if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y)) {
-            this._board = Array.from({ length: x }, () => Array.from({ length: y }, () => {
-                return new BehaviorSubject<BoardTile>({ type: TileType.BASE, item: ItemType.NONE })
-            }));
+            this._board = Array.from({ length: x }, () =>
+                Array.from({ length: y }, () => {
+                    return new BehaviorSubject<BoardTile>({ type: TileType.BASE, item: ItemType.NONE });
+                }),
+            );
         }
 
         // CHANGE ALERT

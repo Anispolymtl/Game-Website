@@ -16,7 +16,7 @@ export class CommunicationService {
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PREMIER',
             descriptionText: 'Description',
-            size: "SMALL",
+            size: 'SMALL',
             board: [],
         },
         {
@@ -27,7 +27,7 @@ export class CommunicationService {
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU SECOND',
             descriptionText: 'AHHHHHHHHHHHHhgfhfhgfhfghgfhfhfghfghgfhfghHHH',
-            size: "MEDIUM",
+            size: 'MEDIUM',
             board: [],
         },
         {
@@ -38,7 +38,7 @@ export class CommunicationService {
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU DERNIER',
             descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: "LARGE",
+            size: 'LARGE',
             board: [],
         },
         {
@@ -49,7 +49,7 @@ export class CommunicationService {
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PERDANT',
             descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: "LARGE",
+            size: 'LARGE',
             board: [],
         },
         {
@@ -60,7 +60,7 @@ export class CommunicationService {
             visibility: true,
             name: "MANQUE D'INSPIRATION POUR LE TITRE",
             descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: "MEDIUM",
+            size: 'MEDIUM',
             board: [],
         },
     ];

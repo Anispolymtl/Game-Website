@@ -27,7 +27,7 @@ export class BoardTileComponent implements OnInit {
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
     imageService = inject(ImageService);
 
-    imageStyle = "";
+    imageStyle = '';
     itemImage: string;
     tileImage: string;
 
