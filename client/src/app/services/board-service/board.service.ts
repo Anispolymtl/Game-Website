@@ -23,7 +23,7 @@ export class BoardService {
     constructor() {
         this.itemsRequired = this.getInitializedItemRecord(1);
         this.isItemAtCap = this.getInitializedItemCap(false);
-        this.loadEmptyBoard("MEDIUM", Gamemode.CTF);
+        this.loadEmptyBoard('MEDIUM', Gamemode.CTF);
     }
 
     get board(): Tile[][] {
@@ -102,7 +102,7 @@ export class BoardService {
         const newRecord = {} as Record<ItemType, number>;
 
         for (const itemType of Object.values(ItemType)) {
-            if (typeof itemType === "number") {
+            if (typeof itemType === 'number') {
                 newRecord[itemType] = value;
             }
         }
@@ -114,7 +114,7 @@ export class BoardService {
         const newRecord = {} as Record<ItemType, BehaviorSubject<boolean>>;
 
         for (const itemType of Object.values(ItemType)) {
-            if (typeof itemType === "number") {
+            if (typeof itemType === 'number') {
                 newRecord[itemType] = new BehaviorSubject(state);
             }
         }
@@ -131,18 +131,15 @@ export class BoardService {
     private updateItemsState(coords: Coords, item: ItemType) {
         const itemAtCoords = this.currentBoard.getTileItem(coords);
 
-        if (itemAtCoords !== ItemType.NONE)
-            this.reduceItemCount(itemAtCoords);
+        if (itemAtCoords !== ItemType.NONE) this.reduceItemCount(itemAtCoords);
 
-        if (item !== ItemType.NONE)
-            this.increaseItemCount(item);
+        if (item !== ItemType.NONE) this.increaseItemCount(item);
     }
 
     private reduceItemCount(item: ItemType) {
         this.itemCount[item]--;
 
-        if (this.isGameplayItem(item) && this.totalItemCount-- === this.sizeConfig.maxItems)
-            this.updateGameplayItemsState();
+        if (this.isGameplayItem(item) && this.totalItemCount-- === this.sizeConfig.maxItems) this.updateGameplayItemsState();
         else this.isItemAtCap[item].next(false);
     }
 
@@ -151,16 +148,12 @@ export class BoardService {
 
         if (this.isGameplayItem(item) && ++this.totalItemCount === this.sizeConfig.maxItems) {
             this.updateGameplayItemsState();
-        } else if (this.itemCount[item] === this.itemsRequired[item])
-            this.isItemAtCap[item].next(true);
+        } else if (this.itemCount[item] === this.itemsRequired[item]) this.isItemAtCap[item].next(true);
     }
 
     private updateGameplayItemsState() {
         for (const item of GAMEPLAY_ITEMS) {
-            this.isItemAtCap[item].next(
-                this.totalItemCount === this.sizeConfig.maxItems ||
-                this.itemCount[item] === this.itemsRequired[item]
-            );
+            this.isItemAtCap[item].next(this.totalItemCount === this.sizeConfig.maxItems || this.itemCount[item] === this.itemsRequired[item]);
         }
     }
 

@@ -33,7 +33,7 @@ export class ItemTileComponent implements OnInit {
         this.image = this.imageService.getItemImage(this.type);
         this.capObservator = this.boardService.getItemObservable(this.type);
 
-        this.capObservator.subscribe(state => this.isInactive = state);
+        this.capObservator.subscribe((state) => (this.isInactive = state));
     }
 
     onDragStart(event: DragEvent) {
