@@ -27,6 +27,7 @@ export class BoardTileComponent implements OnInit {
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
     imageService = inject(ImageService);
 
+    imageStyle = "";
     itemImage: string;
     tileImage: string;
 
@@ -43,6 +44,7 @@ export class BoardTileComponent implements OnInit {
 
     updateItem(item: ItemType) {
         this.itemImage = this.imageService.getItemImage(item);
+        this.showImage();
     }
 
     onMouseDown(event: MouseEvent) {
@@ -77,12 +79,14 @@ export class BoardTileComponent implements OnInit {
         const mouseOffset = 20;
 
         if (event.dataTransfer) {
+            this.hideImage();
             event.dataTransfer.setDragImage(this.itemImageElem.nativeElement, mouseOffset, mouseOffset);
             this.clickEvent.emit(this.generateClickEvent(ClickType.DRAG));
         }
     }
 
     onDragEnd() {
+        this.showImage();
         this.clickEvent.emit(this.generateClickEvent(ClickType.DRAGEND));
     }
 
@@ -93,5 +97,13 @@ export class BoardTileComponent implements OnInit {
             type: clickType,
         };
         return clickEvent;
+    }
+
+    private hideImage() {
+        this.imageStyle = "hidden";
+    }
+
+    private showImage() {
+        this.imageStyle = "";
     }
 }
