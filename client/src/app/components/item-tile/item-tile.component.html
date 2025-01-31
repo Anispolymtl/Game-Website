@@ -1,7 +1,8 @@
 <div class="item-tile"
-    draggable="true"
+    [draggable]="isInactive"
     (dragstart)="onDragStart($event)"
-    (dragend)="onDragEnd()">
+    (dragend)="onDragEnd()"
+    [ngClass]="isInactive ? 'grayed-out' : ''">
     <img #itemImage
         [ngStyle]="{
             'width': tileWidth,

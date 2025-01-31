@@ -19,3 +19,8 @@ p {
     margin: 0;
     text-align: center;
 }
+
+.grayed-out {
+    opacity: 0.5;
+    pointer-events: none;
+}

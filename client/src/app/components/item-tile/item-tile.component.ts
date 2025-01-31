@@ -1,8 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, inject, Input, OnInit, ViewChild } from '@angular/core';
+import { BoardService } from '@app/services/board-service/board.service';
 import { ImageService } from '@app/services/image-service/image.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { ItemType } from '@common/constants';
+import { Observable } from 'rxjs';
 import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH } from 'src/constants';
 
 @Component({
@@ -15,16 +17,23 @@ export class ItemTileComponent implements OnInit {
     @ViewChild('itemImage', { static: true }) itemImage!: ElementRef<HTMLImageElement>;
     @Input() type: ItemType;
 
+    capObservator: Observable<boolean>;
+    isInactive = false;
+
     tileHeight = ITEM_TILE_HEIGHT;
     tileWidth = ITEM_TILE_WIDTH;
 
     imageService = inject(ImageService);
     paintingService = inject(PaintingToolService);
+    boardService = inject(BoardService);
 
     image: string;
 
     ngOnInit() {
         this.image = this.imageService.getItemImage(this.type);
+        this.capObservator = this.boardService.getItemObservable(this.type);
+
+        this.capObservator.subscribe(state => this.isInactive = state);
     }
 
     onDragStart(event: DragEvent) {

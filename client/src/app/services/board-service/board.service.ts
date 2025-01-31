@@ -4,7 +4,7 @@ import { Tile } from '@app/classes/tile';
 import { Coords } from '@app/interfaces/coords';
 import { BoardSizeKey, GameSizeConfig, Gamemode, ItemType, TileType, ValidBoardSizes } from '@common/constants';
 import { GameSize } from '@common/interfaces';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -17,11 +17,11 @@ export class BoardService {
     private gameMode: Gamemode;
     private itemCount: Record<ItemType, number>;
     private itemsRequired: Record<ItemType, number>;
-    private isItemAtCap: Record<ItemType, boolean>;
+    private isItemAtCap: Record<ItemType, BehaviorSubject<boolean>>;
 
     constructor() {
         this.itemsRequired = this.getInitializedItemRecord(1);
-        this.isItemAtCap = this.getInitializedItemRecord(false);
+        this.isItemAtCap = this.getInitializedItemCap(false);
         this.loadEmptyBoard("MEDIUM", Gamemode.CTF);
     }
 
@@ -39,6 +39,10 @@ export class BoardService {
 
     get height(): number {
         return this.currentBoard.height;
+    }
+
+    getItemObservable(item: ItemType): Observable<boolean> {
+        return this.isItemAtCap[item];
     }
 
     // loadBoard(info: GameInfo) {
@@ -62,8 +66,7 @@ export class BoardService {
     }
 
     updateTileItem(coords: Coords, item: ItemType) {
-        console.log(this.isItemAtCap[item]);
-        if (!this.isItemAtCap[item]) {
+        if (!this.isItemAtCap[item].value) {
             this.updateItemsState(coords, item);
             this.currentBoard.updateTileItem(coords, item);
         }
@@ -92,12 +95,25 @@ export class BoardService {
         return tile === TileType.DOOR || tile === TileType.OPENED_DOOR;
     }
 
-    private getInitializedItemRecord<T>(value: T) {
-        const newRecord: Record<ItemType, T> = {} as Record<ItemType, T>;
+    // Ask how to do this better without code dupe
+    private getInitializedItemRecord(value: number) {
+        const newRecord = {} as Record<ItemType, number>;
 
         for (const itemType of Object.values(ItemType)) {
             if (typeof itemType === "number") {
                 newRecord[itemType] = value;
+            }
+        }
+
+        return newRecord;
+    }
+
+    private getInitializedItemCap(state: boolean) {
+        const newRecord = {} as Record<ItemType, BehaviorSubject<boolean>>;
+
+        for (const itemType of Object.values(ItemType)) {
+            if (typeof itemType === "number") {
+                newRecord[itemType] = new BehaviorSubject(state);
             }
         }
 
@@ -122,7 +138,7 @@ export class BoardService {
 
     private reduceItemCount(item: ItemType) {
         this.itemCount[item]--;
-        this.isItemAtCap[item] = false;
+        this.isItemAtCap[item].next(false);
     }
 
     private increaseItemCount(item: ItemType) {
@@ -130,6 +146,6 @@ export class BoardService {
         console.log(this.itemCount[item]);
         console.log(this.itemsRequired[item]);
         if (this.itemCount[item] === this.itemsRequired[item])
-            this.isItemAtCap[item] = true;
+            this.isItemAtCap[item].next(true);
     }
 }
