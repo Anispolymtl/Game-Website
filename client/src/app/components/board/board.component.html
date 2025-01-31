@@ -5,9 +5,9 @@
         'height': boardVisualHeight,          
     } ">
     <tbody>
-        @for (rows of getSizeArray(boardService.size[0]); track $index; let x = $index) {
+        @for (rows of getSizeArray(boardService.size[1]); track $index; let y = $index) {
             <tr>
-                @for (cols of getSizeArray(boardService.size[1]); track $index; let y = $index) {
+                @for (cols of getSizeArray(boardService.size[0]); track $index; let x = $index) {
                     <td>
                         <app-board-tile
                             [tile$]="boardService.getTileObservable({x, y})"

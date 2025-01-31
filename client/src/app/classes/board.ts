@@ -30,16 +30,20 @@ export class Board {
         return this.size[1];
     }
 
-    loadBoard(board2Load: BoardTile[][]) {
-        const itemsCoords: Coords[] = [];
+    loadBoard(board2Load: BoardTile[][] | null): [Coords, ItemType][] {
+        if (!board2Load) return [];
+
+        const itemsCoords: [Coords, ItemType][] = [];
         if (this._size[0] === board2Load[1].length && this._size[0] === board2Load.length)
             board2Load.forEach((row, y) => {
                 row.forEach((cell, x) => {
-                    this._board[x][y].next(cell);
+                    this._board[y][x].next({ type: cell.type, item: ItemType.NONE });
                     if (cell.item !== ItemType.NONE)
-                        itemsCoords.push({ x, y });
+                        itemsCoords.push([{ x, y }, cell.item]);
                 });
             });
+
+        return itemsCoords;
     }
 
     initializeBoard(size: readonly [x: number, y: number]) {
@@ -56,26 +60,26 @@ export class Board {
 
     // Ask about these two functions if they are too similar and counts as code dupe
     updateTileType(coords: Coords, type: TileType) {
-        const tile: BehaviorSubject<BoardTile> = this._board[coords.x][coords.y];
+        const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
         tile.value.type = type;
-        this._board[coords.x][coords.y].next(tile.value);
+        this._board[coords.y][coords.x].next(tile.value);
     }
 
     updateTileItem(coords: Coords, item: ItemType) {
-        const tile: BehaviorSubject<BoardTile> = this._board[coords.x][coords.y];
+        const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
         tile.value.item = item;
-        this._board[coords.x][coords.y].next(tile.value);
+        this._board[coords.y][coords.x].next(tile.value);
     }
 
     getObservable(coords: Coords): Observable<BoardTile> {
-        return this._board[coords.x][coords.y].asObservable();
+        return this._board[coords.y][coords.x].asObservable();
     }
 
     getTileType(coords: Coords): TileType {
-        return this._board[coords.x][coords.y].value.type;
+        return this._board[coords.y][coords.x].value.type;
     }
 
     getTileItem(coords: Coords): ItemType {
-        return this._board[coords.x][coords.y].value.item;
+        return this._board[coords.y][coords.x].value.item;
     }
 }

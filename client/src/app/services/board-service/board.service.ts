@@ -15,7 +15,11 @@ export class BoardService {
     private currentBoard: Board;
 
     // Ask if we need to put an interface for minmax
+    private gameInfo2: GameInfo = getGenericGameinfo("SMALL", Gamemode.NORMAL);
     private gameInfo: GameInfo;
+
+
+
     private sizeConfig: GameSize;
     private itemCount: Record<ItemType, number>;
     private totalItemCount: number;
@@ -28,7 +32,20 @@ export class BoardService {
         this.randomItemCount$ = new BehaviorSubject(0);
         this.startItemCount$ = new BehaviorSubject(0);
 
-        this.loadEmptyBoard('LARGE', Gamemode.CTF);
+        this.gameInfo2.board = [
+            [{ "type": 4, "item": 0 }, { "type": 1, "item": 0 }, { "type": 0, "item": 0 }, { "type": 3, "item": 0 }, { "type": 4, "item": 0 }, { "type": 2, "item": 8 }, { "type": 2, "item": 0 }, { "type": 4, "item": 0 }, { "type": 1, "item": 0 }, { "type": 3, "item": 0 }],
+            [{ "type": 2, "item": 3 }, { "type": 1, "item": 0 }, { "type": 3, "item": 0 }, { "type": 1, "item": 0 }, { "type": 0, "item": 0 }, { "type": 0, "item": 0 }, { "type": 4, "item": 0 }, { "type": 1, "item": 0 }, { "type": 2, "item": 0 }, { "type": 4, "item": 0 }],
+            [{ "type": 3, "item": 0 }, { "type": 0, "item": 0 }, { "type": 1, "item": 0 }, { "type": 1, "item": 0 }, { "type": 1, "item": 0 }, { "type": 3, "item": 0 }, { "type": 2, "item": 0 }, { "type": 2, "item": 0 }, { "type": 3, "item": 0 }, { "type": 0, "item": 0 }],
+            [{ "type": 3, "item": 0 }, { "type": 2, "item": 8 }, { "type": 1, "item": 0 }, { "type": 2, "item": 0 }, { "type": 4, "item": 0 }, { "type": 2, "item": 0 }, { "type": 3, "item": 0 }, { "type": 0, "item": 0 }, { "type": 2, "item": 0 }, { "type": 0, "item": 0 }],
+            [{ "type": 0, "item": 7 }, { "type": 4, "item": 0 }, { "type": 3, "item": 0 }, { "type": 2, "item": 0 }, { "type": 0, "item": 0 }, { "type": 2, "item": 0 }, { "type": 3, "item": 0 }, { "type": 1, "item": 0 }, { "type": 3, "item": 0 }, { "type": 4, "item": 0 }],
+            [{ "type": 1, "item": 0 }, { "type": 2, "item": 0 }, { "type": 3, "item": 0 }, { "type": 4, "item": 0 }, { "type": 4, "item": 0 }, { "type": 3, "item": 0 }, { "type": 0, "item": 0 }, { "type": 2, "item": 0 }, { "type": 1, "item": 0 }, { "type": 4, "item": 0 }],
+            [{ "type": 1, "item": 0 }, { "type": 3, "item": 0 }, { "type": 2, "item": 0 }, { "type": 0, "item": 0 }, { "type": 3, "item": 0 }, { "type": 1, "item": 0 }, { "type": 2, "item": 0 }, { "type": 0, "item": 0 }, { "type": 4, "item": 0 }, { "type": 2, "item": 0 }],
+            [{ "type": 2, "item": 0 }, { "type": 4, "item": 0 }, { "type": 0, "item": 0 }, { "type": 3, "item": 0 }, { "type": 1, "item": 0 }, { "type": 2, "item": 0 }, { "type": 4, "item": 0 }, { "type": 3, "item": 0 }, { "type": 0, "item": 0 }, { "type": 1, "item": 0 }],
+            [{ "type": 4, "item": 0 }, { "type": 0, "item": 0 }, { "type": 3, "item": 0 }, { "type": 1, "item": 0 }, { "type": 2, "item": 0 }, { "type": 0, "item": 0 }, { "type": 1, "item": 0 }, { "type": 3, "item": 0 }, { "type": 4, "item": 0 }, { "type": 2, "item": 0 }],
+            [{ "type": 3, "item": 0 }, { "type": 2, "item": 0 }, { "type": 1, "item": 0 }, { "type": 4, "item": 0 }, { "type": 0, "item": 0 }, { "type": 1, "item": 0 }, { "type": 2, "item": 0 }, { "type": 3, "item": 0 }, { "type": 1, "item": 0 }, { "type": 0, "item": 0 }]
+        ];
+
+        this.loadBoard(this.gameInfo2);
     }
 
     get board(): BoardTile[][] {
@@ -67,11 +84,19 @@ export class BoardService {
     loadBoard(gameInfo: GameInfo) {
         this.gameInfo = gameInfo;
         this.initializeConfig();
+        const itemCoords = this.currentBoard.loadBoard(gameInfo.board);
+        this.loadItems(itemCoords);
+        console.log(this.getTileItem({ x: 0, y: 1 }));
     }
 
     loadEmptyBoard(size: BoardSizeKey, gamemode: Gamemode) {
         this.gameInfo = getGenericGameinfo(size, gamemode);
         this.initializeConfig();
+    }
+
+    private loadItems(itemCoords: [Coords, ItemType][]) {
+        for (const [coord, item] of itemCoords)
+            this.updateTileItem(coord, item);
     }
 
     private initializeConfig() {
