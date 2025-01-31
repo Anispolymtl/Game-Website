@@ -29,7 +29,7 @@ export class BoardService {
         this.randomItemCount$ = new BehaviorSubject(0);
         this.startItemCount$ = new BehaviorSubject(0);
 
-        this.loadEmptyBoard('MEDIUM', Gamemode.CTF);
+        this.loadEmptyBoard('LARGE', Gamemode.CTF);
     }
 
     get board(): Tile[][] {

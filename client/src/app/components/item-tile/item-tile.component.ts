@@ -52,6 +52,15 @@ export class ItemTileComponent implements OnInit {
         this.paintingService.selectedItem = ItemType.NONE;
     }
 
+    onDragOver(event: DragEvent) {
+        event.preventDefault();
+    }
+
+    onDrop(event: DragEvent) {
+        event.preventDefault();
+        this.paintingService.returnItem(this.type);
+    }
+
     setCountObserver() {
         this.countObservable = this.boardService.getItemCountObservable(this.type);
 

@@ -33,6 +33,12 @@ export class PaintingToolService implements TileInteractionService {
         else this.handleDrawing(clickEvent);
     }
 
+    returnItem(item: ItemType) {
+        if (this.initDragCoords && this.boardService.getTileItem(this.initDragCoords) === item) {
+            this.boardService.updateTileItem(this.initDragCoords, ItemType.NONE);
+        }
+    }
+
     private handleObjectPlacement(clickEvent: TileClickEvent) {
         if (clickEvent.type === ClickType.DROP) this.handleItemDrop(clickEvent.coords);
         else if (clickEvent.type === ClickType.DRAG) this.initDragCoords = clickEvent.coords;
