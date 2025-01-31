@@ -1,11 +1,12 @@
+import { GameSize } from "./interfaces";
+
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
 
-export const ValidBoardSizes = {
-    SMALL: [10, 10],
-    MEDIUM: [15, 15],
-    LARGE: [20, 20],
-} as const;
+export enum Gamemode {
+    NORMAL = 0,
+    CTF = 1,
+}
 
 export enum TileType {
     BASE = 0,
@@ -29,8 +30,39 @@ export enum ItemType {
     FLAG = 9,
 }
 
+// Might not be needed
+export const GAMEPLAY_ITEMS = [
+    ItemType.ATTR1,
+    ItemType.ATTR2,
+    ItemType.COND1,
+    ItemType.COND2,
+    ItemType.FONC1,
+    ItemType.FONC2,
+    ItemType.RAND,
+];
+
 export enum MouseButton {
     NONE = -1,
     LEFT = 0,
     RIGHT = 2,
+}
+
+export const ValidBoardSizes = {
+    SMALL: [10, 10],
+    MEDIUM: [15, 15],
+    LARGE: [20, 20],
+} as const;
+
+// Ask if its okay to make a type from the keys
+export type BoardSizeKey = keyof typeof ValidBoardSizes;
+
+export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
+    SMALL: { size: [10, 10], maxItems: 2, maxPlayers: 2 },
+    MEDIUM: { size: [15, 15], maxItems: 4, maxPlayers: 4 },
+    LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6, },
+} as const;
+
+// Ask if its okay to have a getter function like this
+export function getGameConfig(sizeKey: BoardSizeKey) {
+    return GameSizeConfig[sizeKey];
 }
