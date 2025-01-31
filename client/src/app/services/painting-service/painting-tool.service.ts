@@ -36,6 +36,7 @@ export class PaintingToolService implements TileInteractionService {
     returnItem(item: ItemType) {
         if (this.initDragCoords && this.boardService.getTileItem(this.initDragCoords) === item) {
             this.boardService.updateTileItem(this.initDragCoords, ItemType.NONE);
+            this.initDragCoords = null;
         }
     }
 
