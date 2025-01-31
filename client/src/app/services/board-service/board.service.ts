@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { Tile } from '@app/classes/tile';
 import { Coords } from '@app/interfaces/coords';
-import { BoardSizeKey, GameSizeConfig, Gamemode, ItemType, TileType, ValidBoardSizes } from '@common/constants';
+import { BoardSizeKey, GAMEPLAY_ITEMS, GameSizeConfig, Gamemode, ItemType, TileType, ValidBoardSizes } from '@common/constants';
 import { GameSize } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -16,6 +16,7 @@ export class BoardService {
     private sizeConfig: GameSize;
     private gameMode: Gamemode;
     private itemCount: Record<ItemType, number>;
+    private totalItemCount: number;
     private itemsRequired: Record<ItemType, number>;
     private isItemAtCap: Record<ItemType, BehaviorSubject<boolean>>;
 
@@ -55,6 +56,7 @@ export class BoardService {
         this.gameMode = gamemode;
         this.itemCount = this.getInitializedItemRecord(0);
         this.setItemCountRequirements();
+        this.totalItemCount = 0;
     }
 
     hasTileObject(coords: Coords) {
@@ -138,14 +140,31 @@ export class BoardService {
 
     private reduceItemCount(item: ItemType) {
         this.itemCount[item]--;
-        this.isItemAtCap[item].next(false);
+
+        if (this.isGameplayItem(item) && this.totalItemCount-- === this.sizeConfig.maxItems)
+            this.updateGameplayItemsState();
+        else this.isItemAtCap[item].next(false);
     }
 
     private increaseItemCount(item: ItemType) {
         this.itemCount[item]++;
-        console.log(this.itemCount[item]);
-        console.log(this.itemsRequired[item]);
-        if (this.itemCount[item] === this.itemsRequired[item])
+
+        if (this.isGameplayItem(item) && ++this.totalItemCount === this.sizeConfig.maxItems) {
+            this.updateGameplayItemsState();
+        } else if (this.itemCount[item] === this.itemsRequired[item])
             this.isItemAtCap[item].next(true);
+    }
+
+    private updateGameplayItemsState() {
+        for (const item of GAMEPLAY_ITEMS) {
+            this.isItemAtCap[item].next(
+                this.totalItemCount === this.sizeConfig.maxItems ||
+                this.itemCount[item] === this.itemsRequired[item]
+            );
+        }
+    }
+
+    private isGameplayItem(item: ItemType) {
+        return GAMEPLAY_ITEMS.includes(item);
     }
 }
