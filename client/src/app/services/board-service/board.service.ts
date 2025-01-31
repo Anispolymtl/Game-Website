@@ -64,13 +64,23 @@ export class BoardService {
     }
 
     updateTileType(coords: Coords, type: TileType) {
+        if (this.isStructureTile(type) && this.currentBoard.getTileItem(coords) !== ItemType.NONE)
+            this.updateTileItem(coords, ItemType.NONE);
         this.currentBoard.updateTileType(coords, type);
     }
 
     updateTileItem(coords: Coords, item: ItemType) {
-        if (!this.isItemAtCap[item].value) {
+        if (!this.isItemAtCap[item].value && !this.isStructureTile(this.getTileType(coords))) {
             this.updateItemsState(coords, item);
             this.currentBoard.updateTileItem(coords, item);
+        }
+    }
+
+    moveItem(initCoords: Coords, finalCoords: Coords) {
+        const item = this.getTileItem(initCoords);
+        if (this.isItemMoveValid(finalCoords)) {
+            this.updateTileItem(initCoords, ItemType.NONE);
+            this.updateTileItem(finalCoords, item);
         }
     }
 
@@ -95,6 +105,14 @@ export class BoardService {
     isTileDoor(coords: Coords) {
         const tile = this.getTileType(coords);
         return tile === TileType.DOOR || tile === TileType.OPENED_DOOR;
+    }
+
+    private isItemMoveValid(coords: Coords): boolean {
+        return !this.isStructureTile(this.getTileType(coords));
+    }
+
+    private isStructureTile(type: TileType): boolean {
+        return type === TileType.DOOR || type === TileType.OPENED_DOOR || type === TileType.WALL;
     }
 
     // Ask how to do this better without code dupe
