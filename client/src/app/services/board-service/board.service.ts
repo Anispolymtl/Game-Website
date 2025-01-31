@@ -59,10 +59,8 @@ export class BoardService {
     getItemCountObservable(type: ItemType): Observable<number> | null {
         let observable: Observable<number> | null = null;
 
-        if (type === ItemType.RAND)
-            observable = this.randomItemCount$.asObservable();
-        else if (type === ItemType.START)
-            observable = this.startItemCount$.asObservable();
+        if (type === ItemType.RAND) observable = this.randomItemCount$.asObservable();
+        else if (type === ItemType.START) observable = this.startItemCount$.asObservable();
 
         return observable;
     }
@@ -86,8 +84,7 @@ export class BoardService {
     }
 
     updateTileType(coords: Coords, type: TileType) {
-        if (this.isStructureTile(type) && this.currentBoard.getTileItem(coords) !== ItemType.NONE)
-            this.updateTileItem(coords, ItemType.NONE);
+        if (this.isStructureTile(type) && this.currentBoard.getTileItem(coords) !== ItemType.NONE) this.updateTileItem(coords, ItemType.NONE);
         this.currentBoard.updateTileType(coords, type);
     }
 
@@ -180,12 +177,10 @@ export class BoardService {
 
     private updateStackableItemsView() {
         const startItemsLeft = this.sizeConfig.maxPlayers - this.itemCount[ItemType.START];
-        if (this.startItemCount$.value !== startItemsLeft)
-            this.startItemCount$.next(startItemsLeft);
+        if (this.startItemCount$.value !== startItemsLeft) this.startItemCount$.next(startItemsLeft);
 
         const randomItemsLeft = this.sizeConfig.maxItems - this.totalItemCount;
-        if (this.randomItemCount$.value !== randomItemsLeft)
-            this.randomItemCount$.next(randomItemsLeft);
+        if (this.randomItemCount$.value !== randomItemsLeft) this.randomItemCount$.next(randomItemsLeft);
     }
 
     private reduceItemCount(item: ItemType) {

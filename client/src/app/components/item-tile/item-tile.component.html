@@ -2,7 +2,7 @@
     [draggable]="!isInactive"
     (dragstart)="onDragStart($event)"
     (dragend)="onDragEnd()"
-    (dragover)="onDragOver($event)"
+    (dragover)="onDragOver($event)" 
     (drop)="onDrop($event)"
     [ngClass]="isInactive ? 'grayed-out' : ''">
     <div class="image-container">

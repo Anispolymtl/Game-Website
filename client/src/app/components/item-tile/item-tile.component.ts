@@ -65,7 +65,9 @@ export class ItemTileComponent implements OnInit {
         this.countObservable = this.boardService.getItemCountObservable(this.type);
 
         if (this.countObservable) {
-            this.countObservable.subscribe((newCount) => { this.count.set(newCount) });
+            this.countObservable.subscribe((newCount) => {
+                this.count.set(newCount);
+            });
         }
     }
 }
