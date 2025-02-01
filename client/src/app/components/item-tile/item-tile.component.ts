@@ -40,8 +40,12 @@ export class ItemTileComponent implements OnInit {
     }
 
     onDragStart(event: DragEvent) {
-        const mouseOffset = 20;
+        if (this.isInactive) {
+            event.preventDefault();
+            return;
+        }
 
+        const mouseOffset = 20;
         if (event.dataTransfer) {
             event.dataTransfer.setDragImage(this.itemImage.nativeElement, mouseOffset, mouseOffset);
             this.paintingService.selectedItem = this.type;

@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Board } from '@app/classes/board';
-import { Tile } from '@app/classes/tile';
 import { Coords } from '@app/interfaces/coords';
-import { BoardSizeKey, GAMEPLAY_ITEMS, GameSizeConfig, Gamemode, ItemType, TileType, ValidBoardSizes } from '@common/constants';
-import { GameSize } from '@common/interfaces';
+import { BoardSizeKey, GAMEPLAY_ITEMS, GameSizeConfig, Gamemode, ItemType, TileType, ValidBoardSizes, getGenericGameinfo } from '@common/constants';
+import { BoardTile, GameInfo, GameSize } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
@@ -15,9 +14,9 @@ export class BoardService {
 
     private currentBoard: Board;
 
-    // Ask if we need to put an interface for minmax
+    private gameInfo: GameInfo;
+
     private sizeConfig: GameSize;
-    private gameMode: Gamemode;
     private itemCount: Record<ItemType, number>;
     private totalItemCount: number;
     private itemsRequired: Record<ItemType, number>;
@@ -29,10 +28,10 @@ export class BoardService {
         this.randomItemCount$ = new BehaviorSubject(0);
         this.startItemCount$ = new BehaviorSubject(0);
 
-        this.loadEmptyBoard('LARGE', Gamemode.CTF);
+        this.loadEmptyBoard('MEDIUM', Gamemode.CTF);
     }
 
-    get board(): Tile[][] {
+    get board(): BoardTile[][] {
         return this.currentBoard.board;
     }
 
@@ -49,7 +48,7 @@ export class BoardService {
     }
 
     get gamemode(): Gamemode {
-        return this.gameMode;
+        return this.gameInfo.gamemode;
     }
 
     getItemObservable(item: ItemType): Observable<boolean> {
@@ -65,18 +64,16 @@ export class BoardService {
         return observable;
     }
 
-    // loadBoard(info: GameInfo) {
-
-    // }
+    loadBoard(gameInfo: GameInfo) {
+        this.gameInfo = gameInfo;
+        this.initializeConfig();
+        const itemCoords = this.currentBoard.loadBoard(gameInfo.board);
+        this.loadItems(itemCoords);
+    }
 
     loadEmptyBoard(size: BoardSizeKey, gamemode: Gamemode) {
-        this.currentBoard = new Board('Test Board', ValidBoardSizes[size]);
-        this.sizeConfig = GameSizeConfig[size];
-        this.gameMode = gamemode;
-        this.itemCount = this.getInitializedItemRecord(0);
-        this.setItemCountRequirements();
-        this.totalItemCount = 0;
-        this.updateStackableItemsView();
+        this.gameInfo = getGenericGameinfo(size, gamemode);
+        this.initializeConfig();
     }
 
     hasTileObject(coords: Coords) {
@@ -103,7 +100,7 @@ export class BoardService {
         }
     }
 
-    getTileObservable(coords: Coords): Observable<Tile> {
+    getTileObservable(coords: Coords): Observable<BoardTile> {
         return this.currentBoard.getObservable(coords);
     }
 
@@ -124,6 +121,19 @@ export class BoardService {
     isTileDoor(coords: Coords) {
         const tile = this.getTileType(coords);
         return tile === TileType.DOOR || tile === TileType.OPENED_DOOR;
+    }
+
+    private loadItems(itemCoords: [Coords, ItemType][]) {
+        for (const [coord, item] of itemCoords) this.updateTileItem(coord, item);
+    }
+
+    private initializeConfig() {
+        this.currentBoard = new Board(ValidBoardSizes[this.gameInfo.size]);
+        this.sizeConfig = GameSizeConfig[this.gameInfo.size];
+        this.itemCount = this.getInitializedItemRecord(0);
+        this.setItemCountRequirements();
+        this.totalItemCount = 0;
+        this.updateStackableItemsView();
     }
 
     private isItemMoveValid(coords: Coords): boolean {
@@ -162,7 +172,7 @@ export class BoardService {
     private setItemCountRequirements() {
         this.itemsRequired[ItemType.RAND] = this.sizeConfig.maxItems;
         this.itemsRequired[ItemType.START] = this.sizeConfig.maxPlayers;
-        this.itemsRequired[ItemType.FLAG] = this.gameMode === Gamemode.CTF ? 1 : 0;
+        this.itemsRequired[ItemType.FLAG] = this.gameInfo.gamemode === Gamemode.CTF ? 1 : 0;
     }
 
     private updateItemsState(coords: Coords, item: ItemType) {
