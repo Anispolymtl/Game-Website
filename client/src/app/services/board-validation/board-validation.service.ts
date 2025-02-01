@@ -33,7 +33,7 @@ export class BoardValidationService {
             this.validateTileAccessibility();
         }
 
-        return this.checker.areAllTilesAccessible && this.checker.invalidDoors.length === 0;
+        return this.checker.areAllTilesAccessible && this.checker.invalidDoors.length === 0 && !this.checker.isItemOnStructure;
     }
 
     private initializeValidityChecker() {

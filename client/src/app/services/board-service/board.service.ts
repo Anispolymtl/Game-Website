@@ -95,7 +95,7 @@ export class BoardService {
     }
 
     updateTileItem(coords: Coords, item: ItemType) {
-        if (!this.isItemAtCap[item].value && !TERRAIN_TILES.includes(this.getTileType(coords))) {
+        if (!this.isItemAtCap[item].value && TERRAIN_TILES.includes(this.getTileType(coords))) {
             this.updateItemsState(coords, item);
             this.currentBoard.updateTileItem(coords, item);
         }
