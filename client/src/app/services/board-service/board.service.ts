@@ -1,10 +1,21 @@
 import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { Coords } from '@app/interfaces/coords';
-import { BoardSizeKey, GAMEPLAY_ITEMS, GameSizeConfig, Gamemode, ItemType, TERRAIN_TILES, TileType, ValidBoardSizes, getGenericGameinfo, getInitializedItemRecord } from '@common/constants';
+import {
+    BoardSizeKey,
+    GAMEPLAY_ITEMS,
+    GameSizeConfig,
+    Gamemode,
+    ItemType,
+    TERRAIN_TILES,
+    TileType,
+    ValidBoardSizes,
+    getGenericGameinfo,
+    getInitializedItemRecord,
+} from '@common/constants';
 import { BoardTile, GameInfo, GameSize } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { BoardValidationService } from '../board-validation/board-validation.service';
+import { BoardValidationService } from '@app/services/board-validation/board-validation.service';
 
 @Injectable({
     providedIn: 'root',

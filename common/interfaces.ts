@@ -16,7 +16,7 @@ export interface GameInfo {
     modifDate: Date,
     visibility: boolean,
     size: BoardSizeKey,
-    board: BoardTile[][] | null,
+    board: BoardTile[][],
 }
 
 

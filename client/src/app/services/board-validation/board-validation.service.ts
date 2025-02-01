@@ -1,27 +1,27 @@
 import { Injectable } from '@angular/core';
 import { Coords } from '@app/interfaces/coords';
-import { DOOR_TILES, getInitializedItemRecord, ItemType, TERRAIN_TILES, TileType, ValidBoardSizes } from '@common/constants';
+import { DOOR_TILES, getInitializedItemRecord, isBoardEmpty, ItemType, TERRAIN_TILES, TileType, ValidBoardSizes } from '@common/constants';
 import { BoardTile, GameInfo, ValidityChecker } from '@common/interfaces';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class BoardValidationService {
+    readonly directions = {
+        down: { x: 0, y: -1 },
+        rught: { x: 1, y: 0 },
+        up: { x: 0, y: 1 },
+        left: { x: -1, y: 0 },
+    };
+
     private gameInfo: GameInfo;
 
     private tileSet: Set<BoardTile>;
 
     private checker: ValidityChecker;
 
-    readonly directions = {
-        DOWN: { x: 0, y: -1 },
-        RIGHT: { x: 1, y: 0 },
-        UP: { x: 0, y: 1 },
-        LEFT: { x: -1, y: 0 },
-    };
-
     validateGame(gameInfo: GameInfo) {
-        if (gameInfo.board) {
+        if (!isBoardEmpty(gameInfo.board)) {
             this.initializeValidityChecker();
 
             const boardSize = ValidBoardSizes[gameInfo.size];
@@ -47,40 +47,37 @@ export class BoardValidationService {
             areAllTilesAccessible: true,
             isItemOnStructure: false,
             itemCount: getInitializedItemRecord(() => 0),
-        }
+        };
     }
 
     private getBoardTile(coords: Coords) {
-        return this.gameInfo.board![coords.y][coords.x];
+        return this.gameInfo.board[coords.y][coords.x];
     }
 
-    // Ask if can use non null assertion
     private runThroughBoard() {
-        this.gameInfo.board!.forEach((row, y) => {
+        this.gameInfo.board.forEach((row, y) => {
             row.forEach((tile, x) => {
-                TERRAIN_TILES.includes(tile.type) ? this.handleTerrain(tile) : this.handleStructural(tile, { x, y });
+                if (TERRAIN_TILES.includes(tile.type)) this.handleTerrain(tile);
+                else this.handleStructural(tile, { x, y });
             });
         });
     }
 
     private handleTerrain(tile: BoardTile) {
         this.checker.terrainTileCount++;
-        if (tile.item !== ItemType.NONE)
-            this.checker.itemCount[tile.item]++;
+        if (tile.item !== ItemType.NONE) this.checker.itemCount[tile.item]++;
     }
 
     private handleStructural(tile: BoardTile, coords: Coords) {
-        if (tile.item != ItemType.NONE)
-            this.checker.isItemOnStructure = true;
+        if (tile.item !== ItemType.NONE) this.checker.isItemOnStructure = true;
 
-        if (DOOR_TILES.includes(tile.type) && !this.isValidDoorPlacement(coords))
-            this.checker.invalidDoors.push(coords);
+        if (DOOR_TILES.includes(tile.type) && !this.isValidDoorPlacement(coords)) this.checker.invalidDoors.push(coords);
     }
 
     private isValidDoorPlacement(coords: Coords) {
-        let isValid = this.isValidDoorTileGroup(coords, this.directions.UP, this.directions.DOWN);
-        isValid = isValid && this.isValidDoorTileGroup(coords, this.directions.RIGHT, this.directions.LEFT);
-        return isValid && !this.isValidDoorTileGroup(coords, this.directions.UP, this.directions.RIGHT);
+        let isValid = this.isValidDoorTileGroup(coords, this.directions.up, this.directions.down);
+        isValid = isValid && this.isValidDoorTileGroup(coords, this.directions.rught, this.directions.left);
+        return isValid && !this.isValidDoorTileGroup(coords, this.directions.up, this.directions.rught);
     }
 
     // Ask abt this for code quality
@@ -91,13 +88,12 @@ export class BoardValidationService {
         const newCoords2 = this.getNewCoords(coords, direction2);
 
         if (newCoords1 && newCoords2) {
-            const type1 = this.gameInfo.board![newCoords1.y][newCoords1.x].type;
-            const type2 = this.gameInfo.board![newCoords2.y][newCoords2.x].type;
+            const type1 = this.gameInfo.board[newCoords1.y][newCoords1.x].type;
+            const type2 = this.gameInfo.board[newCoords2.y][newCoords2.x].type;
 
             isValid = TERRAIN_TILES.includes(type1) && TERRAIN_TILES.includes(type2);
-            isValid = isValid || TileType.WALL === type1 && TileType.WALL === type2;
-        } else
-            isValid = false;
+            isValid = isValid || (TileType.WALL === type1 && TileType.WALL === type2);
+        } else isValid = false;
 
         return isValid;
     }
@@ -127,26 +123,24 @@ export class BoardValidationService {
 
     private isValidCoord(coords: Coords) {
         const size = ValidBoardSizes[this.gameInfo.size];
-        return (coords.x >= 0 && coords.x < size[0]) && (coords.y >= 0 && coords.y < size[0]);
+        return coords.x >= 0 && coords.x < size[0] && coords.y >= 0 && coords.y < size[0];
     }
 
     private validateTileAccessibility() {
-        const initCoords = this.findTerrainTile()
+        const initCoords = this.findTerrainTile();
         if (initCoords) {
             this.dfs(initCoords);
 
             this.checker.areAllTilesAccessible = this.checker.terrainTileCount === this.tileSet.size;
-        } else
-            this.checker.areAllTilesAccessible = true;
+        } else this.checker.areAllTilesAccessible = true;
     }
 
     private findTerrainTile(): Coords | null {
         let terrainTile: Coords | null = null;
 
-        this.gameInfo.board!.forEach((row, y) => {
+        this.gameInfo.board.forEach((row, y) => {
             row.forEach((tile, x) => {
-                if (TERRAIN_TILES.includes(tile.type))
-                    terrainTile = { x, y };
+                if (TERRAIN_TILES.includes(tile.type)) terrainTile = { x, y };
             });
         });
 

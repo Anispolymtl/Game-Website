@@ -1,4 +1,4 @@
-import { GameInfo, GameSize } from "./interfaces";
+import { BoardTile, GameInfo, GameSize } from "./interfaces";
 
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
@@ -73,6 +73,10 @@ export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
     LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6 },
 } as const;
 
+export function isBoardEmpty(board: BoardTile[][]) {
+    return board.length === 1 && board[0].length === 0;
+}
+
 export function getGenericGameinfo(sizeKey: BoardSizeKey, gamemode: Gamemode): GameInfo {
     return {
         id: -1,
@@ -83,7 +87,7 @@ export function getGenericGameinfo(sizeKey: BoardSizeKey, gamemode: Gamemode): G
         modifDate: new Date(),
         visibility: false,
         size: sizeKey,
-        board: null,
+        board: [[]],
     }
 }
 
