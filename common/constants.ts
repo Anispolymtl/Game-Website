@@ -91,3 +91,15 @@ export function getGenericGameinfo(sizeKey: BoardSizeKey, gamemode: Gamemode): G
         board: null,
     }
 }
+
+export function getInitializedItemRecord<T>(initializeFunc: () => T) {
+    const newRecord = {} as Record<ItemType, T>;
+
+    for (const itemType of Object.values(ItemType)) {
+        if (typeof itemType === 'number') {
+            newRecord[itemType] = initializeFunc();
+        }
+    }
+
+    return newRecord;
+}

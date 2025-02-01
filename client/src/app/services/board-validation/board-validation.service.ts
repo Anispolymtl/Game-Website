@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Coords } from '@app/interfaces/coords';
-import { DOOR_TILES, ItemType, TERRAIN_TILES, ValidBoardSizes } from '@common/constants';
+import { DOOR_TILES, getInitializedItemRecord, ItemType, TERRAIN_TILES, ValidBoardSizes } from '@common/constants';
 import { BoardTile, GameInfo } from '@common/interfaces';
 
 @Injectable({
@@ -10,10 +10,12 @@ export class BoardValidationService {
     gameInfo: GameInfo;
 
     validityChecker = {
+        terrainTileCount: 0,
+        totalTiles: 0,
         terrainTilePercentage: 1,
         areAllTilesAccessible: true,
         isItemOnStructure: false,
-        itemCount: {} as Record<ItemType, number>,
+        itemCount: getInitializedItemRecord(() => 0),
     }
 
     readonly directions = {
@@ -27,6 +29,9 @@ export class BoardValidationService {
 
     validateGame(gameInfo: GameInfo) {
         if (gameInfo.board) {
+            const boardSize = ValidBoardSizes[gameInfo.size];
+            this.validityChecker.totalTiles = boardSize[0] * boardSize[1];
+
             this.gameInfo = gameInfo;
         }
     }
@@ -41,7 +46,7 @@ export class BoardValidationService {
     }
 
     private handleTerrain(tile: BoardTile) {
-
+        this.validityChecker.terrainTileCount++;
     }
 
     private handleStructural(tile: BoardTile, coords: Coords) {

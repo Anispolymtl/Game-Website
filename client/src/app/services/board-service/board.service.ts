@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { Coords } from '@app/interfaces/coords';
-import { BoardSizeKey, GAMEPLAY_ITEMS, GameSizeConfig, Gamemode, ItemType, TERRAIN_TILES, TileType, ValidBoardSizes, getGenericGameinfo } from '@common/constants';
+import { BoardSizeKey, GAMEPLAY_ITEMS, GameSizeConfig, Gamemode, ItemType, TERRAIN_TILES, TileType, ValidBoardSizes, getGenericGameinfo, getInitializedItemRecord } from '@common/constants';
 import { BoardTile, GameInfo, GameSize } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -23,8 +23,8 @@ export class BoardService {
     private isItemAtCap: Record<ItemType, BehaviorSubject<boolean>>;
 
     constructor() {
-        this.itemsRequired = this.getInitializedItemRecord(1);
-        this.isItemAtCap = this.getInitializedItemCap(false);
+        this.itemsRequired = getInitializedItemRecord(() => 1);
+        this.isItemAtCap = getInitializedItemRecord(() => new BehaviorSubject(false));
         this.randomItemCount$ = new BehaviorSubject(0);
         this.startItemCount$ = new BehaviorSubject(0);
 
@@ -130,7 +130,7 @@ export class BoardService {
     private initializeConfig() {
         this.currentBoard = new Board(ValidBoardSizes[this.gameInfo.size]);
         this.sizeConfig = GameSizeConfig[this.gameInfo.size];
-        this.itemCount = this.getInitializedItemRecord(0);
+        this.itemCount = getInitializedItemRecord(() => 0);
         this.setItemCountRequirements();
         this.totalItemCount = 0;
         this.updateStackableItemsView();
@@ -138,31 +138,6 @@ export class BoardService {
 
     private isItemMoveValid(coords: Coords): boolean {
         return !TERRAIN_TILES.includes(this.getTileType(coords));
-    }
-
-    // Ask how to do this better without code dupe
-    private getInitializedItemRecord(value: number) {
-        const newRecord = {} as Record<ItemType, number>;
-
-        for (const itemType of Object.values(ItemType)) {
-            if (typeof itemType === 'number') {
-                newRecord[itemType] = value;
-            }
-        }
-
-        return newRecord;
-    }
-
-    private getInitializedItemCap(state: boolean) {
-        const newRecord = {} as Record<ItemType, BehaviorSubject<boolean>>;
-
-        for (const itemType of Object.values(ItemType)) {
-            if (typeof itemType === 'number') {
-                newRecord[itemType] = new BehaviorSubject(state);
-            }
-        }
-
-        return newRecord;
     }
 
     private setItemCountRequirements() {
