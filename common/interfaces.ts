@@ -23,3 +23,12 @@ export interface BoardTile {
     type: TileType,
     item: ItemType,
 }
+
+export interface ValidityChecker {
+    terrainTileCount: number,
+    totalTiles: number,
+    terrainTilePercentage: number,
+    areAllTilesAccessible: boolean,
+    isItemOnStructure: boolean,
+    itemCount: Record<ItemType, number>,
+}

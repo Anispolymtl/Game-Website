@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Coords } from '@app/interfaces/coords';
 import { DOOR_TILES, getInitializedItemRecord, ItemType, TERRAIN_TILES, ValidBoardSizes } from '@common/constants';
-import { BoardTile, GameInfo } from '@common/interfaces';
+import { BoardTile, GameInfo, ValidityChecker } from '@common/interfaces';
 
 @Injectable({
     providedIn: 'root'
@@ -9,16 +9,9 @@ import { BoardTile, GameInfo } from '@common/interfaces';
 export class BoardValidationService {
     private gameInfo: GameInfo;
 
-    private tileSet = new Set<BoardTile>();
+    private tileSet: Set<BoardTile>;
 
-    private validityChecker = {
-        terrainTileCount: 0,
-        totalTiles: 0,
-        terrainTilePercentage: 1,
-        areAllTilesAccessible: true,
-        isItemOnStructure: false,
-        itemCount: getInitializedItemRecord(() => 0),
-    }
+    private validityChecker: ValidityChecker;
 
     readonly directions = {
         DOWN: { x: 0, y: -1 },
@@ -29,11 +22,28 @@ export class BoardValidationService {
 
     validateGame(gameInfo: GameInfo) {
         if (gameInfo.board) {
+            this.initializeValidityChecker();
+
             const boardSize = ValidBoardSizes[gameInfo.size];
             this.validityChecker.totalTiles = boardSize[0] * boardSize[1];
 
             this.gameInfo = gameInfo;
             this.runThroughBoard();
+
+            this.validateTileAccessibility();
+        }
+    }
+
+    private initializeValidityChecker() {
+        this.tileSet = new Set<BoardTile>();
+
+        this.validityChecker = {
+            terrainTileCount: 0,
+            totalTiles: 0,
+            terrainTilePercentage: 1,
+            areAllTilesAccessible: true,
+            isItemOnStructure: false,
+            itemCount: getInitializedItemRecord(() => 0),
         }
     }
 
@@ -111,5 +121,28 @@ export class BoardValidationService {
     private isValidCoord(coords: Coords) {
         const size = ValidBoardSizes[this.gameInfo.size];
         return (coords.x >= 0 && coords.x < size[0]) && (coords.y >= 0 && coords.y < size[0]);
+    }
+
+    private validateTileAccessibility() {
+        const initCoords = this.findTerrainTile()
+        if (initCoords) {
+            this.dfs(initCoords);
+
+            this.validityChecker.areAllTilesAccessible = this.validityChecker.terrainTileCount === this.tileSet.size;
+        } else
+            this.validityChecker.areAllTilesAccessible = true;
+    }
+
+    private findTerrainTile(): Coords | null {
+        let terrainTile: Coords | null = null;
+
+        this.gameInfo.board!.forEach((row, y) => {
+            row.forEach((tile, x) => {
+                if (TERRAIN_TILES.includes(tile.type))
+                    terrainTile = { x, y };
+            });
+        });
+
+        return terrainTile;
     }
 }
