@@ -7,9 +7,11 @@ import { BoardTile, GameInfo } from '@common/interfaces';
     providedIn: 'root'
 })
 export class BoardValidationService {
-    gameInfo: GameInfo;
+    private gameInfo: GameInfo;
 
-    validityChecker = {
+    private tileSet = new Set<BoardTile>();
+
+    private validityChecker = {
         terrainTileCount: 0,
         totalTiles: 0,
         terrainTilePercentage: 1,
@@ -25,15 +27,18 @@ export class BoardValidationService {
         LEFT: { x: -1, y: 0 },
     };
 
-    isMarked: boolean[][];
-
     validateGame(gameInfo: GameInfo) {
         if (gameInfo.board) {
             const boardSize = ValidBoardSizes[gameInfo.size];
             this.validityChecker.totalTiles = boardSize[0] * boardSize[1];
 
             this.gameInfo = gameInfo;
+            this.runThroughBoard();
         }
+    }
+
+    private getBoardTile(coords: Coords) {
+        return this.gameInfo.board![coords.y][coords.x];
     }
 
     // Ask if can use non null assertion
@@ -81,7 +86,7 @@ export class BoardValidationService {
     }
 
     private dfs(coords: Coords) {
-        this.isMarked[coords.y][coords.x] = true;
+        this.tileSet.add(this.getBoardTile(coords));
 
         for (const direction of Object.values(this.directions)) {
             const newCoords = this.getNewCoords(coords, direction);
@@ -92,7 +97,8 @@ export class BoardValidationService {
     }
 
     private isTileDfs(coords: Coords): boolean {
-        return !this.isMarked[coords.y][coords.x] && TERRAIN_TILES.includes(this.gameInfo.board![coords.y][coords.x].type);
+        const tile = this.getBoardTile(coords);
+        return !this.tileSet.has(tile) && TERRAIN_TILES.includes(tile.type);
     }
 
     private getNewCoords(coords: Coords, direction: Coords): Coords | null {
@@ -105,13 +111,5 @@ export class BoardValidationService {
     private isValidCoord(coords: Coords) {
         const size = ValidBoardSizes[this.gameInfo.size];
         return (coords.x >= 0 && coords.x < size[0]) && (coords.y >= 0 && coords.y < size[0]);
-    }
-
-    private initializeIsMarked() {
-        this.isMarked = Array.from({ length: ValidBoardSizes[this.gameInfo.size][1] }, () =>
-            Array.from({ length: ValidBoardSizes[this.gameInfo.size][0] }, () => {
-                return false;
-            })
-        );
     }
 }
