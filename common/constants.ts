@@ -73,11 +73,6 @@ export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
     LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6 },
 } as const;
 
-// Ask if its okay to have a getter function like this
-export function getGameConfig(sizeKey: BoardSizeKey) {
-    return GameSizeConfig[sizeKey];
-}
-
 export function getGenericGameinfo(sizeKey: BoardSizeKey, gamemode: Gamemode): GameInfo {
     return {
         id: -1,

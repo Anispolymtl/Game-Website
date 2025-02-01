@@ -47,6 +47,8 @@ export class BoardValidationService {
 
     private handleTerrain(tile: BoardTile) {
         this.validityChecker.terrainTileCount++;
+        if (tile.item !== ItemType.NONE)
+            this.validityChecker.itemCount[tile.item]++;
     }
 
     private handleStructural(tile: BoardTile, coords: Coords) {
