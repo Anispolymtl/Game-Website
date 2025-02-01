@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { Coords } from '@app/interfaces/coords';
-import { BoardSizeKey, GAMEPLAY_ITEMS, GameSizeConfig, Gamemode, ItemType, TileType, ValidBoardSizes, getGenericGameinfo } from '@common/constants';
+import { BoardSizeKey, GAMEPLAY_ITEMS, GameSizeConfig, Gamemode, ItemType, TERRAIN_TILES, TileType, ValidBoardSizes, getGenericGameinfo } from '@common/constants';
 import { BoardTile, GameInfo, GameSize } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -81,12 +81,12 @@ export class BoardService {
     }
 
     updateTileType(coords: Coords, type: TileType) {
-        if (this.isStructureTile(type) && this.currentBoard.getTileItem(coords) !== ItemType.NONE) this.updateTileItem(coords, ItemType.NONE);
+        if (TERRAIN_TILES.includes(type) && this.currentBoard.getTileItem(coords) !== ItemType.NONE) this.updateTileItem(coords, ItemType.NONE);
         this.currentBoard.updateTileType(coords, type);
     }
 
     updateTileItem(coords: Coords, item: ItemType) {
-        if (!this.isItemAtCap[item].value && !this.isStructureTile(this.getTileType(coords))) {
+        if (!this.isItemAtCap[item].value && !TERRAIN_TILES.includes(this.getTileType(coords))) {
             this.updateItemsState(coords, item);
             this.currentBoard.updateTileItem(coords, item);
         }
@@ -137,11 +137,7 @@ export class BoardService {
     }
 
     private isItemMoveValid(coords: Coords): boolean {
-        return !this.isStructureTile(this.getTileType(coords));
-    }
-
-    private isStructureTile(type: TileType): boolean {
-        return type === TileType.DOOR || type === TileType.OPENED_DOOR || type === TileType.WALL;
+        return !TERRAIN_TILES.includes(this.getTileType(coords));
     }
 
     // Ask how to do this better without code dupe
