@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Coords } from '@app/interfaces/coords';
-import { DOOR_TILES, getInitializedItemRecord, ItemType, TERRAIN_TILES, ValidBoardSizes } from '@common/constants';
+import { DOOR_TILES, getInitializedItemRecord, ItemType, TERRAIN_TILES, TileType, ValidBoardSizes } from '@common/constants';
 import { BoardTile, GameInfo, ValidityChecker } from '@common/interfaces';
 
 @Injectable({
@@ -11,7 +11,7 @@ export class BoardValidationService {
 
     private tileSet: Set<BoardTile>;
 
-    private validityChecker: ValidityChecker;
+    private checker: ValidityChecker;
 
     readonly directions = {
         DOWN: { x: 0, y: -1 },
@@ -25,19 +25,22 @@ export class BoardValidationService {
             this.initializeValidityChecker();
 
             const boardSize = ValidBoardSizes[gameInfo.size];
-            this.validityChecker.totalTiles = boardSize[0] * boardSize[1];
+            this.checker.totalTiles = boardSize[0] * boardSize[1];
 
             this.gameInfo = gameInfo;
             this.runThroughBoard();
 
             this.validateTileAccessibility();
         }
+
+        return this.checker.areAllTilesAccessible && this.checker.invalidDoors.length === 0;
     }
 
     private initializeValidityChecker() {
         this.tileSet = new Set<BoardTile>();
 
-        this.validityChecker = {
+        this.checker = {
+            invalidDoors: [],
             terrainTileCount: 0,
             totalTiles: 0,
             terrainTilePercentage: 1,
@@ -61,27 +64,29 @@ export class BoardValidationService {
     }
 
     private handleTerrain(tile: BoardTile) {
-        this.validityChecker.terrainTileCount++;
+        this.checker.terrainTileCount++;
         if (tile.item !== ItemType.NONE)
-            this.validityChecker.itemCount[tile.item]++;
+            this.checker.itemCount[tile.item]++;
     }
 
     private handleStructural(tile: BoardTile, coords: Coords) {
         if (tile.item != ItemType.NONE)
-            this.validityChecker.isItemOnStructure = true;
+            this.checker.isItemOnStructure = true;
 
-        if (DOOR_TILES.includes(tile.type))
-            this.validateDoorPlacement(coords);
+        if (DOOR_TILES.includes(tile.type) && !this.isValidDoorPlacement(coords))
+            this.checker.invalidDoors.push(coords);
     }
 
-    private validateDoorPlacement(coords: Coords) {
-        let isValid = this.isSameTileTypeGroup(coords, this.directions.UP, this.directions.DOWN);
-        isValid = isValid && this.isSameTileTypeGroup(coords, this.directions.RIGHT, this.directions.LEFT);
-        return isValid && !this.isSameTileTypeGroup(coords, this.directions.UP, this.directions.RIGHT);
+    private isValidDoorPlacement(coords: Coords) {
+        let isValid = this.isValidDoorTileGroup(coords, this.directions.UP, this.directions.DOWN);
+        isValid = isValid && this.isValidDoorTileGroup(coords, this.directions.RIGHT, this.directions.LEFT);
+        return isValid && !this.isValidDoorTileGroup(coords, this.directions.UP, this.directions.RIGHT);
     }
 
     // Ask abt this for code quality
-    private isSameTileTypeGroup(coords: Coords, direction1: Coords, direction2: Coords) {
+    private isValidDoorTileGroup(coords: Coords, direction1: Coords, direction2: Coords) {
+        let isValid = false;
+
         const newCoords1 = this.getNewCoords(coords, direction1);
         const newCoords2 = this.getNewCoords(coords, direction2);
 
@@ -89,10 +94,12 @@ export class BoardValidationService {
             const type1 = this.gameInfo.board![newCoords1.y][newCoords1.x].type;
             const type2 = this.gameInfo.board![newCoords2.y][newCoords2.x].type;
 
-            return TERRAIN_TILES.includes(type1) === TERRAIN_TILES.includes(type2);
-        }
+            isValid = TERRAIN_TILES.includes(type1) && TERRAIN_TILES.includes(type2);
+            isValid = isValid || TileType.WALL === type1 && TileType.WALL === type2;
+        } else
+            isValid = false;
 
-        return false;
+        return isValid;
     }
 
     private dfs(coords: Coords) {
@@ -128,9 +135,9 @@ export class BoardValidationService {
         if (initCoords) {
             this.dfs(initCoords);
 
-            this.validityChecker.areAllTilesAccessible = this.validityChecker.terrainTileCount === this.tileSet.size;
+            this.checker.areAllTilesAccessible = this.checker.terrainTileCount === this.tileSet.size;
         } else
-            this.validityChecker.areAllTilesAccessible = true;
+            this.checker.areAllTilesAccessible = true;
     }
 
     private findTerrainTile(): Coords | null {

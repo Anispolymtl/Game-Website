@@ -1,14 +1,17 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { Coords } from '@app/interfaces/coords';
 import { BoardSizeKey, GAMEPLAY_ITEMS, GameSizeConfig, Gamemode, ItemType, TERRAIN_TILES, TileType, ValidBoardSizes, getGenericGameinfo, getInitializedItemRecord } from '@common/constants';
 import { BoardTile, GameInfo, GameSize } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { BoardValidationService } from '../board-validation/board-validation.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class BoardService {
+    boardValidator = inject(BoardValidationService);
+
     private randomItemCount$: BehaviorSubject<number>;
     private startItemCount$: BehaviorSubject<number>;
 
@@ -49,6 +52,12 @@ export class BoardService {
 
     get gamemode(): Gamemode {
         return this.gameInfo.gamemode;
+    }
+
+    saveBoard() {
+        this.gameInfo.board = this.currentBoard.board;
+
+        return this.boardValidator.validateGame(this.gameInfo);
     }
 
     getItemObservable(item: ItemType): Observable<boolean> {
