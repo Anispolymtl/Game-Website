@@ -47,6 +47,11 @@ export const TERRAIN_TILES = [
     TileType.ICE,
 ];
 
+export const DOOR_TILES = [
+    TileType.DOOR,
+    TileType.OPENED_DOOR,
+];
+
 export enum MouseButton {
     NONE = -1,
     LEFT = 0,
@@ -65,7 +70,7 @@ export type BoardSizeKey = keyof typeof ValidBoardSizes;
 export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
     SMALL: { size: [10, 10], maxItems: 2, maxPlayers: 2 },
     MEDIUM: { size: [15, 15], maxItems: 4, maxPlayers: 4 },
-    LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6, },
+    LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6 },
 } as const;
 
 // Ask if its okay to have a getter function like this
