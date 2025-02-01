@@ -41,6 +41,12 @@ export const GAMEPLAY_ITEMS = [
     ItemType.RAND,
 ];
 
+export const TERRAIN_TILES = [
+    TileType.BASE,
+    TileType.WATER,
+    TileType.ICE,
+];
+
 export enum MouseButton {
     NONE = -1,
     LEFT = 0,
