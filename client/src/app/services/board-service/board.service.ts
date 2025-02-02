@@ -75,7 +75,7 @@ export class BoardService {
         return this.boardValidator.validateGame(this.gameInfo);
     }
 
-    /// //////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////
     resetBoard() {
         this.gameInfo = { ...this.initialGameInfo };
         const itemCoords = this.currentBoard.loadBoard(this.gameInfo.board);
@@ -96,7 +96,7 @@ export class BoardService {
         return observable;
     }
 
-    /// ///////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////
     loadBoard(gameInfo: GameInfo) {
         this.initialGameInfo = cloneGameInfo(gameInfo);
         this.gameInfo = gameInfo;
@@ -184,7 +184,7 @@ export class BoardService {
     }
 
     private isItemMoveValid(coords: Coords): boolean {
-        return !TERRAIN_TILES.includes(this.getTileType(coords));
+        return TERRAIN_TILES.includes(this.getTileType(coords));
     }
 
     private setItemCountRequirements() {
