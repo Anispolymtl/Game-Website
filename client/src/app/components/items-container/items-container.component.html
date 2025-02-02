@@ -1,0 +1,36 @@
+<div class="item-group">
+    <div class="item-icons">
+        <app-item-tile [type]="itemType.ATTR1" />
+        <app-item-tile [type]="itemType.ATTR2" />
+    </div>
+    <h3>Attribute</h3>
+</div>
+<div class="item-group">
+    <div class="item-icons">
+        <app-item-tile [type]="itemType.COND1" />
+        <app-item-tile [type]="itemType.COND2" />
+    </div>
+    <h3>Condition</h3>
+</div>
+<div class="item-group">
+    <div class="item-icons">
+        <app-item-tile [type]="itemType.FONC1" />
+        <app-item-tile [type]="itemType.FONC2" />
+    </div>
+    <h3>Function</h3>
+</div>
+<div class="item-group">
+    <div class="item-icons">
+        <app-item-tile [type]="itemType.RAND" />
+        <app-item-tile [type]="itemType.START" />
+    </div>
+    <h3>Random</h3>
+</div>
+@if (isCtf) {
+    <div class="item-group">
+        <div class="item-icons">
+            <app-item-tile [type]="itemType.FLAG" />
+        </div>
+        <h3>CTF</h3>
+    </div>
+}

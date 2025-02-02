@@ -1,2 +1,22 @@
-<img [src]="'../../../assets/items/' + type + '.png'">
-<p> {{ type }} </p>
+<div class="item-tile"
+    [draggable]="!isInactive"
+    (dragstart)="onDragStart($event)"
+    (dragend)="onDragEnd()"
+    (dragover)="onDragOver($event)" 
+    (drop)="onDrop($event)"
+    [ngClass]="isInactive ? 'grayed-out' : ''">
+    <div class="image-container">
+        @if (count() > 0) {
+            <div class="count-container">
+                <p> {{ count() }} </p>
+            </div>
+        }
+        <img #itemImage
+            [ngStyle]="{
+                'width': tileWidth,
+                'height': tileHeight,
+            }"
+            [src]="'../../../assets/items/' + type + '.png'">
+    </div>
+    <p> {{ type }} </p>
+</div>

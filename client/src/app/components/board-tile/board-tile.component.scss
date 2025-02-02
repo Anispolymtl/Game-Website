@@ -1,4 +1,17 @@
 .content {
+    display: flex;
     background-size: cover;
     border: solid 0.1em black;
+    align-items: center;
+    justify-content: center;
+}
+
+.content img {
+    height: 80%;
+    width: 80%;
+    object-fit: contain;
+}
+
+.hidden {
+    opacity: 0;
 }

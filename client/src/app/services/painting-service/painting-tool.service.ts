@@ -3,7 +3,7 @@ import { Coords } from '@app/interfaces/coords';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board-service/board.service';
-import { MouseButton, TileType } from '@common/constants';
+import { ItemType, MouseButton, TileType } from '@common/constants';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { ClickType } from 'src/constants';
 
@@ -13,6 +13,9 @@ import { ClickType } from 'src/constants';
 export class PaintingToolService implements TileInteractionService {
     boardService = inject(BoardService);
 
+    selectedItem = ItemType.NONE;
+    initDragCoords: Coords | null = null;
+
     private tool$ = new BehaviorSubject<TileType>(TileType.BASE);
 
     private isSwipeEnabled = true;
@@ -21,51 +24,85 @@ export class PaintingToolService implements TileInteractionService {
         return this.tool$.asObservable();
     }
 
-    handleTileAction(clickEvent: TileClickEvent): void {
-        const tileType = this.boardService.getTileType(clickEvent.coords);
-
-        if (clickEvent.type === ClickType.CLICK) {
-            if (clickEvent.button === MouseButton.LEFT && this.tool$.value === TileType.DOOR) {
-                if (tileType === TileType.DOOR) {
-                    this.updateTile(clickEvent.coords, TileType.OPENED_DOOR);
-                    this.isSwipeEnabled = false;
-                    return;
-                } else if (tileType === TileType.OPENED_DOOR) {
-                    this.updateTile(clickEvent.coords, TileType.DOOR);
-                    this.isSwipeEnabled = false;
-                    return;
-                } else {
-                    this.isSwipeEnabled = true;
-                }
-            } else {
-                this.isSwipeEnabled = true;
-            }
-        }
-
-        if (
-            !this.isSameToolTile(tileType, clickEvent.button) &&
-            (clickEvent.type === ClickType.CLICK || (clickEvent.type === ClickType.SWIPE && this.isSwipeEnabled))
-        ) {
-            if (clickEvent.button === MouseButton.LEFT) this.updateTile(clickEvent.coords, this.tool$.value);
-            else if (clickEvent.button === MouseButton.RIGHT) this.updateTile(clickEvent.coords, TileType.BASE);
-        }
-    }
-
-    isSameToolTile(tileType: TileType, button: MouseButton): boolean {
-        if (button === MouseButton.RIGHT) return tileType === TileType.BASE;
-
-        const toolType = this.tool$.value;
-        if (tileType !== TileType.OPENED_DOOR) return toolType === tileType;
-        else {
-            return toolType === TileType.DOOR;
-        }
-    }
-
-    updateTile(coords: Coords, tool: TileType) {
-        this.boardService.updateBoard(coords, tool);
-    }
-
     changeTool(type: TileType) {
         this.tool$.next(type);
+    }
+
+    handleTileAction(clickEvent: TileClickEvent): void {
+        if (this.isDragEvent(clickEvent.type)) this.handleObjectPlacement(clickEvent);
+        else this.handleDrawing(clickEvent);
+    }
+
+    returnItem(item: ItemType) {
+        if (this.initDragCoords && this.boardService.getTileItem(this.initDragCoords) === item) {
+            this.boardService.updateTileItem(this.initDragCoords, ItemType.NONE);
+            this.initDragCoords = null;
+        }
+    }
+
+    private handleObjectPlacement(clickEvent: TileClickEvent) {
+        if (clickEvent.type === ClickType.DROP) this.handleItemDrop(clickEvent.coords);
+        else if (clickEvent.type === ClickType.DRAG) this.initDragCoords = clickEvent.coords;
+        else if (clickEvent.type === ClickType.DRAGEND) this.initDragCoords = null;
+    }
+
+    private handleItemDrop(coords: Coords) {
+        if (!this.initDragCoords) {
+            this.boardService.updateTileItem(coords, this.selectedItem);
+        } else {
+            this.boardService.moveItem(this.initDragCoords, coords);
+            this.initDragCoords = null;
+        }
+    }
+
+    private handleDrawing(clickEvent: TileClickEvent): void {
+        if (clickEvent.type === ClickType.DOWN) this.handleMouseDown(clickEvent);
+        else if (clickEvent.type === ClickType.SWIPE) this.handleSwipe(clickEvent);
+        else if (clickEvent.type === ClickType.UP) this.handleMouseUp();
+    }
+
+    private updateTile(coords: Coords, tool: TileType) {
+        if (!this.isToolAndTileDoor(coords, tool)) this.boardService.updateTileType(coords, tool);
+    }
+
+    private isDragEvent(clicktype: ClickType): boolean {
+        return clicktype === ClickType.DROP || clicktype === ClickType.DRAG || clicktype === ClickType.DRAGEND;
+    }
+
+    private handleMouseDown(clickEvent: TileClickEvent) {
+        if (clickEvent.button === MouseButton.LEFT) this.handleLeftDown(clickEvent.coords);
+        else if (clickEvent.button === MouseButton.RIGHT) this.handleRightDown(clickEvent.coords);
+    }
+
+    private handleLeftDown(coords: Coords) {
+        if (this.isToolAndTileDoor(coords, this.tool$.value)) {
+            this.boardService.reverseDoorState(coords);
+            this.isSwipeEnabled = false;
+        } else {
+            this.updateTile(coords, this.tool$.value);
+            this.isSwipeEnabled = true;
+        }
+    }
+
+    private handleRightDown(coords: Coords) {
+        if (this.boardService.hasTileObject(coords)) {
+            this.boardService.updateTileItem(coords, ItemType.NONE);
+            this.isSwipeEnabled = false;
+        } else this.updateTile(coords, TileType.BASE);
+    }
+
+    private isToolAndTileDoor(coords: Coords, tool: TileType) {
+        return tool === TileType.DOOR && this.boardService.isTileDoor(coords);
+    }
+
+    private handleSwipe(clickEvent: TileClickEvent) {
+        if (!this.isSwipeEnabled) return;
+
+        if (clickEvent.button === MouseButton.LEFT) this.updateTile(clickEvent.coords, this.tool$.value);
+        else if (clickEvent.button === MouseButton.RIGHT) this.updateTile(clickEvent.coords, TileType.BASE);
+    }
+
+    private handleMouseUp() {
+        this.isSwipeEnabled = true;
     }
 }

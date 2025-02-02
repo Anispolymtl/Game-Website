@@ -1,17 +1,12 @@
+import { BoardTile, GameInfo, GameSize } from "./interfaces";
+
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
 
-export const Dimensions = {
-    SMALL : [10, 10] as const,
-    MEDIUM: [15, 15] as const,
-    LARGE: [20, 20] as const,
-};
-
-export const ValidBoardSizes = {
-    SMALL: [10, 10],
-    MEDIUM: [15, 15],
-    LARGE: [20, 20],
-} as const;
+export enum Gamemode {
+    NORMAL = 0,
+    CTF = 1,
+}
 
 export enum TileType {
     BASE = 0,
@@ -24,10 +19,96 @@ export enum TileType {
 
 export enum ItemType {
     NONE = 0,
+    ATTR1 = 1,
+    ATTR2 = 2,
+    COND1 = 3,
+    COND2 = 4,
+    FONC1 = 5,
+    FONC2 = 6,
+    RAND = 7,
+    START = 8,
+    FLAG = 9,
 }
+
+// Might not be needed
+export const GAMEPLAY_ITEMS = [
+    ItemType.ATTR1,
+    ItemType.ATTR2,
+    ItemType.COND1,
+    ItemType.COND2,
+    ItemType.FONC1,
+    ItemType.FONC2,
+    ItemType.RAND,
+];
+
+export const TERRAIN_TILES = [
+    TileType.BASE,
+    TileType.WATER,
+    TileType.ICE,
+];
+
+export const DOOR_TILES = [
+    TileType.DOOR,
+    TileType.OPENED_DOOR,
+];
 
 export enum MouseButton {
     NONE = -1,
     LEFT = 0,
     RIGHT = 2,
+}
+
+export const ValidBoardSizes = {
+    SMALL: [10, 10],
+    MEDIUM: [15, 15],
+    LARGE: [20, 20],
+} as const;
+
+// Ask if its okay to make a type from the keys
+export type BoardSizeKey = keyof typeof ValidBoardSizes;
+
+export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
+    SMALL: { size: [10, 10], maxItems: 2, maxPlayers: 2 },
+    MEDIUM: { size: [15, 15], maxItems: 4, maxPlayers: 4 },
+    LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6 },
+} as const;
+
+export function isBoardEmpty(board: BoardTile[][]) {
+    return board.length === 1 && board[0].length === 0;
+}
+
+export function getGenericGameinfo(sizeKey: BoardSizeKey, gamemode: Gamemode): GameInfo {
+    return {
+        id: -1,
+        name: '',
+        gamemode,
+        imageLink: '',
+        descriptionText: '',
+        modifDate: new Date(),
+        visibility: false,
+        size: sizeKey,
+        board: [[]],
+    }
+}
+
+export function getInitializedItemRecord<T>(initializeFunc: () => T) {
+    const newRecord = {} as Record<ItemType, T>;
+
+    for (const itemType of Object.values(ItemType)) {
+        if (typeof itemType === 'number') {
+            newRecord[itemType] = initializeFunc();
+        }
+    }
+
+    return newRecord;
+}
+
+export function cloneGameInfo(gameInfo: GameInfo) {
+    const newGameInfo = { ...gameInfo };
+
+    newGameInfo.board = gameInfo.board.map(row =>
+        row.map(tile => ({ ...tile }))
+    );
+
+    return newGameInfo;
 }
