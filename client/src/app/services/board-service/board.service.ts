@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { Coords } from '@app/interfaces/coords';
+import { BoardValidationService } from '@app/services/board-validation/board-validation.service';
 import {
     BoardSizeKey,
     GAMEPLAY_ITEMS,
@@ -10,12 +11,12 @@ import {
     TERRAIN_TILES,
     TileType,
     ValidBoardSizes,
+    cloneGameInfo,
     getGenericGameinfo,
     getInitializedItemRecord,
 } from '@common/constants';
-import { BoardTile, GameInfo, GameSize } from '@common/interfaces';
+import { BoardTile, GameInfo, GameSize, Log } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { BoardValidationService } from '@app/services/board-validation/board-validation.service';
 
 @Injectable({
     providedIn: 'root',
@@ -28,6 +29,7 @@ export class BoardService {
 
     private currentBoard: Board;
 
+    private initialGameInfo: GameInfo;
     private gameInfo: GameInfo;
 
     private sizeConfig: GameSize;
@@ -65,10 +67,20 @@ export class BoardService {
         return this.gameInfo.gamemode;
     }
 
-    saveBoard() {
+    saveBoard(name: string, description: string): Log[] {
         this.gameInfo.board = this.currentBoard.board;
+        this.gameInfo.name = name;
+        this.gameInfo.descriptionText = description;
 
         return this.boardValidator.validateGame(this.gameInfo);
+    }
+
+    /// //////////////////////////////////////////////////////
+    resetBoard() {
+        this.gameInfo = { ...this.initialGameInfo };
+        const itemCoords = this.currentBoard.loadBoard(this.gameInfo.board);
+        this.loadItems(itemCoords);
+        this.reloadItemsInfo();
     }
 
     getItemObservable(item: ItemType): Observable<boolean> {
@@ -84,7 +96,9 @@ export class BoardService {
         return observable;
     }
 
+    /// ///////////////////////////////////////////////////////
     loadBoard(gameInfo: GameInfo) {
+        this.initialGameInfo = cloneGameInfo(gameInfo);
         this.gameInfo = gameInfo;
         this.initializeConfig();
         const itemCoords = this.currentBoard.loadBoard(gameInfo.board);
@@ -94,6 +108,8 @@ export class BoardService {
     loadEmptyBoard(size: BoardSizeKey, gamemode: Gamemode) {
         this.gameInfo = getGenericGameinfo(size, gamemode);
         this.initializeConfig();
+        this.gameInfo.board = this.currentBoard.board;
+        this.initialGameInfo = cloneGameInfo(this.gameInfo);
     }
 
     hasTileObject(coords: Coords) {
@@ -101,7 +117,9 @@ export class BoardService {
     }
 
     updateTileType(coords: Coords, type: TileType) {
-        if (TERRAIN_TILES.includes(type) && this.currentBoard.getTileItem(coords) !== ItemType.NONE) this.updateTileItem(coords, ItemType.NONE);
+        if (!TERRAIN_TILES.includes(type) && this.currentBoard.getTileItem(coords) !== ItemType.NONE) {
+            this.updateTileItem(coords, ItemType.NONE);
+        }
         this.currentBoard.updateTileType(coords, type);
     }
 
@@ -150,10 +168,19 @@ export class BoardService {
     private initializeConfig() {
         this.currentBoard = new Board(ValidBoardSizes[this.gameInfo.size]);
         this.sizeConfig = GameSizeConfig[this.gameInfo.size];
-        this.itemCount = getInitializedItemRecord(() => 0);
         this.setItemCountRequirements();
+        this.reloadItemsInfo();
+    }
+
+    private reloadItemsInfo() {
+        this.itemCount = getInitializedItemRecord(() => 0);
         this.totalItemCount = 0;
         this.updateStackableItemsView();
+        this.resetItemCap();
+    }
+
+    private resetItemCap() {
+        Object.values(this.isItemAtCap).forEach((val) => val.next(false));
     }
 
     private isItemMoveValid(coords: Coords): boolean {

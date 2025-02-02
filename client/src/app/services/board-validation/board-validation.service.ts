@@ -1,12 +1,26 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Coords } from '@app/interfaces/coords';
-import { DOOR_TILES, getInitializedItemRecord, isBoardEmpty, ItemType, TERRAIN_TILES, TileType, ValidBoardSizes } from '@common/constants';
-import { BoardTile, GameInfo, ValidityChecker } from '@common/interfaces';
+import { BoardValidationLoggerService } from '@app/services/board-validation-logger/board-validation-logger.service';
+import {
+    DOOR_TILES,
+    Gamemode,
+    GAMEPLAY_ITEMS,
+    GameSizeConfig,
+    getInitializedItemRecord,
+    isBoardEmpty,
+    ItemType,
+    TERRAIN_TILES,
+    TileType,
+    ValidBoardSizes,
+} from '@common/constants';
+import { BoardTile, GameInfo, GameSize, Log, ValidityChecker } from '@common/interfaces';
 
 @Injectable({
     providedIn: 'root',
 })
 export class BoardValidationService {
+    logger = inject(BoardValidationLoggerService);
+
     readonly directions = {
         down: { x: 0, y: -1 },
         rught: { x: 1, y: 0 },
@@ -14,40 +28,64 @@ export class BoardValidationService {
         left: { x: -1, y: 0 },
     };
 
+    private doorCount: number;
+
     private gameInfo: GameInfo;
+
+    private sizeConfig: GameSize;
 
     private tileSet: Set<BoardTile>;
 
     private checker: ValidityChecker;
 
-    validateGame(gameInfo: GameInfo) {
+    validateGame(gameInfo: GameInfo): Log[] {
         if (!isBoardEmpty(gameInfo.board)) {
             this.initializeValidityChecker();
+            this.setupConfig(gameInfo);
 
-            const boardSize = ValidBoardSizes[gameInfo.size];
-            this.checker.totalTiles = boardSize[0] * boardSize[1];
-
-            this.gameInfo = gameInfo;
+            this.checkFieldsLength();
             this.runThroughBoard();
 
             this.validateTileAccessibility();
+            this.validateItemCount();
+            this.checker.terrainTilePercentage = this.checker.terrainTileCount / this.checker.totalTiles;
+
+            return this.logger.log(this.checker, this.sizeConfig);
         }
 
-        return this.checker.areAllTilesAccessible && this.checker.invalidDoors.length === 0 && !this.checker.isItemOnStructure;
+        return [{ title: "Le jeu n'a pas de plateau", errors: [] }];
     }
 
+    private setupConfig(gameInfo: GameInfo) {
+        this.doorCount = 0;
+        this.gameInfo = gameInfo;
+        this.sizeConfig = GameSizeConfig[gameInfo.size];
+
+        const boardSize = ValidBoardSizes[gameInfo.size];
+        this.checker.totalTiles = boardSize[0] * boardSize[1];
+    }
+
+    // Check if this should be in constants
     private initializeValidityChecker() {
         this.tileSet = new Set<BoardTile>();
 
         this.checker = {
+            nameLength: 0,
+            descriptionLength: 0,
             invalidDoors: [],
             terrainTileCount: 0,
             totalTiles: 0,
+            totalItems: 0,
             terrainTilePercentage: 1,
             areAllTilesAccessible: true,
             isItemOnStructure: false,
             itemCount: getInitializedItemRecord(() => 0),
         };
+    }
+
+    private checkFieldsLength() {
+        this.checker.nameLength = this.gameInfo.name.length;
+        this.checker.descriptionLength = this.gameInfo.descriptionText.length;
     }
 
     private getBoardTile(coords: Coords) {
@@ -63,18 +101,27 @@ export class BoardValidationService {
         });
     }
 
+    // Check how to not making it dupe
     private handleTerrain(tile: BoardTile) {
         this.checker.terrainTileCount++;
-        if (tile.item !== ItemType.NONE) this.checker.itemCount[tile.item]++;
+        if (tile.item !== ItemType.NONE) {
+            this.checker.itemCount[tile.item]++;
+            if (GAMEPLAY_ITEMS.includes(tile.item)) this.checker.totalItems++;
+        }
     }
 
     private handleStructural(tile: BoardTile, coords: Coords) {
-        if (tile.item !== ItemType.NONE) this.checker.isItemOnStructure = true;
+        if (tile.item !== ItemType.NONE) {
+            this.checker.isItemOnStructure = true;
+            this.checker.itemCount[tile.item]++;
+            if (GAMEPLAY_ITEMS.includes(tile.item)) this.checker.totalItems++;
+        }
 
         if (DOOR_TILES.includes(tile.type) && !this.isValidDoorPlacement(coords)) this.checker.invalidDoors.push(coords);
     }
 
     private isValidDoorPlacement(coords: Coords) {
+        this.doorCount++;
         let isValid = this.isValidDoorTileGroup(coords, this.directions.up, this.directions.down);
         isValid = isValid && this.isValidDoorTileGroup(coords, this.directions.rught, this.directions.left);
         return isValid && !this.isValidDoorTileGroup(coords, this.directions.up, this.directions.rught);
@@ -111,7 +158,7 @@ export class BoardValidationService {
 
     private isTileDfs(coords: Coords): boolean {
         const tile = this.getBoardTile(coords);
-        return !this.tileSet.has(tile) && TERRAIN_TILES.includes(tile.type);
+        return !this.tileSet.has(tile) && tile.type !== TileType.WALL;
     }
 
     private getNewCoords(coords: Coords, direction: Coords): Coords | null {
@@ -131,7 +178,7 @@ export class BoardValidationService {
         if (initCoords) {
             this.dfs(initCoords);
 
-            this.checker.areAllTilesAccessible = this.checker.terrainTileCount === this.tileSet.size;
+            this.checker.areAllTilesAccessible = this.checker.terrainTileCount === this.tileSet.size - this.doorCount;
         } else this.checker.areAllTilesAccessible = true;
     }
 
@@ -145,5 +192,21 @@ export class BoardValidationService {
         });
 
         return terrainTile;
+    }
+
+    private validateItemCount() {
+        for (const item of GAMEPLAY_ITEMS) {
+            if (item !== ItemType.RAND) {
+                this.checker.itemCount[item]--;
+            } else {
+                this.checker.itemCount[item] -= this.sizeConfig.maxItems;
+            }
+        }
+
+        this.checker.itemCount[ItemType.START] = this.sizeConfig.maxPlayers - this.checker.itemCount[ItemType.START];
+
+        if (this.gameInfo.gamemode === Gamemode.CTF) {
+            this.checker.itemCount[ItemType.FLAG]--;
+        }
     }
 }
