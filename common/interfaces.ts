@@ -1,4 +1,4 @@
-import { ITEM_TYPE, TILE_TYPE } from "./constants"
+import { ItemType, TileType } from "./constants"
 
 
 export interface GameInfo {
@@ -15,6 +15,6 @@ export interface GameInfo {
 
 
 export interface TileJson {
-    type: TILE_TYPE,
-    item: ITEM_TYPE,
+    type: TileType,
+    item: ItemType,
 }

@@ -9,6 +9,9 @@ import { Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class BoardService {
+
+   // private newBoardSize: [number, number] = [0,0];
+
     private currentBoard = new Board('Test Board', ValidBoardSizes.MEDIUM);
 
     get board(): Tile[][] {

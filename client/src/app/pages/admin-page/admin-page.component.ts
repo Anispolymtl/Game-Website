@@ -1,9 +1,7 @@
 import { Component } from '@angular/core';
-//import { RouterLink } from '@angular/router';
 import { AdminPageTileComponent } from '@app/components/admin-page-tile/admin-page-tile.component';
 import { CommunicationService } from '@app/services/communication-service/communication.service';
 import { Subscription } from 'rxjs';
-//import { Dimensions } from '@common/constants';
 import { NewGamePopupComponent } from '@app/components/new-game-popup/new-game-popup.component';
 import { GameInfo } from '@common/interfaces';
 
@@ -45,8 +43,8 @@ export class AdminPageComponent {
         this.showNewGamePopup = true;
     }
 
-    cancelNewGame() {
-        this.showNewGamePopup = false;
+    cancelNewGame(event: { isCanceled: boolean }) {
+        this.showNewGamePopup = !event.isCanceled;
     }
 
 }

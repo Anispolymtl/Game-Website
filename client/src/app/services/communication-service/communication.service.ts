@@ -3,6 +3,10 @@ import { Dimensions } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
 
+
+// METTRE NOS TYPES DE RETOUR PARTOUT!!
+
+
 @Injectable({
     providedIn: 'root',
 })
@@ -129,7 +133,7 @@ export class CommunicationService {
     }
 
   
-    updateGameVisibility(id: number, visibility: boolean) {
+    updateGameVisibility(id: number, visibility: boolean): void {
         try {
 
             const gameBoards = this.games.value;
@@ -144,7 +148,7 @@ export class CommunicationService {
         }
     }
 
-    deleteGame(id:number) {
+    deleteGame(id:number): void {
         try {
 
             const gameBoards = this.games.value;
