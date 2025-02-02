@@ -1,14 +1,28 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { Coords } from '@app/interfaces/coords';
-import { BoardSizeKey, GAMEPLAY_ITEMS, GameSizeConfig, Gamemode, ItemType, TileType, ValidBoardSizes, getGenericGameinfo } from '@common/constants';
+import {
+    BoardSizeKey,
+    GAMEPLAY_ITEMS,
+    GameSizeConfig,
+    Gamemode,
+    ItemType,
+    TERRAIN_TILES,
+    TileType,
+    ValidBoardSizes,
+    getGenericGameinfo,
+    getInitializedItemRecord,
+} from '@common/constants';
 import { BoardTile, GameInfo, GameSize } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { BoardValidationService } from '@app/services/board-validation/board-validation.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class BoardService {
+    boardValidator = inject(BoardValidationService);
+
     private randomItemCount$: BehaviorSubject<number>;
     private startItemCount$: BehaviorSubject<number>;
 
@@ -23,8 +37,8 @@ export class BoardService {
     private isItemAtCap: Record<ItemType, BehaviorSubject<boolean>>;
 
     constructor() {
-        this.itemsRequired = this.getInitializedItemRecord(1);
-        this.isItemAtCap = this.getInitializedItemCap(false);
+        this.itemsRequired = getInitializedItemRecord(() => 1);
+        this.isItemAtCap = getInitializedItemRecord(() => new BehaviorSubject(false));
         this.randomItemCount$ = new BehaviorSubject(0);
         this.startItemCount$ = new BehaviorSubject(0);
 
@@ -49,6 +63,12 @@ export class BoardService {
 
     get gamemode(): Gamemode {
         return this.gameInfo.gamemode;
+    }
+
+    saveBoard() {
+        this.gameInfo.board = this.currentBoard.board;
+
+        return this.boardValidator.validateGame(this.gameInfo);
     }
 
     getItemObservable(item: ItemType): Observable<boolean> {
@@ -81,12 +101,12 @@ export class BoardService {
     }
 
     updateTileType(coords: Coords, type: TileType) {
-        if (this.isStructureTile(type) && this.currentBoard.getTileItem(coords) !== ItemType.NONE) this.updateTileItem(coords, ItemType.NONE);
+        if (TERRAIN_TILES.includes(type) && this.currentBoard.getTileItem(coords) !== ItemType.NONE) this.updateTileItem(coords, ItemType.NONE);
         this.currentBoard.updateTileType(coords, type);
     }
 
     updateTileItem(coords: Coords, item: ItemType) {
-        if (!this.isItemAtCap[item].value && !this.isStructureTile(this.getTileType(coords))) {
+        if (!this.isItemAtCap[item].value && TERRAIN_TILES.includes(this.getTileType(coords))) {
             this.updateItemsState(coords, item);
             this.currentBoard.updateTileItem(coords, item);
         }
@@ -130,43 +150,14 @@ export class BoardService {
     private initializeConfig() {
         this.currentBoard = new Board(ValidBoardSizes[this.gameInfo.size]);
         this.sizeConfig = GameSizeConfig[this.gameInfo.size];
-        this.itemCount = this.getInitializedItemRecord(0);
+        this.itemCount = getInitializedItemRecord(() => 0);
         this.setItemCountRequirements();
         this.totalItemCount = 0;
         this.updateStackableItemsView();
     }
 
     private isItemMoveValid(coords: Coords): boolean {
-        return !this.isStructureTile(this.getTileType(coords));
-    }
-
-    private isStructureTile(type: TileType): boolean {
-        return type === TileType.DOOR || type === TileType.OPENED_DOOR || type === TileType.WALL;
-    }
-
-    // Ask how to do this better without code dupe
-    private getInitializedItemRecord(value: number) {
-        const newRecord = {} as Record<ItemType, number>;
-
-        for (const itemType of Object.values(ItemType)) {
-            if (typeof itemType === 'number') {
-                newRecord[itemType] = value;
-            }
-        }
-
-        return newRecord;
-    }
-
-    private getInitializedItemCap(state: boolean) {
-        const newRecord = {} as Record<ItemType, BehaviorSubject<boolean>>;
-
-        for (const itemType of Object.values(ItemType)) {
-            if (typeof itemType === 'number') {
-                newRecord[itemType] = new BehaviorSubject(state);
-            }
-        }
-
-        return newRecord;
+        return !TERRAIN_TILES.includes(this.getTileType(coords));
     }
 
     private setItemCountRequirements() {

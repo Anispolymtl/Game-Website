@@ -7,5 +7,10 @@
         <h2 class="pixelated-font">Description</h2>
         <textarea></textarea>
     </div>
-    <button>Enregistrer</button>
+    @if(isValid) {
+        <p>Valid</p>
+    } @else {
+        <p>Not Valid</p>
+    }
+    <button (click)="saveBoard()">Enregistrer</button>
 </div>

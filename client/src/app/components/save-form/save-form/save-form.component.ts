@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { BoardService } from '@app/services/board-service/board.service';
 
 @Component({
     selector: 'app-save-form',
@@ -6,4 +7,12 @@ import { Component } from '@angular/core';
     templateUrl: './save-form.component.html',
     styleUrl: './save-form.component.scss',
 })
-export class SaveFormComponent {}
+export class SaveFormComponent {
+    boardService = inject(BoardService);
+
+    isValid = true;
+
+    saveBoard() {
+        this.isValid = this.boardService.saveBoard();
+    }
+}

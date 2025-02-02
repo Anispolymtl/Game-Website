@@ -1,3 +1,4 @@
+import { Coords } from "@app/interfaces/coords";
 import { BoardSizeKey, Gamemode, ItemType, TileType } from "./constants";
 
 export interface GameSize {
@@ -15,11 +16,21 @@ export interface GameInfo {
     modifDate: Date,
     visibility: boolean,
     size: BoardSizeKey,
-    board: BoardTile[][] | null,
+    board: BoardTile[][],
 }
 
 
 export interface BoardTile {
     type: TileType,
     item: ItemType,
+}
+
+export interface ValidityChecker {
+    invalidDoors: Coords[],
+    terrainTileCount: number,
+    totalTiles: number,
+    terrainTilePercentage: number,
+    areAllTilesAccessible: boolean,
+    isItemOnStructure: boolean,
+    itemCount: Record<ItemType, number>,
 }

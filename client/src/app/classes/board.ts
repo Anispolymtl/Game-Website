@@ -1,5 +1,5 @@
 import { Coords } from '@app/interfaces/coords';
-import { ItemType, TileType, ValidBoardSizes } from '@common/constants';
+import { isBoardEmpty, ItemType, TileType, ValidBoardSizes } from '@common/constants';
 import { BoardTile } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -30,8 +30,8 @@ export class Board {
         return this.size[1];
     }
 
-    loadBoard(board2Load: BoardTile[][] | null): [Coords, ItemType][] {
-        if (!board2Load) return [];
+    loadBoard(board2Load: BoardTile[][]): [Coords, ItemType][] {
+        if (isBoardEmpty(board2Load)) return [];
 
         const itemsCoords: [Coords, ItemType][] = [];
         if (this._size[0] === board2Load[1].length && this._size[0] === board2Load.length)

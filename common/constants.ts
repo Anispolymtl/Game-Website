@@ -1,4 +1,4 @@
-import { GameInfo, GameSize } from "./interfaces";
+import { BoardTile, GameInfo, GameSize } from "./interfaces";
 
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
@@ -41,6 +41,17 @@ export const GAMEPLAY_ITEMS = [
     ItemType.RAND,
 ];
 
+export const TERRAIN_TILES = [
+    TileType.BASE,
+    TileType.WATER,
+    TileType.ICE,
+];
+
+export const DOOR_TILES = [
+    TileType.DOOR,
+    TileType.OPENED_DOOR,
+];
+
 export enum MouseButton {
     NONE = -1,
     LEFT = 0,
@@ -59,12 +70,11 @@ export type BoardSizeKey = keyof typeof ValidBoardSizes;
 export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
     SMALL: { size: [10, 10], maxItems: 2, maxPlayers: 2 },
     MEDIUM: { size: [15, 15], maxItems: 4, maxPlayers: 4 },
-    LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6, },
+    LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6 },
 } as const;
 
-// Ask if its okay to have a getter function like this
-export function getGameConfig(sizeKey: BoardSizeKey) {
-    return GameSizeConfig[sizeKey];
+export function isBoardEmpty(board: BoardTile[][]) {
+    return board.length === 1 && board[0].length === 0;
 }
 
 export function getGenericGameinfo(sizeKey: BoardSizeKey, gamemode: Gamemode): GameInfo {
@@ -77,6 +87,18 @@ export function getGenericGameinfo(sizeKey: BoardSizeKey, gamemode: Gamemode): G
         modifDate: new Date(),
         visibility: false,
         size: sizeKey,
-        board: null,
+        board: [[]],
     }
+}
+
+export function getInitializedItemRecord<T>(initializeFunc: () => T) {
+    const newRecord = {} as Record<ItemType, T>;
+
+    for (const itemType of Object.values(ItemType)) {
+        if (typeof itemType === 'number') {
+            newRecord[itemType] = initializeFunc();
+        }
+    }
+
+    return newRecord;
 }
