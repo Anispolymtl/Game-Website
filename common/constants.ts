@@ -102,3 +102,13 @@ export function getInitializedItemRecord<T>(initializeFunc: () => T) {
 
     return newRecord;
 }
+
+export function cloneGameInfo(gameInfo: GameInfo) {
+    const newGameInfo = { ...gameInfo };
+
+    newGameInfo.board = gameInfo.board.map(row =>
+        row.map(tile => ({ ...tile }))
+    );
+
+    return newGameInfo;
+}

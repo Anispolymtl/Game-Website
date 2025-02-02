@@ -26,11 +26,19 @@ export interface BoardTile {
 }
 
 export interface ValidityChecker {
+    nameLength: number,
+    descriptionLength: number,
     invalidDoors: Coords[],
     terrainTileCount: number,
     totalTiles: number,
+    totalItems: number,
     terrainTilePercentage: number,
     areAllTilesAccessible: boolean,
     isItemOnStructure: boolean,
     itemCount: Record<ItemType, number>,
+}
+
+export interface Log {
+    title: string,
+    errors: string[],
 }
