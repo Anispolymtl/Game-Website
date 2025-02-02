@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Dimensions } from '@common/constants';
+import { Gamemode } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
 
@@ -16,56 +16,56 @@ export class CommunicationService {
         {
             id: 0,
             imageLink: '../../../assets/logo.png',
-            mode: 'Capture the flag',
+            gamemode: Gamemode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PREMIER',
             descriptionText: 'Description',
-            size: Dimensions.SMALL,
+            size: 'SMALL',
             board: [],
         },
         {
             id: 1,
             imageLink: '../../../assets/logo.png',
-            mode: 'Pay to win',
+            gamemode: Gamemode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU SECOND',
             descriptionText: 'AHHHHHHHHHHHHhgfhfhgfhfghgfhfhfghfghgfhfghHHH',
-            size: Dimensions.MEDIUM,
+            size: 'MEDIUM',
             board: [],
         },
         {
             id: 2,
             imageLink: '../../../assets/logo.png',
-            mode: 'Merge yo momma',
+            gamemode: Gamemode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU DERNIER',
             descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: Dimensions.LARGE,
+            size: 'LARGE',
             board: [],
         },
         {
             id: 3,
             imageLink: '../../../assets/logo.png',
-            mode: 'Take your ice cream',
+            gamemode: Gamemode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PERDANT',
             descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: Dimensions.LARGE,
+            size: 'LARGE',
             board: [],
         },
         {
             id: 4,
             imageLink: '../../../assets/logo.png',
-            mode: 'Uninstall Sys32',
+            gamemode: Gamemode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: "MANQUE D'INSPIRATION POUR LE TITRE",
             descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: Dimensions.MEDIUM,
+            size: 'MEDIUM',
             board: [],
         },
     ])

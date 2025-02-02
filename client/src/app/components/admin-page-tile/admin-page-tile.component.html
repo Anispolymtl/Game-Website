@@ -20,8 +20,8 @@
                        (change)="onVisibilityChange(game)" />
                 <label for="{{game.id}} + 'visibility'" class="contained-text"> Visible par les joueurs </label>
             </div>
-            <p class="contained-text"><b>Taille:</b> {{ game.size[0] }} x {{ game.size[1] }}</p>
-            <p class="contained-text"><b>Mode:</b> {{ game.mode }}</p>
+            <p class="contained-text"><b>Taille:</b> {{ getSizeAsString() }}</p>
+            <p class="contained-text"><b>Mode:</b> {{ game.gamemode }}</p>
             <p class="contained-text"><b>Dernière modification:</b> {{ game.modifDate }}</p>
         </div>
     </div>

@@ -2,7 +2,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { GameInfo } from '@common/interfaces';
-//import { Dimensions } from '@common/constants';
+import { ValidBoardSizes } from '@common/constants';
+// import { Dimensions } from '@common/constants';
 
 @Component({
     selector: 'app-admin-page-tile',
@@ -13,9 +14,8 @@ import { GameInfo } from '@common/interfaces';
 })
 export class AdminPageTileComponent {
 
-    @Input() game!: GameInfo;
-    @Output() visibilityChanged = new EventEmitter<{id: number, visibility: boolean}>();
-    @Output() deletedGame = new EventEmitter<{id: number}>();
+    validBoardSizes = ValidBoardSizes;
+    hoveredGameId: number | null = null;
 
     onVisibilityChange(game: GameInfo) {
         this.visibilityChanged.emit({
@@ -38,5 +38,10 @@ export class AdminPageTileComponent {
 
     onLeave() {
         this.hoveredGameId = null;
+    }
+
+    getSizeAsString() {
+        const size = ValidBoardSizes[this.game.size];
+        return `${size[0]} x ${size[1]}`;
     }
 }

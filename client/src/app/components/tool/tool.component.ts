@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, WritableSignal, inject, signal, OnInit } from '@angular/core';
+import { Component, Input, OnInit, WritableSignal, inject, signal } from '@angular/core';
 import { ImageService } from '@app/services/image-service/image.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { TileType } from '@common/constants';
