@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink, } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MainPageComponent } from './main-page.component';
 
 describe('MainPageComponent', () => {
