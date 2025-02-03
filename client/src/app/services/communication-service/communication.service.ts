@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Gamemode } from '@common/constants';
+import { GameMode } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
 
@@ -16,7 +16,7 @@ export class CommunicationService {
         {
             id: 0,
             imageLink: '../../../assets/logo.png',
-            gamemode: Gamemode.CTF,
+            gamemode: GameMode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PREMIER',
@@ -27,7 +27,7 @@ export class CommunicationService {
         {
             id: 1,
             imageLink: '../../../assets/logo.png',
-            gamemode: Gamemode.NORMAL,
+            gamemode: GameMode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU SECOND',
@@ -38,7 +38,7 @@ export class CommunicationService {
         {
             id: 2,
             imageLink: '../../../assets/logo.png',
-            gamemode: Gamemode.NORMAL,
+            gamemode: GameMode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU DERNIER',
@@ -49,7 +49,7 @@ export class CommunicationService {
         {
             id: 3,
             imageLink: '../../../assets/logo.png',
-            gamemode: Gamemode.CTF,
+            gamemode: GameMode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PERDANT',
@@ -60,7 +60,7 @@ export class CommunicationService {
         {
             id: 4,
             imageLink: '../../../assets/logo.png',
-            gamemode: Gamemode.CTF,
+            gamemode: GameMode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: "MANQUE D'INSPIRATION POUR LE TITRE",
@@ -70,7 +70,7 @@ export class CommunicationService {
         },
     ])
 
-    private games = new BehaviorSubject<GameInfo[]> ([]);
+    private games = new BehaviorSubject<GameInfo[]>([]);
 
     public games$ = this.games.asObservable();
 
@@ -85,7 +85,7 @@ export class CommunicationService {
             const games = this.games.value;
             const game = games.filter(g => g.id === id);
             if (game) {
-                 return this.games$;
+                return this.games$;
             }
             return throwError(() => new Error(`Game with id ${id} not found`));
 
@@ -123,7 +123,7 @@ export class CommunicationService {
         // }
     }
 
-    
+
     saveGame(game: GameInfo) {
         // logique supplémentaire de vérif? + send patch au serveur
         // const newId = (this.games.length + 1);
@@ -132,12 +132,12 @@ export class CommunicationService {
         // Ajouter un signal qui va envoyer une notif a admin page d'update son array?
     }
 
-  
+
     updateGameVisibility(id: number, visibility: boolean): void {
-        try {
+        try {
 
             const gameBoards = this.games.value;
-            const updatedBoards = gameBoards.map(game => game.id === id ? { ...game, visibility: visibility } : game );
+            const updatedBoards = gameBoards.map(game => game.id === id ? { ...game, visibility: visibility } : game);
             this.games.next(updatedBoards);
 
             console.log('Service: Visibility changed', updatedBoards.find(g => g.id === id));
@@ -148,7 +148,7 @@ export class CommunicationService {
         }
     }
 
-    deleteGame(id:number): void {
+    deleteGame(id: number): void {
         try {
 
             const gameBoards = this.games.value;
@@ -156,7 +156,7 @@ export class CommunicationService {
             this.games.next(updatedBoards);
             // logique serveur a ajouter
             console.log('Service: Game Deleted', updatedBoards.find(g => g.id === id));
-            
+
         } catch (error) {
             console.error('Error deleting the game:', error);
         }

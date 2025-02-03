@@ -1,7 +1,7 @@
 import { Component, inject, Input } from '@angular/core';
 import { ItemTileComponent } from '@app/components/item-tile/item-tile.component';
 import { BoardService } from '@app/services/board-service/board.service';
-import { Gamemode, ItemType } from '@common/constants';
+import { GameMode, ItemType } from '@common/constants';
 
 @Component({
     selector: 'app-items-container',
@@ -12,6 +12,6 @@ import { Gamemode, ItemType } from '@common/constants';
 export class ItemsContainerComponent {
     @Input() boardService = inject(BoardService);
 
-    isCtf = this.boardService.gamemode === Gamemode.CTF;
+    isCtf = this.boardService.gamemode === GameMode.CTF;
     itemType = ItemType;
 }

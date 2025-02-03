@@ -1,16 +1,16 @@
 <div class="popup-overlay">
   <div class="popup-container">
     <button class="close-button" (click)="handleCancel()">X</button>
-    <form class="form-group">
+    <form class="form-group" (submit)="onSubmit($event)">
         <label for="game-mode"> Sélectionner un mode de jeux</label>
         <select id="game-mode" (change)="handleModeSelection($event)">
-            <option value="Classique"> Classique </option>
+          <option value="" disabled selected>Veuillez choisir un mode..</option>
+            <option value="NORMAL"> Classique </option>
             <option value="CTF"> Capture the Flag </option>
         </select>
-        
         <label for="game-size"> Sélectionner ue taille de carte </label>
-        <select id="game-size" (change)="handleSizeSelection($event)">
-            <option value="" disabled selected>Veuillez choisir une option...</option>
+        <select id="game-size" (change)="handleSizeSelection($event)" required>
+            <option value="" disabled selected>Veuillez choisir une taille...</option>
             <option value="SMALL"> Petite </option>
             <option value="MEDIUM"> Moyenne </option>
             <option value="LARGE"> Grande </option>

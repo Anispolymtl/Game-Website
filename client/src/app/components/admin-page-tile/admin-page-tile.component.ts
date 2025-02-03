@@ -1,18 +1,25 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { GameInfo } from '@common/interfaces';
+import { Router } from '@angular/router';
+import { BoardService } from '@app/services/board-service/board.service';
 import { ValidBoardSizes } from '@common/constants';
-// import { Dimensions } from '@common/constants';
+import { GameInfo } from '@common/interfaces';
+
 
 @Component({
     selector: 'app-admin-page-tile',
     standalone: true,
-    imports: [RouterLink, FormsModule],
+    imports: [],
     templateUrl: './admin-page-tile.component.html',
     styleUrl: './admin-page-tile.component.scss',
 })
 export class AdminPageTileComponent {
+
+    @Input() game!: GameInfo;
+    @Output() visibilityChanged = new EventEmitter<{ id: number, visibility: boolean }>();
+    @Output() deletedGame = new EventEmitter<{ id: number }>();
+
+    constructor(private router: Router, private boardService: BoardService) {}
+
 
     validBoardSizes = ValidBoardSizes;
     hoveredGameId: number | null = null;
@@ -30,14 +37,17 @@ export class AdminPageTileComponent {
         });
     }
 
-    hoveredGameId: number | null = null;
-
     onHover(gameId: number) {
         this.hoveredGameId = gameId;
     }
 
     onLeave() {
         this.hoveredGameId = null;
+    }
+
+    navigateToBoard(game: GameInfo) {
+        this.boardService.loadBoard(game);
+        this.router.navigate([`/edit/:${game.id}`]);
     }
 
     getSizeAsString() {

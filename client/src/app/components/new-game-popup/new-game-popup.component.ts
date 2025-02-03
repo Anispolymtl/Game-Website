@@ -1,5 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
-//import { BoardService } from '@app/services/board-service/board.service';
+import { Router } from '@angular/router';
+import { BoardService } from '@app/services/board-service/board.service';
+import { BoardSizeKey, GameMode } from '@common/constants';
 
 
 @Component({
@@ -14,18 +16,22 @@ export class NewGamePopupComponent {
   displayPlayerCountText: String = "";
   displayItemsCountText: String = "";
 
-  size: [number, number] = [0,0];
-  selectedMode: String = '';
+  size: BoardSizeKey = 'SMALL';
+  selectedMode: GameMode = GameMode.CTF;
 
+  @Output() cancelled = new EventEmitter<{ isCanceled: boolean }>();
 
-
-  @Output() cancelled = new EventEmitter<{ isCanceled: boolean}>();
-
-  // constructor(private boardService: BoardService) { }
+  constructor(private boardService: BoardService, private router: Router) {}
 
   handleModeSelection(event: any) {
-    this.selectedMode = event.target.value;
+    if (event.target.value === 'CTF') {
+      this.selectedMode = GameMode.CTF;
+    } else {
+      this.selectedMode = GameMode.NORMAL
+    };
+    console.log("selected mode: ", this.selectedMode);
   }
+
 
   handleCancel() {
     this.cancelled.emit({
@@ -35,37 +41,43 @@ export class NewGamePopupComponent {
 
   handleSizeSelection(event: any) {
     const selectedValue = event.target.value;
-    
-    switch(selectedValue) {
+
+    switch (selectedValue) {
       case 'SMALL':
         this.displaySizeText = '10 x 10';
         this.displayPlayerCountText = '2 joueurs';
         this.displayItemsCountText = '2 items'
-        this.size = [10,10];
+        this.size = 'SMALL';
         break;
       case 'MEDIUM':
         this.displaySizeText = '15 x 15';
-        this.displayPlayerCountText = '2-4 joueurs';
-        this.displayItemsCountText = '2-4 items';
-        this.size = [15,15];
+        this.displayPlayerCountText = '2 à 4 joueurs';
+        this.displayItemsCountText = '4 items';
+        this.size = 'MEDIUM';
         break;
       case 'LARGE':
         this.displaySizeText = '20 x 20';
-        this.displayPlayerCountText = '2-6 joueurs';
-        this.displayItemsCountText = '2-6 items';
-        this.size = [20,20];
+        this.displayPlayerCountText = '2 à 6 joueurs';
+        this.displayItemsCountText = '6 items';
+        this.size = 'LARGE';
+        break;
+      default:
         break;
     }
   }
 
-  onSubmit() {
-    // send the board size and game mode to the service
-    // this.boardService.updateGameSettings({
-    //   mapSize: this.size,
-    //   gameMode: this.selectedMode
-    // });
-    
-    // close the popup
-    this.handleCancel();
+  async onSubmit(event: Event) {
+    event.preventDefault();
+
+    this.boardService.loadEmptyBoard(this.size, this.selectedMode);
+
+    try {
+      const result = await this.router.navigate(['/edit']);
+      if (result) {
+        this.handleCancel();
+      }
+    } catch (error) {
+      console.error('Navigation error:', error);
+    }
   }
 }
