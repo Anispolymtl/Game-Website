@@ -24,8 +24,9 @@ export class NewGamePopupComponent {
         private router: Router,
     ) {}
 
-    handleModeSelection(event: unknown) {
-        if (event.target.value === 'CTF') {
+    handleModeSelection(event: Event) {
+        const inputMode = event.target as HTMLSelectElement;
+        if (inputMode.value === 'CTF') {
             this.selectedMode = GameMode.CTF;
         } else {
             this.selectedMode = GameMode.NORMAL;
@@ -38,10 +39,10 @@ export class NewGamePopupComponent {
         });
     }
 
-    handleSizeSelection(event: unknown) {
-        const selectedValue = event.target.value;
+    handleSizeSelection(event: Event) {
+        const selectedSize = event.target as HTMLSelectElement;
 
-        switch (selectedValue) {
+        switch (selectedSize.value) {
             case 'SMALL':
                 this.displaySizeText = '10 x 10';
                 this.displayPlayerCountText = '2 joueurs';
