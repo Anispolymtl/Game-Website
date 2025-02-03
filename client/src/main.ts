@@ -27,6 +27,7 @@ const routes: Routes = [
     { path: 'creation-form', component: CreationFormPageComponent },
     { path: 'wait', component: WaitPageComponent },
     { path: 'edit/:id', component: EditingPageComponent },
+    { path: 'edit', component: EditingPageComponent },
     { path: '**', redirectTo: '/home' }
 ];
 

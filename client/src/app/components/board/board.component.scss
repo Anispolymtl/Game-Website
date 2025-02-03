@@ -1,3 +1,40 @@
+:host {
+    width: 100%;
+    height: 100%;
+}
+
+.items-container {
+    display: flex;
+    flex-direction: column;
+    grid-template-columns: 5em 5em;
+    grid-template-rows: repeat(5, 5em);
+    border-style: solid;
+    border-width: 0.3em;
+    border-right: 0;
+    align-self: stretch;
+    background-color: rgba(131, 115, 115, 0.4);
+    border-radius: 8px;
+}
+
+.item-group {
+    display: flex;
+    flex-direction: row;
+}
+
+.editing-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.board-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
 .board {
     border-collapse: collapse;
     border: 0.2em solid black;
