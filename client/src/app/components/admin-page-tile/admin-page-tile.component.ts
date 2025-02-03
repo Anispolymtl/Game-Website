@@ -12,7 +12,7 @@ import { GameInfo } from '@common/interfaces';
     styleUrl: './admin-page-tile.component.scss',
 })
 export class AdminPageTileComponent {
-    @Input() game!: GameInfo;
+    @Input() game: GameInfo;
     @Output() visibilityChanged = new EventEmitter<{ id: number; visibility: boolean }>();
     @Output() deletedGame = new EventEmitter<{ id: number }>();
 
