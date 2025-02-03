@@ -1,15 +1,8 @@
-import { Injectable, Inject } from '@angular/core';
-//import { Dimensions } from '@common/constants';
-//import { GameInfo } from '@common/interfaces';
-import { CommunicationService } from '@app/services/communication-service/communication.service';
+import { Injectable } from '@angular/core';
+// import { Dimensions } from '@common/constants';
+// import { GameInfo } from '@common/interfaces';
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root',
 })
-export class GamesService {
-
-  commService = Inject(CommunicationService);
-
-  constructor() { };
-
-}
+export class GamesService {}

@@ -3,81 +3,80 @@ import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board-service/board.service';
 import { BoardSizeKey, GameMode } from '@common/constants';
 
-
 @Component({
-  selector: 'app-new-game-popup',
-  imports: [],
-  templateUrl: './new-game-popup.component.html',
-  styleUrl: './new-game-popup.component.scss'
+    selector: 'app-new-game-popup',
+    imports: [],
+    templateUrl: './new-game-popup.component.html',
+    styleUrl: './new-game-popup.component.scss',
 })
 export class NewGamePopupComponent {
+    @Output() cancelled = new EventEmitter<{ isCanceled: boolean }>();
 
-  displaySizeText: String = "";
-  displayPlayerCountText: String = "";
-  displayItemsCountText: String = "";
+    displaySizeText: string = '';
+    displayPlayerCountText: string = '';
+    displayItemsCountText: string = '';
 
-  size: BoardSizeKey = 'SMALL';
-  selectedMode: GameMode = GameMode.CTF;
+    size: BoardSizeKey = 'SMALL';
+    selectedMode: GameMode = GameMode.CTF;
 
-  @Output() cancelled = new EventEmitter<{ isCanceled: boolean }>();
+    constructor(
+        private boardService: BoardService,
+        private router: Router,
+    ) {}
 
-  constructor(private boardService: BoardService, private router: Router) {}
-
-  handleModeSelection(event: any) {
-    if (event.target.value === 'CTF') {
-      this.selectedMode = GameMode.CTF;
-    } else {
-      this.selectedMode = GameMode.NORMAL
-    };
-    console.log("selected mode: ", this.selectedMode);
-  }
-
-
-  handleCancel() {
-    this.cancelled.emit({
-      isCanceled: true,
-    });
-  }
-
-  handleSizeSelection(event: any) {
-    const selectedValue = event.target.value;
-
-    switch (selectedValue) {
-      case 'SMALL':
-        this.displaySizeText = '10 x 10';
-        this.displayPlayerCountText = '2 joueurs';
-        this.displayItemsCountText = '2 items'
-        this.size = 'SMALL';
-        break;
-      case 'MEDIUM':
-        this.displaySizeText = '15 x 15';
-        this.displayPlayerCountText = '2 à 4 joueurs';
-        this.displayItemsCountText = '4 items';
-        this.size = 'MEDIUM';
-        break;
-      case 'LARGE':
-        this.displaySizeText = '20 x 20';
-        this.displayPlayerCountText = '2 à 6 joueurs';
-        this.displayItemsCountText = '6 items';
-        this.size = 'LARGE';
-        break;
-      default:
-        break;
+    handleModeSelection(event: unknown) {
+        if (event.target.value === 'CTF') {
+            this.selectedMode = GameMode.CTF;
+        } else {
+            this.selectedMode = GameMode.NORMAL;
+        }
     }
-  }
 
-  async onSubmit(event: Event) {
-    event.preventDefault();
-
-    this.boardService.loadEmptyBoard(this.size, this.selectedMode);
-
-    try {
-      const result = await this.router.navigate(['/edit']);
-      if (result) {
-        this.handleCancel();
-      }
-    } catch (error) {
-      console.error('Navigation error:', error);
+    handleCancel() {
+        this.cancelled.emit({
+            isCanceled: true,
+        });
     }
-  }
+
+    handleSizeSelection(event: unknown) {
+        const selectedValue = event.target.value;
+
+        switch (selectedValue) {
+            case 'SMALL':
+                this.displaySizeText = '10 x 10';
+                this.displayPlayerCountText = '2 joueurs';
+                this.displayItemsCountText = '2 items';
+                this.size = 'SMALL';
+                break;
+            case 'MEDIUM':
+                this.displaySizeText = '15 x 15';
+                this.displayPlayerCountText = '2 à 4 joueurs';
+                this.displayItemsCountText = '4 items';
+                this.size = 'MEDIUM';
+                break;
+            case 'LARGE':
+                this.displaySizeText = '20 x 20';
+                this.displayPlayerCountText = '2 à 6 joueurs';
+                this.displayItemsCountText = '6 items';
+                this.size = 'LARGE';
+                break;
+            default:
+                break;
+        }
+    }
+
+    async onSubmit(event: Event) {
+        event.preventDefault();
+
+        this.boardService.loadEmptyBoard(this.size, this.selectedMode);
+
+        try {
+            const result = await this.router.navigate(['/edit']);
+            if (result) {
+                this.handleCancel();
+            }
+        } catch (error) {
+            throw new Error('Error while navigating to board');
+        }
+    }
 }
