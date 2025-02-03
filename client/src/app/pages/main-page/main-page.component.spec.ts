@@ -1,37 +1,47 @@
-// import { provideHttpClientTesting } from '@angular/common/http/testing';
-// import { ComponentFixture, TestBed } from '@angular/core/testing';
-// import { Routes, provideRouter } from '@angular/router';
-// import { MainPageComponent } from '@app/pages/main-page/main-page.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { MainPageComponent } from './main-page.component';
 
-// const routes: Routes = [];
+describe('MainPageComponent', () => {
+    let component: MainPageComponent;
+    let fixture: ComponentFixture<MainPageComponent>;
 
-// describe('MainPageComponent', () => {
-//     let component: MainPageComponent;
-//     let fixture: ComponentFixture<MainPageComponent>;
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [MainPageComponent, RouterLink],
+            providers: [
+                {
+                    provide: ActivatedRoute,
+                    useValue: {},
+                },
+            ],
+        }).compileComponents();
+        fixture = TestBed.createComponent(MainPageComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-//     beforeEach(async () => {
-//         await TestBed.configureTestingModule({
-//             imports: [MainPageComponent],
-//             providers: [
-//                 {
-//                 },
-//                 provideHttpClientTesting(),
-//                 provideRouter(routes),
-//             ],
-//         }).compileComponents();
-//     });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 
-//     beforeEach(() => {
-//         fixture = TestBed.createComponent(MainPageComponent);
-//         component = fixture.componentInstance;
-//         fixture.detectChanges();
-//     });
+    it('should have three buttons', () => {
+        const BUTTON_COUNT = 3;
+        const buttons = fixture.debugElement.queryAll(By.css('.custom-button'));
+        expect(buttons.length).toBe(BUTTON_COUNT);
+    });
 
-//     it('should create', () => {
-//         expect(component).toBeTruthy();
-//     });
+    it('should have correct text content for each button', () => {
+        const buttons = fixture.debugElement.queryAll(By.css('.custom-button'));
+        expect(buttons[0].nativeElement.textContent).toBe('Joindre une partie');
+        expect(buttons[1].nativeElement.textContent).toBe('Créer une partie');
+        expect(buttons[2].nativeElement.textContent).toBe('Administrer les jeux');
+    });
 
-//     it("should have as title 'DUNGEONS OF MYSTERY'", () => {
-//         expect(component.title).toEqual('DUNGEONS OF MYSTERY');
-//     });
-// });
+    it('should have the correct routerLinks', () => {
+        const buttons = fixture.debugElement.queryAll(By.css('.custom-button'));
+        expect(buttons[1].attributes['routerLink']).toBe('/game-creation');
+        expect(buttons[2].attributes['routerLink']).toBe('/admin-page');
+    });
+});
