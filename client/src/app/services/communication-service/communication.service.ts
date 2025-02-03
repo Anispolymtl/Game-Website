@@ -10,9 +10,8 @@ import { BehaviorSubject, Observable, throwError } from 'rxjs';
 })
 export class CommunicationService {
 
-
+    games$: Observable<GameInfo[]>;
     private games = new BehaviorSubject<GameInfo[]>([]);
-    games$ = this.games.asObservable();
 
     private serverGames: GameInfo[] = [
         {
@@ -74,6 +73,7 @@ export class CommunicationService {
 
     constructor() {
         // fetch server games ici quand il sera setup; syntax async/await.
+        this.games$ = this.games.asObservable();
         this.games.next(this.serverGames);
     }
 
