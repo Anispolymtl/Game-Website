@@ -9,7 +9,6 @@ import { BehaviorSubject, Observable, throwError } from 'rxjs';
     providedIn: 'root',
 })
 export class CommunicationService {
-
     games$: Observable<GameInfo[]>;
     private games = new BehaviorSubject<GameInfo[]>([]);
 
