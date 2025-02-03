@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, Inject, ViewChild, ElementRef } from '@angular/core';
+import { Component, ElementRef, inject, Inject, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardTileComponent } from '@app/components/board-tile/board-tile.component';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
