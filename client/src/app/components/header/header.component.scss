@@ -22,4 +22,14 @@
     font-size: xx-large;
     color: rgb(255, 115, 0);
     text-shadow: -4px 3px 3px #807474;
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        background-color 0.3s ease;
+
+    &:hover {
+        transform: scale(1.1);
+        cursor: pointer;
+        color: rgb(249, 153, 75);
+    }
 }

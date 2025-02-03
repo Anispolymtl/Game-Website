@@ -5,8 +5,8 @@ import { BoardValidationService } from '@app/services/board-validation/board-val
 import {
     BoardSizeKey,
     GAMEPLAY_ITEMS,
+    GameMode,
     GameSizeConfig,
-    Gamemode,
     ItemType,
     TERRAIN_TILES,
     TileType,
@@ -46,7 +46,7 @@ export class BoardService {
         this.startItemCount$ = new BehaviorSubject(0);
         this.screenshotSubject = new Subject();
 
-        this.loadEmptyBoard('MEDIUM', Gamemode.CTF);
+        this.loadEmptyBoard('MEDIUM', GameMode.CTF);
     }
 
     get board(): BoardTile[][] {
@@ -65,7 +65,7 @@ export class BoardService {
         return this.currentBoard.height;
     }
 
-    get gamemode(): Gamemode {
+    get gamemode(): GameMode {
         return this.gameInfo.gamemode;
     }
 
@@ -112,7 +112,7 @@ export class BoardService {
         this.loadItems(itemCoords);
     }
 
-    loadEmptyBoard(size: BoardSizeKey, gamemode: Gamemode) {
+    loadEmptyBoard(size: BoardSizeKey, gamemode: GameMode) {
         this.gameInfo = getGenericGameinfo(size, gamemode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
@@ -197,7 +197,7 @@ export class BoardService {
     private setItemCountRequirements() {
         this.itemsRequired[ItemType.RAND] = this.sizeConfig.maxItems;
         this.itemsRequired[ItemType.START] = this.sizeConfig.maxPlayers;
-        this.itemsRequired[ItemType.FLAG] = this.gameInfo.gamemode === Gamemode.CTF ? 1 : 0;
+        this.itemsRequired[ItemType.FLAG] = this.gameInfo.gamemode === GameMode.CTF ? 1 : 0;
     }
 
     private updateItemsState(coords: Coords, item: ItemType) {
