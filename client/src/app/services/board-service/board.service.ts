@@ -74,7 +74,9 @@ export class BoardService {
         this.gameInfo.name = name;
         this.gameInfo.descriptionText = description;
 
-        return this.boardValidator.validateGame(this.gameInfo);
+        const logs = this.boardValidator.validateGame(this.gameInfo);
+        if (logs.length === 0) this.screenshotSubject.next();
+        return logs;
     }
 
     /////////////////////////////////////////////////////////
