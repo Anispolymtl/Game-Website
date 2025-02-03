@@ -7,6 +7,7 @@ import { TileInteractionService } from '@app/interfaces/tile-interaction-service
 import { BoardService } from '@app/services/board-service/board.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { BOARD_VISUAL_HEIGHT, BOARD_VISUAL_WIDTH } from '@common/constants';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-board',
@@ -24,6 +25,7 @@ export class BoardComponent implements OnInit {
 
     boardService = inject(BoardService);
 
+    private screenshotSubscription: Subscription;
     private handlingService: TileInteractionService;
 
     constructor(private router: Router) {
@@ -33,6 +35,13 @@ export class BoardComponent implements OnInit {
     ngOnInit() {
         this.tileVisualHeight = `${BOARD_VISUAL_HEIGHT} / ${this.boardService.height}`;
         this.tileVisualWidth = `${BOARD_VISUAL_WIDTH} / ${this.boardService.width}`;
+        this.screenshotSubscription = this.boardService.getScreenshotObservable().subscribe(() => {
+            this.screenShot()
+        });
+    }
+
+    ngOnDestroy() {
+        if (this.screenshotSubscription) this.screenshotSubscription.unsubscribe();
     }
 
     getSizeArray(size: number): number[] {
@@ -45,5 +54,9 @@ export class BoardComponent implements OnInit {
 
     preventDefault(event: MouseEvent) {
         event.preventDefault();
+    }
+
+    screenShot() {
+
     }
 }

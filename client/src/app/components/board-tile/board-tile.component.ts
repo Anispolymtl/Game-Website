@@ -4,7 +4,7 @@ import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ImageService } from '@app/services/image-service/image.service';
 import { ItemType, MouseButton, TileType } from '@common/constants';
 import { BoardTile } from '@common/interfaces';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { ClickType } from 'src/constants';
 
 @Component({
@@ -27,15 +27,21 @@ export class BoardTileComponent implements OnInit {
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
     imageService = inject(ImageService);
 
+    tileSubscription: Subscription;
+
     imageStyle = '';
     itemImage: string;
     tileImage: string;
 
     ngOnInit() {
-        this.tile$.subscribe((updatedTile) => {
+        this.tileSubscription = this.tile$.subscribe((updatedTile) => {
             this.updateType(updatedTile.type);
             this.updateItem(updatedTile.item);
         });
+    }
+
+    ngOnDestroy() {
+        if (this.tileSubscription) this.tileSubscription.unsubscribe();
     }
 
     updateType(type: TileType): void {

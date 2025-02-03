@@ -16,7 +16,7 @@ import {
     getInitializedItemRecord,
 } from '@common/constants';
 import { BoardTile, GameInfo, GameSize, Log } from '@common/interfaces';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -26,6 +26,7 @@ export class BoardService {
 
     private randomItemCount$: BehaviorSubject<number>;
     private startItemCount$: BehaviorSubject<number>;
+    private screenshotSubject: Subject<void>;
 
     private currentBoard: Board;
 
@@ -43,6 +44,7 @@ export class BoardService {
         this.isItemAtCap = getInitializedItemRecord(() => new BehaviorSubject(false));
         this.randomItemCount$ = new BehaviorSubject(0);
         this.startItemCount$ = new BehaviorSubject(0);
+        this.screenshotSubject = new Subject();
 
         this.loadEmptyBoard('MEDIUM', Gamemode.CTF);
     }
@@ -83,8 +85,13 @@ export class BoardService {
         this.reloadItemsInfo();
     }
 
+    // Ask abt getters
     getItemObservable(item: ItemType): Observable<boolean> {
         return this.isItemAtCap[item];
+    }
+
+    getScreenshotObservable() {
+        return this.screenshotSubject.asObservable();
     }
 
     getItemCountObservable(type: ItemType): Observable<number> | null {
