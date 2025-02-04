@@ -1,9 +1,10 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { AdminPageTileComponent } from '@app/components/admin-page-tile/admin-page-tile.component';
-import { CommunicationService } from '@app/services/communication-service/communication.service';
-import { Subscription } from 'rxjs';
 import { NewGamePopupComponent } from '@app/components/new-game-popup/new-game-popup.component';
+import { AdminPageService } from '@app/services/admin-page/admin-page.service';
+import { CommunicationService } from '@app/services/communication-service/communication.service';
 import { GameInfo } from '@common/interfaces';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-admin-page',
@@ -13,27 +14,28 @@ import { GameInfo } from '@common/interfaces';
     styleUrl: './admin-page.component.scss',
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
+    adminService = inject(AdminPageService);
+    communicationService = inject(CommunicationService);
     showNewGamePopup: boolean = false;
 
     games: GameInfo[];
     private subscription: Subscription;
 
-    constructor(private gameService: CommunicationService) {}
-
     ngOnInit() {
-        this.subscription = this.gameService.games$.subscribe((games) => (this.games = games));
+        this.subscription = this.adminService.games$.subscribe((games) => (this.games = games));
     }
 
     ngOnDestroy() {
         this.subscription.unsubscribe();
     }
 
-    handleVisibilityChange(event: { id: number; visibility: boolean }) {
-        this.gameService.updateGameVisibility(event.id, event.visibility);
+    handleVisibilityChange(game: GameInfo) {
+        this.adminService.updateGameVisibility(game.name, game.visibility);
+        this.communicationService.updateGame(game);
     }
 
-    handleDeleteGame(event: { id: number }) {
-        this.gameService.deleteGame(event.id);
+    handleDeleteGame(game: GameInfo) {
+        this.adminService.deleteGame(game.name);
     }
 
     handleNewGame() {

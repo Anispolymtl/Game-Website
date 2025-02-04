@@ -2,10 +2,9 @@ import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ImageService } from '@app/services/image-service/image.service';
-import { ItemType, MouseButton, TileType } from '@common/constants';
+import { ItemType, MouseButton, TileType, ClickType } from '@common/constants';
 import { BoardTile } from '@common/interfaces';
 import { Observable } from 'rxjs';
-import { ClickType } from 'src/constants';
 
 @Component({
     selector: 'app-board-tile',

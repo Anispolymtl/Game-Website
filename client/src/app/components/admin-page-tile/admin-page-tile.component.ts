@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board-service/board.service';
 import { ValidBoardSizes } from '@common/constants';
@@ -13,41 +13,43 @@ import { GameInfo } from '@common/interfaces';
 })
 export class AdminPageTileComponent {
     @Input() game: GameInfo;
-    @Output() visibilityChanged = new EventEmitter<{ id: number; visibility: boolean }>();
-    @Output() deletedGame = new EventEmitter<{ id: number }>();
+    @Output() visibilityChanged = new EventEmitter<{ updatedGame: GameInfo; name: string; visibility: boolean }>();
+    @Output() deletedGame = new EventEmitter<{ game: GameInfo; name: string }>();
+
+    router = inject(Router);
+    boardService = inject(BoardService);
 
     validBoardSizes = ValidBoardSizes;
-    hoveredGameId: number | null = null;
-
-    constructor(
-        private router: Router,
-        private boardService: BoardService,
-    ) {}
+    hoveredGameName: string | null = null;
 
     onVisibilityChange(game: GameInfo) {
+        const updatedGame = game;
+        updatedGame.visibility = !updatedGame.visibility;
         this.visibilityChanged.emit({
-            id: game.id,
+            updatedGame,
+            name: game.name,
             visibility: !game.visibility,
         });
     }
 
     onDeletedGame(game: GameInfo) {
         this.deletedGame.emit({
-            id: game.id,
+            game,
+            name: game.name,
         });
     }
 
-    onHover(gameId: number) {
-        this.hoveredGameId = gameId;
+    onHover(gameName: string) {
+        this.hoveredGameName = gameName;
     }
 
     onLeave() {
-        this.hoveredGameId = null;
+        this.hoveredGameName = null;
     }
 
     navigateToBoard(game: GameInfo) {
         this.boardService.loadBoard(game);
-        this.router.navigate([`/edit/:${game.id}`]);
+        this.router.navigate(['/edit']);
     }
 
     getSizeAsString() {

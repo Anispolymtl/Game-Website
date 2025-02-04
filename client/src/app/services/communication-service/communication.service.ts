@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
-import { gameMode } from '@common/constants';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { API_URL } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
-import { BehaviorSubject, Observable, throwError } from 'rxjs';
+import { catchError, firstValueFrom, map } from 'rxjs';
 
 // METTRE NOS TYPES DE RETOUR PARTOUT!!
 
@@ -9,138 +10,53 @@ import { BehaviorSubject, Observable, throwError } from 'rxjs';
     providedIn: 'root',
 })
 export class CommunicationService {
-    games$: Observable<GameInfo[]>;
-    private games = new BehaviorSubject<GameInfo[]>([]);
+    http = inject(HttpClient);
 
-    private serverGames: GameInfo[] = [
-        {
-            id: 0,
-            imageLink: '../../../assets/logo.png',
-            gameMode: gameMode.CTF,
-            modifDate: new Date(),
-            visibility: true,
-            name: 'TITRE MAGNIFIQUE DU PREMIER',
-            descriptionText: 'Description',
-            size: 'SMALL',
-            board: [],
-        },
-        {
-            id: 1,
-            imageLink: '../../../assets/logo.png',
-            gameMode: gameMode.NORMAL,
-            modifDate: new Date(),
-            visibility: true,
-            name: 'TITRE MAGNIFIQUE DU SECOND',
-            descriptionText: 'AHHHHHHHHHHHHhgfhfhgfhfghgfhfhfghfghgfhfghHHH',
-            size: 'MEDIUM',
-            board: [],
-        },
-        {
-            id: 2,
-            imageLink: '../../../assets/logo.png',
-            gameMode: gameMode.NORMAL,
-            modifDate: new Date(),
-            visibility: true,
-            name: 'TITRE MAGNIFIQUE DU DERNIER',
-            descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: 'LARGE',
-            board: [],
-        },
-        {
-            id: 3,
-            imageLink: '../../../assets/logo.png',
-            gameMode: gameMode.CTF,
-            modifDate: new Date(),
-            visibility: true,
-            name: 'TITRE MAGNIFIQUE DU PERDANT',
-            descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: 'LARGE',
-            board: [],
-        },
-        {
-            id: 4,
-            imageLink: '../../../assets/logo.png',
-            gameMode: gameMode.CTF,
-            modifDate: new Date(),
-            visibility: true,
-            name: "MANQUE D'INSPIRATION POUR LE TITRE",
-            descriptionText: 'AHHHHHHHHHHHHHHH',
-            size: 'MEDIUM',
-            board: [],
-        },
-    ];
-
-    constructor() {
-        // fetch server games ici quand il sera setup; syntax async/await.
-        this.games$ = this.games.asObservable();
-        this.games.next(this.serverGames);
+    async getGame(name: string): Promise<GameInfo> {
+        const url = `${API_URL}/${name}`;
+        return await firstValueFrom(
+            this.http.get<GameInfo>(url).pipe(
+                catchError((error) => {
+                    throw new Error(`Error fetching game ${name} from the server: ${error}`);
+                }),
+            ),
+        );
     }
 
-    getGame(id: number): Observable<GameInfo[]> {
-        try {
-            const games = this.games.value;
-            const game = games.filter((g) => g.id === id);
-            if (game) {
-                return this.games$;
-            }
-            return throwError(() => new Error(`Game with id ${id} not found`));
-        } catch (error) {
-            return throwError(() => new Error(`Error fetching game with id ${id}`));
+    async getAllGames(onlyVisibleBoards: boolean): Promise<GameInfo[]> {
+        return await firstValueFrom(
+            this.http.get<GameInfo[]>(API_URL).pipe(
+                map((games) => (onlyVisibleBoards ? games.filter((game) => game.visibility) : games)),
+                catchError((error) => {
+                    throw new Error(`Error fetching all games from the server: ${error}`);
+                }),
+            ),
+        );
+    }
+
+    async saveGame(game: GameInfo) {
+        const response = await this.getGame(game.name);
+        if (!response) {
+            this.http.post(API_URL, game).pipe(
+                catchError((error) => {
+                    throw new Error(`Error saving the game : ${game.name}, ${error}`);
+                }),
+            );
+        } else {
+            throw new Error(`Error : ${game.name} is already being used.`);
         }
     }
 
-    getAllGames(): Observable<GameInfo[]> {
-        try {
-            // logique serveur a ajouter, doit fetch les games avant au cas ou il y a nouveaux
-            return this.games$;
-        } catch (error) {
-            return throwError(() => new Error('Error in fecthing the games array.'));
-        }
+    async updateGame(game: GameInfo) {
+        this.http.patch(API_URL, game).pipe(
+            catchError((error) => {
+                throw new Error(`Error updating the game : ${game.name}, ${error}`);
+            }),
+        );
     }
 
-    // getVisibleGames(onlyVisibleBoards: boolean) {
-    //     // try {
-    //     //     if (onlyVisibleBoards) {
-    //     //         // logique serveur a ajouter
-    //     //         return this.games.filter(g => g.hasOwnProperty('visibility') &&
-    //     //         typeof g.visibility === 'boolean' &&
-    //     //         g.visibility === true);
-    //     //     } else {
-    //     //         return this.games;
-    //     //     }
-    //     // } catch (error) {
-    //     //     console.error('Error fetching visible games:', error);
-    //     //     return [];
-    //     // }
-    // }
-
-    // saveGame(game: GameInfo) {
-    //     // logique supplémentaire de vérif? + send patch au serveur
-    //     // const newId = (this.games.length + 1);
-    //     // game.id = newId;
-    //     // this.games.push(game);
-    //     // Ajouter un signal qui va envoyer une notif a admin page d'update son array?
-    // }
-
-    updateGameVisibility(id: number, visibility: boolean): void {
-        try {
-            const gameBoards = this.games.value;
-            const updatedBoards = gameBoards.map((game) => (game.id === id ? { ...game, visibility } : game));
-            this.games.next(updatedBoards);
-            // send patch au serveur
-        } catch (error) {
-            throw new Error('Error updating game visibility');
-        }
-    }
-
-    deleteGame(id: number): void {
-        try {
-            const gameBoards = this.games.value;
-            const updatedBoards = gameBoards.filter((g) => g.id !== id);
-            this.games.next(updatedBoards);
-            // logique serveur a ajouter
-        } catch (error) {
-            throw new Error('Error deleting game');
-        }
+    async deleteGame(name: string) {
+        const url = `${API_URL}/${name}`;
+        this.http.delete(url);
     }
 }

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { Coords } from '@app/interfaces/coords';
+import { AdminPageService } from '@app/services/admin-page/admin-page.service';
 import { BoardValidationService } from '@app/services/board-validation/board-validation.service';
 import {
     BoardSizeKey,
@@ -23,6 +24,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 })
 export class BoardService {
     boardValidator = inject(BoardValidationService);
+    adminService = inject(AdminPageService);
 
     private randomItemCount$: BehaviorSubject<number>;
     private startItemCount$: BehaviorSubject<number>;
@@ -71,6 +73,10 @@ export class BoardService {
         this.gameInfo.board = this.currentBoard.board;
         this.gameInfo.name = name;
         this.gameInfo.descriptionText = description;
+        this.gameInfo.imageLink = '../../../assets/logo.png';
+
+        // A changer pour le bon service
+        this.adminService.saveGame(this.gameInfo);
 
         return this.boardValidator.validateGame(this.gameInfo);
     }

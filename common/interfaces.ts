@@ -8,7 +8,6 @@ export interface GameSize {
 }
 
 export interface GameInfo {
-    id: number,
     name: string,
     gameMode: gameMode,
     imageLink: string,
