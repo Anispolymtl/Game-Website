@@ -68,10 +68,11 @@ describe('ItemTileComponent', () => {
     });
 
     it('should update count when count observable emits', () => {
+        const NEW_COUNT = 5;
         component.ngOnInit();
-        mockCountState.next(5);
+        mockCountState.next(NEW_COUNT);
 
-        expect(component.count()).toBe(5);
+        expect(component.count()).toBe(NEW_COUNT);
     });
 
     describe('drag and drop functionality', () => {
