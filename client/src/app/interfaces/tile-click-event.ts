@@ -1,5 +1,4 @@
-import { MouseButton } from '@common/constants';
-import { ClickType } from 'src/constants';
+import { MouseButton, ClickType } from '@common/constants';
 import { Coords } from './coords';
 
 export interface TileClickEvent {

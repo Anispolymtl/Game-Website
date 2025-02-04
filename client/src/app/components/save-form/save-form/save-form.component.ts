@@ -2,8 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { ErrorLogComponent } from '@app/components/error-log/error-log.component';
 import { BoardService } from '@app/services/board-service/board.service';
+import { MAX_DESCRIPTION_CHARACTERS, MAX_NAME_CHARACTERS } from '@common/constants';
 import { Log } from '@common/interfaces';
-import { MAX_DESCRIPTION_CHARACTERS, MAX_NAME_CHARACTERS } from 'src/constants';
 
 @Component({
     selector: 'app-save-form',

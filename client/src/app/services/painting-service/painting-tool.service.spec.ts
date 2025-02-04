@@ -1,10 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Coords } from '@app/interfaces/coords';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
+import { ItemType, MouseButton, TileType, ClickType } from '@common/constants';
 import { BoardService } from '@app/services/board-service/board.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
-import { ItemType, MouseButton, TileType } from '@common/constants';
-import { ClickType } from 'src/constants';
 
 describe('PaintingServiceService', () => {
     let service: PaintingToolService;
