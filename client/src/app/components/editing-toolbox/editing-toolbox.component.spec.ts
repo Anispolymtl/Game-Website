@@ -22,8 +22,8 @@ describe('EditingToolboxComponent', () => {
 
     it('should call preventDefault on the event', () => {
         const event = new MouseEvent('contextmenu');
-        spyOn(event, 'preventDefault'); 
+        spyOn(event, 'preventDefault');
         component.preventDefault(event);
-        expect(event.preventDefault).toHaveBeenCalled(); 
+        expect(event.preventDefault).toHaveBeenCalled();
     });
 });
