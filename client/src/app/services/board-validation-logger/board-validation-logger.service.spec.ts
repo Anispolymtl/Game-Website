@@ -153,4 +153,49 @@ describe('BoardValidationLoggerService', () => {
         );
     });
 
+    it('should log flag errors', () => {
+        const checker: ValidityChecker = {
+            nameLength: 0,
+            descriptionLength: 0,
+            invalidDoors: [],
+            terrainTileCount: 0,
+            totalTiles: 0,
+            totalItems: 0,
+            terrainTilePercentage: 1,
+            areAllTilesAccessible: true,
+            isItemOnStructure: false,
+            itemCount: { ...createItemCount(), [ItemType.FLAG]: 1 },
+        };
+        const sizeConfig: GameSize = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
+
+        const logs: Log[] = service.log(checker, sizeConfig);
+        expect(logs).toEqual(jasmine.arrayContaining([{ title: service.flagTitle, errors: [] }]));
+    });
+
+    it('should log total item errors', () => {
+        const checker: ValidityChecker = {
+            nameLength: 0,
+            descriptionLength: 0,
+            invalidDoors: [],
+            terrainTileCount: 0,
+            totalTiles: 0,
+            totalItems: 15,
+            terrainTilePercentage: 1,
+            areAllTilesAccessible: true,
+            isItemOnStructure: false,
+            itemCount: createItemCount(),
+        };
+        const sizeConfig: GameSize = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
+
+        const logs: Log[] = service.log(checker, sizeConfig);
+        expect(logs).toEqual(
+            jasmine.arrayContaining([
+                {
+                    title: service.tooManyTotalItemsTitle,
+                    errors: ['You must remove 5 items'],
+                },
+            ]),
+        );
+    });
+
 });
