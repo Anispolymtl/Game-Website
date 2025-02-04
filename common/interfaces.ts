@@ -1,5 +1,5 @@
 import { Coords } from "@app/interfaces/coords";
-import { BoardSizeKey, GameMode, ItemType, TileType } from "./constants";
+import { BoardSizeKey, gameMode, ItemType, TileType } from "./constants";
 
 export interface GameSize {
     readonly size: readonly [number, number],
@@ -10,7 +10,7 @@ export interface GameSize {
 export interface GameInfo {
     id: number,
     name: string,
-    gamemode: GameMode,
+    gameMode: gameMode,
     imageLink: string,
     descriptionText: string,
     modifDate: Date,

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { GameMode } from '@common/constants';
+import { gameMode } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
 
@@ -16,7 +16,7 @@ export class CommunicationService {
         {
             id: 0,
             imageLink: '../../../assets/logo.png',
-            gamemode: GameMode.CTF,
+            gameMode: gameMode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PREMIER',
@@ -27,7 +27,7 @@ export class CommunicationService {
         {
             id: 1,
             imageLink: '../../../assets/logo.png',
-            gamemode: GameMode.NORMAL,
+            gameMode: gameMode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU SECOND',
@@ -38,7 +38,7 @@ export class CommunicationService {
         {
             id: 2,
             imageLink: '../../../assets/logo.png',
-            gamemode: GameMode.NORMAL,
+            gameMode: gameMode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU DERNIER',
@@ -49,7 +49,7 @@ export class CommunicationService {
         {
             id: 3,
             imageLink: '../../../assets/logo.png',
-            gamemode: GameMode.CTF,
+            gameMode: gameMode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PERDANT',
@@ -60,7 +60,7 @@ export class CommunicationService {
         {
             id: 4,
             imageLink: '../../../assets/logo.png',
-            gamemode: GameMode.CTF,
+            gameMode: gameMode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: "MANQUE D'INSPIRATION POUR LE TITRE",

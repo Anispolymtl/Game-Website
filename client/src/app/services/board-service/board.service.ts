@@ -5,7 +5,7 @@ import { BoardValidationService } from '@app/services/board-validation/board-val
 import {
     BoardSizeKey,
     GAMEPLAY_ITEMS,
-    GameMode,
+    gameMode,
     GameSizeConfig,
     ItemType,
     TERRAIN_TILES,
@@ -44,7 +44,7 @@ export class BoardService {
         this.randomItemCount$ = new BehaviorSubject(0);
         this.startItemCount$ = new BehaviorSubject(0);
 
-        this.loadEmptyBoard('MEDIUM', GameMode.CTF);
+        this.loadEmptyBoard('MEDIUM', gameMode.CTF);
     }
 
     get board(): BoardTile[][] {
@@ -63,8 +63,8 @@ export class BoardService {
         return this.currentBoard.height;
     }
 
-    get gamemode(): GameMode {
-        return this.gameInfo.gamemode;
+    get gameMode(): gameMode {
+        return this.gameInfo.gameMode;
     }
 
     saveBoard(name: string, description: string): Log[] {
@@ -105,8 +105,8 @@ export class BoardService {
         this.loadItems(itemCoords);
     }
 
-    loadEmptyBoard(size: BoardSizeKey, gamemode: GameMode) {
-        this.gameInfo = getGenericGameinfo(size, gamemode);
+    loadEmptyBoard(size: BoardSizeKey, gameMode: gameMode) {
+        this.gameInfo = getGenericGameinfo(size, gameMode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
         this.initialGameInfo = cloneGameInfo(this.gameInfo);
@@ -190,7 +190,7 @@ export class BoardService {
     private setItemCountRequirements() {
         this.itemsRequired[ItemType.RAND] = this.sizeConfig.maxItems;
         this.itemsRequired[ItemType.START] = this.sizeConfig.maxPlayers;
-        this.itemsRequired[ItemType.FLAG] = this.gameInfo.gamemode === GameMode.CTF ? 1 : 0;
+        this.itemsRequired[ItemType.FLAG] = this.gameInfo.gameMode === gameMode.CTF ? 1 : 0;
     }
 
     private updateItemsState(coords: Coords, item: ItemType) {

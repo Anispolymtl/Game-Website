@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Routes, provideRouter, RouterLink } from '@angular/router';
 import { CommunicationService } from '@app/services/communication-service/communication.service';
 import { GameInfo } from '@common/interfaces';
-import { GameMode } from '@common/constants';
+import { gameMode } from '@common/constants';
 import { AdminPageComponent } from './admin-page.component';
 import { By } from '@angular/platform-browser';
 
@@ -17,7 +17,7 @@ describe('AdminPageComponent', () => {
         {
             id: 0,
             imageLink: '../../../assets/logo.png',
-            gameMode: GameMode.CTF,
+            gameMode: gameMode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: 'blabla',
@@ -28,7 +28,7 @@ describe('AdminPageComponent', () => {
         {
             id: 1,
             imageLink: '../../../assets/logo.png',
-            gameMode: GameMode.NORMAL,
+            gameMode: gameMode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE',
@@ -39,7 +39,7 @@ describe('AdminPageComponent', () => {
         {
             id: 2,
             imageLink: '../../../assets/logo.png',
-            gameMode: GameMode.NORMAL,
+            gameMode: gameMode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE DU DERNIER',
@@ -50,7 +50,7 @@ describe('AdminPageComponent', () => {
         {
             id: 5,
             imageLink: '../../../assets/logo.png',
-            gameMode: GameMode.CTF,
+            gameMode: gameMode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: "MANQUE D'INSPIRATION",

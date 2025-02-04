@@ -3,7 +3,7 @@ import { BoardTile, GameInfo, GameSize } from "./interfaces";
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
 
-export enum GameMode {
+export enum gameMode {
     NORMAL = 0,
     CTF = 1,
 }
@@ -77,11 +77,11 @@ export function isBoardEmpty(board: BoardTile[][]) {
     return board.length === 1 && board[0].length === 0;
 }
 
-export function getGenericGameinfo(sizeKey: BoardSizeKey, gamemode: GameMode): GameInfo {
+export function getGenericGameinfo(sizeKey: BoardSizeKey, gameMode: gameMode): GameInfo {
     return {
         id: -1,
         name: '',
-        gamemode,
+        gameMode,
         imageLink: '',
         descriptionText: '',
         modifDate: new Date(),

@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board-service/board.service';
-import { BoardSizeKey, GameMode } from '@common/constants';
+import { BoardSizeKey, gameMode } from '@common/constants';
 
 @Component({
     selector: 'app-new-game-popup',
@@ -17,7 +17,7 @@ export class NewGamePopupComponent {
     displayItemsCountText: string = '';
 
     size: BoardSizeKey = 'SMALL';
-    selectedMode: GameMode = GameMode.CTF;
+    selectedMode: gameMode = gameMode.CTF;
 
     constructor(
         private boardService: BoardService,
@@ -27,9 +27,9 @@ export class NewGamePopupComponent {
     handleModeSelection(event: Event) {
         const inputMode = event.target as HTMLSelectElement;
         if (inputMode.value === 'CTF') {
-            this.selectedMode = GameMode.CTF;
+            this.selectedMode = gameMode.CTF;
         } else {
-            this.selectedMode = GameMode.NORMAL;
+            this.selectedMode = gameMode.NORMAL;
         }
     }
 
