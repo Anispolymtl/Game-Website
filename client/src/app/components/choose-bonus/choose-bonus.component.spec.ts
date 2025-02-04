@@ -25,4 +25,10 @@ describe('ChooseBonusComponent', () => {
     it('should create', () => {
         expect(component).toBeTruthy();
     });
+    
+    it('should emit change event when onChange is called', () => {
+        spyOn(component.changeEmitted, 'emit');
+        component.onChange();
+        expect(component.changeEmitted.emit).toHaveBeenCalled();
+    })
 });
