@@ -101,4 +101,30 @@ describe('BoardValidationLoggerService', () => {
         expect(logs).toEqual(jasmine.arrayContaining([{ title: service.nonAccessibleTileTitle, errors: [] }]));
     });
 
+    it('should log door placement errors', () => {
+        const checker: ValidityChecker = {
+            nameLength: 0,
+            descriptionLength: 0,
+            invalidDoors: [{ x: 1, y: 1 }],
+            terrainTileCount: 0,
+            totalTiles: 0,
+            totalItems: 0,
+            terrainTilePercentage: 1,
+            areAllTilesAccessible: true,
+            isItemOnStructure: false,
+            itemCount: createItemCount(),
+        };
+        const sizeConfig: GameSize = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
+
+        const logs: Log[] = service.log(checker, sizeConfig);
+        expect(logs).toEqual(
+            jasmine.arrayContaining([
+                {
+                    title: service.doorPlacementTitle,
+                    errors: ['x: 2, y: 9'],
+                },
+            ]),
+        );
+    });
+
 });
