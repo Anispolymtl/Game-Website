@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Coords } from '@app/interfaces/coords';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
-import { ItemType, MouseButton, TileType } from '@common/constants';
-import { ClickType } from 'src/constants';
 import { BoardService } from '@app/services/board-service/board.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
+import { ItemType, MouseButton, TileType } from '@common/constants';
+import { ClickType } from 'src/constants';
 
 describe('PaintingServiceService', () => {
     let service: PaintingToolService;
@@ -45,6 +45,7 @@ describe('PaintingServiceService', () => {
     describe('handleTileAction', () => {
         it('should call handleObjectPlacement for drag events', () => {
             const event: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.DRAG, button: MouseButton.LEFT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'handleObjectPlacement');
             service.handleTileAction(event);
             expect(service['handleObjectPlacement']).toHaveBeenCalledWith(event);
@@ -52,6 +53,7 @@ describe('PaintingServiceService', () => {
 
         it('should call handleDrawing for non-drag events', () => {
             const event: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.DOWN, button: MouseButton.LEFT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'handleDrawing');
             service.handleTileAction(event);
             expect(service['handleDrawing']).toHaveBeenCalledWith(event);
@@ -80,6 +82,7 @@ describe('PaintingServiceService', () => {
     describe('handleObjectPlacement', () => {
         it('should call handleItemDrop on DROP event', () => {
             const event: TileClickEvent = { coords: { x: 2, y: 2 }, type: ClickType.DROP, button: MouseButton.LEFT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'handleItemDrop');
             service['handleObjectPlacement'](event);
             expect(service['handleItemDrop']).toHaveBeenCalledWith(event.coords);
@@ -117,6 +120,7 @@ describe('PaintingServiceService', () => {
     describe('handleDrawing', () => {
         it('should call handleMouseDown when clickEvent type is DOWN', () => {
             const clickEvent: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.DOWN, button: MouseButton.LEFT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'handleMouseDown');
             service['handleDrawing'](clickEvent);
             expect(service['handleMouseDown']).toHaveBeenCalledWith(clickEvent);
@@ -124,6 +128,7 @@ describe('PaintingServiceService', () => {
 
         it('should call handleSwipe when clickEvent type is SWIPE', () => {
             const clickEvent: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.SWIPE, button: MouseButton.LEFT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'handleSwipe');
             service['handleDrawing'](clickEvent);
             expect(service['handleSwipe']).toHaveBeenCalledWith(clickEvent);
@@ -131,6 +136,7 @@ describe('PaintingServiceService', () => {
 
         it('should call handleMouseUp when clickEvent type is UP', () => {
             const clickEvent: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.UP, button: MouseButton.LEFT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'handleMouseUp');
             service['handleDrawing'](clickEvent);
             expect(service['handleMouseUp']).toHaveBeenCalled();
@@ -140,6 +146,7 @@ describe('PaintingServiceService', () => {
     describe('handleMouseDown', () => {
         it('should call handleLeftDown when clickEvent button is LEFT', () => {
             const clickEvent: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.DOWN, button: MouseButton.LEFT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'handleLeftDown');
             service['handleMouseDown'](clickEvent);
             expect(service['handleLeftDown']).toHaveBeenCalledWith(clickEvent.coords);
@@ -147,6 +154,7 @@ describe('PaintingServiceService', () => {
 
         it('should call handleRightDown when clickEvent button is RIGHT', () => {
             const clickEvent: TileClickEvent = { coords: { x: 2, y: 2 }, type: ClickType.DOWN, button: MouseButton.RIGHT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'handleRightDown');
             service['handleMouseDown'](clickEvent);
             expect(service['handleRightDown']).toHaveBeenCalledWith(clickEvent.coords);
@@ -166,7 +174,9 @@ describe('PaintingServiceService', () => {
             const coords: Coords = { x: 2, y: 2 };
             const toolType = TileType.BASE;
             service['tool$'].next(toolType);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'isToolAndTileDoor').and.returnValue(false);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'updateTile').and.callThrough();
             service['handleLeftDown'](coords);
             expect(service['updateTile']).toHaveBeenCalledWith(coords, toolType);
@@ -194,6 +204,7 @@ describe('PaintingServiceService', () => {
         it('should return early if isSwipeEnabled is false', () => {
             const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.SWIPE, button: MouseButton.LEFT };
             service['isSwipeEnabled'] = false;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'updateTile').and.callThrough();
             service['handleSwipe'](event);
             expect(service['updateTile']).not.toHaveBeenCalled();

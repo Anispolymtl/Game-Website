@@ -4,8 +4,8 @@ export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
 
 export enum GameMode {
-    NORMAL = 0,
-    CTF = 1,
+    NORMAL = 'Classique',
+    CTF = 'Capture The Flag',
 }
 
 export enum TileType {
