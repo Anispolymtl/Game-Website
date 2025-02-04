@@ -3,7 +3,7 @@ import { Coords } from '@app/interfaces/coords';
 import { BoardValidationLoggerService } from '@app/services/board-validation-logger/board-validation-logger.service';
 import {
     DOOR_TILES,
-    Gamemode,
+    GameMode,
     GAMEPLAY_ITEMS,
     GameSizeConfig,
     getInitializedItemRecord,
@@ -205,7 +205,7 @@ export class BoardValidationService {
 
         this.checker.itemCount[ItemType.START] = this.sizeConfig.maxPlayers - this.checker.itemCount[ItemType.START];
 
-        if (this.gameInfo.gamemode === Gamemode.CTF) {
+        if (this.gameInfo.gamemode === GameMode.CTF) {
             this.checker.itemCount[ItemType.FLAG]--;
         }
     }

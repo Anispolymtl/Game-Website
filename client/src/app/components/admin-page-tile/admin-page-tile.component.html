@@ -25,7 +25,7 @@
             <p class="contained-text"><b>Dernière modification:</b> {{ game.modifDate }}</p>
         </div>
     </div>
-    <button class="custom-button button-type-2" routerLink="/edit/:{{game.id}}">Modifier la partie</button>
+    <button class="custom-button button-type-2" (onClick)="navigateToBoard(game)">Modifier la partie</button>
     <button class="custom-button button-type-2" (mousedown)="onDeletedGame(game)">Supprimer la partie</button>
 </div>
 

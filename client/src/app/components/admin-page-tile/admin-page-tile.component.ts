@@ -1,14 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { GameInfo } from '@common/interfaces';
+import { Router } from '@angular/router';
+import { BoardService } from '@app/services/board-service/board.service';
 import { ValidBoardSizes } from '@common/constants';
-// import { Dimensions } from '@common/constants';
+import { GameInfo } from '@common/interfaces';
 
 @Component({
     selector: 'app-admin-page-tile',
     standalone: true,
-    imports: [RouterLink, FormsModule],
+    imports: [],
     templateUrl: './admin-page-tile.component.html',
     styleUrl: './admin-page-tile.component.scss',
 })
@@ -20,12 +19,16 @@ export class AdminPageTileComponent {
     validBoardSizes = ValidBoardSizes;
     hoveredGameId: number | null = null;
 
+    constructor(
+        private router: Router,
+        private boardService: BoardService,
+    ) {}
+
     onVisibilityChange(game: GameInfo) {
         this.visibilityChanged.emit({
             id: game.id,
             visibility: !game.visibility,
         });
-        // console.log('Child component: Visibility changed', game); // Debug log
     }
 
     onDeletedGame(game: GameInfo) {
@@ -40,6 +43,11 @@ export class AdminPageTileComponent {
 
     onLeave() {
         this.hoveredGameId = null;
+    }
+
+    navigateToBoard(game: GameInfo) {
+        this.boardService.loadBoard(game);
+        this.router.navigate([`/edit/:${game.id}`]);
     }
 
     getSizeAsString() {

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, Inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardTileComponent } from '@app/components/board-tile/board-tile.component';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
@@ -26,7 +26,7 @@ export class BoardComponent implements OnInit {
 
     private handlingService: TileInteractionService;
 
-    constructor(private router: Router) {
+    constructor(@Inject(Router) private router: Router) {
         if (this.router.url.includes('/edit')) this.handlingService = inject(PaintingToolService);
     }
 
