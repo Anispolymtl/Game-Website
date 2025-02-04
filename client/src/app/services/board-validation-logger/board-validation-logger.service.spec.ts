@@ -127,4 +127,30 @@ describe('BoardValidationLoggerService', () => {
         );
     });
 
+    it('should log starting position errors', () => {
+        const checker: ValidityChecker = {
+            nameLength: 0,
+            descriptionLength: 0,
+            invalidDoors: [],
+            terrainTileCount: 0,
+            totalTiles: 0,
+            totalItems: 0,
+            terrainTilePercentage: 1,
+            areAllTilesAccessible: true,
+            isItemOnStructure: false,
+            itemCount: { ...createItemCount(), [ItemType.START]: 2 },
+        };
+        const sizeConfig: GameSize = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
+
+        const logs: Log[] = service.log(checker, sizeConfig);
+        expect(logs).toEqual(
+            jasmine.arrayContaining([
+                {
+                    title: service.notEnoughStartingPos,
+                    errors: ['You are missing 2 starting positions'],
+                },
+            ]),
+        );
+    });
+
 });
