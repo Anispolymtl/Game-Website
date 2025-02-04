@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board-service/board.service';
 import { BoardSizeKey, GameMode } from '@common/constants';
@@ -12,17 +12,15 @@ import { BoardSizeKey, GameMode } from '@common/constants';
 export class NewGamePopupComponent {
     @Output() cancelled = new EventEmitter<{ isCanceled: boolean }>();
 
+    router = inject(Router);
+    boardService = inject(BoardService);
+
     displaySizeText: string = '';
     displayPlayerCountText: string = '';
     displayItemsCountText: string = '';
 
     size: BoardSizeKey = 'SMALL';
     selectedMode: GameMode = GameMode.CTF;
-
-    constructor(
-        private boardService: BoardService,
-        private router: Router,
-    ) {}
 
     handleModeSelection(event: Event) {
         const inputMode = event.target as HTMLSelectElement;

@@ -3,6 +3,26 @@ import { BoardTile, GameInfo, GameSize } from "./interfaces";
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
 
+export const ITEM_TILE_HEIGHT = '3em';
+export const ITEM_TILE_WIDTH = '3em';
+
+export const MAX_DESCRIPTION_CHARACTERS = 300;
+export const MIN_DESCRIPTION_CHARACTERS = 10;
+
+export const MAX_NAME_CHARACTERS = 30;
+export const MIN_NAME_CHARACTERS = 4;
+
+export const API_URL = 'http://localhost:3000/api/boards';
+
+export enum ClickType {
+    UP = 0,
+    DOWN = 1,
+    SWIPE = 2,
+    DRAG = 3,
+    DROP = 4,
+    DRAGEND = 5,
+}
+
 export enum GameMode {
     NORMAL = 'Classique',
     CTF = 'Capture The Flag',
@@ -79,7 +99,6 @@ export function isBoardEmpty(board: BoardTile[][]) {
 
 export function getGenericGameinfo(sizeKey: BoardSizeKey, gamemode: GameMode): GameInfo {
     return {
-        id: -1,
         name: '',
         gamemode,
         imageLink: '',

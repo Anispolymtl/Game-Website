@@ -3,9 +3,8 @@ import { Coords } from '@app/interfaces/coords';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board-service/board.service';
-import { ItemType, MouseButton, TileType } from '@common/constants';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { ClickType } from 'src/constants';
 
 @Injectable({
     providedIn: 'root',

@@ -3,9 +3,8 @@ import { Component, ElementRef, inject, Input, OnInit, signal, ViewChild } from 
 import { BoardService } from '@app/services/board-service/board.service';
 import { ImageService } from '@app/services/image-service/image.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
-import { ItemType } from '@common/constants';
+import { ItemType, ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH } from '@common/constants';
 import { Observable } from 'rxjs';
-import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH } from 'src/constants';
 
 @Component({
     selector: 'app-item-tile',
