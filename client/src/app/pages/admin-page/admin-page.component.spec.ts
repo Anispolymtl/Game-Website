@@ -4,14 +4,15 @@ import { CommunicationService } from '@app/services/communication-service/commun
 import { GameInfo } from '@common/interfaces';
 import { gameMode } from '@common/constants';
 import { AdminPageComponent } from './admin-page.component';
-import { By } from '@angular/platform-browser';
+import { BehaviorSubject } from 'rxjs';
 
 const routes: Routes = [];
 
 describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
     let fixture: ComponentFixture<AdminPageComponent>;
-    let mockGameService: jasmine.SpyObj<CommunicationService>;
+    let mockCommService: jasmine.SpyObj<CommunicationService>;
+    let gameSubject: BehaviorSubject<GameInfo[]>;
 
     const mockGames: GameInfo[] = [
         {
@@ -36,37 +37,17 @@ describe('AdminPageComponent', () => {
             size: 'MEDIUM',
             board: [],
         },
-        {
-            id: 2,
-            imageLink: '../../../assets/logo.png',
-            gameMode: gameMode.NORMAL,
-            modifDate: new Date(),
-            visibility: true,
-            name: 'TITRE DU DERNIER',
-            descriptionText: 'AHHHHHHHHHHH',
-            size: 'LARGE',
-            board: [],
-        },
-        {
-            id: 5,
-            imageLink: '../../../assets/logo.png',
-            gameMode: gameMode.CTF,
-            modifDate: new Date(),
-            visibility: true,
-            name: "MANQUE D'INSPIRATION",
-            descriptionText: 'AHHHH    HHHHHHHHH',
-            size: 'MEDIUM',
-            board: [],
-        },
     ];
 
     beforeEach(async () => {
-        mockGameService = jasmine.createSpyObj('CommunicationService', ['getAllGames', 'updateGameVisibility', 'deleteGame']);
-        mockGameService.getAllGames.and.returnValue(mockGames);
+        gameSubject = new BehaviorSubject<GameInfo[]>(mockGames);
+        mockCommService = jasmine.createSpyObj('CommunicationService', ['updateGameVisibility', 'deleteGame'], {
+            games$: gameSubject.asObservable(),
+        });
 
         await TestBed.configureTestingModule({
             imports: [AdminPageComponent, RouterLink],
-            providers: [provideRouter(routes), { provide: CommunicationService, useValue: mockGameService }],
+            providers: [provideRouter(routes), { provide: CommunicationService, useValue: mockCommService }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(AdminPageComponent);
@@ -82,29 +63,50 @@ describe('AdminPageComponent', () => {
         expect(component.games).toEqual(mockGames);
     });
 
+    it('should update games list when service emits new values', () => {
+        const newGames: GameInfo[] = [
+            {
+                id: 2,
+                imageLink: '../../../assets/logo.png',
+                gameMode: gameMode.CTF,
+                modifDate: new Date(),
+                visibility: false,
+                name: 'New Game',
+                descriptionText: 'Description',
+                size: 'LARGE',
+                board: [],
+            },
+        ];
+        gameSubject.next(newGames); // Simulate new data from the service
+        fixture.detectChanges();
+        expect(component.games).toEqual(newGames);
+    });
+
     it('should handle visibility change correctly', () => {
         const updatedGame = { id: 1, visibility: false };
         component.handleVisibilityChange(updatedGame);
 
-        expect(mockGameService.updateGameVisibility).toHaveBeenCalledWith(updatedGame.id, updatedGame.visibility);
-        expect(component.games.find((g) => g.id === updatedGame.id)?.visibility).toBe(false);
+        expect(mockCommService.updateGameVisibility).toHaveBeenCalledWith(updatedGame.id, updatedGame.visibility);
     });
 
     it('should handle game deletion correctly', () => {
         const deletedGame = { id: 1 };
         component.handleDeleteGame(deletedGame);
 
-        expect(mockGameService.deleteGame).toHaveBeenCalledWith(deletedGame.id);
-        expect(component.games.some((g) => g.id === deletedGame.id)).toBe(false);
+        expect(mockCommService.deleteGame).toHaveBeenCalledWith(deletedGame.id);
     });
 
-    it('should have correct text content for each button', () => {
-        const button = fixture.debugElement.query(By.css('.new-game-button'));
-        expect(button.nativeElement.textContent).toBe('Créer une nouvelle partie');
+    it('should show new game popup when handleNewGame is called', () => {
+        expect(component.showNewGamePopup).toBeFalse();
+        component.handleNewGame();
+        expect(component.showNewGamePopup).toBeTrue();
     });
 
-    it('should have the correct routerLinks', () => {
-        const button = fixture.debugElement.query(By.css('.new-game-button'));
-        expect(button.attributes['routerLink']).toBe('/edit/3');
+    it('should hide new game popup when cancelNewGame is called', () => {
+        component.handleNewGame();
+        expect(component.showNewGamePopup).toBeTrue();
+
+        component.cancelNewGame({ isCanceled: true });
+        expect(component.showNewGamePopup).toBeFalse();
     });
 });
