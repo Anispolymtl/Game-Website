@@ -19,4 +19,11 @@ describe('EditingToolboxComponent', () => {
     it('should create', () => {
         expect(component).toBeTruthy();
     });
+
+    it('should call preventDefault on the event', () => {
+        const event = new MouseEvent('contextmenu');
+        spyOn(event, 'preventDefault'); 
+        component.preventDefault(event);
+        expect(event.preventDefault).toHaveBeenCalled(); 
+    });
 });
