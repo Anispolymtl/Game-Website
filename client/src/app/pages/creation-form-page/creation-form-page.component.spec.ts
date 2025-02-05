@@ -56,4 +56,24 @@ describe('CreationFormPageComponent', () => {
         component.changeImg(-1);
         expect(component.currentImg).toBe(component.images.length - 1);
     });
+
+    it('should update the correct attribute when onChange is called', () => {
+        component.characterForm.patchValue({ selectedBonusAttribute: 'vie' });
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        spyOn<any>(component, 'changeAttributeValue');
+        component.onChange();
+        fixture.detectChanges();
+        expect(component['changeAttributeValue']).toHaveBeenCalledWith('vie', 2);
+        expect(component.characterForm.get('rapidite')?.value).toBe(VALUEATTR);
+    });
+
+    it('should update vie when onChange is called', () => {
+        component.characterForm.patchValue({ selectedBonusAttribute: 'rapidite' });
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        spyOn<any>(component, 'changeAttributeValue');
+        component.onChange();
+        fixture.detectChanges();
+        expect(component['changeAttributeValue']).toHaveBeenCalledWith('rapidite', 2);
+        expect(component.characterForm.get('vie')?.value).toBe(VALUEATTR);
+    });
 });
