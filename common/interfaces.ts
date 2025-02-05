@@ -8,7 +8,7 @@ export interface GameSize {
 
 export interface GameInfo {
     name: string,
-    descriptionText: string,
+    description: string,
     gamemode: GameMode,
     imageLink: string,
     modifDate: Date,

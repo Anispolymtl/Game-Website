@@ -24,7 +24,7 @@ export enum ClickType {
 }
 
 export enum GameMode {
-    NORMAL = 'Classique',
+    NORMAL = 'Classic',
     CTF = 'Capture The Flag',
 }
 
