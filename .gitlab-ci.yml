@@ -58,6 +58,8 @@ install:server:
     stage: install
     <<: *only-server
     script:
+        # Install libvips for sharp
+        - apt-get update && apt-get install -y libvips-dev
         - cd server
         - npm ci --cache .npm --prefer-offline
     cache:
