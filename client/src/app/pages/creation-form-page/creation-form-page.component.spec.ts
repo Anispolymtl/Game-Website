@@ -97,4 +97,16 @@ describe('CreationFormPageComponent', () => {
         expect(component.characterForm.get('selectedD4')?.value).toBe('attaque');
     });
 
+    it('should call playerService methods on confirm', () => {
+        component.characterForm.patchValue({
+            name: 'Player1',
+            avatar: 'avatar1.png',
+            selectedBonusAttribute: 'vie',
+            selectedDiceAttribute: 'attaque',
+        });
+        component.onConfirm();
+        expect(playerService.setPlayer).toHaveBeenCalledWith('Player1', 'avatar1.png');
+        expect(playerService.setAttributes).toHaveBeenCalled();
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/wait'], { queryParams: { playerName: 'Player1', avatar: 'avatar1.png' } });
+    });
 });
