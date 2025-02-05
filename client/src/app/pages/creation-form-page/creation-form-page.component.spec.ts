@@ -10,6 +10,7 @@ describe('CreationFormPageComponent', () => {
     let playerService: jasmine.SpyObj<PlayerService>;
     let routerSpy: jasmine.SpyObj<Router>;
     const VALUEATTR = 4;
+    const BONUSATTR = 6;
 
     beforeEach(async () => {
         playerService = jasmine.createSpyObj('PlayerService', ['setPlayer', 'setAttributes', 'getAttributes']);
@@ -76,4 +77,24 @@ describe('CreationFormPageComponent', () => {
         expect(component['changeAttributeValue']).toHaveBeenCalledWith('rapidite', 2);
         expect(component.characterForm.get('vie')?.value).toBe(VALUEATTR);
     });
+
+    it('should correctly update the attribute value using changeAttributeValue', () => {
+        component.characterForm.patchValue({ vie: VALUEATTR, rapidite: VALUEATTR });
+        component['changeAttributeValue']('vie', 2);
+        expect(component.characterForm.get('vie')?.value).toBe(BONUSATTR);
+        expect(component.characterForm.get('rapidite')?.value).toBe(VALUEATTR);
+    });
+
+    it('should apply d4 to defense is attaque is chosen as d6', () => {
+        component.characterForm.patchValue({ selectedDiceAttribute: 'attaque' });
+        component.applyDice();
+        expect(component.characterForm.get('selectedD4')?.value).toBe('defense');
+    });
+
+    it('should apply d4 to attaque is defense is chosen as d6', () => {
+        component.characterForm.patchValue({ selectedDiceAttribute: 'defense' });
+        component.applyDice();
+        expect(component.characterForm.get('selectedD4')?.value).toBe('attaque');
+    });
+
 });
