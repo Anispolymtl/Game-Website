@@ -1,7 +1,7 @@
-<p >Attributs :</p>
+<p>Attributs :</p>
 @for(attribute of attributes; track attribute.key){
-    <div class="attribute">
-        <label>{{ attribute.name }} : </label>
-        <span>{{ characterForm.value[attribute.key] }} {{ attribute.description }}</span>
-      </div>
+<div class="attribute">
+    <label>{{ attribute.name }} : </label>
+    <span>{{ characterForm.value[attribute.key] }} {{ attribute.description }}</span>
+</div>
 }

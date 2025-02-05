@@ -18,7 +18,7 @@
 }
 
 .background {
-    background-image: URL("../../../assets/background-resized6.png");
+    background-image: URL('../../../assets/background-resized6.png');
     background-size: contain;
     background-position: center;
     background-repeat: no-repeat;
@@ -96,7 +96,7 @@
     background-repeat: no-repeat;
     background-color: transparent;
     border: none;
-    
+
     transition:
         opacity 0.3s ease,
         transform 0.3s ease,

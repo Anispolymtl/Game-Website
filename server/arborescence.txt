@@ -1,0 +1,3059 @@
+Folder PATH listing for volume New Volume
+Volume serial number is C2FC-9C8F
+M:.
++---app
+¦   +---controllers
+¦   ¦   +---date
+¦   +---gateways
+¦   ¦   +---chat
+¦   +---model
+¦   ¦   +---database
+¦   ¦   +---dto
+¦   ¦   +---schema
+¦   +---services
+¦   ¦   +---date
+¦   +---src
+¦       +---board
++---assets
++---e2e
++---node_modules
+¦   +---.bin
+¦   +---.cache
+¦   ¦   +---mongodb-memory-server
+¦   ¦   +---prettier
+¦   +---@aashutoshrathi
+¦   ¦   +---word-wrap
+¦   +---@ampproject
+¦   ¦   +---remapping
+¦   ¦       +---dist
+¦   ¦           +---types
+¦   +---@angular-devkit
+¦   ¦   +---core
+¦   ¦   ¦   +---node
+¦   ¦   ¦   ¦   +---testing
+¦   ¦   ¦   +---node_modules
+¦   ¦   ¦   ¦   +---picomatch
+¦   ¦   ¦   ¦       +---lib
+¦   ¦   ¦   +---src
+¦   ¦   ¦       +---json
+¦   ¦   ¦       ¦   +---schema
+¦   ¦   ¦       +---logger
+¦   ¦   ¦       +---utils
+¦   ¦   ¦       +---virtual-fs
+¦   ¦   ¦       ¦   +---host
+¦   ¦   ¦       +---workspace
+¦   ¦   ¦           +---json
+¦   ¦   +---schematics
+¦   ¦   ¦   +---src
+¦   ¦   ¦   ¦   +---engine
+¦   ¦   ¦   ¦   +---exception
+¦   ¦   ¦   ¦   +---formats
+¦   ¦   ¦   ¦   +---rules
+¦   ¦   ¦   ¦   +---sink
+¦   ¦   ¦   ¦   +---tree
+¦   ¦   ¦   ¦   +---workflow
+¦   ¦   ¦   +---tasks
+¦   ¦   ¦   ¦   +---node
+¦   ¦   ¦   ¦   +---package-manager
+¦   ¦   ¦   ¦   +---repo-init
+¦   ¦   ¦   ¦   +---run-schematic
+¦   ¦   ¦   +---testing
+¦   ¦   ¦   +---tools
+¦   ¦   ¦       +---workflow
+¦   ¦   +---schematics-cli
+¦   ¦       +---bin
+¦   ¦       +---blank
+¦   ¦       ¦   +---project-files
+¦   ¦       ¦   ¦   +---src
+¦   ¦       ¦   +---schematic-files
+¦   ¦       ¦       +---src
+¦   ¦       ¦           +---__name@dasherize__
+¦   ¦       +---node_modules
+¦   ¦       ¦   +---chalk
+¦   ¦       ¦   ¦   +---source
+¦   ¦       ¦   ¦       +---vendor
+¦   ¦       ¦   ¦           +---ansi-styles
+¦   ¦       ¦   ¦           +---supports-color
+¦   ¦       ¦   +---cli-width
+¦   ¦       ¦   +---inquirer
+¦   ¦       ¦   ¦   +---lib
+¦   ¦       ¦   ¦       +---objects
+¦   ¦       ¦   ¦       +---prompts
+¦   ¦       ¦   ¦       +---ui
+¦   ¦       ¦   ¦       +---utils
+¦   ¦       ¦   +---mute-stream
+¦   ¦       ¦   ¦   +---lib
+¦   ¦       ¦   +---run-async
+¦   ¦       ¦   +---wrap-ansi
+¦   ¦       +---schematic
+¦   ¦           +---files
+¦   ¦               +---src
+¦   ¦                   +---my-full-schematic
+¦   ¦                   ¦   +---files
+¦   ¦                   +---my-other-schematic
+¦   ¦                   +---my-schematic
+¦   +---@babel
+¦   ¦   +---code-frame
+¦   ¦   ¦   +---lib
+¦   ¦   +---compat-data
+¦   ¦   ¦   +---data
+¦   ¦   +---core
+¦   ¦   ¦   +---lib
+¦   ¦   ¦   ¦   +---config
+¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   +---helpers
+¦   ¦   ¦   ¦   ¦   +---validation
+¦   ¦   ¦   ¦   +---errors
+¦   ¦   ¦   ¦   +---gensync-utils
+¦   ¦   ¦   ¦   +---parser
+¦   ¦   ¦   ¦   ¦   +---util
+¦   ¦   ¦   ¦   +---tools
+¦   ¦   ¦   ¦   +---transformation
+¦   ¦   ¦   ¦   ¦   +---file
+¦   ¦   ¦   ¦   ¦   +---util
+¦   ¦   ¦   ¦   +---vendor
+¦   ¦   ¦   +---node_modules
+¦   ¦   ¦   ¦   +---.bin
+¦   ¦   ¦   ¦   +---semver
+¦   ¦   ¦   ¦       +---bin
+¦   ¦   ¦   +---src
+¦   ¦   ¦       +---config
+¦   ¦   ¦           +---files
+¦   ¦   +---generator
+¦   ¦   ¦   +---lib
+¦   ¦   ¦       +---generators
+¦   ¦   ¦       +---node
+¦   ¦   +---helper-compilation-targets
+¦   ¦   ¦   +---lib
+¦   ¦   ¦   +---node_modules
+¦   ¦   ¦       +---.bin
+¦   ¦   ¦       +---lru-cache
+¦   ¦   ¦       +---semver
+¦   ¦   ¦           +---bin
+¦   ¦   +---helper-module-imports
+¦   ¦   ¦   +---lib
+¦   ¦   +---helper-module-transforms
+¦   ¦   ¦   +---lib
+¦   ¦   +---helper-plugin-utils
+¦   ¦   ¦   +---lib
+¦   ¦   +---helper-string-parser
+¦   ¦   ¦   +---lib
+¦   ¦   +---helper-validator-identifier
+¦   ¦   ¦   +---lib
+¦   ¦   +---helper-validator-option
+¦   ¦   ¦   +---lib
+¦   ¦   +---helpers
+¦   ¦   ¦   +---lib
+¦   ¦   ¦       +---helpers
+¦   ¦   +---parser
+¦   ¦   ¦   +---bin
+¦   ¦   ¦   +---lib
+¦   ¦   ¦   +---typings
+¦   ¦   +---plugin-syntax-async-generators
+¦   ¦   ¦   +---lib
+¦   ¦   +---plugin-syntax-bigint
+¦   ¦   ¦   +---lib
+¦   ¦   +---plugin-syntax-class-properties
+¦   ¦   ¦   +---lib
+¦   ¦   +---plugin-syntax-import-meta
+¦   ¦   ¦   +---lib
+¦   ¦   +---plugin-syntax-json-strings
+¦   ¦   ¦   +---lib
+¦   ¦   +---plugin-syntax-jsx
+¦   ¦   ¦   +---lib
+¦   ¦   +---plugin-syntax-logical-assignment-operators
+¦   ¦   ¦   +---lib
+¦   ¦   +---plugin-syntax-nullish-coalescing-operator
+¦   ¦   ¦   +---lib
+¦   ¦   +---plugin-syntax-numeric-separator
+¦   ¦   ¦   +---lib
+¦   ¦   +---plugin-syntax-object-rest-spread
+¦   ¦   ¦   +---lib
+¦   ¦   +---plugin-syntax-optional-catch-binding
+¦   ¦   ¦   +---lib
+¦   ¦   +---plugin-syntax-optional-chaining
+¦   ¦   ¦   +---lib
+¦   ¦   +---plugin-syntax-top-level-await
+¦   ¦   ¦   +---lib
+¦   ¦   +---plugin-syntax-typescript
+¦   ¦   ¦   +---lib
+¦   ¦   +---template
+¦   ¦   ¦   +---lib
+¦   ¦   +---traverse
+¦   ¦   ¦   +---lib
+¦   ¦   ¦   ¦   +---path
+¦   ¦   ¦   ¦   ¦   +---inference
+¦   ¦   ¦   ¦   ¦   +---lib
+¦   ¦   ¦   ¦   +---scope
+¦   ¦   ¦   ¦       +---lib
+¦   ¦   ¦   +---node_modules
+¦   ¦   ¦       +---globals
+¦   ¦   +---types
+¦   ¦       +---lib
+¦   ¦           +---asserts
+¦   ¦           ¦   +---generated
+¦   ¦           +---ast-types
+¦   ¦           ¦   +---generated
+¦   ¦           +---builders
+¦   ¦           ¦   +---flow
+¦   ¦           ¦   +---generated
+¦   ¦           ¦   +---react
+¦   ¦           ¦   +---typescript
+¦   ¦           +---clone
+¦   ¦           +---comments
+¦   ¦           +---constants
+¦   ¦           ¦   +---generated
+¦   ¦           +---converters
+¦   ¦           +---definitions
+¦   ¦           +---modifications
+¦   ¦           ¦   +---flow
+¦   ¦           ¦   +---typescript
+¦   ¦           +---retrievers
+¦   ¦           +---traverse
+¦   ¦           +---utils
+¦   ¦           ¦   +---react
+¦   ¦           +---validators
+¦   ¦               +---generated
+¦   ¦               +---react
+¦   +---@bcoe
+¦   ¦   +---v8-coverage
+¦   ¦       +---dist
+¦   ¦       ¦   +---lib
+¦   ¦       ¦       +---_src
+¦   ¦       +---src
+¦   ¦           +---lib
+¦   ¦           +---test
+¦   +---@colors
+¦   ¦   +---colors
+¦   ¦       +---examples
+¦   ¦       +---lib
+¦   ¦       ¦   +---custom
+¦   ¦       ¦   +---maps
+¦   ¦       ¦   +---system
+¦   ¦       +---themes
+¦   +---@cspotcode
+¦   ¦   +---source-map-support
+¦   ¦       +---node_modules
+¦   ¦           +---@jridgewell
+¦   ¦               +---trace-mapping
+¦   ¦                   +---dist
+¦   ¦                       +---types
+¦   +---@es-joy
+¦   ¦   +---jsdoccomment
+¦   ¦       +---dist
+¦   ¦       +---src
+¦   ¦       +---typings
+¦   +---@eslint
+¦   ¦   +---eslintrc
+¦   ¦   ¦   +---conf
+¦   ¦   ¦   +---dist
+¦   ¦   ¦   +---lib
+¦   ¦   ¦   ¦   +---config-array
+¦   ¦   ¦   ¦   +---shared
+¦   ¦   ¦   +---node_modules
+¦   ¦   ¦       +---ajv
+¦   ¦   ¦       ¦   +---dist
+¦   ¦   ¦       ¦   +---lib
+¦   ¦   ¦       ¦   ¦   +---compile
+¦   ¦   ¦       ¦   ¦   +---dot
+¦   ¦   ¦       ¦   ¦   +---dotjs
+¦   ¦   ¦       ¦   ¦   +---refs
+¦   ¦   ¦       ¦   +---scripts
+¦   ¦   ¦       +---json-schema-traverse
+¦   ¦   ¦           +---spec
+¦   ¦   ¦               +---fixtures
+¦   ¦   +---js
+¦   ¦       +---src
+¦   ¦           +---configs
+¦   +---@eslint-community
+¦   ¦   +---eslint-utils
+¦   ¦   +---regexpp
+¦   +---@humanwhocodes
+¦   ¦   +---config-array
+¦   ¦   +---module-importer
+¦   ¦   ¦   +---dist
+¦   ¦   ¦   +---src
+¦   ¦   +---object-schema
+¦   ¦       +---src
+¦   +---@isaacs
+¦   ¦   +---cliui
+¦   ¦       +---build
+¦   ¦       ¦   +---lib
+¦   ¦       +---node_modules
+¦   ¦           +---ansi-regex
+¦   ¦           +---ansi-styles
+¦   ¦           +---emoji-regex
+¦   ¦           ¦   +---es2015
+¦   ¦           +---string-width
+¦   ¦           +---strip-ansi
+¦   ¦           +---wrap-ansi
+¦   +---@istanbuljs
+¦   ¦   +---load-nyc-config
+¦   ¦   ¦   +---node_modules
+¦   ¦   ¦       +---.bin
+¦   ¦   ¦       +---argparse
+¦   ¦   ¦       ¦   +---lib
+¦   ¦   ¦       ¦       +---action
+¦   ¦   ¦       ¦       ¦   +---append
+¦   ¦   ¦       ¦       ¦   +---store
+¦   ¦   ¦       ¦       +---argument
+¦   ¦   ¦       ¦       +---help
+¦   ¦   ¦       +---find-up
+¦   ¦   ¦       +---js-yaml
+¦   ¦   ¦       ¦   +---bin
+¦   ¦   ¦       ¦   +---dist
+¦   ¦   ¦       ¦   +---lib
+¦   ¦   ¦       ¦       +---js-yaml
+¦   ¦   ¦       ¦           +---schema
+¦   ¦   ¦       ¦           +---type
+¦   ¦   ¦       ¦               +---js
+¦   ¦   ¦       +---locate-path
+¦   ¦   ¦       +---p-limit
+¦   ¦   ¦       +---p-locate
+¦   ¦   ¦       +---resolve-from
+¦   ¦   +---schema
+¦   +---@jest
+¦   ¦   +---console
+¦   ¦   ¦   +---build
+¦   ¦   +---core
+¦   ¦   ¦   +---build
+¦   ¦   ¦       +---cli
+¦   ¦   ¦       +---lib
+¦   ¦   ¦       +---plugins
+¦   ¦   +---environment
+¦   ¦   ¦   +---build
+¦   ¦   +---expect
+¦   ¦   ¦   +---build
+¦   ¦   +---expect-utils
+¦   ¦   ¦   +---build
+¦   ¦   +---fake-timers
+¦   ¦   ¦   +---build
+¦   ¦   +---globals
+¦   ¦   ¦   +---build
+¦   ¦   +---reporters
+¦   ¦   ¦   +---assets
+¦   ¦   ¦   +---build
+¦   ¦   ¦   +---node_modules
+¦   ¦   ¦       +---istanbul-lib-instrument
+¦   ¦   ¦           +---src
+¦   ¦   +---schemas
+¦   ¦   ¦   +---build
+¦   ¦   +---source-map
+¦   ¦   ¦   +---build
+¦   ¦   +---test-result
+¦   ¦   ¦   +---build
+¦   ¦   +---test-sequencer
+¦   ¦   ¦   +---build
+¦   ¦   +---transform
+¦   ¦   ¦   +---build
+¦   ¦   +---types
+¦   ¦       +---build
+¦   +---@jridgewell
+¦   ¦   +---gen-mapping
+¦   ¦   ¦   +---dist
+¦   ¦   ¦       +---types
+¦   ¦   +---resolve-uri
+¦   ¦   ¦   +---dist
+¦   ¦   ¦       +---types
+¦   ¦   +---set-array
+¦   ¦   ¦   +---dist
+¦   ¦   ¦       +---types
+¦   ¦   +---source-map
+¦   ¦   ¦   +---dist
+¦   ¦   ¦       +---types
+¦   ¦   +---sourcemap-codec
+¦   ¦   ¦   +---dist
+¦   ¦   ¦       +---types
+¦   ¦   +---trace-mapping
+¦   ¦       +---dist
+¦   ¦           +---types
+¦   +---@ljharb
+¦   ¦   +---through
+¦   ¦       +---.github
+¦   ¦       +---test
+¦   +---@lukeed
+¦   ¦   +---csprng
+¦   ¦       +---browser
+¦   ¦       +---node
+¦   +---@microsoft
+¦   ¦   +---tsdoc
+¦   ¦       +---lib
+¦   ¦       ¦   +---beta
+¦   ¦       ¦   ¦   +---__tests__
+¦   ¦       ¦   +---configuration
+¦   ¦       ¦   +---details
+¦   ¦       ¦   +---emitters
+¦   ¦       ¦   ¦   +---__tests__
+¦   ¦       ¦   +---nodes
+¦   ¦       ¦   +---parser
+¦   ¦       ¦   ¦   +---__tests__
+¦   ¦       ¦   +---transforms
+¦   ¦       ¦   +---__tests__
+¦   ¦       +---lib-commonjs
+¦   ¦       ¦   +---beta
+¦   ¦       ¦   ¦   +---__tests__
+¦   ¦       ¦   +---configuration
+¦   ¦       ¦   +---details
+¦   ¦       ¦   +---emitters
+¦   ¦       ¦   ¦   +---__tests__
+¦   ¦       ¦   +---nodes
+¦   ¦       ¦   +---parser
+¦   ¦       ¦   ¦   +---__tests__
+¦   ¦       ¦   +---transforms
+¦   ¦       ¦   +---__tests__
+¦   ¦       +---schemas
+¦   +---@mongodb-js
+¦   ¦   +---saslprep
+¦   ¦       +---dist
+¦   +---@nestjs
+¦   ¦   +---cli
+¦   ¦   ¦   +---.circleci
+¦   ¦   ¦   +---.github
+¦   ¦   ¦   ¦   +---ISSUE_TEMPLATE
+¦   ¦   ¦   +---.husky
+¦   ¦   ¦   +---actions
+¦   ¦   ¦   +---bin
+¦   ¦   ¦   +---commands
+¦   ¦   ¦   +---lib
+¦   ¦   ¦   ¦   +---compiler
+¦   ¦   ¦   ¦   ¦   +---defaults
+¦   ¦   ¦   ¦   ¦   +---helpers
+¦   ¦   ¦   ¦   ¦   +---hooks
+¦   ¦   ¦   ¦   ¦   +---interfaces
+¦   ¦   ¦   ¦   ¦   +---plugins
+¦   ¦   ¦   ¦   ¦   +---swc
+¦   ¦   ¦   ¦   +---configuration
+¦   ¦   ¦   ¦   +---package-managers
+¦   ¦   ¦   ¦   +---questions
+¦   ¦   ¦   ¦   +---readers
+¦   ¦   ¦   ¦   +---runners
+¦   ¦   ¦   ¦   +---schematics
+¦   ¦   ¦   ¦   +---ui
+¦   ¦   ¦   ¦   +---utils
+¦   ¦   ¦   +---node_modules
+¦   ¦   ¦   ¦   +---.bin
+¦   ¦   ¦   ¦   +---brace-expansion
+¦   ¦   ¦   ¦   ¦   +---.github
+¦   ¦   ¦   ¦   +---glob
+¦   ¦   ¦   ¦   ¦   +---dist
+¦   ¦   ¦   ¦   ¦       +---commonjs
+¦   ¦   ¦   ¦   ¦       +---esm
+¦   ¦   ¦   ¦   +---jackspeak
+¦   ¦   ¦   ¦   ¦   +---dist
+¦   ¦   ¦   ¦   ¦       +---commonjs
+¦   ¦   ¦   ¦   ¦       +---esm
+¦   ¦   ¦   ¦   +---minimatch
+¦   ¦   ¦   ¦   ¦   +---dist
+¦   ¦   ¦   ¦   ¦       +---commonjs
+¦   ¦   ¦   ¦   ¦       +---esm
+¦   ¦   ¦   ¦   +---typescript
+¦   ¦   ¦   ¦       +---bin
+¦   ¦   ¦   ¦       +---lib
+¦   ¦   ¦   ¦           +---cs
+¦   ¦   ¦   ¦           +---de
+¦   ¦   ¦   ¦           +---es
+¦   ¦   ¦   ¦           +---fr
+¦   ¦   ¦   ¦           +---it
+¦   ¦   ¦   ¦           +---ja
+¦   ¦   ¦   ¦           +---ko
+¦   ¦   ¦   ¦           +---pl
+¦   ¦   ¦   ¦           +---pt-br
+¦   ¦   ¦   ¦           +---ru
+¦   ¦   ¦   ¦           +---tr
+¦   ¦   ¦   ¦           +---zh-cn
+¦   ¦   ¦   ¦           +---zh-tw
+¦   ¦   ¦   +---test
+¦   ¦   ¦       +---lib
+¦   ¦   ¦           +---compiler
+¦   ¦   ¦               +---hooks
+¦   ¦   ¦                   +---fixtures
+¦   ¦   ¦                   ¦   +---aliased-imports
+¦   ¦   ¦                   ¦       +---src
+¦   ¦   ¦                   +---__snapshots__
+¦   ¦   +---common
+¦   ¦   ¦   +---cache
+¦   ¦   ¦   ¦   +---decorators
+¦   ¦   ¦   ¦   +---interceptors
+¦   ¦   ¦   ¦   +---interfaces
+¦   ¦   ¦   +---decorators
+¦   ¦   ¦   ¦   +---core
+¦   ¦   ¦   ¦   +---http
+¦   ¦   ¦   ¦   +---modules
+¦   ¦   ¦   +---enums
+¦   ¦   ¦   +---exceptions
+¦   ¦   ¦   +---file-stream
+¦   ¦   ¦   ¦   +---interfaces
+¦   ¦   ¦   +---interfaces
+¦   ¦   ¦   ¦   +---controllers
+¦   ¦   ¦   ¦   +---exceptions
+¦   ¦   ¦   ¦   +---external
+¦   ¦   ¦   ¦   +---features
+¦   ¦   ¦   ¦   +---hooks
+¦   ¦   ¦   ¦   +---http
+¦   ¦   ¦   ¦   +---microservices
+¦   ¦   ¦   ¦   +---middleware
+¦   ¦   ¦   ¦   +---modules
+¦   ¦   ¦   ¦   +---websockets
+¦   ¦   ¦   +---module-utils
+¦   ¦   ¦   ¦   +---interfaces
+¦   ¦   ¦   ¦   +---utils
+¦   ¦   ¦   +---pipes
+¦   ¦   ¦   ¦   +---file
+¦   ¦   ¦   ¦       +---interfaces
+¦   ¦   ¦   +---serializer
+¦   ¦   ¦   ¦   +---decorators
+¦   ¦   ¦   +---services
+¦   ¦   ¦   ¦   +---utils
+¦   ¦   ¦   +---utils
+¦   ¦   +---config
+¦   ¦   ¦   +---.vscode
+¦   ¦   ¦   +---dist
+¦   ¦   ¦       +---interfaces
+¦   ¦   ¦       +---types
+¦   ¦   ¦       +---utils
+¦   ¦   +---core
+¦   ¦   ¦   +---adapters
+¦   ¦   ¦   +---discovery
+¦   ¦   ¦   +---errors
+¦   ¦   ¦   ¦   +---exceptions
+¦   ¦   ¦   +---exceptions
+¦   ¦   ¦   +---guards
+¦   ¦   ¦   +---helpers
+¦   ¦   ¦   ¦   +---interfaces
+¦   ¦   ¦   +---hooks
+¦   ¦   ¦   +---injector
+¦   ¦   ¦   ¦   +---helpers
+¦   ¦   ¦   ¦   +---inquirer
+¦   ¦   ¦   ¦   +---internal-core-module
+¦   ¦   ¦   ¦   +---lazy-module-loader
+¦   ¦   ¦   ¦   +---opaque-key-factory
+¦   ¦   ¦   ¦       +---interfaces
+¦   ¦   ¦   +---inspector
+¦   ¦   ¦   ¦   +---interfaces
+¦   ¦   ¦   +---interceptors
+¦   ¦   ¦   +---interfaces
+¦   ¦   ¦   +---middleware
+¦   ¦   ¦   +---pipes
+¦   ¦   ¦   +---repl
+¦   ¦   ¦   ¦   +---native-functions
+¦   ¦   ¦   +---router
+¦   ¦   ¦   ¦   +---interfaces
+¦   ¦   ¦   ¦   +---request
+¦   ¦   ¦   ¦   +---utils
+¦   ¦   ¦   +---services
+¦   ¦   +---mapped-types
+¦   ¦   ¦   +---.husky
+¦   ¦   ¦   +---dist
+¦   ¦   ¦       +---types
+¦   ¦   +---mongoose
+¦   ¦   ¦   +---dist
+¦   ¦   ¦       +---common
+¦   ¦   ¦       +---decorators
+¦   ¦   ¦       +---errors
+¦   ¦   ¦       +---factories
+¦   ¦   ¦       +---interfaces
+¦   ¦   ¦       +---metadata
+¦   ¦   ¦       +---storages
+¦   ¦   ¦       +---utils
+¦   ¦   +---platform-express
+¦   ¦   ¦   +---adapters
+¦   ¦   ¦   ¦   +---utils
+¦   ¦   ¦   +---interfaces
+¦   ¦   ¦   +---multer
+¦   ¦   ¦       +---interceptors
+¦   ¦   ¦       +---interfaces
+¦   ¦   ¦       +---multer
+¦   ¦   +---platform-socket.io
+¦   ¦   ¦   +---adapters
+¦   ¦   +---schematics
+¦   ¦   ¦   +---dist
+¦   ¦   ¦   ¦   +---lib
+¦   ¦   ¦   ¦   ¦   +---application
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       ¦   +---src
+¦   ¦   ¦   ¦   ¦   ¦       ¦   +---test
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   ¦           +---src
+¦   ¦   ¦   ¦   ¦   ¦           +---test
+¦   ¦   ¦   ¦   ¦   +---class
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   +---client-app
+¦   ¦   ¦   ¦   ¦   ¦   +---angular
+¦   ¦   ¦   ¦   ¦   ¦       +---files
+¦   ¦   ¦   ¦   ¦   ¦           +---interfaces
+¦   ¦   ¦   ¦   ¦   ¦           +---loaders
+¦   ¦   ¦   ¦   ¦   +---configuration
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   +---controller
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   +---decorator
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   +---filter
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   +---gateway
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   +---guard
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   +---interceptor
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   +---interface
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   +---library
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       ¦   +---src
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   ¦           +---src
+¦   ¦   ¦   ¦   ¦   +---middleware
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   +---module
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   +---pipe
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   +---provider
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   +---readers
+¦   ¦   ¦   ¦   ¦   +---resolver
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   +---resource
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   ¦           +---dto
+¦   ¦   ¦   ¦   ¦   ¦           +---entities
+¦   ¦   ¦   ¦   ¦   +---service
+¦   ¦   ¦   ¦   ¦   ¦   +---files
+¦   ¦   ¦   ¦   ¦   ¦       +---js
+¦   ¦   ¦   ¦   ¦   ¦       +---ts
+¦   ¦   ¦   ¦   ¦   +---sub-app
+¦   ¦   ¦   ¦   ¦       +---files
+¦   ¦   ¦   ¦   ¦       ¦   +---js
+¦   ¦   ¦   ¦   ¦       ¦   ¦   +---src
+¦   ¦   ¦   ¦   ¦       ¦   ¦   +---test
+¦   ¦   ¦   ¦   ¦       ¦   +---ts
+¦   ¦   ¦   ¦   ¦       ¦       +---src
+¦   ¦   ¦   ¦   ¦       ¦       +---test
+¦   ¦   ¦   ¦   ¦       +---workspace
+¦   ¦   ¦   ¦   ¦           +---js
+¦   ¦   ¦   ¦   ¦           +---ts
+¦   ¦   ¦   ¦   +---utils
+¦   ¦   ¦   +---node_modules
+¦   ¦   ¦       +---jsonc-parser
+¦   ¦   ¦           +---lib
+¦   ¦   ¦               +---esm
+¦   ¦   ¦               ¦   +---impl
+¦   ¦   ¦               +---umd
+¦   ¦   ¦                   +---impl
+¦   ¦   +---swagger
+¦   ¦   ¦   +---dist
+¦   ¦   ¦       +---decorators
+¦   ¦   ¦       +---explorers
+¦   ¦   ¦       +---extra
+¦   ¦   ¦       +---fixtures
+¦   ¦   ¦       +---interfaces
+¦   ¦   ¦       +---plugin
+¦   ¦   ¦       ¦   +---utils
+¦   ¦   ¦       ¦   +---visitors
+¦   ¦   ¦       +---services
+¦   ¦   ¦       +---storages
+¦   ¦   ¦       +---swagger-ui
+¦   ¦   ¦       +---type-helpers
+¦   ¦   ¦       +---types
+¦   ¦   ¦       +---utils
+¦   ¦   +---testing
+¦   ¦   ¦   +---interfaces
+¦   ¦   ¦   +---services
+¦   ¦   +---websockets
+¦   ¦       +---adapters
+¦   ¦       +---context
+¦   ¦       +---decorators
+¦   ¦       +---enums
+¦   ¦       +---errors
+¦   ¦       +---exceptions
+¦   ¦       +---factories
+¦   ¦       +---interfaces
+¦   ¦       ¦   +---hooks
+¦   ¦       +---utils
+¦   +---@nodelib
+¦   ¦   +---fs.scandir
+¦   ¦   ¦   +---out
+¦   ¦   ¦       +---adapters
+¦   ¦   ¦       +---providers
+¦   ¦   ¦       +---types
+¦   ¦   ¦       +---utils
+¦   ¦   +---fs.stat
+¦   ¦   ¦   +---out
+¦   ¦   ¦       +---adapters
+¦   ¦   ¦       +---providers
+¦   ¦   ¦       +---types
+¦   ¦   +---fs.walk
+¦   ¦       +---out
+¦   ¦           +---providers
+¦   ¦           +---readers
+¦   ¦           +---types
+¦   +---@nuxtjs
+¦   ¦   +---opencollective
+¦   ¦       +---bin
+¦   ¦       +---dist
+¦   +---@pkgjs
+¦   ¦   +---parseargs
+¦   ¦       +---examples
+¦   ¦       +---internal
+¦   +---@pkgr
+¦   ¦   +---core
+¦   ¦       +---lib
+¦   +---@scarf
+¦   ¦   +---scarf
+¦   +---@sinclair
+¦   ¦   +---typebox
+¦   ¦       +---compiler
+¦   ¦       +---errors
+¦   ¦       +---system
+¦   ¦       +---value
+¦   +---@sinonjs
+¦   ¦   +---commons
+¦   ¦   ¦   +---lib
+¦   ¦   ¦   ¦   +---prototypes
+¦   ¦   ¦   +---types
+¦   ¦   ¦       +---prototypes
+¦   ¦   +---fake-timers
+¦   ¦   ¦   +---src
+¦   ¦   +---samsam
+¦   ¦   ¦   +---docs
+¦   ¦   ¦   +---lib
+¦   ¦   ¦   ¦   +---create-matcher
+¦   ¦   ¦   +---node_modules
+¦   ¦   ¦   ¦   +---@sinonjs
+¦   ¦   ¦   ¦       +---commons
+¦   ¦   ¦   ¦           +---lib
+¦   ¦   ¦   ¦           ¦   +---prototypes
+¦   ¦   ¦   ¦           +---types
+¦   ¦   ¦   ¦               +---prototypes
+¦   ¦   ¦   +---types
+¦   ¦   ¦       +---create-matcher
+¦   ¦   +---text-encoding
+¦   ¦       +---lib
+¦   +---@socket.io
+¦   ¦   +---component-emitter
+¦   ¦       +---lib
+¦   ¦           +---cjs
+¦   ¦           +---esm
+¦   +---@tsconfig
+¦   ¦   +---node10
+¦   ¦   +---node12
+¦   ¦   +---node14
+¦   ¦   +---node16
+¦   +---@types
+¦   ¦   +---babel__core
+¦   ¦   +---babel__generator
+¦   ¦   +---babel__template
+¦   ¦   +---babel__traverse
+¦   ¦   +---body-parser
+¦   ¦   +---connect
+¦   ¦   +---cookie
+¦   ¦   +---cookiejar
+¦   ¦   +---cors
+¦   ¦   +---eslint
+¦   ¦   ¦   +---rules
+¦   ¦   +---eslint-scope
+¦   ¦   +---estree
+¦   ¦   +---express
+¦   ¦   +---express-serve-static-core
+¦   ¦   +---graceful-fs
+¦   ¦   +---istanbul-lib-coverage
+¦   ¦   +---istanbul-lib-report
+¦   ¦   +---istanbul-reports
+¦   ¦   +---jest
+¦   ¦   +---json-schema
+¦   ¦   +---json5
+¦   ¦   +---mime
+¦   ¦   +---node
+¦   ¦   ¦   +---assert
+¦   ¦   ¦   +---dns
+¦   ¦   ¦   +---fs
+¦   ¦   ¦   +---readline
+¦   ¦   ¦   +---stream
+¦   ¦   ¦   +---timers
+¦   ¦   ¦   +---ts4.8
+¦   ¦   ¦       +---assert
+¦   ¦   ¦       +---dns
+¦   ¦   ¦       +---fs
+¦   ¦   ¦       +---readline
+¦   ¦   ¦       +---stream
+¦   ¦   ¦       +---timers
+¦   ¦   +---qs
+¦   ¦   +---range-parser
+¦   ¦   +---send
+¦   ¦   ¦   +---node_modules
+¦   ¦   ¦       +---@types
+¦   ¦   ¦           +---mime
+¦   ¦   +---serve-static
+¦   ¦   +---sinon
+¦   ¦   +---sinonjs__fake-timers
+¦   ¦   +---stack-utils
+¦   ¦   +---superagent
+¦   ¦   +---supertest
+¦   ¦   +---validator
+¦   ¦   ¦   +---es
+¦   ¦   ¦   ¦   +---lib
+¦   ¦   ¦   +---lib
+¦   ¦   +---webidl-conversions
+¦   ¦   +---whatwg-url
+¦   ¦   ¦   +---lib
+¦   ¦   +---yargs
+¦   ¦   +---yargs-parser
+¦   +---@typescript-eslint
+¦   ¦   +---eslint-plugin
+¦   ¦   ¦   +---dist
+¦   ¦   ¦   ¦   +---configs
+¦   ¦   ¦   ¦   +---rules
+¦   ¦   ¦   ¦   ¦   +---enum-utils
+¦   ¦   ¦   ¦   ¦   +---naming-convention-utils
+¦   ¦   ¦   ¦   ¦   +---prefer-optional-chain-utils
+¦   ¦   ¦   ¦   +---util
+¦   ¦   ¦   +---docs
+¦   ¦   ¦       +---rules
+¦   ¦   +---parser
+¦   ¦   ¦   +---dist
+¦   ¦   +---scope-manager
+¦   ¦   ¦   +---dist
+¦   ¦   ¦       +---definition
+¦   ¦   ¦       +---lib
+¦   ¦   ¦       +---referencer
+¦   ¦   ¦       +---scope
+¦   ¦   ¦       +---variable
+¦   ¦   +---type-utils
+¦   ¦   ¦   +---dist
+¦   ¦   +---types
+¦   ¦   ¦   +---dist
+¦   ¦   ¦       +---generated
+¦   ¦   +---typescript-estree
+¦   ¦   ¦   +---dist
+¦   ¦   ¦   ¦   +---create-program
+¦   ¦   ¦   ¦   +---jsx
+¦   ¦   ¦   ¦   +---parseSettings
+¦   ¦   ¦   ¦   +---ts-estree
+¦   ¦   ¦   +---node_modules
+¦   ¦   ¦       +---brace-expansion
+¦   ¦   ¦       ¦   +---.github
+¦   ¦   ¦       +---minimatch
+¦   ¦   ¦           +---dist
+¦   ¦   ¦               +---commonjs
+¦   ¦   ¦               +---esm
+¦   ¦   +---utils
+¦   ¦   ¦   +---dist
+¦   ¦   ¦       +---ast-utils
+¦   ¦   ¦       ¦   +---eslint-utils
+¦   ¦   ¦       +---eslint-utils
+¦   ¦   ¦       +---ts-eslint
+¦   ¦   ¦       ¦   +---eslint
+¦   ¦   ¦       +---ts-utils
+¦   ¦   +---visitor-keys
+¦   ¦       +---dist
+¦   +---@ungap
+¦   ¦   +---structured-clone
+¦   ¦       +---.github
+¦   ¦       ¦   +---workflows
+¦   ¦       +---cjs
+¦   ¦       +---esm
+¦   +---@webassemblyjs
+¦   ¦   +---ast
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   ¦   +---transform
+¦   ¦   ¦   ¦   ¦   +---ast-module-to-module-context
+¦   ¦   ¦   ¦   ¦   +---denormalize-type-references
+¦   ¦   ¦   ¦   ¦   +---wast-identifier-to-index
+¦   ¦   ¦   ¦   +---types
+¦   ¦   ¦   +---lib
+¦   ¦   ¦   ¦   +---transform
+¦   ¦   ¦   ¦   ¦   +---ast-module-to-module-context
+¦   ¦   ¦   ¦   ¦   +---denormalize-type-references
+¦   ¦   ¦   ¦   ¦   +---wast-identifier-to-index
+¦   ¦   ¦   ¦   +---types
+¦   ¦   ¦   +---scripts
+¦   ¦   +---floating-point-hex-parser
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   +---lib
+¦   ¦   +---helper-api-error
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   +---lib
+¦   ¦   +---helper-buffer
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   +---lib
+¦   ¦   +---helper-numbers
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   +---lib
+¦   ¦   ¦   +---src
+¦   ¦   +---helper-wasm-bytecode
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   +---lib
+¦   ¦   +---helper-wasm-section
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   +---lib
+¦   ¦   +---ieee754
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   +---lib
+¦   ¦   ¦   +---src
+¦   ¦   +---leb128
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   +---lib
+¦   ¦   +---utf8
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   +---lib
+¦   ¦   ¦   +---src
+¦   ¦   ¦   +---test
+¦   ¦   +---wasm-edit
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   +---lib
+¦   ¦   +---wasm-gen
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   ¦   +---encoder
+¦   ¦   ¦   +---lib
+¦   ¦   ¦       +---encoder
+¦   ¦   +---wasm-opt
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   +---lib
+¦   ¦   +---wasm-parser
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   ¦   +---types
+¦   ¦   ¦   +---lib
+¦   ¦   ¦       +---types
+¦   ¦   +---wast-printer
+¦   ¦       +---esm
+¦   ¦       +---lib
+¦   +---@xtuc
+¦   ¦   +---ieee754
+¦   ¦   ¦   +---dist
+¦   ¦   +---long
+¦   ¦       +---dist
+¦   ¦       +---src
+¦   +---accepts
+¦   +---acorn
+¦   ¦   +---bin
+¦   ¦   +---dist
+¦   +---acorn-jsx
+¦   +---acorn-walk
+¦   ¦   +---dist
+¦   +---agent-base
+¦   ¦   +---dist
+¦   +---ajv
+¦   ¦   +---dist
+¦   ¦   ¦   +---compile
+¦   ¦   ¦   ¦   +---codegen
+¦   ¦   ¦   ¦   +---jtd
+¦   ¦   ¦   ¦   +---validate
+¦   ¦   ¦   +---refs
+¦   ¦   ¦   ¦   +---json-schema-2019-09
+¦   ¦   ¦   ¦   ¦   +---meta
+¦   ¦   ¦   ¦   +---json-schema-2020-12
+¦   ¦   ¦   ¦       +---meta
+¦   ¦   ¦   +---runtime
+¦   ¦   ¦   +---standalone
+¦   ¦   ¦   +---types
+¦   ¦   ¦   +---vocabularies
+¦   ¦   ¦       +---applicator
+¦   ¦   ¦       +---core
+¦   ¦   ¦       +---discriminator
+¦   ¦   ¦       +---dynamic
+¦   ¦   ¦       +---format
+¦   ¦   ¦       +---jtd
+¦   ¦   ¦       +---unevaluated
+¦   ¦   ¦       +---validation
+¦   ¦   +---lib
+¦   ¦       +---compile
+¦   ¦       ¦   +---codegen
+¦   ¦       ¦   +---jtd
+¦   ¦       ¦   +---validate
+¦   ¦       +---refs
+¦   ¦       ¦   +---json-schema-2019-09
+¦   ¦       ¦   ¦   +---meta
+¦   ¦       ¦   +---json-schema-2020-12
+¦   ¦       ¦       +---meta
+¦   ¦       +---runtime
+¦   ¦       +---standalone
+¦   ¦       +---types
+¦   ¦       +---vocabularies
+¦   ¦           +---applicator
+¦   ¦           +---core
+¦   ¦           +---discriminator
+¦   ¦           +---dynamic
+¦   ¦           +---format
+¦   ¦           +---jtd
+¦   ¦           +---unevaluated
+¦   ¦           +---validation
+¦   +---ajv-formats
+¦   ¦   +---dist
+¦   ¦   +---src
+¦   +---ajv-keywords
+¦   ¦   +---dist
+¦   ¦   ¦   +---definitions
+¦   ¦   ¦   +---keywords
+¦   ¦   +---src
+¦   ¦       +---definitions
+¦   ¦       +---keywords
+¦   +---ansi-colors
+¦   ¦   +---types
+¦   +---ansi-escapes
+¦   ¦   +---node_modules
+¦   ¦       +---type-fest
+¦   ¦           +---source
+¦   ¦           +---ts41
+¦   +---ansi-regex
+¦   +---ansi-styles
+¦   +---anymatch
+¦   +---append-field
+¦   ¦   +---lib
+¦   ¦   +---test
+¦   +---are-docs-informative
+¦   ¦   +---lib
+¦   +---arg
+¦   +---argparse
+¦   ¦   +---lib
+¦   +---array-buffer-byte-length
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---array-flatten
+¦   +---array-includes
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---array-timsort
+¦   ¦   +---src
+¦   +---array-union
+¦   +---array.prototype.findlastindex
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---array.prototype.flat
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---array.prototype.flatmap
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---arraybuffer.prototype.slice
+¦   ¦   +---test
+¦   +---asap
+¦   +---async-mutex
+¦   ¦   +---es6
+¦   ¦   +---lib
+¦   +---asynckit
+¦   ¦   +---lib
+¦   +---available-typed-arrays
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---b4a
+¦   ¦   +---lib
+¦   +---babel-jest
+¦   ¦   +---build
+¦   +---babel-plugin-istanbul
+¦   ¦   +---lib
+¦   +---babel-plugin-jest-hoist
+¦   ¦   +---build
+¦   +---babel-preset-current-node-syntax
+¦   ¦   +---scripts
+¦   ¦   +---src
+¦   +---babel-preset-jest
+¦   +---balanced-match
+¦   ¦   +---.github
+¦   +---bare-events
+¦   ¦   +---lib
+¦   +---base64-js
+¦   +---base64id
+¦   ¦   +---lib
+¦   +---binary-extensions
+¦   +---bl
+¦   ¦   +---node_modules
+¦   ¦   ¦   +---readable-stream
+¦   ¦   ¦       +---lib
+¦   ¦   ¦           +---internal
+¦   ¦   ¦               +---streams
+¦   ¦   +---test
+¦   +---body-parser
+¦   ¦   +---lib
+¦   ¦   ¦   +---types
+¦   ¦   +---node_modules
+¦   ¦       +---debug
+¦   ¦       ¦   +---src
+¦   ¦       +---ms
+¦   +---brace-expansion
+¦   +---braces
+¦   ¦   +---lib
+¦   +---browserslist
+¦   +---bs-logger
+¦   ¦   +---dist
+¦   ¦       +---logger
+¦   ¦       +---testing
+¦   ¦       +---utils
+¦   +---bser
+¦   +---bson
+¦   ¦   +---etc
+¦   ¦   +---lib
+¦   ¦   +---src
+¦   ¦   ¦   +---parser
+¦   ¦   ¦   ¦   +---on_demand
+¦   ¦   ¦   +---utils
+¦   ¦   +---vendor
+¦   ¦       +---base64
+¦   ¦       +---text-encoding
+¦   ¦           +---lib
+¦   +---buffer
+¦   +---buffer-crc32
+¦   +---buffer-from
+¦   +---builtin-modules
+¦   +---busboy
+¦   ¦   +---.github
+¦   ¦   ¦   +---workflows
+¦   ¦   +---bench
+¦   ¦   +---lib
+¦   ¦   ¦   +---types
+¦   ¦   +---test
+¦   +---bytes
+¦   +---call-bind
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---call-bind-apply-helpers
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---call-bound
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---callsites
+¦   +---camelcase
+¦   +---caniuse-lite
+¦   ¦   +---data
+¦   ¦   ¦   +---features
+¦   ¦   ¦   +---regions
+¦   ¦   +---dist
+¦   ¦       +---lib
+¦   ¦       +---unpacker
+¦   +---chalk
+¦   ¦   +---source
+¦   +---char-regex
+¦   +---chardet
+¦   ¦   +---encoding
+¦   +---chokidar
+¦   ¦   +---lib
+¦   ¦   +---types
+¦   +---chrome-trace-event
+¦   ¦   +---dist
+¦   +---ci-info
+¦   +---cjs-module-lexer
+¦   ¦   +---dist
+¦   +---class-transformer
+¦   ¦   +---bundles
+¦   ¦   +---cjs
+¦   ¦   ¦   +---constants
+¦   ¦   ¦   +---decorators
+¦   ¦   ¦   +---enums
+¦   ¦   ¦   +---interfaces
+¦   ¦   ¦   ¦   +---decorator-options
+¦   ¦   ¦   ¦   +---metadata
+¦   ¦   ¦   +---utils
+¦   ¦   +---esm2015
+¦   ¦   ¦   +---constants
+¦   ¦   ¦   +---decorators
+¦   ¦   ¦   +---enums
+¦   ¦   ¦   +---interfaces
+¦   ¦   ¦   ¦   +---decorator-options
+¦   ¦   ¦   ¦   +---metadata
+¦   ¦   ¦   +---utils
+¦   ¦   +---esm5
+¦   ¦   ¦   +---constants
+¦   ¦   ¦   +---decorators
+¦   ¦   ¦   +---enums
+¦   ¦   ¦   +---interfaces
+¦   ¦   ¦   ¦   +---decorator-options
+¦   ¦   ¦   ¦   +---metadata
+¦   ¦   ¦   +---utils
+¦   ¦   +---types
+¦   ¦       +---constants
+¦   ¦       +---decorators
+¦   ¦       +---enums
+¦   ¦       +---interfaces
+¦   ¦       ¦   +---decorator-options
+¦   ¦       ¦   +---metadata
+¦   ¦       +---utils
+¦   +---class-validator
+¦   ¦   +---bundles
+¦   ¦   +---cjs
+¦   ¦   ¦   +---decorator
+¦   ¦   ¦   ¦   +---array
+¦   ¦   ¦   ¦   +---common
+¦   ¦   ¦   ¦   +---date
+¦   ¦   ¦   ¦   +---number
+¦   ¦   ¦   ¦   +---object
+¦   ¦   ¦   ¦   +---string
+¦   ¦   ¦   ¦   +---typechecker
+¦   ¦   ¦   +---metadata
+¦   ¦   ¦   +---utils
+¦   ¦   ¦   +---validation
+¦   ¦   ¦   +---validation-schema
+¦   ¦   +---esm2015
+¦   ¦   ¦   +---decorator
+¦   ¦   ¦   ¦   +---array
+¦   ¦   ¦   ¦   +---common
+¦   ¦   ¦   ¦   +---date
+¦   ¦   ¦   ¦   +---number
+¦   ¦   ¦   ¦   +---object
+¦   ¦   ¦   ¦   +---string
+¦   ¦   ¦   ¦   +---typechecker
+¦   ¦   ¦   +---metadata
+¦   ¦   ¦   +---utils
+¦   ¦   ¦   +---validation
+¦   ¦   ¦   +---validation-schema
+¦   ¦   +---esm5
+¦   ¦   ¦   +---decorator
+¦   ¦   ¦   ¦   +---array
+¦   ¦   ¦   ¦   +---common
+¦   ¦   ¦   ¦   +---date
+¦   ¦   ¦   ¦   +---number
+¦   ¦   ¦   ¦   +---object
+¦   ¦   ¦   ¦   +---string
+¦   ¦   ¦   ¦   +---typechecker
+¦   ¦   ¦   +---metadata
+¦   ¦   ¦   +---utils
+¦   ¦   ¦   +---validation
+¦   ¦   ¦   +---validation-schema
+¦   ¦   +---types
+¦   ¦       +---decorator
+¦   ¦       ¦   +---array
+¦   ¦       ¦   +---common
+¦   ¦       ¦   +---date
+¦   ¦       ¦   +---number
+¦   ¦       ¦   +---object
+¦   ¦       ¦   +---string
+¦   ¦       ¦   +---typechecker
+¦   ¦       +---metadata
+¦   ¦       +---utils
+¦   ¦       +---validation
+¦   ¦       +---validation-schema
+¦   +---cli-cursor
+¦   +---cli-spinners
+¦   +---cli-table3
+¦   ¦   +---src
+¦   +---cli-width
+¦   ¦   +---.nyc_output
+¦   ¦       +---processinfo
+¦   +---cliui
+¦   ¦   +---build
+¦   ¦       +---lib
+¦   +---clone
+¦   +---co
+¦   +---collect-v8-coverage
+¦   +---color-convert
+¦   +---color-name
+¦   +---combined-stream
+¦   ¦   +---lib
+¦   +---commander
+¦   ¦   +---typings
+¦   +---comment-json
+¦   ¦   +---src
+¦   +---comment-parser
+¦   ¦   +---browser
+¦   ¦   +---es6
+¦   ¦   ¦   +---parser
+¦   ¦   ¦   ¦   +---tokenizers
+¦   ¦   ¦   +---stringifier
+¦   ¦   ¦   +---transforms
+¦   ¦   +---lib
+¦   ¦   ¦   +---parser
+¦   ¦   ¦   ¦   +---tokenizers
+¦   ¦   ¦   +---stringifier
+¦   ¦   ¦   +---transforms
+¦   ¦   +---src
+¦   ¦   ¦   +---parser
+¦   ¦   ¦   ¦   +---tokenizers
+¦   ¦   ¦   +---stringifier
+¦   ¦   ¦   +---transforms
+¦   ¦   +---tests
+¦   ¦       +---e2e
+¦   ¦       +---unit
+¦   +---commondir
+¦   ¦   +---example
+¦   ¦   +---test
+¦   +---component-emitter
+¦   +---concat-map
+¦   ¦   +---example
+¦   ¦   +---test
+¦   +---concat-stream
+¦   +---consola
+¦   ¦   +---dist
+¦   ¦   +---src
+¦   ¦   ¦   +---reporters
+¦   ¦   ¦   +---utils
+¦   ¦   +---types
+¦   +---content-disposition
+¦   +---content-type
+¦   +---convert-source-map
+¦   +---cookie
+¦   +---cookie-signature
+¦   +---cookiejar
+¦   +---core-util-is
+¦   ¦   +---lib
+¦   +---cors
+¦   ¦   +---lib
+¦   +---cosmiconfig
+¦   ¦   +---dist
+¦   +---create-jest
+¦   ¦   +---bin
+¦   ¦   +---build
+¦   +---create-require
+¦   +---cross-spawn
+¦   ¦   +---lib
+¦   ¦       +---util
+¦   +---data-view-buffer
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---data-view-byte-length
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---data-view-byte-offset
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---debug
+¦   ¦   +---src
+¦   +---dedent
+¦   ¦   +---dist
+¦   +---deep-is
+¦   ¦   +---example
+¦   ¦   +---test
+¦   +---deepmerge
+¦   ¦   +---dist
+¦   +---defaults
+¦   +---define-data-property
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---define-properties
+¦   ¦   +---.github
+¦   +---delayed-stream
+¦   ¦   +---lib
+¦   +---depd
+¦   ¦   +---lib
+¦   ¦       +---browser
+¦   +---destroy
+¦   +---detect-newline
+¦   +---dezalgo
+¦   +---diff
+¦   ¦   +---dist
+¦   ¦   +---lib
+¦   ¦       +---convert
+¦   ¦       +---diff
+¦   ¦       +---patch
+¦   ¦       +---util
+¦   +---diff-sequences
+¦   ¦   +---build
+¦   +---dir-glob
+¦   +---doctrine
+¦   ¦   +---lib
+¦   +---dotenv
+¦   ¦   +---lib
+¦   +---dotenv-expand
+¦   ¦   +---lib
+¦   +---dunder-proto
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---eastasianwidth
+¦   +---ee-first
+¦   +---electron-to-chromium
+¦   +---emittery
+¦   +---emoji-regex
+¦   ¦   +---es2015
+¦   +---encodeurl
+¦   +---engine.io
+¦   ¦   +---build
+¦   ¦   ¦   +---parser-v3
+¦   ¦   ¦   +---transports
+¦   ¦   ¦   +---transports-uws
+¦   ¦   +---node_modules
+¦   ¦       +---cookie
+¦   +---engine.io-parser
+¦   ¦   +---build
+¦   ¦       +---cjs
+¦   ¦       ¦   +---contrib
+¦   ¦       +---esm
+¦   ¦           +---contrib
+¦   +---enhanced-resolve
+¦   ¦   +---lib
+¦   ¦       +---util
+¦   +---error-ex
+¦   +---es-abstract
+¦   ¦   +---2015
+¦   ¦   ¦   +---tables
+¦   ¦   +---2016
+¦   ¦   ¦   +---tables
+¦   ¦   +---2017
+¦   ¦   ¦   +---tables
+¦   ¦   +---2018
+¦   ¦   ¦   +---tables
+¦   ¦   +---2019
+¦   ¦   ¦   +---tables
+¦   ¦   +---2020
+¦   ¦   ¦   +---BigInt
+¦   ¦   ¦   +---Number
+¦   ¦   ¦   +---tables
+¦   ¦   +---2021
+¦   ¦   ¦   +---BigInt
+¦   ¦   ¦   +---Number
+¦   ¦   ¦   +---tables
+¦   ¦   +---2022
+¦   ¦   ¦   +---BigInt
+¦   ¦   ¦   +---Number
+¦   ¦   ¦   +---tables
+¦   ¦   +---2023
+¦   ¦   ¦   +---BigInt
+¦   ¦   ¦   +---Number
+¦   ¦   ¦   +---tables
+¦   ¦   +---2024
+¦   ¦   ¦   +---BigInt
+¦   ¦   ¦   +---Number
+¦   ¦   ¦   +---tables
+¦   ¦   +---5
+¦   ¦   +---helpers
+¦   ¦   ¦   +---records
+¦   ¦   +---operations
+¦   +---es-define-property
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---es-errors
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---es-module-lexer
+¦   ¦   +---dist
+¦   ¦   +---types
+¦   +---es-object-atoms
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---es-set-tostringtag
+¦   ¦   +---test
+¦   +---es-shim-unscopables
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---es-to-primitive
+¦   ¦   +---.github
+¦   ¦   +---helpers
+¦   ¦   +---test
+¦   +---escalade
+¦   ¦   +---dist
+¦   ¦   +---sync
+¦   +---escape-html
+¦   +---escape-string-regexp
+¦   +---eslint
+¦   ¦   +---bin
+¦   ¦   +---conf
+¦   ¦   +---lib
+¦   ¦   ¦   +---cli-engine
+¦   ¦   ¦   ¦   +---formatters
+¦   ¦   ¦   +---config
+¦   ¦   ¦   +---eslint
+¦   ¦   ¦   +---linter
+¦   ¦   ¦   ¦   +---code-path-analysis
+¦   ¦   ¦   +---rule-tester
+¦   ¦   ¦   +---rules
+¦   ¦   ¦   ¦   +---utils
+¦   ¦   ¦   ¦       +---patterns
+¦   ¦   ¦   ¦       +---unicode
+¦   ¦   ¦   +---shared
+¦   ¦   ¦   +---source-code
+¦   ¦   ¦       +---token-store
+¦   ¦   +---messages
+¦   ¦   +---node_modules
+¦   ¦       +---ajv
+¦   ¦       ¦   +---dist
+¦   ¦       ¦   +---lib
+¦   ¦       ¦   ¦   +---compile
+¦   ¦       ¦   ¦   +---dot
+¦   ¦       ¦   ¦   +---dotjs
+¦   ¦       ¦   ¦   +---refs
+¦   ¦       ¦   +---scripts
+¦   ¦       +---eslint-scope
+¦   ¦       ¦   +---dist
+¦   ¦       ¦   +---lib
+¦   ¦       +---estraverse
+¦   ¦       +---glob-parent
+¦   ¦       +---json-schema-traverse
+¦   ¦           +---spec
+¦   ¦               +---fixtures
+¦   +---eslint-config-prettier
+¦   ¦   +---bin
+¦   +---eslint-import-resolver-node
+¦   ¦   +---node_modules
+¦   ¦       +---debug
+¦   ¦           +---src
+¦   +---eslint-import-resolver-typescript
+¦   ¦   +---lib
+¦   +---eslint-module-utils
+¦   ¦   +---node_modules
+¦   ¦       +---debug
+¦   ¦           +---src
+¦   +---eslint-plugin-import
+¦   ¦   +---config
+¦   ¦   +---docs
+¦   ¦   ¦   +---rules
+¦   ¦   +---lib
+¦   ¦   ¦   +---core
+¦   ¦   ¦   +---rules
+¦   ¦   +---memo-parser
+¦   ¦   +---node_modules
+¦   ¦       +---.bin
+¦   ¦       +---debug
+¦   ¦       ¦   +---src
+¦   ¦       +---doctrine
+¦   ¦       ¦   +---lib
+¦   ¦       +---json5
+¦   ¦       ¦   +---dist
+¦   ¦       ¦   +---lib
+¦   ¦       +---semver
+¦   ¦       ¦   +---bin
+¦   ¦       +---strip-bom
+¦   ¦       +---tsconfig-paths
+¦   ¦           +---lib
+¦   ¦           ¦   +---__tests__
+¦   ¦           ¦       +---data
+¦   ¦           +---src
+¦   ¦               +---__tests__
+¦   ¦                   +---data
+¦   +---eslint-plugin-jsdoc
+¦   ¦   +---dist
+¦   ¦   ¦   +---rules
+¦   ¦   ¦   +---utils
+¦   ¦   +---docs
+¦   ¦       +---rules
+¦   +---eslint-plugin-prefer-arrow
+¦   ¦   +---lib
+¦   ¦   ¦   +---rules
+¦   ¦   +---test
+¦   ¦       +---lib
+¦   ¦           +---rules
+¦   +---eslint-plugin-prettier
+¦   +---eslint-scope
+¦   ¦   +---lib
+¦   +---eslint-visitor-keys
+¦   ¦   +---dist
+¦   ¦   +---lib
+¦   +---espree
+¦   ¦   +---dist
+¦   ¦   +---lib
+¦   +---esprima
+¦   ¦   +---bin
+¦   ¦   +---dist
+¦   +---esquery
+¦   ¦   +---dist
+¦   ¦   +---node_modules
+¦   ¦       +---estraverse
+¦   +---esrecurse
+¦   ¦   +---node_modules
+¦   ¦       +---estraverse
+¦   +---estraverse
+¦   +---esutils
+¦   ¦   +---lib
+¦   +---etag
+¦   +---events
+¦   ¦   +---.github
+¦   ¦   +---tests
+¦   +---execa
+¦   ¦   +---lib
+¦   +---exit
+¦   ¦   +---lib
+¦   ¦   +---test
+¦   ¦       +---fixtures
+¦   +---expect
+¦   ¦   +---build
+¦   +---express
+¦   ¦   +---lib
+¦   ¦   ¦   +---middleware
+¦   ¦   ¦   +---router
+¦   ¦   +---node_modules
+¦   ¦       +---debug
+¦   ¦       ¦   +---src
+¦   ¦       +---ms
+¦   ¦       +---path-to-regexp
+¦   +---external-editor
+¦   ¦   +---main
+¦   ¦       +---errors
+¦   +---fast-deep-equal
+¦   ¦   +---es6
+¦   +---fast-diff
+¦   +---fast-fifo
+¦   +---fast-glob
+¦   ¦   +---out
+¦   ¦       +---managers
+¦   ¦       +---providers
+¦   ¦       ¦   +---filters
+¦   ¦       ¦   +---matchers
+¦   ¦       ¦   +---transformers
+¦   ¦       +---readers
+¦   ¦       +---types
+¦   ¦       +---utils
+¦   +---fast-json-stable-stringify
+¦   ¦   +---.github
+¦   ¦   +---benchmark
+¦   ¦   +---example
+¦   ¦   +---test
+¦   +---fast-levenshtein
+¦   +---fast-safe-stringify
+¦   +---fastq
+¦   ¦   +---.github
+¦   ¦   ¦   +---workflows
+¦   ¦   +---test
+¦   +---fb-watchman
+¦   +---figures
+¦   ¦   +---node_modules
+¦   ¦       +---escape-string-regexp
+¦   +---file-entry-cache
+¦   +---fill-range
+¦   +---finalhandler
+¦   ¦   +---node_modules
+¦   ¦       +---debug
+¦   ¦       ¦   +---src
+¦   ¦       +---ms
+¦   +---find-cache-dir
+¦   ¦   +---node_modules
+¦   ¦       +---.bin
+¦   ¦       +---make-dir
+¦   ¦       +---semver
+¦   ¦           +---bin
+¦   +---find-up
+¦   +---flat-cache
+¦   ¦   +---node_modules
+¦   ¦   ¦   +---.bin
+¦   ¦   ¦   +---rimraf
+¦   ¦   +---src
+¦   +---flatted
+¦   ¦   +---cjs
+¦   ¦   +---esm
+¦   ¦   +---php
+¦   +---follow-redirects
+¦   +---for-each
+¦   ¦   +---test
+¦   +---foreground-child
+¦   ¦   +---dist
+¦   ¦   ¦   +---commonjs
+¦   ¦   ¦   +---esm
+¦   ¦   +---node_modules
+¦   ¦       +---signal-exit
+¦   ¦           +---dist
+¦   ¦               +---cjs
+¦   ¦               +---mjs
+¦   +---fork-ts-checker-webpack-plugin
+¦   ¦   +---lib
+¦   ¦       +---formatter
+¦   ¦       ¦   +---types
+¦   ¦       +---hooks
+¦   ¦       +---issue
+¦   ¦       +---rpc
+¦   ¦       +---typescript
+¦   ¦       ¦   +---worker
+¦   ¦       ¦       +---lib
+¦   ¦       ¦           +---file-system
+¦   ¦       ¦           +---host
+¦   ¦       ¦           +---program
+¦   ¦       +---utils
+¦   ¦       ¦   +---async
+¦   ¦       ¦   +---path
+¦   ¦       +---watch
+¦   +---form-data
+¦   ¦   +---lib
+¦   +---formidable
+¦   ¦   +---src
+¦   ¦       +---parsers
+¦   ¦       +---plugins
+¦   +---forwarded
+¦   +---fresh
+¦   +---fs-extra
+¦   ¦   +---lib
+¦   ¦       +---copy
+¦   ¦       +---empty
+¦   ¦       +---ensure
+¦   ¦       +---fs
+¦   ¦       +---json
+¦   ¦       +---mkdirs
+¦   ¦       +---move
+¦   ¦       +---output-file
+¦   ¦       +---path-exists
+¦   ¦       +---remove
+¦   ¦       +---util
+¦   +---fs-monkey
+¦   ¦   +---docs
+¦   ¦   ¦   +---api
+¦   ¦   +---lib
+¦   ¦       +---util
+¦   +---fs.realpath
+¦   +---function-bind
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---function.prototype.name
+¦   ¦   +---.github
+¦   ¦   +---helpers
+¦   ¦   +---test
+¦   +---functions-have-names
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---gensync
+¦   ¦   +---test
+¦   +---get-caller-file
+¦   +---get-intrinsic
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---get-package-type
+¦   +---get-stream
+¦   +---get-symbol-description
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---get-tsconfig
+¦   ¦   +---dist
+¦   +---glob
+¦   +---glob-parent
+¦   +---glob-to-regexp
+¦   +---globals
+¦   +---globalthis
+¦   ¦   +---test
+¦   +---globby
+¦   +---gopd
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---graceful-fs
+¦   +---graphemer
+¦   ¦   +---lib
+¦   +---has-bigints
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---has-flag
+¦   +---has-own-prop
+¦   +---has-property-descriptors
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---has-proto
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---has-symbols
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   ¦       +---shams
+¦   +---has-tostringtag
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   ¦       +---shams
+¦   +---hasown
+¦   ¦   +---.github
+¦   +---hexoid
+¦   ¦   +---dist
+¦   +---html-escaper
+¦   ¦   +---cjs
+¦   ¦   +---esm
+¦   ¦   +---test
+¦   +---http-errors
+¦   +---https-proxy-agent
+¦   ¦   +---dist
+¦   +---human-signals
+¦   ¦   +---build
+¦   ¦       +---src
+¦   +---iconv-lite
+¦   ¦   +---encodings
+¦   ¦   ¦   +---tables
+¦   ¦   +---lib
+¦   +---ieee754
+¦   +---ignore
+¦   +---import-fresh
+¦   +---import-local
+¦   ¦   +---fixtures
+¦   +---imurmurhash
+¦   +---inflight
+¦   +---inherits
+¦   +---inquirer
+¦   ¦   +---lib
+¦   ¦   ¦   +---objects
+¦   ¦   ¦   +---prompts
+¦   ¦   ¦   +---ui
+¦   ¦   ¦   +---utils
+¦   ¦   +---node_modules
+¦   ¦       +---wrap-ansi
+¦   +---internal-slot
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---ipaddr.js
+¦   ¦   +---lib
+¦   +---is-array-buffer
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-arrayish
+¦   +---is-async-function
+¦   ¦   +---test
+¦   +---is-bigint
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-binary-path
+¦   +---is-boolean-object
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-builtin-module
+¦   +---is-callable
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-core-module
+¦   ¦   +---test
+¦   +---is-data-view
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-date-object
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-extglob
+¦   +---is-finalizationregistry
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-fullwidth-code-point
+¦   +---is-generator-fn
+¦   +---is-generator-function
+¦   ¦   +---test
+¦   +---is-glob
+¦   +---is-interactive
+¦   +---is-map
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-negative-zero
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-number
+¦   +---is-number-object
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-path-inside
+¦   +---is-regex
+¦   ¦   +---test
+¦   +---is-set
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-shared-array-buffer
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-stream
+¦   +---is-string
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-symbol
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-typed-array
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-unicode-supported
+¦   +---is-weakmap
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-weakref
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---is-weakset
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---isarray
+¦   +---isexe
+¦   ¦   +---test
+¦   +---istanbul-lib-coverage
+¦   ¦   +---lib
+¦   +---istanbul-lib-instrument
+¦   ¦   +---node_modules
+¦   ¦   ¦   +---.bin
+¦   ¦   ¦   +---semver
+¦   ¦   ¦       +---bin
+¦   ¦   +---src
+¦   +---istanbul-lib-report
+¦   ¦   +---lib
+¦   +---istanbul-lib-source-maps
+¦   ¦   +---lib
+¦   ¦   +---node_modules
+¦   ¦       +---source-map
+¦   ¦           +---dist
+¦   ¦           +---lib
+¦   +---istanbul-reports
+¦   ¦   +---lib
+¦   ¦       +---clover
+¦   ¦       +---cobertura
+¦   ¦       +---html
+¦   ¦       ¦   +---assets
+¦   ¦       ¦       +---vendor
+¦   ¦       +---html-spa
+¦   ¦       ¦   +---assets
+¦   ¦       ¦   +---src
+¦   ¦       +---json
+¦   ¦       +---json-summary
+¦   ¦       +---lcov
+¦   ¦       +---lcovonly
+¦   ¦       +---none
+¦   ¦       +---teamcity
+¦   ¦       +---text
+¦   ¦       +---text-lcov
+¦   ¦       +---text-summary
+¦   +---iterare
+¦   ¦   +---lib
+¦   +---jackspeak
+¦   ¦   +---dist
+¦   ¦       +---commonjs
+¦   ¦       +---esm
+¦   +---jest
+¦   ¦   +---bin
+¦   ¦   +---build
+¦   +---jest-changed-files
+¦   ¦   +---build
+¦   +---jest-circus
+¦   ¦   +---build
+¦   ¦       +---legacy-code-todo-rewrite
+¦   +---jest-cli
+¦   ¦   +---bin
+¦   ¦   +---build
+¦   +---jest-config
+¦   ¦   +---build
+¦   +---jest-diff
+¦   ¦   +---build
+¦   +---jest-docblock
+¦   ¦   +---build
+¦   +---jest-each
+¦   ¦   +---build
+¦   ¦       +---table
+¦   +---jest-environment-node
+¦   ¦   +---build
+¦   +---jest-get-type
+¦   ¦   +---build
+¦   +---jest-haste-map
+¦   ¦   +---build
+¦   ¦       +---crawlers
+¦   ¦       +---lib
+¦   ¦       +---watchers
+¦   +---jest-leak-detector
+¦   ¦   +---build
+¦   +---jest-matcher-utils
+¦   ¦   +---build
+¦   +---jest-message-util
+¦   ¦   +---build
+¦   +---jest-mock
+¦   ¦   +---build
+¦   +---jest-pnp-resolver
+¦   +---jest-regex-util
+¦   ¦   +---build
+¦   +---jest-resolve
+¦   ¦   +---build
+¦   +---jest-resolve-dependencies
+¦   ¦   +---build
+¦   +---jest-runner
+¦   ¦   +---build
+¦   ¦   +---node_modules
+¦   ¦       +---source-map
+¦   ¦       ¦   +---dist
+¦   ¦       ¦   +---lib
+¦   ¦       +---source-map-support
+¦   +---jest-runtime
+¦   ¦   +---build
+¦   +---jest-snapshot
+¦   ¦   +---build
+¦   +---jest-util
+¦   ¦   +---build
+¦   +---jest-validate
+¦   ¦   +---build
+¦   ¦   +---node_modules
+¦   ¦       +---camelcase
+¦   +---jest-watcher
+¦   ¦   +---build
+¦   ¦       +---lib
+¦   +---jest-worker
+¦   ¦   +---build
+¦   ¦   ¦   +---base
+¦   ¦   ¦   +---workers
+¦   ¦   +---node_modules
+¦   ¦       +---supports-color
+¦   +---js-tokens
+¦   +---js-yaml
+¦   ¦   +---bin
+¦   ¦   +---dist
+¦   ¦   +---lib
+¦   ¦       +---schema
+¦   ¦       +---type
+¦   +---jsdoc-type-pratt-parser
+¦   ¦   +---dist
+¦   ¦   ¦   +---src
+¦   ¦   ¦   ¦   +---grammars
+¦   ¦   ¦   ¦   +---lexer
+¦   ¦   ¦   ¦   +---parslets
+¦   ¦   ¦   ¦   +---result
+¦   ¦   ¦   ¦   +---transforms
+¦   ¦   ¦   +---test
+¦   ¦   ¦       +---fixtures
+¦   ¦   ¦           +---typescript
+¦   ¦   +---src
+¦   ¦       +---grammars
+¦   ¦       +---lexer
+¦   ¦       +---parslets
+¦   ¦       +---result
+¦   ¦       +---transforms
+¦   +---jsesc
+¦   ¦   +---bin
+¦   ¦   +---man
+¦   +---json-parse-even-better-errors
+¦   +---json-schema-traverse
+¦   ¦   +---.github
+¦   ¦   ¦   +---workflows
+¦   ¦   +---spec
+¦   ¦       +---fixtures
+¦   +---json-stable-stringify-without-jsonify
+¦   ¦   +---example
+¦   ¦   +---test
+¦   +---json5
+¦   ¦   +---dist
+¦   ¦   +---lib
+¦   +---jsonc-parser
+¦   ¦   +---lib
+¦   ¦       +---esm
+¦   ¦       ¦   +---impl
+¦   ¦       +---umd
+¦   ¦           +---impl
+¦   +---jsonfile
+¦   +---just-extend
+¦   +---kareem
+¦   +---kleur
+¦   +---leven
+¦   +---levn
+¦   ¦   +---lib
+¦   +---libphonenumber-js
+¦   ¦   +---build
+¦   ¦   ¦   +---findNumbers
+¦   ¦   ¦   +---helpers
+¦   ¦   ¦   ¦   +---extension
+¦   ¦   ¦   +---legacy
+¦   ¦   ¦   +---tools
+¦   ¦   +---bundle
+¦   ¦   +---core
+¦   ¦   +---es6
+¦   ¦   ¦   +---findNumbers
+¦   ¦   ¦   +---helpers
+¦   ¦   ¦   ¦   +---extension
+¦   ¦   ¦   +---legacy
+¦   ¦   ¦   +---tools
+¦   ¦   +---index.es6.exports
+¦   ¦   +---max
+¦   ¦   ¦   +---exports
+¦   ¦   ¦   +---metadata
+¦   ¦   +---min
+¦   ¦   ¦   +---exports
+¦   ¦   ¦   +---metadata
+¦   ¦   +---mobile
+¦   ¦   ¦   +---examples
+¦   ¦   ¦   +---exports
+¦   ¦   ¦   +---metadata
+¦   ¦   +---runnable
+¦   ¦   ¦   +---modules
+¦   ¦   +---source
+¦   ¦       +---findNumbers
+¦   ¦       +---helpers
+¦   ¦       ¦   +---extension
+¦   ¦       +---legacy
+¦   ¦       +---tools
+¦   +---lines-and-columns
+¦   ¦   +---build
+¦   +---loader-runner
+¦   ¦   +---lib
+¦   +---locate-path
+¦   +---lodash
+¦   ¦   +---fp
+¦   +---lodash.get
+¦   +---lodash.memoize
+¦   +---lodash.merge
+¦   +---log-symbols
+¦   +---lru-cache
+¦   ¦   +---dist
+¦   ¦       +---commonjs
+¦   ¦       +---esm
+¦   +---magic-string
+¦   ¦   +---dist
+¦   +---make-dir
+¦   +---make-error
+¦   ¦   +---dist
+¦   +---makeerror
+¦   ¦   +---lib
+¦   +---math-intrinsics
+¦   ¦   +---.github
+¦   ¦   +---constants
+¦   ¦   +---test
+¦   +---media-typer
+¦   +---memfs
+¦   ¦   +---lib
+¦   ¦       +---internal
+¦   +---memory-pager
+¦   +---merge-descriptors
+¦   +---merge-stream
+¦   +---merge2
+¦   +---methods
+¦   +---micromatch
+¦   +---mime
+¦   ¦   +---src
+¦   +---mime-db
+¦   +---mime-types
+¦   +---mimic-fn
+¦   +---minimatch
+¦   +---minimist
+¦   ¦   +---example
+¦   ¦   +---test
+¦   +---minipass
+¦   ¦   +---dist
+¦   ¦       +---commonjs
+¦   ¦       +---esm
+¦   +---mkdirp
+¦   ¦   +---bin
+¦   +---module-alias
+¦   +---mongodb
+¦   ¦   +---etc
+¦   ¦   +---lib
+¦   ¦   ¦   +---bulk
+¦   ¦   ¦   +---client-side-encryption
+¦   ¦   ¦   ¦   +---providers
+¦   ¦   ¦   +---cmap
+¦   ¦   ¦   ¦   +---auth
+¦   ¦   ¦   ¦   ¦   +---mongodb_oidc
+¦   ¦   ¦   ¦   +---handshake
+¦   ¦   ¦   ¦   +---wire_protocol
+¦   ¦   ¦   ¦       +---on_demand
+¦   ¦   ¦   +---cursor
+¦   ¦   ¦   +---gridfs
+¦   ¦   ¦   +---operations
+¦   ¦   ¦   ¦   +---client_bulk_write
+¦   ¦   ¦   ¦   +---search_indexes
+¦   ¦   ¦   +---sdam
+¦   ¦   +---src
+¦   ¦       +---bulk
+¦   ¦       +---client-side-encryption
+¦   ¦       ¦   +---providers
+¦   ¦       +---cmap
+¦   ¦       ¦   +---auth
+¦   ¦       ¦   ¦   +---mongodb_oidc
+¦   ¦       ¦   +---handshake
+¦   ¦       ¦   +---wire_protocol
+¦   ¦       ¦       +---on_demand
+¦   ¦       +---cursor
+¦   ¦       +---gridfs
+¦   ¦       +---operations
+¦   ¦       ¦   +---client_bulk_write
+¦   ¦       ¦   +---search_indexes
+¦   ¦       +---sdam
+¦   +---mongodb-connection-string-url
+¦   ¦   +---lib
+¦   +---mongodb-memory-server
+¦   +---mongodb-memory-server-core
+¦   ¦   +---lib
+¦   ¦   ¦   +---util
+¦   ¦   ¦       +---getos
+¦   ¦   ¦       +---getport
+¦   ¦   +---node_modules
+¦   ¦   ¦   +---camelcase
+¦   ¦   ¦   +---debug
+¦   ¦   ¦   ¦   +---src
+¦   ¦   ¦   +---ms
+¦   ¦   +---scripts
+¦   +---mongoose
+¦   ¦   +---dist
+¦   ¦   +---lib
+¦   ¦   ¦   +---cast
+¦   ¦   ¦   +---cursor
+¦   ¦   ¦   +---drivers
+¦   ¦   ¦   ¦   +---browser
+¦   ¦   ¦   ¦   +---node-mongodb-native
+¦   ¦   ¦   +---error
+¦   ¦   ¦   +---helpers
+¦   ¦   ¦   ¦   +---aggregate
+¦   ¦   ¦   ¦   +---cursor
+¦   ¦   ¦   ¦   +---discriminator
+¦   ¦   ¦   ¦   +---document
+¦   ¦   ¦   ¦   +---error
+¦   ¦   ¦   ¦   +---indexes
+¦   ¦   ¦   ¦   +---model
+¦   ¦   ¦   ¦   +---path
+¦   ¦   ¦   ¦   +---populate
+¦   ¦   ¦   ¦   +---projection
+¦   ¦   ¦   ¦   +---query
+¦   ¦   ¦   ¦   +---schema
+¦   ¦   ¦   ¦   +---schematype
+¦   ¦   ¦   ¦   +---timestamps
+¦   ¦   ¦   ¦   +---topology
+¦   ¦   ¦   ¦   +---update
+¦   ¦   ¦   +---options
+¦   ¦   ¦   +---plugins
+¦   ¦   ¦   +---schema
+¦   ¦   ¦   ¦   +---operators
+¦   ¦   ¦   +---types
+¦   ¦   ¦       +---array
+¦   ¦   ¦       ¦   +---methods
+¦   ¦   ¦       +---documentArray
+¦   ¦   ¦           +---methods
+¦   ¦   +---node_modules
+¦   ¦   ¦   +---ms
+¦   ¦   +---types
+¦   +---mpath
+¦   ¦   +---lib
+¦   ¦   +---test
+¦   +---mquery
+¦   ¦   +---.github
+¦   ¦   +---lib
+¦   ¦       +---collection
+¦   +---ms
+¦   +---multer
+¦   ¦   +---lib
+¦   ¦   +---storage
+¦   +---mute-stream
+¦   +---natural-compare
+¦   +---negotiator
+¦   ¦   +---lib
+¦   +---neo-async
+¦   +---new-find-package-json
+¦   ¦   +---lib
+¦   +---nise
+¦   ¦   +---lib
+¦   ¦   ¦   +---configure-logger
+¦   ¦   ¦   +---event
+¦   ¦   ¦   +---fake-server
+¦   ¦   ¦   +---fake-xhr
+¦   ¦   +---node_modules
+¦   ¦       +---@sinonjs
+¦   ¦       ¦   +---commons
+¦   ¦       ¦       +---lib
+¦   ¦       ¦       ¦   +---prototypes
+¦   ¦       ¦       +---types
+¦   ¦       ¦           +---prototypes
+¦   ¦       +---isarray
+¦   ¦       ¦   +---build
+¦   ¦       +---path-to-regexp
+¦   +---node-abort-controller
+¦   ¦   +---.github
+¦   ¦   ¦   +---workflows
+¦   ¦   +---__tests__
+¦   +---node-emoji
+¦   ¦   +---.github
+¦   ¦   +---lib
+¦   ¦   +---test
+¦   +---node-fetch
+¦   ¦   +---lib
+¦   ¦   +---node_modules
+¦   ¦       +---tr46
+¦   ¦       ¦   +---lib
+¦   ¦       +---webidl-conversions
+¦   ¦       ¦   +---lib
+¦   ¦       +---whatwg-url
+¦   ¦           +---lib
+¦   +---node-int64
+¦   +---node-releases
+¦   ¦   +---data
+¦   ¦       +---processed
+¦   ¦       +---release-schedule
+¦   +---normalize-path
+¦   +---npm-run-path
+¦   +---object-assign
+¦   +---object-hash
+¦   ¦   +---dist
+¦   +---object-inspect
+¦   ¦   +---.github
+¦   ¦   +---example
+¦   ¦   +---test
+¦   ¦       +---browser
+¦   +---object-keys
+¦   ¦   +---test
+¦   +---object.assign
+¦   ¦   +---.github
+¦   ¦   +---dist
+¦   ¦   +---test
+¦   +---object.fromentries
+¦   ¦   +---test
+¦   +---object.groupby
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---object.values
+¦   ¦   +---test
+¦   +---on-finished
+¦   +---once
+¦   +---onetime
+¦   +---optionator
+¦   ¦   +---lib
+¦   +---ora
+¦   +---os-tmpdir
+¦   +---p-limit
+¦   +---p-locate
+¦   +---p-try
+¦   +---package-json-from-dist
+¦   ¦   +---dist
+¦   ¦       +---commonjs
+¦   ¦       +---esm
+¦   +---parent-module
+¦   +---parse-json
+¦   +---parseurl
+¦   +---path-exists
+¦   +---path-is-absolute
+¦   +---path-key
+¦   +---path-parse
+¦   +---path-scurry
+¦   ¦   +---dist
+¦   ¦   ¦   +---commonjs
+¦   ¦   ¦   +---esm
+¦   ¦   +---node_modules
+¦   ¦       +---lru-cache
+¦   ¦           +---dist
+¦   ¦               +---commonjs
+¦   ¦               +---esm
+¦   +---path-to-regexp
+¦   +---path-type
+¦   +---pend
+¦   +---picocolors
+¦   +---picomatch
+¦   ¦   +---lib
+¦   +---pirates
+¦   ¦   +---lib
+¦   +---pkg-dir
+¦   ¦   +---node_modules
+¦   ¦       +---find-up
+¦   ¦       +---locate-path
+¦   ¦       +---p-limit
+¦   ¦       +---p-locate
+¦   +---pluralize
+¦   +---possible-typed-array-names
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---prelude-ls
+¦   ¦   +---lib
+¦   +---prettier
+¦   ¦   +---bin
+¦   ¦   +---internal
+¦   ¦   +---plugins
+¦   +---prettier-linter-helpers
+¦   ¦   +---.github
+¦   ¦   +---.vscode
+¦   ¦   +---test
+¦   +---pretty-format
+¦   ¦   +---build
+¦   ¦   ¦   +---plugins
+¦   ¦   ¦       +---lib
+¦   ¦   +---node_modules
+¦   ¦       +---ansi-styles
+¦   +---process-nextick-args
+¦   +---prompts
+¦   ¦   +---dist
+¦   ¦   ¦   +---dateparts
+¦   ¦   ¦   +---elements
+¦   ¦   ¦   +---util
+¦   ¦   +---lib
+¦   ¦       +---dateparts
+¦   ¦       +---elements
+¦   ¦       +---util
+¦   +---proxy-addr
+¦   +---punycode
+¦   +---pure-rand
+¦   ¦   +---lib
+¦   ¦       +---distribution
+¦   ¦       ¦   +---internals
+¦   ¦       +---esm
+¦   ¦       ¦   +---distribution
+¦   ¦       ¦   ¦   +---internals
+¦   ¦       ¦   +---generator
+¦   ¦       ¦   +---types
+¦   ¦       ¦       +---distribution
+¦   ¦       ¦       ¦   +---internals
+¦   ¦       ¦       +---generator
+¦   ¦       +---generator
+¦   ¦       +---types
+¦   ¦           +---distribution
+¦   ¦           ¦   +---internals
+¦   ¦           +---generator
+¦   +---qs
+¦   ¦   +---.github
+¦   ¦   +---dist
+¦   ¦   +---lib
+¦   ¦   +---test
+¦   +---queue-microtask
+¦   +---queue-tick
+¦   ¦   +---.github
+¦   ¦       +---workflows
+¦   +---randombytes
+¦   +---range-parser
+¦   +---raw-body
+¦   +---react-is
+¦   ¦   +---cjs
+¦   ¦   +---umd
+¦   +---readable-stream
+¦   ¦   +---doc
+¦   ¦   ¦   +---wg-meetings
+¦   ¦   +---lib
+¦   ¦   ¦   +---internal
+¦   ¦   ¦       +---streams
+¦   ¦   +---node_modules
+¦   ¦       +---safe-buffer
+¦   +---readdirp
+¦   +---reflect-metadata
+¦   ¦   +---docs
+¦   +---reflect.getprototypeof
+¦   ¦   +---test
+¦   +---regexp.prototype.flags
+¦   ¦   +---test
+¦   +---repeat-string
+¦   +---require-directory
+¦   +---require-from-string
+¦   +---resolve
+¦   ¦   +---.github
+¦   ¦   +---bin
+¦   ¦   +---example
+¦   ¦   +---lib
+¦   ¦   +---test
+¦   ¦       +---dotdot
+¦   ¦       ¦   +---abc
+¦   ¦       +---module_dir
+¦   ¦       ¦   +---xmodules
+¦   ¦       ¦   ¦   +---aaa
+¦   ¦       ¦   +---ymodules
+¦   ¦       ¦   ¦   +---aaa
+¦   ¦       ¦   +---zmodules
+¦   ¦       ¦       +---bbb
+¦   ¦       +---node_path
+¦   ¦       ¦   +---x
+¦   ¦       ¦   ¦   +---aaa
+¦   ¦       ¦   ¦   +---ccc
+¦   ¦       ¦   +---y
+¦   ¦       ¦       +---bbb
+¦   ¦       ¦       +---ccc
+¦   ¦       +---pathfilter
+¦   ¦       ¦   +---deep_ref
+¦   ¦       +---precedence
+¦   ¦       ¦   +---aaa
+¦   ¦       ¦   +---bbb
+¦   ¦       +---resolver
+¦   ¦       ¦   +---baz
+¦   ¦       ¦   +---browser_field
+¦   ¦       ¦   +---dot_main
+¦   ¦       ¦   +---dot_slash_main
+¦   ¦       ¦   +---false_main
+¦   ¦       ¦   +---incorrect_main
+¦   ¦       ¦   +---invalid_main
+¦   ¦       ¦   +---malformed_package_json
+¦   ¦       ¦   +---multirepo
+¦   ¦       ¦   ¦   +---packages
+¦   ¦       ¦   ¦       +---package-a
+¦   ¦       ¦   ¦       +---package-b
+¦   ¦       ¦   +---nested_symlinks
+¦   ¦       ¦   ¦   +---mylib
+¦   ¦       ¦   +---other_path
+¦   ¦       ¦   ¦   +---lib
+¦   ¦       ¦   +---quux
+¦   ¦       ¦   ¦   +---foo
+¦   ¦       ¦   +---same_names
+¦   ¦       ¦   ¦   +---foo
+¦   ¦       ¦   +---symlinked
+¦   ¦       ¦   ¦   +---package
+¦   ¦       ¦   ¦   +---_
+¦   ¦       ¦   ¦       +---node_modules
+¦   ¦       ¦   ¦       +---symlink_target
+¦   ¦       ¦   +---without_basedir
+¦   ¦       +---shadowed_core
+¦   ¦           +---node_modules
+¦   ¦               +---util
+¦   +---resolve-cwd
+¦   ¦   +---node_modules
+¦   ¦       +---resolve-from
+¦   +---resolve-from
+¦   +---resolve-pkg-maps
+¦   ¦   +---dist
+¦   +---resolve.exports
+¦   ¦   +---dist
+¦   +---restore-cursor
+¦   +---reusify
+¦   ¦   +---benchmarks
+¦   +---rimraf
+¦   ¦   +---dist
+¦   ¦   ¦   +---commonjs
+¦   ¦   ¦   +---esm
+¦   ¦   +---node_modules
+¦   ¦       +---.bin
+¦   ¦       +---brace-expansion
+¦   ¦       ¦   +---.github
+¦   ¦       +---glob
+¦   ¦       ¦   +---dist
+¦   ¦       ¦       +---commonjs
+¦   ¦       ¦       +---esm
+¦   ¦       +---minimatch
+¦   ¦       ¦   +---dist
+¦   ¦       ¦       +---commonjs
+¦   ¦       ¦       +---esm
+¦   ¦       +---path-scurry
+¦   ¦           +---dist
+¦   ¦               +---commonjs
+¦   ¦               +---esm
+¦   +---run-async
+¦   +---run-parallel
+¦   +---rxjs
+¦   ¦   +---ajax
+¦   ¦   +---dist
+¦   ¦   ¦   +---bundles
+¦   ¦   ¦   +---cjs
+¦   ¦   ¦   ¦   +---ajax
+¦   ¦   ¦   ¦   +---fetch
+¦   ¦   ¦   ¦   +---internal
+¦   ¦   ¦   ¦   ¦   +---ajax
+¦   ¦   ¦   ¦   ¦   +---observable
+¦   ¦   ¦   ¦   ¦   ¦   +---dom
+¦   ¦   ¦   ¦   ¦   +---operators
+¦   ¦   ¦   ¦   ¦   +---scheduled
+¦   ¦   ¦   ¦   ¦   +---scheduler
+¦   ¦   ¦   ¦   ¦   +---symbol
+¦   ¦   ¦   ¦   ¦   +---testing
+¦   ¦   ¦   ¦   ¦   +---util
+¦   ¦   ¦   ¦   +---operators
+¦   ¦   ¦   ¦   +---testing
+¦   ¦   ¦   ¦   +---webSocket
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   ¦   +---ajax
+¦   ¦   ¦   ¦   +---fetch
+¦   ¦   ¦   ¦   +---internal
+¦   ¦   ¦   ¦   ¦   +---ajax
+¦   ¦   ¦   ¦   ¦   +---observable
+¦   ¦   ¦   ¦   ¦   ¦   +---dom
+¦   ¦   ¦   ¦   ¦   +---operators
+¦   ¦   ¦   ¦   ¦   +---scheduled
+¦   ¦   ¦   ¦   ¦   +---scheduler
+¦   ¦   ¦   ¦   ¦   +---symbol
+¦   ¦   ¦   ¦   ¦   +---testing
+¦   ¦   ¦   ¦   ¦   +---util
+¦   ¦   ¦   ¦   +---operators
+¦   ¦   ¦   ¦   +---testing
+¦   ¦   ¦   ¦   +---webSocket
+¦   ¦   ¦   +---esm5
+¦   ¦   ¦   ¦   +---ajax
+¦   ¦   ¦   ¦   +---fetch
+¦   ¦   ¦   ¦   +---internal
+¦   ¦   ¦   ¦   ¦   +---ajax
+¦   ¦   ¦   ¦   ¦   +---observable
+¦   ¦   ¦   ¦   ¦   ¦   +---dom
+¦   ¦   ¦   ¦   ¦   +---operators
+¦   ¦   ¦   ¦   ¦   +---scheduled
+¦   ¦   ¦   ¦   ¦   +---scheduler
+¦   ¦   ¦   ¦   ¦   +---symbol
+¦   ¦   ¦   ¦   ¦   +---testing
+¦   ¦   ¦   ¦   ¦   +---util
+¦   ¦   ¦   ¦   +---operators
+¦   ¦   ¦   ¦   +---testing
+¦   ¦   ¦   ¦   +---webSocket
+¦   ¦   ¦   +---types
+¦   ¦   ¦       +---ajax
+¦   ¦   ¦       +---fetch
+¦   ¦   ¦       +---internal
+¦   ¦   ¦       ¦   +---ajax
+¦   ¦   ¦       ¦   +---observable
+¦   ¦   ¦       ¦   ¦   +---dom
+¦   ¦   ¦       ¦   +---operators
+¦   ¦   ¦       ¦   +---scheduled
+¦   ¦   ¦       ¦   +---scheduler
+¦   ¦   ¦       ¦   +---symbol
+¦   ¦   ¦       ¦   +---testing
+¦   ¦   ¦       ¦   +---util
+¦   ¦   ¦       +---operators
+¦   ¦   ¦       +---testing
+¦   ¦   ¦       +---webSocket
+¦   ¦   +---fetch
+¦   ¦   +---operators
+¦   ¦   +---src
+¦   ¦   ¦   +---ajax
+¦   ¦   ¦   +---fetch
+¦   ¦   ¦   +---internal
+¦   ¦   ¦   ¦   +---ajax
+¦   ¦   ¦   ¦   +---observable
+¦   ¦   ¦   ¦   ¦   +---dom
+¦   ¦   ¦   ¦   +---operators
+¦   ¦   ¦   ¦   +---scheduled
+¦   ¦   ¦   ¦   +---scheduler
+¦   ¦   ¦   ¦   +---symbol
+¦   ¦   ¦   ¦   +---testing
+¦   ¦   ¦   ¦   +---util
+¦   ¦   ¦   +---operators
+¦   ¦   ¦   +---testing
+¦   ¦   ¦   +---webSocket
+¦   ¦   +---testing
+¦   ¦   +---webSocket
+¦   +---safe-array-concat
+¦   ¦   +---.github
+¦   ¦   +---node_modules
+¦   ¦   ¦   +---isarray
+¦   ¦   +---test
+¦   +---safe-buffer
+¦   +---safe-regex-test
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---safer-buffer
+¦   +---schema-utils
+¦   ¦   +---declarations
+¦   ¦   ¦   +---keywords
+¦   ¦   ¦   +---util
+¦   ¦   +---dist
+¦   ¦   ¦   +---keywords
+¦   ¦   ¦   +---util
+¦   ¦   +---node_modules
+¦   ¦       +---ajv
+¦   ¦       ¦   +---dist
+¦   ¦       ¦   +---lib
+¦   ¦       ¦   ¦   +---compile
+¦   ¦       ¦   ¦   +---dot
+¦   ¦       ¦   ¦   +---dotjs
+¦   ¦       ¦   ¦   +---refs
+¦   ¦       ¦   +---scripts
+¦   ¦       +---ajv-keywords
+¦   ¦       ¦   +---keywords
+¦   ¦       ¦       +---dot
+¦   ¦       ¦       +---dotjs
+¦   ¦       +---json-schema-traverse
+¦   ¦           +---spec
+¦   ¦               +---fixtures
+¦   +---semver
+¦   ¦   +---bin
+¦   ¦   +---classes
+¦   ¦   +---functions
+¦   ¦   +---internal
+¦   ¦   +---ranges
+¦   +---send
+¦   ¦   +---node_modules
+¦   ¦       +---debug
+¦   ¦       ¦   +---node_modules
+¦   ¦       ¦   ¦   +---ms
+¦   ¦       ¦   +---src
+¦   ¦       +---encodeurl
+¦   ¦       +---ms
+¦   +---serialize-javascript
+¦   +---serve-static
+¦   +---set-function-length
+¦   ¦   +---.github
+¦   +---set-function-name
+¦   ¦   +---.github
+¦   +---setprototypeof
+¦   ¦   +---test
+¦   +---shebang-command
+¦   +---shebang-regex
+¦   +---side-channel
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---side-channel-list
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---side-channel-map
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---side-channel-weakmap
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---sift
+¦   ¦   +---es
+¦   ¦   +---es5m
+¦   ¦   +---lib
+¦   ¦   +---src
+¦   +---signal-exit
+¦   +---sinon
+¦   ¦   +---lib
+¦   ¦   ¦   +---sinon
+¦   ¦   ¦       +---util
+¦   ¦   ¦           +---core
+¦   ¦   +---pkg
+¦   +---sisteransi
+¦   ¦   +---src
+¦   +---slash
+¦   +---socket.io
+¦   ¦   +---client-dist
+¦   ¦   +---dist
+¦   +---socket.io-adapter
+¦   ¦   +---dist
+¦   ¦       +---contrib
+¦   +---socket.io-parser
+¦   ¦   +---build
+¦   ¦       +---cjs
+¦   ¦       +---esm
+¦   ¦       +---esm-debug
+¦   +---source-map
+¦   ¦   +---dist
+¦   ¦   +---lib
+¦   +---source-map-support
+¦   ¦   +---node_modules
+¦   ¦       +---source-map
+¦   ¦           +---dist
+¦   ¦           +---lib
+¦   +---sparse-bitfield
+¦   +---spdx-exceptions
+¦   +---spdx-expression-parse
+¦   +---spdx-license-ids
+¦   +---sprintf-js
+¦   ¦   +---demo
+¦   ¦   +---dist
+¦   ¦   +---src
+¦   ¦   +---test
+¦   +---stack-utils
+¦   ¦   +---node_modules
+¦   ¦       +---escape-string-regexp
+¦   +---statuses
+¦   +---streamsearch
+¦   ¦   +---.github
+¦   ¦   ¦   +---workflows
+¦   ¦   +---lib
+¦   ¦   +---test
+¦   +---streamx
+¦   +---string-length
+¦   +---string-width
+¦   +---string-width-cjs
+¦   +---string.prototype.trim
+¦   ¦   +---test
+¦   +---string.prototype.trimend
+¦   ¦   +---test
+¦   +---string.prototype.trimstart
+¦   ¦   +---test
+¦   +---string_decoder
+¦   ¦   +---lib
+¦   ¦   +---node_modules
+¦   ¦       +---safe-buffer
+¦   +---strip-ansi
+¦   +---strip-ansi-cjs
+¦   +---strip-bom
+¦   +---strip-final-newline
+¦   +---strip-json-comments
+¦   +---superagent
+¦   ¦   +---dist
+¦   ¦   +---lib
+¦   ¦   ¦   +---node
+¦   ¦   ¦       +---parsers
+¦   ¦   +---node_modules
+¦   ¦       +---.bin
+¦   ¦       +---mime
+¦   ¦           +---types
+¦   +---supertest
+¦   ¦   +---lib
+¦   +---supports-color
+¦   +---supports-preserve-symlinks-flag
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---swagger-ui-dist
+¦   +---symbol-observable
+¦   ¦   +---es
+¦   ¦   +---lib
+¦   +---synckit
+¦   ¦   +---lib
+¦   +---tapable
+¦   ¦   +---lib
+¦   +---tar-stream
+¦   +---terser
+¦   ¦   +---bin
+¦   ¦   +---dist
+¦   ¦   +---lib
+¦   ¦   ¦   +---compress
+¦   ¦   ¦   +---utils
+¦   ¦   +---node_modules
+¦   ¦   ¦   +---commander
+¦   ¦   ¦       +---typings
+¦   ¦   +---tools
+¦   +---terser-webpack-plugin
+¦   ¦   +---dist
+¦   ¦   +---node_modules
+¦   ¦   ¦   +---jest-worker
+¦   ¦   ¦   ¦   +---build
+¦   ¦   ¦   ¦       +---base
+¦   ¦   ¦   ¦       +---workers
+¦   ¦   ¦   +---schema-utils
+¦   ¦   ¦   ¦   +---declarations
+¦   ¦   ¦   ¦   ¦   +---keywords
+¦   ¦   ¦   ¦   ¦   +---util
+¦   ¦   ¦   ¦   +---dist
+¦   ¦   ¦   ¦       +---keywords
+¦   ¦   ¦   ¦       +---util
+¦   ¦   ¦   +---supports-color
+¦   ¦   +---types
+¦   +---test-exclude
+¦   +---text-decoder
+¦   ¦   +---lib
+¦   +---text-table
+¦   ¦   +---example
+¦   ¦   +---test
+¦   +---through
+¦   ¦   +---test
+¦   +---tmp
+¦   ¦   +---lib
+¦   +---tmpl
+¦   ¦   +---lib
+¦   +---to-regex-range
+¦   +---toidentifier
+¦   +---tr46
+¦   ¦   +---lib
+¦   +---tree-kill
+¦   +---ts-api-utils
+¦   ¦   +---lib
+¦   +---ts-jest
+¦   ¦   +---dist
+¦   ¦   ¦   +---cli
+¦   ¦   ¦   ¦   +---config
+¦   ¦   ¦   ¦   +---helpers
+¦   ¦   ¦   +---config
+¦   ¦   ¦   +---legacy
+¦   ¦   ¦   ¦   +---compiler
+¦   ¦   ¦   ¦   +---config
+¦   ¦   ¦   +---presets
+¦   ¦   ¦   +---transformers
+¦   ¦   ¦   +---utils
+¦   ¦   +---presets
+¦   ¦       +---default
+¦   ¦       +---default-esm
+¦   ¦       +---default-esm-legacy
+¦   ¦       +---default-legacy
+¦   ¦       +---js-with-babel
+¦   ¦       +---js-with-babel-esm
+¦   ¦       +---js-with-babel-esm-legacy
+¦   ¦       +---js-with-babel-legacy
+¦   ¦       +---js-with-ts
+¦   ¦       +---js-with-ts-esm
+¦   ¦       +---js-with-ts-esm-legacy
+¦   ¦       +---js-with-ts-legacy
+¦   +---ts-loader
+¦   ¦   +---dist
+¦   +---ts-node
+¦   ¦   +---dist
+¦   ¦   ¦   +---child
+¦   ¦   ¦   +---transpilers
+¦   ¦   +---dist-raw
+¦   ¦   +---esm
+¦   ¦   +---node10
+¦   ¦   +---node12
+¦   ¦   +---node14
+¦   ¦   +---node16
+¦   ¦   +---node_modules
+¦   ¦   ¦   +---diff
+¦   ¦   ¦       +---dist
+¦   ¦   ¦       +---lib
+¦   ¦   ¦           +---convert
+¦   ¦   ¦           +---diff
+¦   ¦   ¦           +---patch
+¦   ¦   ¦           +---util
+¦   ¦   +---register
+¦   ¦   +---transpilers
+¦   +---tsconfig-paths
+¦   ¦   +---lib
+¦   ¦   ¦   +---__tests__
+¦   ¦   ¦       +---data
+¦   ¦   +---node_modules
+¦   ¦   ¦   +---strip-bom
+¦   ¦   +---src
+¦   ¦       +---__tests__
+¦   ¦           +---data
+¦   +---tsconfig-paths-webpack-plugin
+¦   ¦   +---.github
+¦   ¦   ¦   +---workflows
+¦   ¦   +---.husky
+¦   ¦   +---coverage
+¦   ¦   ¦   +---lcov-report
+¦   ¦   +---examples
+¦   ¦   ¦   +---referenceExample
+¦   ¦   +---lib
+¦   ¦   ¦   +---__tests__
+¦   ¦   +---temp
+¦   +---tslib
+¦   ¦   +---modules
+¦   +---type-check
+¦   ¦   +---lib
+¦   +---type-detect
+¦   +---type-fest
+¦   ¦   +---source
+¦   ¦   +---ts41
+¦   +---type-is
+¦   +---typed-array-buffer
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---typed-array-byte-length
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---typed-array-byte-offset
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---typed-array-length
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---typedarray
+¦   ¦   +---example
+¦   ¦   +---test
+¦   ¦       +---server
+¦   +---typescript
+¦   ¦   +---bin
+¦   ¦   +---lib
+¦   ¦       +---cs
+¦   ¦       +---de
+¦   ¦       +---es
+¦   ¦       +---fr
+¦   ¦       +---it
+¦   ¦       +---ja
+¦   ¦       +---ko
+¦   ¦       +---pl
+¦   ¦       +---pt-br
+¦   ¦       +---ru
+¦   ¦       +---tr
+¦   ¦       +---zh-cn
+¦   ¦       +---zh-tw
+¦   +---uid
+¦   ¦   +---dist
+¦   ¦   +---secure
+¦   ¦   +---single
+¦   +---unbox-primitive
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---universalify
+¦   +---unpipe
+¦   +---update-browserslist-db
+¦   +---uri-js
+¦   ¦   +---dist
+¦   ¦       +---es5
+¦   ¦       +---esnext
+¦   ¦           +---schemes
+¦   +---util-deprecate
+¦   +---utils-merge
+¦   +---v8-compile-cache-lib
+¦   +---v8-to-istanbul
+¦   ¦   +---lib
+¦   +---validator
+¦   ¦   +---es
+¦   ¦   ¦   +---lib
+¦   ¦   ¦       +---util
+¦   ¦   +---lib
+¦   ¦       +---util
+¦   +---vary
+¦   +---walker
+¦   ¦   +---lib
+¦   +---watchpack
+¦   ¦   +---lib
+¦   +---wcwidth
+¦   ¦   +---docs
+¦   ¦   +---test
+¦   +---webidl-conversions
+¦   ¦   +---lib
+¦   +---webpack
+¦   ¦   +---bin
+¦   ¦   +---hot
+¦   ¦   +---lib
+¦   ¦   ¦   +---asset
+¦   ¦   ¦   +---async-modules
+¦   ¦   ¦   +---cache
+¦   ¦   ¦   +---config
+¦   ¦   ¦   +---container
+¦   ¦   ¦   +---css
+¦   ¦   ¦   +---debug
+¦   ¦   ¦   +---dependencies
+¦   ¦   ¦   +---electron
+¦   ¦   ¦   +---errors
+¦   ¦   ¦   +---esm
+¦   ¦   ¦   +---hmr
+¦   ¦   ¦   +---ids
+¦   ¦   ¦   +---javascript
+¦   ¦   ¦   +---json
+¦   ¦   ¦   +---library
+¦   ¦   ¦   +---logging
+¦   ¦   ¦   +---node
+¦   ¦   ¦   +---optimize
+¦   ¦   ¦   +---performance
+¦   ¦   ¦   +---prefetch
+¦   ¦   ¦   +---rules
+¦   ¦   ¦   +---runtime
+¦   ¦   ¦   +---schemes
+¦   ¦   ¦   +---serialization
+¦   ¦   ¦   +---sharing
+¦   ¦   ¦   +---stats
+¦   ¦   ¦   +---util
+¦   ¦   ¦   ¦   +---hash
+¦   ¦   ¦   +---wasm
+¦   ¦   ¦   +---wasm-async
+¦   ¦   ¦   +---wasm-sync
+¦   ¦   ¦   +---web
+¦   ¦   ¦   +---webworker
+¦   ¦   +---schemas
+¦   ¦       +---plugins
+¦   ¦           +---asset
+¦   ¦           +---container
+¦   ¦           +---css
+¦   ¦           +---debug
+¦   ¦           +---ids
+¦   ¦           +---optimize
+¦   ¦           +---schemes
+¦   ¦           +---sharing
+¦   +---webpack-node-externals
+¦   +---webpack-sources
+¦   ¦   +---lib
+¦   ¦       +---helpers
+¦   +---whatwg-url
+¦   ¦   +---lib
+¦   +---which
+¦   ¦   +---bin
+¦   +---which-boxed-primitive
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---which-builtin-type
+¦   ¦   +---node_modules
+¦   ¦   ¦   +---isarray
+¦   ¦   +---test
+¦   +---which-collection
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---which-typed-array
+¦   ¦   +---.github
+¦   ¦   +---test
+¦   +---wrap-ansi
+¦   +---wrap-ansi-cjs
+¦   +---wrappy
+¦   +---write-file-atomic
+¦   ¦   +---lib
+¦   +---ws
+¦   ¦   +---lib
+¦   +---xtend
+¦   +---y18n
+¦   ¦   +---build
+¦   ¦       +---lib
+¦   ¦           +---platform-shims
+¦   +---yallist
+¦   +---yargs
+¦   ¦   +---build
+¦   ¦   ¦   +---lib
+¦   ¦   ¦       +---typings
+¦   ¦   ¦       +---utils
+¦   ¦   +---helpers
+¦   ¦   +---lib
+¦   ¦   ¦   +---platform-shims
+¦   ¦   +---locales
+¦   +---yargs-parser
+¦   ¦   +---build
+¦   ¦       +---lib
+¦   +---yauzl
+¦   +---yn
+¦   +---yocto-queue
++---out
+¦   +---common
+¦   +---server
+¦       +---app
+¦           +---controllers
+¦           ¦   +---date
+¦           +---gateways
+¦           ¦   +---chat
+¦           +---model
+¦           ¦   +---database
+¦           ¦   +---schema
+¦           +---services
+¦           ¦   +---date
+¦           +---src
+¦               +---board
++---scripts

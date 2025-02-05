@@ -29,12 +29,14 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         this.subscription.unsubscribe();
     }
 
-    handleVisibilityChange(game: GameInfo) {
-        this.adminService.updateGameVisibility(game.name, game.visibility);
-        this.communicationService.updateGame(game);
+    handleVisibilityChange(event: { updatedGame: GameInfo }) {
+        const { updatedGame } = event;
+        this.adminService.updateGame(updatedGame.name, updatedGame.visibility);
+        this.communicationService.updateGame(updatedGame);
     }
 
-    handleDeleteGame(game: GameInfo) {
+    handleDeleteGame(event: { game: GameInfo }) {
+        const { game } = event;
         this.adminService.deleteGame(game.name);
     }
 

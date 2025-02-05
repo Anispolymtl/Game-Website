@@ -1,6 +1,6 @@
 <p class="title">{{ log.title }}</p>
 <ul class="error-list">
-@for (error of log.errors; track $index) {
+    @for (error of log.errors; track $index) {
     <li class="error">{{ error }}</li>
-}
+    }
 </ul>

@@ -11,7 +11,7 @@ import { catchError, firstValueFrom, map } from 'rxjs';
 })
 export class CommunicationService {
     http = inject(HttpClient);
-
+    // TODO
     async getGame(name: string): Promise<GameInfo> {
         const url = `${API_URL}/${name}`;
         return await firstValueFrom(
@@ -23,6 +23,18 @@ export class CommunicationService {
         );
     }
 
+    // TODO
+    async updateGame(game: GameInfo) {
+        await firstValueFrom(
+            this.http.patch(API_URL, game).pipe(
+                catchError((error) => {
+                    throw new Error(`Error updating the game : ${game.name}, ${error}`);
+                }),
+            ),
+        );
+    }
+
+    // FONCTIONNE
     async getAllGames(onlyVisibleBoards: boolean): Promise<GameInfo[]> {
         return await firstValueFrom(
             this.http.get<GameInfo[]>(API_URL).pipe(
@@ -33,30 +45,31 @@ export class CommunicationService {
             ),
         );
     }
-
+    // FONCTIONNE
     async saveGame(game: GameInfo) {
         const response = await this.getGame(game.name);
-        if (!response) {
-            this.http.post(API_URL, game).pipe(
-                catchError((error) => {
-                    throw new Error(`Error saving the game : ${game.name}, ${error}`);
-                }),
+        if (response === null) {
+            await firstValueFrom(
+                this.http.post(API_URL, game).pipe(
+                    catchError((error) => {
+                        throw new Error(`Error saving the game : ${game.name}, ${error}`);
+                    }),
+                ),
             );
         } else {
             throw new Error(`Error : ${game.name} is already being used.`);
         }
     }
 
-    async updateGame(game: GameInfo) {
-        this.http.patch(API_URL, game).pipe(
-            catchError((error) => {
-                throw new Error(`Error updating the game : ${game.name}, ${error}`);
-            }),
-        );
-    }
-
+    // Fonctionne
     async deleteGame(name: string) {
         const url = `${API_URL}/${name}`;
-        this.http.delete(url);
+        await firstValueFrom(
+            this.http.delete(url).pipe(
+                catchError((error) => {
+                    throw new Error(`Error Deleting the game: ${name} , ${error}`);
+                }),
+            ),
+        );
     }
 }

@@ -1,9 +1,7 @@
-<div class="editing-container"
-    (mouseleave)="onMouseLeave()"
-    (mouseup)="onMouseUp()">
+<div class="editing-container" (mouseleave)="onMouseLeave()" (mouseup)="onMouseUp()">
     <div class="board-container">
         @if (isEditMode) {
-            <app-items-container />
+        <app-items-container />
         }
         <app-board />
     </div>

@@ -2,6 +2,8 @@ import { BoardTile, GameInfo, GameSize } from "./interfaces";
 
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
+export const MIN_NAME_CHAR_LENGTH = 3;
+export const MAX_NAME_CHAR_LENGTH = 200;
 
 export const ITEM_TILE_HEIGHT = '3em';
 export const ITEM_TILE_WIDTH = '3em';
@@ -61,6 +63,16 @@ export const GAMEPLAY_ITEMS = [
     ItemType.RAND,
 ];
 
+export const BoardConfig = {
+    MIN_NAME_CHAR_LENGTH: 3,
+    MAX_NAME_CHAR_LENGTH: 200,
+    MIN_DESCRIPTION_CHARACTERS: 3,
+    MAX_DESCRIPTION_CHARACTERS: 700,
+    MAX_WIDTH: 50,
+    MAX_HEIGHT: 50
+};
+
+
 export const TERRAIN_TILES = [
     TileType.BASE,
     TileType.WATER,
@@ -83,7 +95,6 @@ export const ValidBoardSizes = {
     MEDIUM: [15, 15],
     LARGE: [20, 20],
 } as const;
-
 // Ask if its okay to make a type from the keys
 export type BoardSizeKey = keyof typeof ValidBoardSizes;
 
@@ -99,7 +110,7 @@ export function isBoardEmpty(board: BoardTile[][]) {
 
 export function getGenericGameinfo(sizeKey: BoardSizeKey, gamemode: GameMode): GameInfo {
     return {
-        name: '',
+        name: '-1',
         gamemode,
         imageLink: '',
         descriptionText: '',

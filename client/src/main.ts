@@ -16,7 +16,6 @@ if (environment.production) {
     enableProdMode();
 }
 
-
 const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
     { path: 'home', component: MainPageComponent },
@@ -26,9 +25,9 @@ const routes: Routes = [
     { path: 'wait', component: WaitPageComponent },
     { path: 'edit/:id', component: EditingPageComponent },
     { path: 'edit', component: EditingPageComponent },
-    { path: '**', redirectTo: '/home' }
+    { path: '**', redirectTo: '/home' },
 ];
 
 bootstrapApplication(AppComponent, {
     providers: [provideHttpClient(), provideRouter(routes, withHashLocation()), provideAnimations()],
-})
+});
