@@ -1,9 +1,9 @@
-import { Module } from '@nestjs/common'; // copie temporaire pour tester chatGPT
-import { BoardController } from './board.controller';
+import { GameInfoSchema, gameInfoSchema } from '@app-server/model/database/game-info.schema';
 import { BoardService } from '@app-server/services/board/board.service';
-import { MongooseModule } from '@nestjs/mongoose';
-import { GameInfoSchema, gameInfoSchema } from '@app-server/model/database/board';
 import { PreviewService } from '@app-server/services/preview/preview.service';
+import { Module } from '@nestjs/common'; // copie temporaire pour tester chatGPT
+import { MongooseModule } from '@nestjs/mongoose';
+import { BoardController } from './board.controller';
 
 @Module({
     imports: [

@@ -5,11 +5,12 @@ export interface GameSize {
     readonly maxItems: number,
     readonly maxPlayers: number,
 }
+
 export interface GameInfo {
     name: string,
+    descriptionText: string,
     gamemode: GameMode,
     imageLink: string,
-    descriptionText: string,
     modifDate: Date,
     visibility: boolean,
     size: BoardSizeKey,

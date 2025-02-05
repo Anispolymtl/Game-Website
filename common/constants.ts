@@ -2,8 +2,6 @@ import { BoardTile, GameInfo, GameSize } from "./interfaces";
 
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
-export const MIN_NAME_CHAR_LENGTH = 3;
-export const MAX_NAME_CHAR_LENGTH = 200;
 
 export const ITEM_TILE_HEIGHT = '3em';
 export const ITEM_TILE_WIDTH = '3em';
@@ -52,7 +50,6 @@ export enum ItemType {
     FLAG = 9,
 }
 
-// Might not be needed
 export const GAMEPLAY_ITEMS = [
     ItemType.ATTR1,
     ItemType.ATTR2,
@@ -95,7 +92,7 @@ export const ValidBoardSizes = {
     MEDIUM: [15, 15],
     LARGE: [20, 20],
 } as const;
-// Ask if its okay to make a type from the keys
+
 export type BoardSizeKey = keyof typeof ValidBoardSizes;
 
 export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
