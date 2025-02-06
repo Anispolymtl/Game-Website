@@ -15,14 +15,14 @@ export class BoardService {
         return this.gameInfoModel.findOne({ name }).exec();
     }
 
-    async createBoard(gameInfoDto: GameInfoDto): Promise<GameInfo> {
+    async createBoard(gameInfoDto: GameInfoDto): Promise<void> {
         try {
-            const newBoard = new this.gameInfoModel(gameInfoDto);
-            return await newBoard.save();
+            this.gameInfoModel.create(gameInfoDto);
         } catch (error) { // gestion d,erreur propose par Tabine
             throw new Error(`Failed to create board: ${error.message}`);
         }
     }
+
     async updateBoardByName(name: string, updateData: Partial<GameInfo>): Promise<GameInfo> {
         const updatedBoard = await this.gameInfoModel.findOneAndUpdate(
             { name },
