@@ -44,16 +44,6 @@ export class GameInfo {
         required: true,
         type: [[boardTileSchema]],
         _id: false,
-        // validate: {
-        //     validator(value: BoardTile[][]) {
-        //         const [rows, cols] = ValidBoardSizes[this.size];
-        //         if (value.flat().length !== rows * cols) {
-        //             this.invalidate('board', `Board dimensions needs to be ${rows} x ${cols}.`);
-        //             return false;
-        //         }
-        //         return true;
-        //     },
-        // },
     })
     board: BoardTile[][];
 }

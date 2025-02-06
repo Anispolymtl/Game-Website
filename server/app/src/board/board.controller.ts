@@ -1,8 +1,9 @@
-import { gameInfoSchema } from '@app-server/model/database/game-info.schema';
+import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
+import { BoardValidationService } from '@app-server/services/board-validation/board-validation.service';
 import { BoardService } from '@app-server/services/board/board.service';
 import { PreviewService } from '@app-server/services/preview/preview.service';
-import { GameInfo } from '@common/interfaces';
-import { Body, Controller, Delete, Get, Logger, Param, Post, Put, Query, Res } from '@nestjs/common';
+import { GameInfo, Log } from '@common/interfaces';
+import { Body, Controller, Delete, Get, HttpStatus, Logger, Param, Post, Put, Query, Res } from '@nestjs/common';
 import { ApiBody, ApiOperation } from '@nestjs/swagger';
 import { Response } from 'express';
 
@@ -12,18 +13,19 @@ export class BoardController {
     private readonly _boardService: BoardService;
     private readonly _previewService: PreviewService;
 
-    constructor(boardService: BoardService, previewService: PreviewService) {
-        this._boardService = boardService;
-        this._previewService = previewService;
-    }
+    constructor(private readonly boardService: BoardService, private readonly boardValidationService: BoardValidationService) {}
 
-
-    @Post()
+    @Post('/')
     @ApiOperation({ summary: ' Create and Store a new board' })
     @ApiBody({})
-    async createBoard(@Body() boardData: Partial<GameInfoSchema>): Promise<GameInfo> {
-        this.logger.error(' Data received :', boardData);
-        return this._boardService.createBoard(boardData);
+    async createBoard(@Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
+        this.logger.error(' Data received :', gameInfoDto);
+        const logs: Log[] = this.boardValidationService.validateGame(gameInfoDto);
+
+        if (logs.length !== 0) res.status(HttpStatus.BAD_REQUEST).send(logs);
+        else {
+            this._boardService.createBoard(gameInfoDto);
+        }
     }
 
     @Delete(':name')

@@ -1,5 +1,5 @@
 import { BoardTile } from '@app-server/model/database/board-tile.schema';
-import { GameInfo } from '@app-server/model/database/game-info.schema';
+import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { DOOR_TILES, GameMode, GAMEPLAY_ITEMS, GameSizeConfig, getInitializedItemRecord, isBoardEmpty, ItemType, TERRAIN_TILES, TileType, ValidBoardSizes } from '@common/constants';
 import { Coords, GameSize, Log, ValidityChecker } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
@@ -17,7 +17,7 @@ export class BoardValidationService {
 
     private doorCount: number;
 
-    private gameInfo: GameInfo;
+    private gameInfo: GameInfoDto;
 
     private sizeConfig: GameSize;
 
@@ -27,7 +27,7 @@ export class BoardValidationService {
 
     constructor(private readonly logger: BoardValidationLoggerService) {}
 
-    validateGame(gameInfo: GameInfo): Log[] {
+    validateGame(gameInfo: GameInfoDto): Log[] {
         if (!isBoardEmpty(gameInfo.board)) {
             this.initializeValidityChecker();
             this.setupConfig(gameInfo);
@@ -45,7 +45,7 @@ export class BoardValidationService {
         return [{ title: "Le jeu n'a pas de plateau", errors: [] }];
     }
 
-    private setupConfig(gameInfo: GameInfo) {
+    private setupConfig(gameInfo: GameInfoDto) {
         this.doorCount = 0;
         this.gameInfo = gameInfo;
         this.sizeConfig = GameSizeConfig[gameInfo.size];
@@ -74,7 +74,7 @@ export class BoardValidationService {
 
     private checkFieldsLength() {
         this.checker.nameLength = this.gameInfo.name.length;
-        this.checker.descriptionLength = this.gameInfo.descriptionText.length;
+        this.checker.descriptionLength = this.gameInfo.description.length;
     }
 
     private getBoardTile(coords: Coords) {

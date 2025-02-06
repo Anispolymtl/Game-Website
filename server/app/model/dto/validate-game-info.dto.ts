@@ -28,6 +28,7 @@ export class GameInfoDto {
     @ApiProperty()
     @IsDate()
     @IsDefined()
+    @Type(() => Date)
     modifDate: Date;
 
     @ApiProperty()

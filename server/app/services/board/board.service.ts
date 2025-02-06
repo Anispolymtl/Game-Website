@@ -3,30 +3,28 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-import { GameInfoSchema } from '@app-server/model/database/game-info.schema';
+import { GameInfo } from '@app-server/model/database/game-info.schema';
+import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 
 
 @Injectable()
 export class BoardService {
-    private boardModel: Model<GameInfoSchema>;
+    constructor(@InjectModel(GameInfo.name) public gameInfoModel: Model<GameInfo>) {}
 
-    constructor(@InjectModel(GameInfoSchema.name) boardModel: Model<GameInfoSchema>) {
-        this.boardModel = boardModel;
-    }
-    async getBoardByName(name: string): Promise<GameInfoSchema> {
-        return this.boardModel.findOne({ name }).exec();
+    async getBoardByName(name: string): Promise<GameInfo> {
+        return this.gameInfoModel.findOne({ name }).exec();
     }
 
-    async createBoard(boardData: Partial<GameInfoSchema>): Promise<GameInfoSchema> {
+    async createBoard(gameInfoDto: GameInfoDto): Promise<GameInfo> {
         try {
-            const newBoard = new this.boardModel(boardData);
+            const newBoard = new this.gameInfoModel(gameInfoDto);
             return await newBoard.save();
         } catch (error) { // gestion d,erreur propose par Tabine
             throw new Error(`Failed to create board: ${error.message}`);
         }
     }
-    async updateBoardByName(name: string, updateData: Partial<GameInfoSchema>): Promise<GameInfoSchema> {
-        const updatedBoard = await this.boardModel.findOneAndUpdate(
+    async updateBoardByName(name: string, updateData: Partial<GameInfo>): Promise<GameInfo> {
+        const updatedBoard = await this.gameInfoModel.findOneAndUpdate(
             { name },
             updateData,
             { new: true }
@@ -40,15 +38,15 @@ export class BoardService {
     }
 
 
-    async getAllBoards(visibilityParsing: boolean): Promise<GameInfoSchema[]> {
+    async getAllBoards(visibilityParsing: boolean): Promise<GameInfo[]> {
         if (visibilityParsing) {
-            return this.boardModel.find({ visibility: true }).exec();
+            return this.gameInfoModel.find({ visibility: true }).exec();
         } else {
-            return this.boardModel.find().exec();
+            return this.gameInfoModel.find().exec();
         }
     }
 
     async removeBoard(name: string) {
-        return this.boardModel.findOneAndDelete({ name }).exec();
+        return this.gameInfoModel.findOneAndDelete({ name }).exec();
     }
 }
