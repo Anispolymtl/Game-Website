@@ -6,6 +6,9 @@ import { DateService } from '@app-server/services/date/date.service';
 import { ChatGateway } from '@app-server/gateways/chat/chat.gateway';
 import { BoardModule } from './src/board/board.module';
 import { PreviewService } from '@app-server/services/preview/preview.service';
+import { BoardValidationController } from './controllers/board-validation/board-validation.controller';
+import { BoardValidationService } from './services/board-validation/board-validation.service';
+import { BoardValidationLoggerService } from './services/board-validation-logger/board-validation-logger.service';
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
@@ -17,7 +20,7 @@ import { PreviewService } from '@app-server/services/preview/preview.service';
             }),
         }),
     ],
-    controllers: [DateController],
-    providers: [ChatGateway, DateService, Logger, PreviewService],
+    controllers: [DateController, BoardValidationController],
+    providers: [ChatGateway, DateService, Logger, PreviewService, BoardValidationService, BoardValidationLoggerService],
 })
 export class AppModule {}
