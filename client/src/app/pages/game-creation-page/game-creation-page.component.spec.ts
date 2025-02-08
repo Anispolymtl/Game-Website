@@ -22,4 +22,14 @@ describe('GameCreationPageComponent', () => {
     it('should create', () => {
         expect(component).toBeTruthy();
     });
+
+    it('should initialize games list with only visible games', () => {
+        component.games = [
+            { id: 1, name: 'Jeu 1', description: 'Description 1', visible: true },
+            { id: 2, name: 'Jeu 2', description: 'Description 2', visible: false },
+        ];
+        component.loadGames();
+        expect(component.games.length).toBe(1);
+        expect(component.games[0].name).toBe('Jeu 1');
+    });
 });
