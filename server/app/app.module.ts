@@ -6,16 +6,18 @@ import { DateService } from '@app-server/services/date/date.service';
 import { ChatGateway } from '@app-server/gateways/chat/chat.gateway';
 import { BoardModule } from './src/board/board.module';
 import { PreviewService } from '@app-server/services/preview/preview.service';
+import { ImageModule } from './image/image.module';
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
         MongooseModule.forRootAsync({
-            imports: [ConfigModule, BoardModule], // ligne ou il faut ajouter le controller
+            imports: [ConfigModule, BoardModule, ImageModule], // ligne ou il faut ajouter le controller
             inject: [ConfigService],
             useFactory: async (config: ConfigService) => ({
                 uri: config.get<string>('DATABASE_URL'), // Loaded from .env
             }),
         }),
+        ImageModule,
     ],
     controllers: [DateController],
     providers: [ChatGateway, DateService, Logger, PreviewService],

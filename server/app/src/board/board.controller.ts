@@ -1,10 +1,10 @@
-import { Controller,Logger, Get, Post, Body, Param, Delete, Res, Put, Query } from '@nestjs/common';
-import { BoardService } from '@app-server/services/board/board.service'; 
-import { GameInfoSchema } from '@app-server/model/database/board';
-import {ApiBody, ApiOperation } from '@nestjs/swagger';
+import { GameInfoSchema } from '@app-server/model/database/gameInfo';
+import { BoardService } from '@app-server/services/board/board.service';
 import { PreviewService } from '@app-server/services/preview/preview.service';
-import { Response } from 'express';
 import { GameInfo } from '@common/interfaces';
+import { Body, Controller, Delete, Get, Logger, Param, Post, Put, Query, Res } from '@nestjs/common';
+import { ApiBody, ApiOperation } from '@nestjs/swagger';
+import { Response } from 'express';
 
 @Controller('boards')
 export class BoardController {
@@ -32,9 +32,9 @@ export class BoardController {
   }
 
   @Get()
-  @ApiOperation({ summary: ' Fetch all boards '})
-  async getAllBoards(@Query('visibilityParsing') visibilityParsing : string): Promise<GameInfo[]> {
-    return this._boardService.getAllBoards(visibilityParsing==='true');
+  @ApiOperation({ summary: ' Fetch all boards ' })
+  async getAllBoards(@Query('visibilityParsing') visibilityParsing: string): Promise<GameInfo[]> {
+    return this._boardService.getAllBoards(visibilityParsing === 'true');
 
   }
   @Put(':name')
@@ -46,7 +46,7 @@ export class BoardController {
   @Get(':name')
   async getBoardByName(@Param('name') name: string): Promise<GameInfo> {
     return this._boardService.getBoardByName(name);
-  } 
+  }
 
   @Get(':name/preview')
   @ApiOperation({ summary: ' obtain the image dynamically from the server' })
