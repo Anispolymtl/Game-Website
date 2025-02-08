@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 
 import { GameInfoSchema } from '@app-server/model/database/game-info.schema';
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
@@ -51,11 +51,13 @@ export class GameInfoService {
 
     async removeBoard(id: string): Promise<boolean> {
         try {
-            const result = await this.gameInfoModel.findByIdAndDelete(id);
+            const objectId = new Types.ObjectId(id);
+            const result = await this.gameInfoModel.findByIdAndDelete(objectId);
 
             // Check if this okay
             return result !== null;
         } catch (error) {
+            Logger.error(error.message);
             throw new Error(`Failed to delete game: ${error.message}`);
         }
     }
