@@ -15,6 +15,7 @@ export const MAX_NAME_CHARACTERS = 30;
 export const MIN_NAME_CHARACTERS = 4;
 
 export const API_URL = 'http://localhost:3000/api/boards';
+export const API_IMAGE_URL = 'http://localhost:3000/api/images';
 
 export enum ClickType {
     UP = 0,
