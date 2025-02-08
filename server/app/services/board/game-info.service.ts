@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -20,13 +20,18 @@ export class GameInfoService {
 
             return logs;
         } catch (error) {
+            if (error.name === 'ValidationError') {
+                Logger.error("Mongoose Validation Error:", JSON.stringify(error.errors, null, 2));
+            }
             throw new Error(`Failed to create game: ${error.message}`);
         }
     }
 
-    async updateGameInfo(id: string, gameInfoDto: GameInfoDto): Promise<Log[]> {
+    async updateGameInfo(gameInfoDto: GameInfoDto): Promise<Log[]> {
         try {
             const logs: Log[] = this.validationService.validateGame(gameInfoDto);
+            const id = gameInfoDto._id;
+            delete gameInfoDto._id;
             if (logs.length === 0) {
 
                 const updatedGame = await this.gameInfoModel.findByIdAndUpdate(
@@ -60,9 +65,9 @@ export class GameInfoService {
         try {
             let games: GameInfoSchema[];
             if (visibilityParsing) {
-                games = await this.gameInfoModel.find({ visibility: true }).lean().exec();
+                games = await this.gameInfoModel.find({ visibility: true }).sort({ _id: 1 }).lean().select("-__v").exec();
             } else {
-                games = await this.gameInfoModel.find().lean().exec();
+                games = await this.gameInfoModel.find().sort({ _id: 1 }).lean().select("-__v").exec();
             }
 
             return games as GameInfo[];

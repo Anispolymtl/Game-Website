@@ -105,10 +105,10 @@ export function isBoardEmpty(board: BoardTile[][]) {
     return board.length === 1 && board[0].length === 0;
 }
 
-export function getGenericGameinfo(sizeKey: BoardSizeKey, gamemode: GameMode): GameInfo {
+export function getGenericGameinfo(sizeKey: BoardSizeKey, gameMode: GameMode): GameInfo {
     return {
         name: '-1',
-        gamemode,
+        gameMode,
         imageLink: '',
         description: '',
         modifDate: new Date(),

@@ -28,13 +28,13 @@ export class BoardController {
         }
     }
 
-    @Put(':id')
+    @Put('/')
     @ApiOperation({ summary: ' Update a board with its name' })
     @ApiBody({})
-    async updateBoard(@Param('id') id: string, @Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
+    async updateBoard(@Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
         try {
             this.logger.error(' Data received :', gameInfoDto);
-            const logs: Log[] = await this.gameInfoService.updateGameInfo(id, gameInfoDto);
+            const logs: Log[] = await this.gameInfoService.updateGameInfo(gameInfoDto);
 
             if (logs.length !== 0) res.status(HttpStatus.BAD_REQUEST).send(logs);
             else res.status(HttpStatus.OK).send(logs);
@@ -60,7 +60,8 @@ export class BoardController {
     @ApiOperation({ summary: ' Fetch all boards ' })
     async getAllBoards(@Query('visibilityParsing') visibilityParsing: string, @Res() res: Response) {
         try {
-            const games = this.gameInfoService.getAllGames(visibilityParsing === 'true');
+            const games = await this.gameInfoService.getAllGames(visibilityParsing === 'true');
+            Logger.log(games);
             res.status(HttpStatus.OK).send(games);
         } catch (error) {
             res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });

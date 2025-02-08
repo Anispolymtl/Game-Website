@@ -8,9 +8,6 @@ export type GameInfoDocument = HydratedDocument<GameInfoSchema>;
 
 @Schema()
 export class GameInfoSchema {
-    @Prop({ required: false })
-    _id: string;
-
     @Prop({
         required: true, unique: true,
         minlength: [MIN_NAME_CHARACTERS, `Name must be at least ${MIN_NAME_CHARACTERS} characters long`],
