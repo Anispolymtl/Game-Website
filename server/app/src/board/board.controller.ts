@@ -6,10 +6,8 @@ import { Body, Controller, Delete, Get, HttpStatus, Logger, Param, Post, Put, Qu
 import { ApiBody, ApiOperation } from '@nestjs/swagger';
 import { Response } from 'express';
 
-@Controller('boards')
+@Controller('game-info')
 export class BoardController {
-    private readonly logger = new Logger(BoardController.name);
-
     constructor(private readonly gameInfoService: GameInfoService, private readonly boardValidationService: BoardValidationService) {}
 
     @Post('/')
@@ -33,7 +31,6 @@ export class BoardController {
     @ApiBody({})
     async updateBoard(@Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
         try {
-            this.logger.error(' Data received :', gameInfoDto);
             const logs: Log[] = await this.gameInfoService.updateGameInfo(gameInfoDto);
 
             if (logs.length !== 0) res.status(HttpStatus.BAD_REQUEST).send(logs);
@@ -56,28 +53,28 @@ export class BoardController {
         }
     }
 
-    @Get()
+    @Get('/')
     @ApiOperation({ summary: ' Fetch all boards ' })
     async getAllBoards(@Query('visibilityParsing') visibilityParsing: string, @Res() res: Response) {
         try {
             const games = await this.gameInfoService.getAllGames(visibilityParsing === 'true');
-            Logger.log(games);
+
             res.status(HttpStatus.OK).send(games);
         } catch (error) {
             res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });
         }
     }
 
-    // @Get(':id')
-    // async getBoardById(@Param('id') id: string, @Res() res: Response) {
-    //     try {
-    //         const board = await this.gameInfoService.getBoardById(id);
+    @Get('/:id')
+    async getBoardById(@Param('id') id: string, @Res() res: Response) {
+        try {
+            const board = await this.gameInfoService.getBoardById(id);
 
-    //         if (board) res.status(HttpStatus.OK).send(board);
-    //         else res.status(HttpStatus.NOT_FOUND).send({ message: "Board not found" });
-    //     } catch (error) {
-    //         res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });
-    //     }
-    // }
+            if (board) res.status(HttpStatus.OK).send(board);
+            else res.status(HttpStatus.NOT_FOUND).send({ message: "Board not found" });
+        } catch (error) {
+            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });
+        }
+    }
 }
 

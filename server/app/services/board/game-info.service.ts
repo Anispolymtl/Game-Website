@@ -78,11 +78,12 @@ export class GameInfoService {
         }
     }
 
-    // async getBoardById(id: string): Promise<GameInfo | null> {
-    //     try {
-    //         return await this.gameInfoModel.findById(id).exec();
-    //     } catch (error) {
-    //         throw new Error(`Failed to find board: ${error.message}`);
-    //     }
-    // }
+    async getBoardById(id: string): Promise<GameInfo | null> {
+        try {
+            const game: GameInfoSchema = await this.gameInfoModel.findById(id).lean().select("-__v").exec();
+            return game as GameInfo;
+        } catch (error) {
+            throw new Error(`Failed to find board: ${error.message}`);
+        }
+    }
 }
