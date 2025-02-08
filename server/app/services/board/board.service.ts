@@ -5,20 +5,25 @@ import { Model } from 'mongoose';
 
 import { GameInfo } from '@app-server/model/database/game-info.schema';
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
+import { BoardValidationService } from '../board-validation/board-validation.service';
+import { Log } from '@common/interfaces';
 
 
 @Injectable()
 export class BoardService {
-    constructor(@InjectModel(GameInfo.name) public gameInfoModel: Model<GameInfo>) {}
+    constructor(@InjectModel(GameInfo.name) public gameInfoModel: Model<GameInfo>, private validationService: BoardValidationService) {}
 
     async getBoardByName(name: string): Promise<GameInfo> {
         return this.gameInfoModel.findOne({ name }).exec();
     }
 
-    async createBoard(gameInfoDto: GameInfoDto): Promise<void> {
+    async createBoard(gameInfoDto: GameInfoDto): Promise<Log[]> {
         try {
-            this.gameInfoModel.create(gameInfoDto);
-        } catch (error) { // gestion d,erreur propose par Tabine
+            const logs: Log[] = this.validationService.validateGame(gameInfoDto);
+            if (logs.length === 0) await this.gameInfoModel.create(gameInfoDto);
+
+            return logs;
+        } catch (error) {
             throw new Error(`Failed to create board: ${error.message}`);
         }
     }

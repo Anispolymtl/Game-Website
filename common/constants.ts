@@ -110,7 +110,7 @@ export function getGenericGameinfo(sizeKey: BoardSizeKey, gamemode: GameMode): G
         name: '-1',
         gamemode,
         imageLink: '',
-        descriptionText: '',
+        description: '',
         modifDate: new Date(),
         visibility: false,
         size: sizeKey,

@@ -20,19 +20,18 @@ export class BoardController {
     async createBoard(@Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
         try {
             this.logger.error(' Data received :', gameInfoDto);
-            const logs: Log[] = this.boardValidationService.validateGame(gameInfoDto);
+            const logs: Log[] = await this.boardService.createBoard(gameInfoDto);
 
             if (logs.length !== 0) res.status(HttpStatus.BAD_REQUEST).send(logs);
-            else {
-                this.boardService.createBoard(gameInfoDto);
-                res.status(HttpStatus.CREATED).send(logs);
-            }
+            else res.status(HttpStatus.CREATED).send(logs);
+
         } catch {
-            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send("Erreur lors de la sauvegarde du jeu");
+            const logs: Log = { title: "Server error while attempting to save the game", errors: [] };
+            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send(logs);
         }
     }
 
-    @Delete(':name')
+    @Delete('/:id')
     @ApiOperation({ summary: ' Delete a board with its name' })
     async removeBoard(@Param('name') name: string): Promise<GameInfo> {
         return this._boardService.removeBoard(name);

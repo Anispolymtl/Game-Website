@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Coords } from '@app/interfaces/coords';
+import { Coords } from '@common/interfaces';
 import { BoardValidationLoggerService } from '@app/services/board-validation-logger/board-validation-logger.service';
 import {
     DOOR_TILES,
@@ -85,7 +85,7 @@ export class BoardValidationService {
 
     private checkFieldsLength() {
         this.checker.nameLength = this.gameInfo.name.length;
-        this.checker.descriptionLength = this.gameInfo.descriptionText.length;
+        this.checker.descriptionLength = this.gameInfo.description.length;
     }
 
     private getBoardTile(coords: Coords) {
