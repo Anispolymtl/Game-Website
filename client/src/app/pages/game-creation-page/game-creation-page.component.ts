@@ -1,15 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-// import {GameInfo} from '@common/interfaces';
-
-// Importer l'interface de common
-interface Game {
-    id: number;
-    name: string;
-    description: string;
-    visible: boolean;
-}
+import { AdminPageService } from '@app/services/admin-page/admin-page.service';
+import { GameInfo } from '@common/interfaces';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-game-creation-page',
@@ -18,16 +12,11 @@ interface Game {
     templateUrl: './game-creation-page.component.html',
     styleUrls: ['./game-creation-page.component.scss'],
 })
-export class GameCreationPageComponent implements OnInit {
-    games: Game[] = [
-        //* **Lorsqu'on merge avec la page admin, retirer tous ces hardcode Jeu et utiliser le communication services pour get les games****//
-        { id: 1, name: 'Jeu 1', description: 'Description du Jeu 1', visible: true },
-        { id: 2, name: 'Jeu 2', description: 'Description du Jeu 2', visible: true },
-        { id: 3, name: 'Jeu 3', description: 'Description du Jeu 3', visible: true },
-        { id: 4, name: 'Jeu 4', description: 'Description du Jeu 4', visible: true },
-        { id: 5, name: 'Jeu 5', description: 'Description du Jeu 5', visible: true },
-    ];
-    selectedGame: Game | null = null;
+export class GameCreationPageComponent implements OnInit, OnDestroy {
+    adminService = inject(AdminPageService);
+    games: GameInfo[];
+    selectedGame: GameInfo | null = null;
+    private subscription: Subscription;
 
     // constructor(private communicationService: CommunicationService) {}
 
@@ -35,14 +24,13 @@ export class GameCreationPageComponent implements OnInit {
         this.loadGames();
     }
 
-    loadGames(): void {
-        this.games = this.games.filter((game) => game.visible);
-        // this.communicationService.getVisibleGames();
+    ngOnDestroy() {
+        this.subscription.unsubscribe();
     }
 
     onGameSelect(event: Event): void {
-        const selectedGameId = (event.target as HTMLSelectElement).value;
-        this.selectedGame = this.games.find((game) => game.id === +selectedGameId) || null;
+        const selectedGameName = (event.target as HTMLSelectElement).value;
+        this.selectedGame = this.games.find((game) => game.name === selectedGameName) || null;
     }
 
     createGame(): void {
@@ -51,5 +39,12 @@ export class GameCreationPageComponent implements OnInit {
         } else {
             alert('Veuillez sélectionner un jeu avant de créer une partie.');
         }
+    }
+
+    private loadGames(): void {
+        this.subscription = this.adminService.games$.subscribe((serverGames: GameInfo[]) => {
+            const filteredGames = serverGames.filter((game) => game.visibility);
+            this.games = filteredGames;
+        });
     }
 }

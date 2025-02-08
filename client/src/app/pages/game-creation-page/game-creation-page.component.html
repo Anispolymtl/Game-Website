@@ -5,7 +5,7 @@
         <label for="game-select">Sélectionnez un jeu :</label>
         <select id="game-select" (change)="onGameSelect($event)">
             @for(game of games; track game) {
-            <option [value]="game.id">{{ game.name }} - {{ game.description }}</option>
+            <option [value]="game.name">{{ game.name }} - {{ game.descriptionText }}</option>
             }
         </select>
     </div>
