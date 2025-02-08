@@ -1,5 +1,5 @@
 import { ImageService } from '@app-server/image/image.service';
-import { Controller, Delete, Get, Logger, LoggerService, Param, Post, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Controller, Delete, Get, Logger, LoggerService, Param, Post, Put, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { Response } from 'express';
@@ -45,5 +45,24 @@ export class ImageController {
     @Get(':filename')
     async getImage(@Param('filename') filename : string, @Res() res: Response) {
         res.sendFile(this.imageService.getImagePath(filename));
+    }
+
+    @ApiOperation({ summary: 'Override an existing image' })
+    @ApiConsumes('multipart/form-data')
+    @ApiBody({
+      schema: {
+        type: 'object',
+        properties: {
+          file: {
+            type: 'string',
+            format: 'binary',
+          },
+        },
+      },
+    })
+    @Put(':filename/override')
+    @UseInterceptors(FileInterceptor('file'))
+    async overrideImage(@Param('filename') filename : string, @UploadedFile() file : Express.Multer.File) {
+      return this.imageService.overrideImage(filename, file);
     }
 }
