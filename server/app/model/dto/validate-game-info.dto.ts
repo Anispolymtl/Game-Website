@@ -1,10 +1,15 @@
 import { BoardSizeKey, GameMode, ValidBoardSizes } from "@common/constants";
 import { ApiProperty } from "@nestjs/swagger";
-import { IsArray, IsBoolean, IsDate, IsDefined, IsEnum, IsString, ValidateNested } from "class-validator";
-import { BoardTileDto } from "./board-tile.dto";
 import { Type } from "class-transformer";
+import { IsArray, IsBoolean, IsDate, IsDefined, IsEnum, IsOptional, IsString, ValidateNested } from "class-validator";
+import { BoardTileDto } from "./board-tile.dto";
 
 export class GameInfoDto {
+    @ApiProperty()
+    @IsString()
+    @IsOptional()
+    _id: string;
+
     @ApiProperty()
     @IsString()
     @IsDefined()
@@ -18,7 +23,7 @@ export class GameInfoDto {
     @ApiProperty()
     @IsEnum(GameMode)
     @IsDefined()
-    gamemode: GameMode;
+    gameMode: GameMode;
 
     @ApiProperty()
     @IsString()

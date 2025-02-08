@@ -194,7 +194,7 @@ export class BoardValidationService {
 
         this.checker.itemCount[ItemType.START] = this.sizeConfig.maxPlayers - this.checker.itemCount[ItemType.START];
 
-        if (this.gameInfo.gamemode === GameMode.CTF) {
+        if (this.gameInfo.gameMode === GameMode.CTF) {
             this.checker.itemCount[ItemType.FLAG]--;
         }
     }

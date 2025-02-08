@@ -1,14 +1,13 @@
-import { Logger, Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
-import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DateController } from '@app-server/controllers/date/date.controller';
-import { DateService } from '@app-server/services/date/date.service';
 import { ChatGateway } from '@app-server/gateways/chat/chat.gateway';
-import { BoardModule } from './src/board/board.module';
+import { DateService } from '@app-server/services/date/date.service';
 import { PreviewService } from '@app-server/services/preview/preview.service';
-import { BoardValidationController } from './controllers/board-validation/board-validation.controller';
-import { BoardValidationService } from './services/board-validation/board-validation.service';
+import { Logger, Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { MongooseModule } from '@nestjs/mongoose';
 import { BoardValidationLoggerService } from './services/board-validation-logger/board-validation-logger.service';
+import { BoardValidationService } from './services/board-validation/board-validation.service';
+import { BoardModule } from './src/board/board.module';
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
@@ -20,7 +19,7 @@ import { BoardValidationLoggerService } from './services/board-validation-logger
             }),
         }),
     ],
-    controllers: [DateController, BoardValidationController],
+    controllers: [DateController],
     providers: [ChatGateway, DateService, Logger, PreviewService, BoardValidationService, BoardValidationLoggerService],
 })
 export class AppModule {}

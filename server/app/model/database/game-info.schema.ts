@@ -4,10 +4,13 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 import { boardTileSchema } from './board-tile.schema';
 
-export type GameInfoDocument = HydratedDocument<GameInfo>;
+export type GameInfoDocument = HydratedDocument<GameInfoSchema>;
 
 @Schema()
-export class GameInfo {
+export class GameInfoSchema {
+    @Prop({ required: false })
+    _id: string;
+
     @Prop({
         required: true, unique: true,
         minlength: [MIN_NAME_CHARACTERS, `Name must be at least ${MIN_NAME_CHARACTERS} characters long`],
@@ -20,10 +23,10 @@ export class GameInfo {
         minlength: [MIN_DESCRIPTION_CHARACTERS, `Description must be at least ${MIN_DESCRIPTION_CHARACTERS} characters long`],
         maxlength: [MAX_DESCRIPTION_CHARACTERS, `Description must be at most ${MAX_DESCRIPTION_CHARACTERS} characters long`]
     })
-    descriptionText: string;
+    description: string;
 
     @Prop({ required: true })
-    gamemode: GameMode;
+    gameMode: GameMode;
 
     @Prop({ required: true, default: '' })
     imageLink: string;
@@ -47,4 +50,4 @@ export class GameInfo {
     })
     board: BoardTile[][];
 }
-export const gameInfoSchema = SchemaFactory.createForClass(GameInfo);// We have a lint error if we respect the PascalCase convention
+export const gameInfoSchema = SchemaFactory.createForClass(GameInfoSchema);// We have a lint error if we respect the PascalCase convention
