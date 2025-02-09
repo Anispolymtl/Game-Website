@@ -1,9 +1,8 @@
 import { HttpStatusCode } from '@angular/common/http';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Log } from '@common/interfaces';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
 import { BoardService } from '@app/services/board-service/board.service';
+import { Log } from '@common/interfaces';
 import { of, throwError } from 'rxjs';
 import { SaveFormComponent } from './save-form.component';
 
@@ -18,7 +17,7 @@ describe('SaveFormComponent', () => {
         const adminPageServiceSpy = jasmine.createSpyObj('AdminPageService', ['saveGame']);
 
         await TestBed.configureTestingModule({
-            imports: [SaveFormComponent, HttpClientTestingModule],
+            imports: [SaveFormComponent],
             providers: [
                 { provide: BoardService, useValue: boardServiceSpy },
                 { provide: AdminPageService, useValue: adminPageServiceSpy },
