@@ -10,7 +10,6 @@ import {
     TERRAIN_TILES,
     TileType,
     ValidBoardSizes,
-    getInitializedItemRecord,
 } from '@common/constants';
 import { BoardTile, Coords, GameInfo, GameSize, Log } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -21,7 +20,7 @@ import { HelperService } from '../helper-service/helper.service';
 })
 export class BoardService {
     private readonly communicationService = inject(CommunicationService);
-    private readonly helperService = inject(HelperService);
+    private readonly helper = inject(HelperService);
 
     private randomItemCount$: BehaviorSubject<number>;
     private startItemCount$: BehaviorSubject<number>;
@@ -38,8 +37,8 @@ export class BoardService {
     private isItemAtCap: Record<ItemType, BehaviorSubject<boolean>>;
 
     constructor() {
-        this.itemsRequired = getInitializedItemRecord(() => 1);
-        this.isItemAtCap = getInitializedItemRecord(() => new BehaviorSubject(false));
+        this.itemsRequired = this.helper.getInitializedItemRecord(() => 1);
+        this.isItemAtCap = this.helper.getInitializedItemRecord(() => new BehaviorSubject(false));
         this.randomItemCount$ = new BehaviorSubject(0);
         this.startItemCount$ = new BehaviorSubject(0);
     }
@@ -104,7 +103,7 @@ export class BoardService {
 
     /// ///////////////////////////////////////////////////////
     loadBoard(gameInfo: GameInfo) {
-        this.initialGameInfo = this.helperService.cloneGameInfo(gameInfo);
+        this.initialGameInfo = this.helper.cloneGameInfo(gameInfo);
         this.gameInfo = gameInfo;
         this.initializeConfig();
         const itemCoords = this.currentBoard.loadBoard(gameInfo.board);
@@ -112,10 +111,10 @@ export class BoardService {
     }
 
     loadEmptyBoard(size: BoardSizeKey, gamemode: GameMode) {
-        this.gameInfo = this.helperService.getGenericGameinfo(size, gamemode);
+        this.gameInfo = this.helper.getGenericGameinfo(size, gamemode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
-        this.initialGameInfo = this.helperService.cloneGameInfo(this.gameInfo);
+        this.initialGameInfo = this.helper.cloneGameInfo(this.gameInfo);
     }
 
     hasTileObject(coords: Coords) {
@@ -179,7 +178,7 @@ export class BoardService {
     }
 
     private reloadItemsInfo() {
-        this.itemCount = getInitializedItemRecord(() => 0);
+        this.itemCount = this.helper.getInitializedItemRecord(() => 0);
         this.totalItemCount = 0;
         this.updateStackableItemsView();
         this.resetItemCap();

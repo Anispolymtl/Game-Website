@@ -7,6 +7,7 @@ import { gameInfoSchema, GameInfoSchema } from './model/database/game-info.schem
 import { BoardValidationLoggerService } from './services/board-validation-logger/board-validation-logger.service';
 import { BoardValidationService } from './services/board-validation/board-validation.service';
 import { GameInfoService } from './services/game-info/game-info.service';
+import { HelperService } from './services/helper/helper.service';
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
@@ -20,6 +21,6 @@ import { GameInfoService } from './services/game-info/game-info.service';
         MongooseModule.forFeature([{ name: GameInfoSchema.name, schema: gameInfoSchema, collection: 'gameInfos' }]),
     ],
     controllers: [GameInfoController],
-    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService],
+    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService],
 })
 export class AppModule {}

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BoardSizeKey, GameMode } from '@common/constants';
+import { BoardSizeKey, GameMode, ItemType } from '@common/constants';
 import { BoardTile, GameInfo } from '@common/interfaces';
 
 @Injectable({
@@ -31,5 +31,17 @@ export class HelperService {
         );
 
         return newGameInfo;
+    }
+
+    getInitializedItemRecord<T>(initializeFunc: () => T) {
+        const newRecord = {} as Record<ItemType, T>;
+
+        for (const itemType of Object.values(ItemType)) {
+            if (typeof itemType === 'number') {
+                newRecord[itemType] = initializeFunc();
+            }
+        }
+
+        return newRecord;
     }
 }

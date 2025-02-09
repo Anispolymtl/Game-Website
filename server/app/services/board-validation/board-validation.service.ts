@@ -6,8 +6,6 @@ import {
     GameMode,
     GAMEPLAY_ITEMS,
     GameSizeConfig,
-    getInitializedItemRecord,
-    isBoardEmpty,
     ItemType,
     TERRAIN_TILES,
     TileType,
@@ -15,13 +13,13 @@ import {
 } from '@common/constants';
 import { Coords, GameSize, Log, ValidityChecker } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
+import { HelperService } from '../helper/helper.service';
 
 @Injectable()
 export class BoardValidationService {
-
     readonly directions = {
         down: { x: 0, y: -1 },
-        rught: { x: 1, y: 0 },
+        right: { x: 1, y: 0 },
         up: { x: 0, y: 1 },
         left: { x: -1, y: 0 },
     };
@@ -36,10 +34,10 @@ export class BoardValidationService {
 
     private checker: ValidityChecker;
 
-    constructor(private readonly logger: BoardValidationLoggerService) {}
+    constructor(private readonly logger: BoardValidationLoggerService, private readonly helper: HelperService) {}
 
     validateGame(gameInfo: GameInfoDto, isNameTaken: boolean): Log[] {
-        if (!isBoardEmpty(gameInfo.board)) {
+        if (!this.helper.isBoardEmpty(gameInfo.board)) {
             this.initializeValidityChecker();
             this.setupConfig(gameInfo);
 
@@ -80,7 +78,7 @@ export class BoardValidationService {
             terrainTilePercentage: 1,
             areAllTilesAccessible: true,
             isItemOnStructure: false,
-            itemCount: getInitializedItemRecord(() => 0),
+            itemCount: this.helper.getInitializedItemRecord(() => 0),
         };
     }
 
@@ -129,8 +127,8 @@ export class BoardValidationService {
     private isValidDoorPlacement(coords: Coords) {
         this.doorCount++;
         let isValid = this.isValidDoorTileGroup(coords, this.directions.up, this.directions.down);
-        isValid = isValid && this.isValidDoorTileGroup(coords, this.directions.rught, this.directions.left);
-        return isValid && !this.isValidDoorTileGroup(coords, this.directions.up, this.directions.rught);
+        isValid = isValid && this.isValidDoorTileGroup(coords, this.directions.right, this.directions.left);
+        return isValid && !this.isValidDoorTileGroup(coords, this.directions.up, this.directions.right);
     }
 
     private isValidDoorTileGroup(coords: Coords, direction1: Coords, direction2: Coords) {
