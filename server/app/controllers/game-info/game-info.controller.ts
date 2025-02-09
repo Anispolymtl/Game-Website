@@ -7,7 +7,7 @@ import { ApiBody, ApiOperation } from '@nestjs/swagger';
 import { Response } from 'express';
 
 @Controller('game-info')
-export class BoardController {
+export class GameInfoController {
     constructor(private readonly gameInfoService: GameInfoService, private readonly boardValidationService: BoardValidationService) {}
 
     @Post('/')

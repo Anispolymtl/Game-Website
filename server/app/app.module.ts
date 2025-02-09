@@ -1,25 +1,25 @@
-import { DateController } from '@app-server/controllers/date/date.controller';
 import { ChatGateway } from '@app-server/gateways/chat/chat.gateway';
-import { DateService } from '@app-server/services/date/date.service';
-import { PreviewService } from '@app-server/services/preview/preview.service';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { GameInfoController } from './controllers/game-info/game-info.controller';
+import { gameInfoSchema, GameInfoSchema } from './model/database/game-info.schema';
 import { BoardValidationLoggerService } from './services/board-validation-logger/board-validation-logger.service';
 import { BoardValidationService } from './services/board-validation/board-validation.service';
-import { BoardModule } from './src/board/board.module';
+import { GameInfoService } from './services/game-info/game-info.service';
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
         MongooseModule.forRootAsync({
-            imports: [ConfigModule, BoardModule], // ligne ou il faut ajouter le controller
+            imports: [ConfigModule], // ligne ou il faut ajouter le controller
             inject: [ConfigService],
             useFactory: async (config: ConfigService) => ({
                 uri: config.get<string>('DATABASE_URL'), // Loaded from .env
             }),
         }),
+        MongooseModule.forFeature([{ name: GameInfoSchema.name, schema: gameInfoSchema, collection: 'gameInfos' }]),
     ],
-    controllers: [DateController],
-    providers: [ChatGateway, DateService, Logger, PreviewService, BoardValidationService, BoardValidationLoggerService],
+    controllers: [GameInfoController],
+    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService],
 })
 export class AppModule {}
