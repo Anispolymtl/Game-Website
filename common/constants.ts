@@ -1,4 +1,4 @@
-import { BoardTile, GameInfo, GameSize } from "./interfaces";
+import { GameSize } from "./interfaces";
 
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
@@ -101,23 +101,6 @@ export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
     LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6 },
 } as const;
 
-export function isBoardEmpty(board: BoardTile[][]) {
-    return board.length === 1 && board[0].length === 0;
-}
-
-export function getGenericGameinfo(sizeKey: BoardSizeKey, gameMode: GameMode): GameInfo {
-    return {
-        name: '-1',
-        gameMode,
-        imageLink: '',
-        description: '',
-        modifDate: new Date(),
-        visibility: false,
-        size: sizeKey,
-        board: [[]],
-    }
-}
-
 export function getInitializedItemRecord<T>(initializeFunc: () => T) {
     const newRecord = {} as Record<ItemType, T>;
 
@@ -128,14 +111,4 @@ export function getInitializedItemRecord<T>(initializeFunc: () => T) {
     }
 
     return newRecord;
-}
-
-export function cloneGameInfo(gameInfo: GameInfo) {
-    const newGameInfo = { ...gameInfo };
-
-    newGameInfo.board = gameInfo.board.map(row =>
-        row.map(tile => ({ ...tile }))
-    );
-
-    return newGameInfo;
 }

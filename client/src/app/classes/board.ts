@@ -1,4 +1,4 @@
-import { isBoardEmpty, ItemType, TileType, ValidBoardSizes } from '@common/constants';
+import { ItemType, TileType, ValidBoardSizes } from '@common/constants';
 import { BoardTile, Coords } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -30,8 +30,6 @@ export class Board {
     }
 
     loadBoard(board2Load: BoardTile[][]): [Coords, ItemType][] {
-        if (isBoardEmpty(board2Load)) return [];
-
         const itemsCoords: [Coords, ItemType][] = [];
         if (this._size[0] === board2Load[1].length && this._size[0] === board2Load.length)
             board2Load.forEach((row, y) => {

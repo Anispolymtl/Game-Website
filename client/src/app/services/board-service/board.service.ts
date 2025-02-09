@@ -10,18 +10,18 @@ import {
     TERRAIN_TILES,
     TileType,
     ValidBoardSizes,
-    cloneGameInfo,
-    getGenericGameinfo,
     getInitializedItemRecord,
 } from '@common/constants';
 import { BoardTile, Coords, GameInfo, GameSize, Log } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { HelperService } from '../helper-service/helper.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class BoardService {
-    communicationService = inject(CommunicationService);
+    private readonly communicationService = inject(CommunicationService);
+    private readonly helperService = inject(HelperService);
 
     private randomItemCount$: BehaviorSubject<number>;
     private startItemCount$: BehaviorSubject<number>;
@@ -104,7 +104,7 @@ export class BoardService {
 
     /// ///////////////////////////////////////////////////////
     loadBoard(gameInfo: GameInfo) {
-        this.initialGameInfo = cloneGameInfo(gameInfo);
+        this.initialGameInfo = this.helperService.cloneGameInfo(gameInfo);
         this.gameInfo = gameInfo;
         this.initializeConfig();
         const itemCoords = this.currentBoard.loadBoard(gameInfo.board);
@@ -112,10 +112,10 @@ export class BoardService {
     }
 
     loadEmptyBoard(size: BoardSizeKey, gamemode: GameMode) {
-        this.gameInfo = getGenericGameinfo(size, gamemode);
+        this.gameInfo = this.helperService.getGenericGameinfo(size, gamemode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
-        this.initialGameInfo = cloneGameInfo(this.gameInfo);
+        this.initialGameInfo = this.helperService.cloneGameInfo(this.gameInfo);
     }
 
     hasTileObject(coords: Coords) {
@@ -190,7 +190,7 @@ export class BoardService {
     }
 
     private isItemMoveValid(coords: Coords): boolean {
-        return !TERRAIN_TILES.includes(this.getTileType(coords));
+        return TERRAIN_TILES.includes(this.getTileType(coords));
     }
 
     private setItemCountRequirements() {

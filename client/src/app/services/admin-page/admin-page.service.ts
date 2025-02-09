@@ -1,16 +1,18 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommunicationService } from '@app/services/communication-service/communication.service';
-import { GameMode, getGenericGameinfo } from '@common/constants';
+import { GameMode } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { HelperService } from '../helper-service/helper.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class AdminPageService {
-    router = inject(Router);
-    communicationService = inject(CommunicationService);
+    private readonly router = inject(Router);
+    private readonly communicationService = inject(CommunicationService);
+    private readonly helperService = inject(HelperService);
 
     games$: Observable<GameInfo[]>;
     private games = new BehaviorSubject<GameInfo[]>([]);
@@ -28,7 +30,7 @@ export class AdminPageService {
             const currentArray = [...this.games.value];
             return currentArray[gameIndex];
         }
-        return getGenericGameinfo('SMALL', GameMode.CTF);
+        return this.helperService.getGenericGameinfo('SMALL', GameMode.CTF);
     }
 
     // TODO
