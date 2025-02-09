@@ -31,8 +31,8 @@ export class BoardComponent implements OnInit {
     }
 
     ngOnInit() {
-        this.tileVisualHeight = `${BOARD_VISUAL_HEIGHT} / ${this.boardService.height}`;
-        this.tileVisualWidth = `${BOARD_VISUAL_WIDTH} / ${this.boardService.width}`;
+        this.tileVisualHeight = `${BOARD_VISUAL_HEIGHT} / ${this.boardService?.height}`;
+        this.tileVisualWidth = `${BOARD_VISUAL_WIDTH} / ${this.boardService?.width}`;
     }
 
     getSizeArray(size: number): number[] {
