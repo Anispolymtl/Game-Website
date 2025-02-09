@@ -1,6 +1,5 @@
-import { Coords } from '@app/interfaces/coords';
 import { isBoardEmpty, ItemType, TileType, ValidBoardSizes } from '@common/constants';
-import { BoardTile } from '@common/interfaces';
+import { BoardTile, Coords } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 export class Board {
