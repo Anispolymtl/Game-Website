@@ -44,8 +44,14 @@ export class BoardService {
         this.isItemAtCap = getInitializedItemRecord(() => new BehaviorSubject(false));
         this.randomItemCount$ = new BehaviorSubject(0);
         this.startItemCount$ = new BehaviorSubject(0);
+    }
 
-        this.loadEmptyBoard('MEDIUM', GameMode.CTF);
+    get name(): string {
+        return this.gameInfo.name;
+    }
+
+    get description(): string {
+        return this.gameInfo.description;
     }
 
     get board(): BoardTile[][] {
