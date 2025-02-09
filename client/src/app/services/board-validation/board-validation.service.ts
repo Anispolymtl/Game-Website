@@ -1,5 +1,4 @@
 import { inject, Injectable } from '@angular/core';
-import { Coords } from '@common/interfaces';
 import { BoardValidationLoggerService } from '@app/services/board-validation-logger/board-validation-logger.service';
 import {
     DOOR_TILES,
@@ -13,7 +12,7 @@ import {
     TileType,
     ValidBoardSizes,
 } from '@common/constants';
-import { BoardTile, GameInfo, GameSize, Log, ValidityChecker } from '@common/interfaces';
+import { BoardTile, Coords, GameInfo, GameSize, Log, ValidityChecker } from '@common/interfaces';
 
 @Injectable({
     providedIn: 'root',
@@ -70,6 +69,7 @@ export class BoardValidationService {
         this.tileSet = new Set<BoardTile>();
 
         this.checker = {
+            isNameTaken: false,
             nameLength: 0,
             descriptionLength: 0,
             invalidDoors: [],
@@ -205,7 +205,7 @@ export class BoardValidationService {
 
         this.checker.itemCount[ItemType.START] = this.sizeConfig.maxPlayers - this.checker.itemCount[ItemType.START];
 
-        if (this.gameInfo.gamemode === GameMode.CTF) {
+        if (this.gameInfo.gameMode === GameMode.CTF) {
             this.checker.itemCount[ItemType.FLAG]--;
         }
     }

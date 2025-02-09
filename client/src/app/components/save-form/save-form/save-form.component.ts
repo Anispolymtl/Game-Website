@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpStatusCode } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { ErrorLogComponent } from '@app/components/error-log/error-log.component';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
@@ -32,12 +33,14 @@ export class SaveFormComponent {
         const name = formData.get('name') as string;
         const description = formData.get('description') as string;
 
-        this.logs = this.boardService.saveBoardLogs(name, description);
-
-        if (this.logs.length === 0) {
-            const game = this.boardService.saveBoardGame(name, description);
-            this.adminPageService.saveGame(game);
-        }
+        this.boardService.saveGameInfo(name, description).subscribe({
+            next: () => {
+                this.adminPageService.saveGame();
+            },
+            error: error => {
+                if (error.status === HttpStatusCode.BadRequest) this.logs = error.error;
+            }
+        });
     }
 
     resetBoard() {

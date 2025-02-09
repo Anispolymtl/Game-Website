@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { API_URL } from '@common/constants';
-import { GameInfo } from '@common/interfaces';
-import { catchError, firstValueFrom, map } from 'rxjs';
+import { GameInfo, Log } from '@common/interfaces';
+import { catchError, firstValueFrom, map, Observable } from 'rxjs';
 
 // METTRE NOS TYPES DE RETOUR PARTOUT!!
 
@@ -10,7 +10,7 @@ import { catchError, firstValueFrom, map } from 'rxjs';
     providedIn: 'root',
 })
 export class CommunicationService {
-    http = inject(HttpClient);
+    private readonly http = inject(HttpClient);
     // TODO
     async getGame(name: string): Promise<GameInfo> {
         const url = `${API_URL}/${name}`;
@@ -45,20 +45,10 @@ export class CommunicationService {
             ),
         );
     }
+
     // FONCTIONNE
-    async saveGame(game: GameInfo) {
-        const response = await this.getGame(game.name);
-        if (response === null) {
-            await firstValueFrom(
-                this.http.post(API_URL, game).pipe(
-                    catchError((error) => {
-                        throw new Error(`Error saving the game : ${game.name}, ${error}`);
-                    }),
-                ),
-            );
-        } else {
-            throw new Error(`Error : ${game.name} is already being used.`);
-        }
+    saveGame(game: GameInfo): Observable<Log[]> {
+        return this.http.post<Log[]>(API_URL, game).pipe();
     }
 
     // Fonctionne

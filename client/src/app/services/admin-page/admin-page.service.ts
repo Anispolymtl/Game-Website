@@ -41,8 +41,7 @@ export class AdminPageService {
     }
 
     // Fonctionne
-    async saveGame(game: GameInfo) {
-        this.communicationService.saveGame(game);
+    async saveGame() {
         const newArray = await this.communicationService.getAllGames(false);
         this.games.next(newArray);
 
