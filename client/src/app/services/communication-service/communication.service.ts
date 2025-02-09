@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
-import { API_URL } from '@common/constants';
-import { GameInfo, Log } from '@common/interfaces';
-import { catchError, Observable } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { API_URL, API_IMAGE_URL } from '@common/constants';
+import { GameInfo } from '@common/interfaces';
+import { catchError, firstValueFrom, map } from 'rxjs';
 
 // METTRE NOS TYPES DE RETOUR PARTOUT!!
 
@@ -11,6 +11,59 @@ import { catchError, Observable } from 'rxjs';
 })
 export class CommunicationService {
     private readonly http = inject(HttpClient);
+
+    async getImageUrl(filename: string): Promise<string> {
+        return `${API_URL}/image/${filename}`;
+    }
+
+    async uploadImage(file: File): Promise<string> {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const url = `${API_URL}/image/upload`;
+        const response = await firstValueFrom(
+            this.http.post<{ imageUrl: string }>(url, formData).pipe(
+                catchError((error) => {
+                    throw new Error(`Error uploading image: ${error}`);
+                }),
+            ),
+        );
+        return response.imageUrl;
+    }
+
+    async deleteImage(filename: string): Promise<void> {
+        const url = `${API_URL}/image/${filename}`;
+        await firstValueFrom(
+            this.http.delete(url).pipe(
+                catchError((error) => {
+                    throw new Error(`Error deleting image ${filename}: ${error}`);
+                }),
+            ),
+        );
+    }
+
+    async overrideImage(filename: string, file: File): Promise<string> {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const url = `${API_URL}/image/override/${filename}`;
+        const response = await firstValueFrom(
+            this.http.put<{ imageUrl: string }>(url, formData).pipe(
+                catchError((error) => {
+                    throw new Error(`Error replacing image ${filename}: ${error}`);
+                }),
+            ),
+        );
+        return response.imageUrl;
+    }
+
+    async updateGameImage(game: GameInfo, newFile: File): Promise<GameInfo> {
+        if (game.imageLink) {
+            await this.overrideImage(game.imageLink, newFile);
+        }
+        return game;
+    }
+
 
     saveGame(game: GameInfo): Observable<Log[]> {
         return this.http.post<Log[]>(API_URL, game).pipe();
