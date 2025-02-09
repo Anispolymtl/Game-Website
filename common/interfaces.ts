@@ -5,11 +5,13 @@ export interface GameSize {
     readonly maxItems: number,
     readonly maxPlayers: number,
 }
+
 export interface GameInfo {
+    _id?: string,
     name: string,
-    gamemode: GameMode,
+    description: string,
+    gameMode: GameMode,
     imageLink: string,
-    descriptionText: string,
     modifDate: Date,
     visibility: boolean,
     size: BoardSizeKey,
@@ -22,6 +24,7 @@ export interface BoardTile {
 }
 
 export interface ValidityChecker {
+    isNameTaken: boolean,
     nameLength: number,
     descriptionLength: number,
     invalidDoors: Coords[],

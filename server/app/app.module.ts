@@ -1,5 +1,5 @@
+import { ChatGateway } from '@app-server/gateways/chat/chat.gateway';
 import { Logger, Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DateController } from '@app-server/controllers/date/date.controller';
 import { DateService } from '@app-server/services/date/date.service';
@@ -20,7 +20,7 @@ import { MongooseModule } from '@nestjs/mongoose';
         }),
         ImageModule,
     ],
-    controllers: [DateController],
-    providers: [ChatGateway, DateService, Logger, PreviewService],
+    controllers: [GameInfoController],
+    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService],
 })
 export class AppModule {}

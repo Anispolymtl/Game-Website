@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { Coords } from '@app/interfaces/coords';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board-service/board.service';
 import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
+import { Coords } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
