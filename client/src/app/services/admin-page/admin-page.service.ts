@@ -40,9 +40,9 @@ export class AdminPageService {
 
     // Fonctionne
     saveGame() {
-        this.communicationService.getAllGames(false).subscribe(gameInfos => {
+        this.communicationService.getAllGames(false).subscribe((gameInfos) => {
             this.games.next(gameInfos);
-        })
+        });
 
         this.router.navigate(['/admin-page']);
     }
@@ -51,9 +51,9 @@ export class AdminPageService {
     deleteGame(id: string) {
         try {
             this.communicationService.deleteGame(id).subscribe(() => {
-                this.communicationService.getAllGames(false).subscribe(gameInfos => {
+                this.communicationService.getAllGames(false).subscribe((gameInfos) => {
                     this.games.next(gameInfos);
-                })
+                });
             });
         } catch (error) {
             throw new Error('Error deleting game');
@@ -61,8 +61,8 @@ export class AdminPageService {
     }
 
     private initializeGames() {
-        this.communicationService.getAllGames(false).subscribe(gameInfos => {
+        this.communicationService.getAllGames(false).subscribe((gameInfos) => {
             this.games.next(gameInfos);
-        })
+        });
     }
 }

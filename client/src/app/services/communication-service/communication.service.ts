@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { API_URL } from '@common/constants';
 import { GameInfo, Log } from '@common/interfaces';
-import { catchError, firstValueFrom, Observable } from 'rxjs';
+import { catchError, Observable } from 'rxjs';
 
 // METTRE NOS TYPES DE RETOUR PARTOUT!!
 
@@ -11,27 +11,15 @@ import { catchError, firstValueFrom, Observable } from 'rxjs';
 })
 export class CommunicationService {
     private readonly http = inject(HttpClient);
-    // TODO
-    async getGame(name: string): Promise<GameInfo> {
-        const url = `${API_URL}/${name}`;
-        return await firstValueFrom(
-            this.http.get<GameInfo>(url).pipe(
-                catchError((error) => {
-                    throw new Error(`Error fetching game ${name} from the server: ${error}`);
-                }),
-            ),
-        );
-    }
 
     saveGame(game: GameInfo): Observable<Log[]> {
         return this.http.post<Log[]>(API_URL, game).pipe();
     }
 
-    updateGame(game: GameInfo) {
+    updateGame(game: GameInfo): Observable<Log[]> {
         return this.http.put<Log[]>(API_URL, game).pipe();
     }
 
-    // FONCTIONNE
     getAllGames(onlyVisibleBoards: boolean): Observable<GameInfo[]> {
         return this.http.get<GameInfo[]>(`${API_URL}?visibilityParsing=${onlyVisibleBoards}`).pipe(
             catchError((error) => {
@@ -40,11 +28,18 @@ export class CommunicationService {
         );
     }
 
-    deleteGame(id: string): Observable<void> {
-        console.log(id);
-        return this.http.delete<void>(`${API_URL}${id}`).pipe(
+    getGame(id: string): Observable<GameInfo> {
+        return this.http.get<GameInfo>(`${API_URL}/${id}`).pipe(
             catchError((error) => {
-                throw new Error(`Error Deleting the game: ${name} , ${error}`);
+                throw new Error(`Error fetching game ${id} from the server: ${error}`);
+            }),
+        );
+    }
+
+    deleteGame(id: string): Observable<void> {
+        return this.http.delete<void>(`${API_URL}/${id}`).pipe(
+            catchError((error) => {
+                throw new Error(`Error Deleting the game: ${id} , ${error}`);
             }),
         );
     }

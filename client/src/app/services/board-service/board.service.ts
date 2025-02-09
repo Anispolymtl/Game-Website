@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { BoardValidationService } from '@app/services/board-validation/board-validation.service';
+import { CommunicationService } from '@app/services/communication-service/communication.service';
 import {
     BoardSizeKey,
     GAMEPLAY_ITEMS,
@@ -16,7 +17,6 @@ import {
 } from '@common/constants';
 import { BoardTile, Coords, GameInfo, GameSize, Log } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { CommunicationService } from '../communication-service/communication.service';
 
 @Injectable({
     providedIn: 'root',
@@ -74,7 +74,7 @@ export class BoardService {
         this.gameInfo.description = description;
         this.gameInfo.imageLink = '../../../assets/logo.png';
 
-        return this.gameInfo._id ? this.communicationService.updateGame(this.gameInfo) : this.communicationService.saveGame(this.gameInfo);;
+        return this.gameInfo._id ? this.communicationService.updateGame(this.gameInfo) : this.communicationService.saveGame(this.gameInfo);
     }
 
     /// //////////////////////////////////////////////////////

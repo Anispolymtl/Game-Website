@@ -37,9 +37,9 @@ export class SaveFormComponent {
             next: () => {
                 this.adminPageService.saveGame();
             },
-            error: error => {
+            error: (error) => {
                 if (error.status === HttpStatusCode.BadRequest) this.logs = error.error;
-            }
+            },
         });
     }
 
