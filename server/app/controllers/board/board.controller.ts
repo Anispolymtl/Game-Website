@@ -1,68 +1,81 @@
-import { GameInfoSchema } from '@app-server/model/database/gameInfo';
-// import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
-// import { BoardValidationService } from '@app-server/services/board-validation/board-validation.service';
-import { BoardService } from '@app-server/services/board/board.service';
-import { PreviewService } from '@app-server/services/preview/preview.service';
-import { GameInfo } from '@common/interfaces';
-import { Body, Controller, Delete, Get, Logger, Param, Post, Put, Query, Res } from '@nestjs/common';
+import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
+import { BoardValidationService } from '@app-server/services/board-validation/board-validation.service';
+import { GameInfoService } from '@app-server/services/game-info/game-info.service';
+import { Log } from '@common/interfaces';
+import { Body, Controller, Delete, Get, HttpStatus, Logger, Param, Post, Put, Query, Res } from '@nestjs/common';
 import { ApiBody, ApiOperation } from '@nestjs/swagger';
 import { Response } from 'express';
 
-@Controller('boards')
-export class BoardController {
-    private readonly logger = new Logger(BoardController.name);
-    private readonly _boardService: BoardService;
-    private readonly _previewService: PreviewService;
+@Controller('game-info')
+export class GameInfoController {
+    constructor(private readonly gameInfoService: GameInfoService, private readonly boardValidationService: BoardValidationService) {}
 
-    // constructor(private readonly boardService: BoardService, private readonly boardValidationService: BoardValidationService) {}
-    constructor(private readonly boardService: BoardService) {}
     @Post('/')
     @ApiOperation({ summary: ' Create and Store a new board' })
     @ApiBody({})
-    // temporarily use the schema as the verification, DTO not found
-    async createBoard(@Body() gameInfoDto: GameInfoSchema, @Res() res: Response) {
-        this.logger.error(' Data received :', gameInfoDto);
-        // const logs: Log[] = this.boardValidationService.validateGame(gameInfoDto);
+    async addGameInfo(@Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
+        try {
+            const logs: Log[] = await this.gameInfoService.addGameInfo(gameInfoDto);
 
-        // if (logs.length !== 0) res.status(HttpStatus.BAD_REQUEST).send(logs);
-        if (0) {}
-        else {
-            this._boardService.createBoard(gameInfoDto);
+            if (logs.length !== 0) res.status(HttpStatus.BAD_REQUEST).send(logs);
+            else res.status(HttpStatus.CREATED).send(logs);
+
+        } catch {
+            const logs: Log = { title: 'Server error while attempting to save the game', errors: [] };
+            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send(logs);
         }
     }
 
-    @Delete(':name')
-    @ApiOperation({ summary: ' Delete a board with its name' })
-    async removeBoard(@Param('name') name: string): Promise<GameInfo> {
-        return this._boardService.removeBoard(name);
-    }
-
-    @Get()
-    @ApiOperation({ summary: ' Fetch all boards ' })
-    async getAllBoards(@Query('visibilityParsing') visibilityParsing: string): Promise<GameInfo[]> {
-        return this._boardService.getAllBoards(visibilityParsing === 'true');
-
-    }
-
-    @Put(':name')
-    @ApiOperation({ summary: ' Update a board with its name' })
+    @Put('/')
+    @ApiOperation({ summary: 'Update a board with its name' })
     @ApiBody({})
-    async updateBoard(@Param('name') name: string, @Body() updateData: Partial<GameInfoSchema>): Promise<GameInfo> {
-        return this._boardService.updateBoardByName(name, updateData);
+    async updateBoard(@Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
+        try {
+            Logger.log(gameInfoDto);
+            const logs: Log[] = await this.gameInfoService.updateGameInfo(gameInfoDto);
+
+            if (logs.length !== 0) res.status(HttpStatus.BAD_REQUEST).send(logs);
+            else res.status(HttpStatus.OK).send(logs);
+
+        } catch {
+            const logs: Log = { title: 'Server error while attempting to save the game', errors: [] };
+            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send(logs);
+        }
     }
 
-    @Get(':name')
-    async getBoardByName(@Param('name') name: string): Promise<GameInfo> {
-        return this._boardService.getBoardByName(name);
+    @Delete('/:id')
+    @ApiOperation({ summary: ' Delete a board' })
+    async removeBoard(@Param('id') id: string, @Res() res: Response) {
+        try {
+            const status = await this.gameInfoService.removeBoard(id) ? HttpStatus.NO_CONTENT : HttpStatus.NOT_FOUND;
+            res.status(status).send();
+        } catch {
+            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send();
+        }
     }
 
-    @Get(':name/preview')
-    @ApiOperation({ summary: ' obtain the image dynamically from the server' })
-    async getBoardPreview(@Param('name') name: string, @Res() res: Response) {
-        const board = await this.getBoardByName(name);
-        const image = await this._previewService.generatePreview(board);
-        res.setHeader('Content-Type', 'image/png');
-        res.send(image);
+    @Get('/')
+    @ApiOperation({ summary: ' Fetch all boards ' })
+    async getAllBoards(@Query('visibilityParsing') visibilityParsing: string, @Res() res: Response) {
+        try {
+            const games = await this.gameInfoService.getAllGames(visibilityParsing === 'true');
+
+            res.status(HttpStatus.OK).send(games);
+        } catch (error) {
+            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });
+        }
+    }
+
+    @Get('/:id')
+    async getBoardById(@Param('id') id: string, @Res() res: Response) {
+        try {
+            const board = await this.gameInfoService.getBoardById(id);
+
+            if (board) res.status(HttpStatus.OK).send(board);
+            else res.status(HttpStatus.NOT_FOUND).send({ message: 'Board not found' });
+        } catch (error) {
+            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });
+        }
     }
 }
 

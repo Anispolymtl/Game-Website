@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { API_URL, API_IMAGE_URL } from '@common/constants';
-import { GameInfo } from '@common/interfaces';
-import { catchError, firstValueFrom, map } from 'rxjs';
+import { GameInfo, Log } from '@common/interfaces';
+import { catchError, firstValueFrom, Observable } from 'rxjs';
 
 // METTRE NOS TYPES DE RETOUR PARTOUT!!
 
@@ -13,14 +13,14 @@ export class CommunicationService {
     private readonly http = inject(HttpClient);
 
     async getImageUrl(filename: string): Promise<string> {
-        return `${API_URL}/image/${filename}`;
+        return `${API_IMAGE_URL}/${filename}`;
     }
 
     async uploadImage(file: File): Promise<string> {
         const formData = new FormData();
         formData.append('file', file);
 
-        const url = `${API_URL}/image/upload`;
+        const url = `${API_IMAGE_URL}/upload`;
         const response = await firstValueFrom(
             this.http.post<{ imageUrl: string }>(url, formData).pipe(
                 catchError((error) => {
@@ -32,7 +32,7 @@ export class CommunicationService {
     }
 
     async deleteImage(filename: string): Promise<void> {
-        const url = `${API_URL}/image/${filename}`;
+        const url = `${API_IMAGE_URL}/${filename}`;
         await firstValueFrom(
             this.http.delete(url).pipe(
                 catchError((error) => {
@@ -46,7 +46,7 @@ export class CommunicationService {
         const formData = new FormData();
         formData.append('file', file);
 
-        const url = `${API_URL}/image/override/${filename}`;
+        const url = `${API_IMAGE_URL}/override/${filename}`;
         const response = await firstValueFrom(
             this.http.put<{ imageUrl: string }>(url, formData).pipe(
                 catchError((error) => {
@@ -63,8 +63,6 @@ export class CommunicationService {
         }
         return game;
     }
-
-
     saveGame(game: GameInfo): Observable<Log[]> {
         return this.http.post<Log[]>(API_URL, game).pipe();
     }
