@@ -14,7 +14,7 @@ import { GameInfo } from '@common/interfaces';
 export class AdminPageTileComponent {
     @Input() game: GameInfo;
     @Output() visibilityChanged = new EventEmitter<{ updatedGame: GameInfo }>();
-    @Output() deletedGame = new EventEmitter<{ game: GameInfo }>();
+    @Output() deletedGame = new EventEmitter<string>();
 
     router = inject(Router);
     boardService = inject(BoardService);
@@ -30,10 +30,8 @@ export class AdminPageTileComponent {
         });
     }
 
-    onDeletedGame(game: GameInfo) {
-        this.deletedGame.emit({
-            game,
-        });
+    onDeletedGame(id: string | undefined) {
+        if (id) this.deletedGame.emit(id);
     }
 
     onHover(gameName: string) {

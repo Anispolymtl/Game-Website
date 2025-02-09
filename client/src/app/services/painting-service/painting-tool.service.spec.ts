@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Coords } from '@app/interfaces/coords';
+import { Coords } from '@common/interfaces';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ItemType, MouseButton, TileType, ClickType } from '@common/constants';
 import { BoardService } from '@app/services/board-service/board.service';

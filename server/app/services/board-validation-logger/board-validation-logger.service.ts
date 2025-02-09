@@ -1,17 +1,15 @@
-import { Injectable } from '@angular/core';
 import {
     GAMEPLAY_ITEMS,
     ItemType,
     MAX_DESCRIPTION_CHARACTERS,
     MAX_NAME_CHARACTERS,
     MIN_DESCRIPTION_CHARACTERS,
-    MIN_NAME_CHARACTERS,
+    MIN_NAME_CHARACTERS
 } from '@common/constants';
 import { GameSize, Log, ValidityChecker } from '@common/interfaces';
+import { Injectable } from '@nestjs/common';
 
-@Injectable({
-    providedIn: 'root',
-})
+@Injectable()
 export class BoardValidationLoggerService {
     checker: ValidityChecker;
     sizeConfig: GameSize;
@@ -19,6 +17,7 @@ export class BoardValidationLoggerService {
 
     readonly minTerrainPercentage = 0.5;
 
+    readonly nameTakenTitle = 'Board name is already taken';
     readonly terrainPercentTitle = 'More than half the tiles have to be terrain tiles.';
     readonly nonAccessibleTileTitle = 'All terrain tiles must be accessible.';
     readonly doorPlacementTitle = 'Doors must be placed between opposite walls and opposite terrain. Invalid door at:';
@@ -126,6 +125,10 @@ export class BoardValidationLoggerService {
     }
 
     private logName() {
+        if (this.checker.isNameTaken) {
+            this.logs.push({ title: this.nameTakenTitle, errors: [] });
+        }
+
         if (this.checker.nameLength > MAX_NAME_CHARACTERS || this.checker.nameLength < MIN_NAME_CHARACTERS) {
             this.logs.push({ title: this.nameTitle, errors: [] });
         }
@@ -137,3 +140,4 @@ export class BoardValidationLoggerService {
         }
     }
 }
+

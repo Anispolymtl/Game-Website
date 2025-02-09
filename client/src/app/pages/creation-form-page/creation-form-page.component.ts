@@ -76,12 +76,6 @@ export class CreationFormPageComponent implements OnInit {
         this.setImageAvatar();
     }
 
-    setImageAvatar(index: number = 0): void {
-        if (this.images[index].isTaken === false) {
-            this.characterForm.patchValue({ avatar: this.images[index].link });
-        }
-    }
-
     changeImg(index: number): void {
         this.images[this.currentImg].visible = false;
         this.currentImg += index;
@@ -96,38 +90,15 @@ export class CreationFormPageComponent implements OnInit {
         this.setImageAvatar(this.currentImg);
     }
 
-    // iterateOnFormValues() {
-    //     Object.keys(this.characterForm.controls).forEach((key) => {
-    //         console.log('clé:', key, 'value', this.characterForm.value[key]);
-    //     });
-    // }
-
-    changeAttributeValue(attribute: string, value: number) {
-        if (attribute) {
-            const currentValue = this.characterForm.value[attribute];
-            this.characterForm.patchValue({
-                [attribute]: currentValue + value,
-            });
-        }
-    }
-
     onChange() {
         const selectedAttribute = this.characterForm.get('selectedBonusAttribute')?.value;
-        if (selectedAttribute === 'vie') {
-            this.characterForm.patchValue({ rapidite: 4 });
-        } else {
-            this.characterForm.patchValue({ vie: 4 });
-        }
+        this.characterForm.patchValue({ [selectedAttribute === 'vie' ? 'rapidite' : 'vie']: 4 });
         this.changeAttributeValue(selectedAttribute, 2);
     }
 
     applyDice() {
         const selectedAttribute = this.characterForm.get('selectedDiceAttribute')?.value;
-        if (selectedAttribute === 'attaque') {
-            this.characterForm.patchValue({ selectedD4: 'defense' });
-        } else {
-            this.characterForm.patchValue({ selectedD4: 'attaque' });
-        }
+        this.characterForm.patchValue({ selectedD4: selectedAttribute === 'attaque' ? 'defense' : 'attaque' });
     }
 
     onConfirm(): void {
@@ -143,6 +114,21 @@ export class CreationFormPageComponent implements OnInit {
             this.playerService.setPlayer(playerName, avatar);
             this.playerService.setAttributes(attributes);
             this.router.navigate(['/wait'], { queryParams: { playerName, avatar } });
+        }
+    }
+
+    private changeAttributeValue(attribute: string, value: number) {
+        if (attribute) {
+            const currentValue = this.characterForm.value[attribute];
+            this.characterForm.patchValue({
+                [attribute]: currentValue + value,
+            });
+        }
+    }
+
+    private setImageAvatar(index: number = 0): void {
+        if (this.images[index].isTaken === false) {
+            this.characterForm.patchValue({ avatar: this.images[index].link });
         }
     }
 }

@@ -7,7 +7,7 @@
             <img class="game-image" alt="image-x" src="{{ game.imageLink }}" />
             @if (hoveredGameName === game.name) {
                 <div class="description-popup">
-                    <p>{{ game.descriptionText }}</p>
+                    <p>{{ game.description }}</p>
                 </div>
             }
         </div>
@@ -21,10 +21,10 @@
                 <label for="{{game.name}} + 'visibility'" class="contained-text"> Visible par les joueurs </label>
             </div>
             <p class="contained-text"><b>Taille:</b> {{ getSizeAsString() }}</p>
-            <p class="contained-text"><b>Mode:</b> {{ game.gamemode }}</p>
+            <p class="contained-text"><b>Mode:</b> {{ game.gameMode }}</p>
             <p class="contained-text"><b>Dernière modification:</b> {{ game.modifDate }}</p>
         </div>
     </div>
     <button class="custom-button button-type-2" (mousedown)="navigateToBoard(game)">Modifier la partie</button>
-    <button class="custom-button button-type-2" (mousedown)="onDeletedGame(game)">Supprimer la partie</button>
+    <button class="custom-button button-type-2" (mousedown)="onDeletedGame(game._id)">Supprimer la partie</button>
 </div>

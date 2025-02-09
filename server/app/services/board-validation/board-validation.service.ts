@@ -1,6 +1,6 @@
-import { inject, Injectable } from '@angular/core';
-import { Coords } from '@app/interfaces/coords';
-import { BoardValidationLoggerService } from '@app/services/board-validation-logger/board-validation-logger.service';
+import { BoardTile } from '@app-server/model/database/board-tile.schema';
+import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
+import { BoardValidationLoggerService } from '@app-server/services/board-validation-logger/board-validation-logger.service';
 import {
     DOOR_TILES,
     GameMode,
@@ -11,15 +11,13 @@ import {
     ItemType,
     TERRAIN_TILES,
     TileType,
-    ValidBoardSizes,
+    ValidBoardSizes
 } from '@common/constants';
-import { BoardTile, GameInfo, GameSize, Log, ValidityChecker } from '@common/interfaces';
+import { Coords, GameSize, Log, ValidityChecker } from '@common/interfaces';
+import { Injectable } from '@nestjs/common';
 
-@Injectable({
-    providedIn: 'root',
-})
+@Injectable()
 export class BoardValidationService {
-    logger = inject(BoardValidationLoggerService);
 
     readonly directions = {
         down: { x: 0, y: -1 },
@@ -30,7 +28,7 @@ export class BoardValidationService {
 
     private doorCount: number;
 
-    private gameInfo: GameInfo;
+    private gameInfo: GameInfoDto;
 
     private sizeConfig: GameSize;
 
@@ -38,11 +36,14 @@ export class BoardValidationService {
 
     private checker: ValidityChecker;
 
-    validateGame(gameInfo: GameInfo): Log[] {
+    constructor(private readonly logger: BoardValidationLoggerService) {}
+
+    validateGame(gameInfo: GameInfoDto, isNameTaken: boolean): Log[] {
         if (!isBoardEmpty(gameInfo.board)) {
             this.initializeValidityChecker();
             this.setupConfig(gameInfo);
 
+            this.checker.isNameTaken = isNameTaken;
             this.checkFieldsLength();
             this.runThroughBoard();
 
@@ -56,7 +57,7 @@ export class BoardValidationService {
         return [{ title: "Le jeu n'a pas de plateau", errors: [] }];
     }
 
-    private setupConfig(gameInfo: GameInfo) {
+    private setupConfig(gameInfo: GameInfoDto) {
         this.doorCount = 0;
         this.gameInfo = gameInfo;
         this.sizeConfig = GameSizeConfig[gameInfo.size];
@@ -65,11 +66,11 @@ export class BoardValidationService {
         this.checker.totalTiles = boardSize[0] * boardSize[1];
     }
 
-    // Check if this should be in constants
     private initializeValidityChecker() {
         this.tileSet = new Set<BoardTile>();
 
         this.checker = {
+            isNameTaken: false,
             nameLength: 0,
             descriptionLength: 0,
             invalidDoors: [],
@@ -85,7 +86,7 @@ export class BoardValidationService {
 
     private checkFieldsLength() {
         this.checker.nameLength = this.gameInfo.name.length;
-        this.checker.descriptionLength = this.gameInfo.descriptionText.length;
+        this.checker.descriptionLength = this.gameInfo.description.length;
     }
 
     private getBoardTile(coords: Coords) {
@@ -101,23 +102,28 @@ export class BoardValidationService {
         });
     }
 
-    // Check how to not making it dupe
     private handleTerrain(tile: BoardTile) {
         this.checker.terrainTileCount++;
-        if (tile.item !== ItemType.NONE) {
-            this.checker.itemCount[tile.item]++;
-            if (GAMEPLAY_ITEMS.includes(tile.item)) this.checker.totalItems++;
-        }
+        this.processItem(tile);
     }
 
     private handleStructural(tile: BoardTile, coords: Coords) {
+        this.processItem(tile);
+
         if (tile.item !== ItemType.NONE) {
             this.checker.isItemOnStructure = true;
+        }
+
+        if (DOOR_TILES.includes(tile.type) && !this.isValidDoorPlacement(coords)) {
+            this.checker.invalidDoors.push(coords);
+        }
+    }
+
+    private processItem(tile: BoardTile) {
+        if (tile.item !== ItemType.NONE) {
             this.checker.itemCount[tile.item]++;
             if (GAMEPLAY_ITEMS.includes(tile.item)) this.checker.totalItems++;
         }
-
-        if (DOOR_TILES.includes(tile.type) && !this.isValidDoorPlacement(coords)) this.checker.invalidDoors.push(coords);
     }
 
     private isValidDoorPlacement(coords: Coords) {
@@ -127,7 +133,6 @@ export class BoardValidationService {
         return isValid && !this.isValidDoorTileGroup(coords, this.directions.up, this.directions.rught);
     }
 
-    // Ask abt this for code quality
     private isValidDoorTileGroup(coords: Coords, direction1: Coords, direction2: Coords) {
         let isValid = false;
 
@@ -205,7 +210,7 @@ export class BoardValidationService {
 
         this.checker.itemCount[ItemType.START] = this.sizeConfig.maxPlayers - this.checker.itemCount[ItemType.START];
 
-        if (this.gameInfo.gamemode === GameMode.CTF) {
+        if (this.gameInfo.gameMode === GameMode.CTF) {
             this.checker.itemCount[ItemType.FLAG]--;
         }
     }
