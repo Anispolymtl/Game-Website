@@ -5,15 +5,15 @@ import { Model, Types } from 'mongoose';
 
 import { GameInfoSchema } from '@app-server/model/database/game-info.schema';
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
+import { BoardValidationService } from '@app-server/services/board-validation/board-validation.service';
 import { GameInfo, Log } from '@common/interfaces';
-import { BoardValidationService } from '../board-validation/board-validation.service';
 
 
 @Injectable()
 export class GameInfoService {
     constructor(@InjectModel(GameInfoSchema.name) public gameInfoModel: Model<GameInfoSchema>, private validationService: BoardValidationService) {}
 
-    async isNameTaken(name: string, exludeId: string = ""): Promise<boolean> {
+    async isNameTaken(name: string, exludeId: string = ''): Promise<boolean> {
         try {
             const game = await this.gameInfoModel.findOne({ name }).exec();
             return game !== null && game._id.toString() !== exludeId;
@@ -75,9 +75,9 @@ export class GameInfoService {
         try {
             let games: GameInfoSchema[];
             if (visibilityParsing) {
-                games = await this.gameInfoModel.find({ visibility: true }).sort({ _id: 1 }).lean().select("-__v").exec();
+                games = await this.gameInfoModel.find({ visibility: true }).sort({ _id: 1 }).lean().select('-__v').exec();
             } else {
-                games = await this.gameInfoModel.find().sort({ _id: 1 }).lean().select("-__v").exec();
+                games = await this.gameInfoModel.find().sort({ _id: 1 }).lean().select('-__v').exec();
             }
 
             return games as GameInfo[];
@@ -88,7 +88,7 @@ export class GameInfoService {
 
     async getBoardById(id: string): Promise<GameInfo | null> {
         try {
-            const game: GameInfoSchema = await this.gameInfoModel.findById(id).lean().select("-__v").exec();
+            const game: GameInfoSchema = await this.gameInfoModel.findById(id).lean().select('-__v').exec();
             return game as GameInfo;
         } catch (error) {
             throw new Error(`Failed to find board: ${error.message}`);

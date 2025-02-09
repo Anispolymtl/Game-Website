@@ -21,13 +21,13 @@ export class GameInfoController {
             else res.status(HttpStatus.CREATED).send(logs);
 
         } catch {
-            const logs: Log = { title: "Server error while attempting to save the game", errors: [] };
+            const logs: Log = { title: 'Server error while attempting to save the game', errors: [] };
             res.status(HttpStatus.INTERNAL_SERVER_ERROR).send(logs);
         }
     }
 
     @Put('/')
-    @ApiOperation({ summary: ' Update a board with its name' })
+    @ApiOperation({ summary: 'Update a board with its name' })
     @ApiBody({})
     async updateBoard(@Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
         try {
@@ -38,7 +38,7 @@ export class GameInfoController {
             else res.status(HttpStatus.OK).send(logs);
 
         } catch {
-            const logs: Log = { title: "Server error while attempting to save the game", errors: [] };
+            const logs: Log = { title: 'Server error while attempting to save the game', errors: [] };
             res.status(HttpStatus.INTERNAL_SERVER_ERROR).send(logs);
         }
     }
@@ -72,7 +72,7 @@ export class GameInfoController {
             const board = await this.gameInfoService.getBoardById(id);
 
             if (board) res.status(HttpStatus.OK).send(board);
-            else res.status(HttpStatus.NOT_FOUND).send({ message: "Board not found" });
+            else res.status(HttpStatus.NOT_FOUND).send({ message: 'Board not found' });
         } catch (error) {
             res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });
         }

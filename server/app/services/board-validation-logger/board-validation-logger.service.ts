@@ -1,4 +1,11 @@
-import { GAMEPLAY_ITEMS, ItemType, MAX_DESCRIPTION_CHARACTERS, MAX_NAME_CHARACTERS, MIN_DESCRIPTION_CHARACTERS, MIN_NAME_CHARACTERS } from '@common/constants';
+import {
+    GAMEPLAY_ITEMS,
+    ItemType,
+    MAX_DESCRIPTION_CHARACTERS,
+    MAX_NAME_CHARACTERS,
+    MIN_DESCRIPTION_CHARACTERS,
+    MIN_NAME_CHARACTERS
+} from '@common/constants';
 import { GameSize, Log, ValidityChecker } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 

@@ -1,5 +1,5 @@
-import { ItemType, TileType } from "@common/constants";
-import { IsEnum } from "class-validator";
+import { ItemType, TileType } from '@common/constants';
+import { IsEnum } from 'class-validator';
 
 export class BoardTileDto {
     @IsEnum(TileType)

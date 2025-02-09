@@ -1,9 +1,20 @@
 import { BoardTile } from '@app-server/model/database/board-tile.schema';
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
-import { DOOR_TILES, GameMode, GAMEPLAY_ITEMS, GameSizeConfig, getInitializedItemRecord, isBoardEmpty, ItemType, TERRAIN_TILES, TileType, ValidBoardSizes } from '@common/constants';
+import { BoardValidationLoggerService } from '@app-server/services/board-validation-logger/board-validation-logger.service';
+import {
+    DOOR_TILES,
+    GameMode,
+    GAMEPLAY_ITEMS,
+    GameSizeConfig,
+    getInitializedItemRecord,
+    isBoardEmpty,
+    ItemType,
+    TERRAIN_TILES,
+    TileType,
+    ValidBoardSizes
+} from '@common/constants';
 import { Coords, GameSize, Log, ValidityChecker } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import { BoardValidationLoggerService } from '../board-validation-logger/board-validation-logger.service';
 
 @Injectable()
 export class BoardValidationService {
