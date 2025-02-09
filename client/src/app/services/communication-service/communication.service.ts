@@ -13,11 +13,11 @@ export class CommunicationService {
     private readonly http = inject(HttpClient);
 
     saveGame(game: GameInfo): Observable<Log[]> {
-        return this.http.post<Log[]>(API_URL, game).pipe();
+        return this.http.post<Log[]>(API_URL, game);
     }
 
     updateGame(game: GameInfo): Observable<Log[]> {
-        return this.http.put<Log[]>(API_URL, game).pipe();
+        return this.http.put<Log[]>(API_URL, game);
     }
 
     getAllGames(onlyVisibleBoards: boolean): Observable<GameInfo[]> {
