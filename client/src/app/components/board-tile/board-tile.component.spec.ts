@@ -9,6 +9,7 @@ describe('BoardTileComponent', () => {
     let component: BoardTileComponent;
     let fixture: ComponentFixture<BoardTileComponent>;
     let imageService: jasmine.SpyObj<ImageService>;
+    const DRAG_IMAGE_OFFSET = 20;
 
     beforeEach(async () => {
         const imageServiceSpy = jasmine.createSpyObj('ImageService', ['getTileImage', 'getItemImage']);
@@ -119,7 +120,7 @@ describe('BoardTileComponent', () => {
         Object.defineProperty(event, 'dataTransfer', { value: { setDragImage: jasmine.createSpy() } });
         component.onDragStart(event);
         if (event.dataTransfer) {
-            expect(event.dataTransfer.setDragImage).toHaveBeenCalledWith(component.itemImageElem.nativeElement, 20, 20);
+            expect(event.dataTransfer.setDragImage).toHaveBeenCalledWith(component.itemImageElem.nativeElement, DRAG_IMAGE_OFFSET, DRAG_IMAGE_OFFSET);
         }
         expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DRAG }));
     });
