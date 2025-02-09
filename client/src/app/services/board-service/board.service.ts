@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
-import { BoardValidationService } from '@app/services/board-validation/board-validation.service';
 import { CommunicationService } from '@app/services/communication-service/communication.service';
 import {
     BoardSizeKey,
@@ -22,7 +21,6 @@ import { BehaviorSubject, Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class BoardService {
-    boardValidator = inject(BoardValidationService);
     communicationService = inject(CommunicationService);
 
     private randomItemCount$: BehaviorSubject<number>;
