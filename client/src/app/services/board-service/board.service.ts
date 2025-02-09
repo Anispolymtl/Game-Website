@@ -74,6 +74,14 @@ export class BoardService {
         return this.gameInfo.gameMode;
     }
 
+    screenshotBoard() {
+        this.screenshotSubject.next();
+    }
+
+    uploadImage(base64Image: string) {
+        this.communicationService.uploadImage(base64Image);
+    }
+
     saveGameInfo(name: string, description: string): Observable<Log[]> {
         this.gameInfo.board = this.currentBoard.board;
         this.gameInfo.name = name;

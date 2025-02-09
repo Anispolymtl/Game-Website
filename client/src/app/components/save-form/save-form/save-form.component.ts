@@ -36,6 +36,7 @@ export class SaveFormComponent {
         this.boardService.saveGameInfo(name, description).subscribe({
             next: () => {
                 this.adminPageService.saveGame();
+                this.boardService.screenshotBoard();
             },
             error: (error) => {
                 if (error.status === HttpStatusCode.BadRequest) this.logs = error.error;

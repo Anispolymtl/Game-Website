@@ -63,7 +63,8 @@ export class BoardComponent implements OnInit {
         if (!this.captureElement) return;
 
         html2canvas(this.captureElement.nativeElement).then(canvas => {
-            document.body.appendChild(canvas);
+            const imageData = canvas.toDataURL('image/png');
+            this.boardService.uploadImage(imageData);
         });
     }
 }
