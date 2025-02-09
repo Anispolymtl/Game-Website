@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AdminPageService } from '@app/services/admin-page/admin-page.service';
+import { CommunicationService } from '@app/services/communication-service/communication.service';
 import { GameInfo } from '@common/interfaces';
 import { Subscription } from 'rxjs';
 
@@ -13,11 +13,10 @@ import { Subscription } from 'rxjs';
     styleUrls: ['./game-creation-page.component.scss'],
 })
 export class GameCreationPageComponent implements OnInit, OnDestroy {
-    adminService = inject(AdminPageService);
-    games: GameInfo[];
+    private readonly commsService = inject(CommunicationService);
     selectedGame: GameInfo | null = null;
     private subscription: Subscription;
-
+    games: GameInfo[] = [];
     // constructor(private communicationService: CommunicationService) {}
 
     ngOnInit(): void {
@@ -42,9 +41,8 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     }
 
     private loadGames(): void {
-        this.subscription = this.adminService.games$.subscribe((serverGames: GameInfo[]) => {
-            const filteredGames = serverGames.filter((game) => game.visibility);
-            this.games = filteredGames;
-        });
+        this.subscription = this.commsService.getAllGames(true).subscribe((serverGames) => {
+            this.games = serverGames;
+        })
     }
 }
