@@ -13,23 +13,31 @@ import { BoardValidationService } from '../board-validation/board-validation.ser
 export class GameInfoService {
     constructor(@InjectModel(GameInfoSchema.name) public gameInfoModel: Model<GameInfoSchema>, private validationService: BoardValidationService) {}
 
+    async isNameTaken(name: string, exludeId: string = ""): Promise<boolean> {
+        try {
+            const game = await this.gameInfoModel.findOne({ name }).exec();
+            return game !== null && game._id.toString() !== exludeId;
+        } catch (error) {
+            throw new Error(`Failed to find name: ${error.message}`);
+        }
+    }
+
     async addGameInfo(gameInfoDto: GameInfoDto): Promise<Log[]> {
         try {
-            const logs: Log[] = this.validationService.validateGame(gameInfoDto);
+            const isNameTaken = await this.isNameTaken(gameInfoDto.name);
+            const logs: Log[] = this.validationService.validateGame(gameInfoDto, isNameTaken);
             if (logs.length === 0) await this.gameInfoModel.create(gameInfoDto);
 
             return logs;
         } catch (error) {
-            if (error.name === 'ValidationError') {
-                Logger.error("Mongoose Validation Error:", JSON.stringify(error.errors, null, 2));
-            }
             throw new Error(`Failed to create game: ${error.message}`);
         }
     }
 
     async updateGameInfo(gameInfoDto: GameInfoDto): Promise<Log[]> {
         try {
-            const logs: Log[] = this.validationService.validateGame(gameInfoDto);
+            const isNameTaken = await this.isNameTaken(gameInfoDto.name);
+            const logs: Log[] = this.validationService.validateGame(gameInfoDto, isNameTaken);
             const id = gameInfoDto._id;
             delete gameInfoDto._id;
             if (logs.length === 0) {

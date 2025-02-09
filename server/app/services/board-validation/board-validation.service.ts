@@ -27,11 +27,12 @@ export class BoardValidationService {
 
     constructor(private readonly logger: BoardValidationLoggerService) {}
 
-    validateGame(gameInfo: GameInfoDto): Log[] {
+    validateGame(gameInfo: GameInfoDto, isNameTaken: boolean): Log[] {
         if (!isBoardEmpty(gameInfo.board)) {
             this.initializeValidityChecker();
             this.setupConfig(gameInfo);
 
+            this.checker.isNameTaken = isNameTaken;
             this.checkFieldsLength();
             this.runThroughBoard();
 
@@ -59,6 +60,7 @@ export class BoardValidationService {
         this.tileSet = new Set<BoardTile>();
 
         this.checker = {
+            isNameTaken: false,
             nameLength: 0,
             descriptionLength: 0,
             invalidDoors: [],

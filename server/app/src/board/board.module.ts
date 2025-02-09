@@ -8,7 +8,7 @@ import { BoardController } from './board.controller';
 
 @Module({
     imports: [
-        MongooseModule.forFeature([{ name: GameInfoSchema.name, schema: gameInfoSchema, collection: 'boardsData' }])
+        MongooseModule.forFeature([{ name: GameInfoSchema.name, schema: gameInfoSchema, collection: 'gameInfos' }]),
     ],
     controllers: [BoardController],
     providers: [GameInfoService, BoardValidationService, BoardValidationLoggerService],

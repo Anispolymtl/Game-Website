@@ -24,6 +24,7 @@ export interface BoardTile {
 }
 
 export interface ValidityChecker {
+    isNameTaken: boolean,
     nameLength: number,
     descriptionLength: number,
     invalidDoors: Coords[],
