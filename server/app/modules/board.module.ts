@@ -1,15 +1,16 @@
-import { GameInfoSchema, gameInfoSchema} from '@app-server/model/database/gameInfo';
-import { BoardService } from '@app-server/services/board/board.service';
-import { PreviewService } from '@app-server/services/preview/preview.service';
+import { GameInfoSchema, gameInfoSchema} from '@app-server/model/database/game-info.schema';
+import { GameInfoService } from '@app-server/services/game-info/game-info.service';
 import { Module } from '@nestjs/common'; 
 import { MongooseModule } from '@nestjs/mongoose';
-import { BoardController } from '@app-server/controllers/board/board.controller';
+import { GameInfoController} from '@app-server/controllers/board/game-info.controller';
+import { BoardValidationService } from '@app-server/services/board-validation/board-validation.service';
+import { BoardValidationLoggerService } from '@app-server/services/board-validation-logger/board-validation-logger.service';
 
 @Module({
     imports: [
         MongooseModule.forFeature([{ name: GameInfoSchema.name, schema: gameInfoSchema, collection: 'boardsData' }])
     ],
-    controllers: [BoardController],
-    providers: [BoardService, PreviewService],
+    controllers: [GameInfoController],
+    providers: [GameInfoService, BoardValidationService, BoardValidationLoggerService],
 })
 export class BoardModule {}
