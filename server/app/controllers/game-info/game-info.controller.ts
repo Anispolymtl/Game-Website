@@ -2,7 +2,7 @@ import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { BoardValidationService } from '@app-server/services/board-validation/board-validation.service';
 import { GameInfoService } from '@app-server/services/game-info/game-info.service';
 import { Log } from '@common/interfaces';
-import { Body, Controller, Delete, Get, HttpStatus, Param, Post, Put, Query, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpStatus, Logger, Param, Post, Put, Query, Res } from '@nestjs/common';
 import { ApiBody, ApiOperation } from '@nestjs/swagger';
 import { Response } from 'express';
 
@@ -31,6 +31,7 @@ export class GameInfoController {
     @ApiBody({})
     async updateBoard(@Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
         try {
+            Logger.log(gameInfoDto);
             const logs: Log[] = await this.gameInfoService.updateGameInfo(gameInfoDto);
 
             if (logs.length !== 0) res.status(HttpStatus.BAD_REQUEST).send(logs);

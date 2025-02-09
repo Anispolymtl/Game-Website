@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { API_URL } from '@common/constants';
 import { GameInfo, Log } from '@common/interfaces';
 import { catchError, firstValueFrom, map, Observable } from 'rxjs';
@@ -23,15 +23,12 @@ export class CommunicationService {
         );
     }
 
-    // TODO
-    async updateGame(game: GameInfo) {
-        await firstValueFrom(
-            this.http.patch(API_URL, game).pipe(
-                catchError((error) => {
-                    throw new Error(`Error updating the game : ${game.name}, ${error}`);
-                }),
-            ),
-        );
+    saveGame(game: GameInfo): Observable<Log[]> {
+        return this.http.post<Log[]>(API_URL, game).pipe();
+    }
+
+    updateGame(game: GameInfo) {
+        return this.http.put<Log[]>(API_URL, game).pipe();
     }
 
     // FONCTIONNE
@@ -47,9 +44,6 @@ export class CommunicationService {
     }
 
     // FONCTIONNE
-    saveGame(game: GameInfo): Observable<Log[]> {
-        return this.http.post<Log[]>(API_URL, game).pipe();
-    }
 
     // Fonctionne
     async deleteGame(name: string) {

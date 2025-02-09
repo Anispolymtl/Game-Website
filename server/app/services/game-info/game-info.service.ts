@@ -36,9 +36,9 @@ export class GameInfoService {
 
     async updateGameInfo(gameInfoDto: GameInfoDto): Promise<Log[]> {
         try {
-            const isNameTaken = await this.isNameTaken(gameInfoDto.name);
-            const logs: Log[] = this.validationService.validateGame(gameInfoDto, isNameTaken);
             const id = gameInfoDto._id;
+            const isNameTaken = await this.isNameTaken(gameInfoDto.name, id);
+            const logs: Log[] = this.validationService.validateGame(gameInfoDto, isNameTaken);
             delete gameInfoDto._id;
             if (logs.length === 0) {
 

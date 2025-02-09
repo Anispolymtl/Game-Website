@@ -74,7 +74,7 @@ export class BoardService {
         this.gameInfo.description = description;
         this.gameInfo.imageLink = '../../../assets/logo.png';
 
-        return this.communicationService.saveGame(this.gameInfo);
+        return this.gameInfo._id ? this.communicationService.updateGame(this.gameInfo) : this.communicationService.saveGame(this.gameInfo);;
     }
 
     /// //////////////////////////////////////////////////////
