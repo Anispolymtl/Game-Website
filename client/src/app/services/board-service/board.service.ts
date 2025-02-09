@@ -78,8 +78,8 @@ export class BoardService {
         this.screenshotSubject.next();
     }
 
-    uploadImage(base64Image: string) {
-        this.communicationService.uploadImage(base64Image);
+    uploadImage(file: File) {
+        this.communicationService.uploadImage(file);
     }
 
     saveGameInfo(name: string, description: string): Observable<Log[]> {
@@ -91,7 +91,7 @@ export class BoardService {
         return this.gameInfo._id ? this.communicationService.updateGame(this.gameInfo) : this.communicationService.saveGame(this.gameInfo);
     }
 
-    /////////////////////////////////////////////////////////
+    /// //////////////////////////////////////////////////////
     resetBoard() {
         this.gameInfo = { ...this.initialGameInfo };
         const itemCoords = this.currentBoard.loadBoard(this.gameInfo.board);

@@ -61,10 +61,12 @@ export class BoardComponent implements OnInit {
 
     screenShot() {
         if (!this.captureElement) return;
-
-        html2canvas(this.captureElement.nativeElement).then(canvas => {
-            const imageData = canvas.toDataURL('image/png');
-            this.boardService.uploadImage(imageData);
+        html2canvas(this.captureElement.nativeElement).then((canvas: HTMLCanvasElement) => {
+            canvas.toBlob((blob: Blob | null) => {
+                if (!blob) return;
+                const file = new File([blob], `screenshot-${Date.now()}.png`, { type: 'image/png' });
+                this.boardService.uploadImage(file);
+            }, 'image/png');
         });
     }
 }
