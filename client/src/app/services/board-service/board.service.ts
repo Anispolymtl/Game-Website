@@ -15,7 +15,7 @@ import {
     getInitializedItemRecord,
 } from '@common/constants';
 import { BoardTile, Coords, GameInfo, GameSize, Log } from '@common/interfaces';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -25,6 +25,7 @@ export class BoardService {
 
     private randomItemCount$: BehaviorSubject<number>;
     private startItemCount$: BehaviorSubject<number>;
+    private screenshotSubject: Subject<void>;
 
     private currentBoard: Board;
 
@@ -42,6 +43,7 @@ export class BoardService {
         this.isItemAtCap = getInitializedItemRecord(() => new BehaviorSubject(false));
         this.randomItemCount$ = new BehaviorSubject(0);
         this.startItemCount$ = new BehaviorSubject(0);
+        this.screenshotSubject = new Subject();
     }
 
     get name(): string {
@@ -81,7 +83,7 @@ export class BoardService {
         return this.gameInfo._id ? this.communicationService.updateGame(this.gameInfo) : this.communicationService.saveGame(this.gameInfo);
     }
 
-    /// //////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////
     resetBoard() {
         this.gameInfo = { ...this.initialGameInfo };
         const itemCoords = this.currentBoard.loadBoard(this.gameInfo.board);
@@ -89,8 +91,13 @@ export class BoardService {
         this.reloadItemsInfo();
     }
 
+    // Ask abt getters
     getItemObservable(item: ItemType): Observable<boolean> {
         return this.isItemAtCap[item];
+    }
+
+    getScreenshotObservable() {
+        return this.screenshotSubject.asObservable();
     }
 
     getItemCountObservable(type: ItemType): Observable<number> | null {
@@ -102,7 +109,7 @@ export class BoardService {
         return observable;
     }
 
-    /// ///////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////
     loadBoard(gameInfo: GameInfo) {
         this.initialGameInfo = cloneGameInfo(gameInfo);
         this.gameInfo = gameInfo;
@@ -190,7 +197,7 @@ export class BoardService {
     }
 
     private isItemMoveValid(coords: Coords): boolean {
-        return !TERRAIN_TILES.includes(this.getTileType(coords));
+        return TERRAIN_TILES.includes(this.getTileType(coords));
     }
 
     private setItemCountRequirements() {
