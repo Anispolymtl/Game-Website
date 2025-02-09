@@ -1,11 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ItemTileComponent } from './item-tile.component';
 import { BoardService } from '@app/services/board-service/board.service';
 import { ImageService } from '@app/services/image-service/image.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
-import { ItemType } from '@common/constants';
+import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ItemType } from '@common/constants';
 import { BehaviorSubject } from 'rxjs';
-import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH } from 'src/constants';
+import { ItemTileComponent } from './item-tile.component';
 
 describe('ItemTileComponent', () => {
     let component: ItemTileComponent;
