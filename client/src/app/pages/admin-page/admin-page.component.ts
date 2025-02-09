@@ -35,9 +35,8 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         this.communicationService.updateGame(updatedGame);
     }
 
-    handleDeleteGame(event: { game: GameInfo }) {
-        const { game } = event;
-        this.adminService.deleteGame(game.name);
+    handleDeleteGame(id: string) {
+        this.adminService.deleteGame(id);
     }
 
     handleNewGame() {

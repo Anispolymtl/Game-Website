@@ -15,8 +15,6 @@ export class AdminPageService {
     games$: Observable<GameInfo[]>;
     private games = new BehaviorSubject<GameInfo[]>([]);
 
-    private serverGames: GameInfo[];
-
     constructor() {
         this.games$ = this.games.asObservable();
         this.initializeGames();
@@ -41,26 +39,30 @@ export class AdminPageService {
     }
 
     // Fonctionne
-    async saveGame() {
-        const newArray = await this.communicationService.getAllGames(false);
-        this.games.next(newArray);
+    saveGame() {
+        this.communicationService.getAllGames(false).subscribe(gameInfos => {
+            this.games.next(gameInfos);
+        })
 
         this.router.navigate(['/admin-page']);
     }
 
     // FONCTIONNE
-    async deleteGame(name: string): Promise<void> {
+    deleteGame(id: string) {
         try {
-            this.communicationService.deleteGame(name);
-            const updatedBoards = await this.communicationService.getAllGames(false);
-            this.games.next(updatedBoards);
+            this.communicationService.deleteGame(id).subscribe(() => {
+                this.communicationService.getAllGames(false).subscribe(gameInfos => {
+                    this.games.next(gameInfos);
+                })
+            });
         } catch (error) {
             throw new Error('Error deleting game');
         }
     }
 
-    private async initializeGames() {
-        this.serverGames = await this.communicationService.getAllGames(false);
-        this.games.next(this.serverGames);
+    private initializeGames() {
+        this.communicationService.getAllGames(false).subscribe(gameInfos => {
+            this.games.next(gameInfos);
+        })
     }
 }

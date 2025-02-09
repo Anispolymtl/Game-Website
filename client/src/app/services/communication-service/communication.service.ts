@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { API_URL } from '@common/constants';
 import { GameInfo, Log } from '@common/interfaces';
-import { catchError, firstValueFrom, map, Observable } from 'rxjs';
+import { catchError, firstValueFrom, Observable } from 'rxjs';
 
 // METTRE NOS TYPES DE RETOUR PARTOUT!!
 
@@ -32,28 +32,20 @@ export class CommunicationService {
     }
 
     // FONCTIONNE
-    async getAllGames(onlyVisibleBoards: boolean): Promise<GameInfo[]> {
-        return await firstValueFrom(
-            this.http.get<GameInfo[]>(API_URL).pipe(
-                map((games) => (onlyVisibleBoards ? games.filter((game) => game.visibility) : games)),
-                catchError((error) => {
-                    throw new Error(`Error fetching all games from the server: ${error}`);
-                }),
-            ),
+    getAllGames(onlyVisibleBoards: boolean): Observable<GameInfo[]> {
+        return this.http.get<GameInfo[]>(`${API_URL}?visibilityParsing=${onlyVisibleBoards}`).pipe(
+            catchError((error) => {
+                throw new Error(`Error fetching all games from the server: ${error}`);
+            }),
         );
     }
 
-    // FONCTIONNE
-
-    // Fonctionne
-    async deleteGame(name: string) {
-        const url = `${API_URL}/${name}`;
-        await firstValueFrom(
-            this.http.delete(url).pipe(
-                catchError((error) => {
-                    throw new Error(`Error Deleting the game: ${name} , ${error}`);
-                }),
-            ),
+    deleteGame(id: string): Observable<void> {
+        console.log(id);
+        return this.http.delete<void>(`${API_URL}${id}`).pipe(
+            catchError((error) => {
+                throw new Error(`Error Deleting the game: ${name} , ${error}`);
+            }),
         );
     }
 }
