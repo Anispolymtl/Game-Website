@@ -13,10 +13,10 @@ import { Subscription } from 'rxjs';
     styleUrls: ['./game-creation-page.component.scss'],
 })
 export class GameCreationPageComponent implements OnInit, OnDestroy {
-    private readonly commsService = inject(CommunicationService);
-    selectedGame: GameInfo | null = null;
-    private subscription: Subscription;
     games: GameInfo[] = [];
+    selectedGame: GameInfo | null = null;
+    private readonly commsService = inject(CommunicationService);
+    private subscription: Subscription;
     // constructor(private communicationService: CommunicationService) {}
 
     ngOnInit(): void {
@@ -43,6 +43,6 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     private loadGames(): void {
         this.subscription = this.commsService.getAllGames(true).subscribe((serverGames) => {
             this.games = serverGames;
-        })
+        });
     }
 }
