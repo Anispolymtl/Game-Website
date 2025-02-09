@@ -55,7 +55,6 @@ export class BoardValidationService {
         this.checker.totalTiles = boardSize[0] * boardSize[1];
     }
 
-    // Check if this should be in constants
     private initializeValidityChecker() {
         this.tileSet = new Set<BoardTile>();
 
@@ -92,23 +91,28 @@ export class BoardValidationService {
         });
     }
 
-    // Check how to not making it dupe
     private handleTerrain(tile: BoardTile) {
         this.checker.terrainTileCount++;
-        if (tile.item !== ItemType.NONE) {
-            this.checker.itemCount[tile.item]++;
-            if (GAMEPLAY_ITEMS.includes(tile.item)) this.checker.totalItems++;
-        }
+        this.processItem(tile);
     }
 
     private handleStructural(tile: BoardTile, coords: Coords) {
+        this.processItem(tile);
+
         if (tile.item !== ItemType.NONE) {
             this.checker.isItemOnStructure = true;
+        }
+
+        if (DOOR_TILES.includes(tile.type) && !this.isValidDoorPlacement(coords)) {
+            this.checker.invalidDoors.push(coords);
+        }
+    }
+
+    private processItem(tile: BoardTile) {
+        if (tile.item !== ItemType.NONE) {
             this.checker.itemCount[tile.item]++;
             if (GAMEPLAY_ITEMS.includes(tile.item)) this.checker.totalItems++;
         }
-
-        if (DOOR_TILES.includes(tile.type) && !this.isValidDoorPlacement(coords)) this.checker.invalidDoors.push(coords);
     }
 
     private isValidDoorPlacement(coords: Coords) {
@@ -118,7 +122,6 @@ export class BoardValidationService {
         return isValid && !this.isValidDoorTileGroup(coords, this.directions.up, this.directions.rught);
     }
 
-    // Ask abt this for code quality
     private isValidDoorTileGroup(coords: Coords, direction1: Coords, direction2: Coords) {
         let isValid = false;
 

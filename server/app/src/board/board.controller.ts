@@ -1,8 +1,8 @@
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { BoardValidationService } from '@app-server/services/board-validation/board-validation.service';
-import { GameInfoService } from '@app-server/services/board/game-info.service';
+import { GameInfoService } from '@app-server/services/game-info/game-info.service';
 import { Log } from '@common/interfaces';
-import { Body, Controller, Delete, Get, HttpStatus, Logger, Param, Post, Put, Query, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpStatus, Param, Post, Put, Query, Res } from '@nestjs/common';
 import { ApiBody, ApiOperation } from '@nestjs/swagger';
 import { Response } from 'express';
 

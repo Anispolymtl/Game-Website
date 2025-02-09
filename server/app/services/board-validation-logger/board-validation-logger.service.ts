@@ -10,6 +10,7 @@ export class BoardValidationLoggerService {
 
     readonly minTerrainPercentage = 0.5;
 
+    readonly nameTakenTitle = 'Board name is already taken';
     readonly terrainPercentTitle = 'More than half the tiles have to be terrain tiles.';
     readonly nonAccessibleTileTitle = 'All terrain tiles must be accessible.';
     readonly doorPlacementTitle = 'Doors must be placed between opposite walls and opposite terrain. Invalid door at:';
@@ -117,6 +118,10 @@ export class BoardValidationLoggerService {
     }
 
     private logName() {
+        if (this.checker.isNameTaken) {
+            this.logs.push({ title: this.nameTakenTitle, errors: [] });
+        }
+
         if (this.checker.nameLength > MAX_NAME_CHARACTERS || this.checker.nameLength < MIN_NAME_CHARACTERS) {
             this.logs.push({ title: this.nameTitle, errors: [] });
         }
