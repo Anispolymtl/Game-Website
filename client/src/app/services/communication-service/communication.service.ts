@@ -13,7 +13,7 @@ export class CommunicationService {
     http = inject(HttpClient);
 
     async getImageUrl(filename: string): Promise<string> {
-        return `${API_URL}/image/${filename}`; // ✅ Retourne directement l’URL
+        return `${API_URL}/image/${filename}`;
     }
 
     async uploadImage(file: File): Promise<string> {
