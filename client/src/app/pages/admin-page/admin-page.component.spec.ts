@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Routes, provideRouter, RouterLink } from '@angular/router';
 import { CommunicationService } from '@app/services/communication-service/communication.service';
 import { GameInfo } from '@common/interfaces';
-import { gameMode } from '@common/constants';
+import { GameMode } from '@common/constants';
 import { AdminPageComponent } from './admin-page.component';
 import { BehaviorSubject } from 'rxjs';
 
@@ -18,7 +18,7 @@ describe('AdminPageComponent', () => {
         {
             id: 0,
             imageLink: '../../../assets/logo.png',
-            gameMode: gameMode.CTF,
+            gameMode: GameMode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: 'blabla',
@@ -27,9 +27,8 @@ describe('AdminPageComponent', () => {
             board: [],
         },
         {
-            id: 1,
             imageLink: '../../../assets/logo.png',
-            gameMode: gameMode.NORMAL,
+            gameMode: GameMode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE',
@@ -66,9 +65,8 @@ describe('AdminPageComponent', () => {
     it('should update games list when service emits new values', () => {
         const newGames: GameInfo[] = [
             {
-                id: 2,
                 imageLink: '../../../assets/logo.png',
-                gameMode: gameMode.CTF,
+                gameMode: GameMode.CTF,
                 modifDate: new Date(),
                 visibility: false,
                 name: 'New Game',
@@ -83,7 +81,7 @@ describe('AdminPageComponent', () => {
     });
 
     it('should handle visibility change correctly', () => {
-        const updatedGame = { id: 1, visibility: false };
+        const updatedGame = { visibility: false };
         component.handleVisibilityChange(updatedGame);
 
         expect(mockCommService.updateGameVisibility).toHaveBeenCalledWith(updatedGame.id, updatedGame.visibility);

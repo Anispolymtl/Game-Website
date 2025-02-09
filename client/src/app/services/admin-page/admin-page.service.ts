@@ -15,7 +15,7 @@ export class AdminPageService {
     private serverGames: GameInfo[] = [
         {
             imageLink: '../../../assets/logo.png',
-            gamemode: GameMode.CTF,
+            gameMode: GameMode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PREMIER',
@@ -25,7 +25,7 @@ export class AdminPageService {
         },
         {
             imageLink: '../../../assets/logo.png',
-            gamemode: GameMode.NORMAL,
+            gameMode: GameMode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU SECOND',
@@ -35,7 +35,7 @@ export class AdminPageService {
         },
         {
             imageLink: '../../../assets/logo.png',
-            gamemode: GameMode.NORMAL,
+            gameMode: GameMode.NORMAL,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU DERNIER',
@@ -45,7 +45,7 @@ export class AdminPageService {
         },
         {
             imageLink: '../../../assets/logo.png',
-            gamemode: GameMode.CTF,
+            gameMode: GameMode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: 'TITRE MAGNIFIQUE DU PERDANT',
@@ -55,7 +55,7 @@ export class AdminPageService {
         },
         {
             imageLink: '../../../assets/logo.png',
-            gamemode: GameMode.CTF,
+            gameMode: GameMode.CTF,
             modifDate: new Date(),
             visibility: true,
             name: "MANQUE D'INSPIRATION POUR LE TITRE",
