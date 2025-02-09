@@ -1,5 +1,4 @@
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
-import { BoardValidationService } from '@app-server/services/board-validation/board-validation.service';
 import { GameInfoService } from '@app-server/services/game-info/game-info.service';
 import { Log } from '@common/interfaces';
 import { Body, Controller, Delete, Get, HttpStatus, Logger, Param, Post, Put, Query, Res } from '@nestjs/common';
@@ -8,7 +7,7 @@ import { Response } from 'express';
 
 @Controller('game-info')
 export class GameInfoController {
-    constructor(private readonly gameInfoService: GameInfoService, private readonly boardValidationService: BoardValidationService) {}
+    constructor(private readonly gameInfoService: GameInfoService) {}
 
     @Post('/')
     @ApiOperation({ summary: ' Create and Store a new board' })
