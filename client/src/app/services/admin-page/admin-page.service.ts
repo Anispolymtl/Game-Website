@@ -38,6 +38,15 @@ export class AdminPageService {
         this.games.next(updatedBoards);
     }
 
+    // Fonctionne
+    saveGame() {
+        this.communicationService.getAllGames(false).subscribe((gameInfos) => {
+            this.games.next(gameInfos);
+        });
+
+        this.router.navigate(['/admin-page']);
+    }
+
     // FONCTIONNE
     deleteGame(id: string) {
         try {
