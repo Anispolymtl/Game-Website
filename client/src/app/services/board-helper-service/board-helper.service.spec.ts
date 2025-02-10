@@ -1,20 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 
 import { BoardHelperService } from './board-helper.service';
-import { BoardService } from '../board-service/board.service';
+import { BoardService } from '@app/services/board-service/board.service';
 import { ItemType, TileType } from '@common/constants';
 
 describe('BoardHelperService', () => {
     let service: BoardHelperService;
-    let boardServiceMock: jasmine.SpyObj<BoardService>
+    let boardServiceMock: jasmine.SpyObj<BoardService>;
 
     beforeEach(() => {
-        boardServiceMock = jasmine.createSpyObj('BoardService', ['getTileType'])
-        TestBed.configureTestingModule({
-            providers: [
-                {provide: BoardService, useValue: boardServiceMock}, 
-            ]
-        });
+        boardServiceMock = jasmine.createSpyObj('BoardService', ['getTileType']);
+        TestBed.configureTestingModule({ providers: [{ provide: BoardService, useValue: boardServiceMock }] });
         service = TestBed.inject(BoardHelperService);
     });
 
@@ -25,8 +21,16 @@ describe('BoardHelperService', () => {
         it('should return false if the board is not empty', () => {
             const board = [
                 [
-                    { type: TileType.BASE, item: ItemType.NONE }, { type: TileType.WATER, item: ItemType.NONE }, { type: TileType.ICE, item: ItemType.ATTR1 }, { type: TileType.BASE, item: ItemType.NONE }, { type: TileType.DOOR, item: ItemType.NONE },
-                    { type: TileType.BASE, item: ItemType.COND2 }, { type: TileType.WALL, item: ItemType.NONE }, { type: TileType.ICE, item: ItemType.FONC1 }, { type: TileType.BASE, item: ItemType.NONE }, { type: TileType.BASE, item: ItemType.NONE }
+                    { type: TileType.BASE, item: ItemType.NONE },
+                    { type: TileType.WATER, item: ItemType.NONE },
+                    { type: TileType.ICE, item: ItemType.ATTR1 },
+                    { type: TileType.BASE, item: ItemType.NONE },
+                    { type: TileType.DOOR, item: ItemType.NONE },
+                    { type: TileType.BASE, item: ItemType.COND2 },
+                    { type: TileType.WALL, item: ItemType.NONE },
+                    { type: TileType.ICE, item: ItemType.FONC1 },
+                    { type: TileType.BASE, item: ItemType.NONE },
+                    { type: TileType.BASE, item: ItemType.NONE },
                 ],
             ];
             expect(service.isBoardEmpty(board)).toBeFalse();
@@ -41,10 +45,9 @@ describe('BoardHelperService', () => {
             const coords = { x: 1, y: 1 };
             boardServiceMock.getTileType.and.returnValue(TileType.BASE);
             expect(service.isItemMoveValid(coords)).toBeTrue();
-
         });
         it('should return false if we want to move somewhere other than on a terrain tile', () => {
-            const coords = {x: 1, y: 1};
+            const coords = { x: 1, y: 1 };
             boardServiceMock.getTileType.and.returnValue(TileType.DOOR);
             expect(service.isItemMoveValid(coords)).toBeFalse();
         });
@@ -61,14 +64,29 @@ describe('BoardHelperService', () => {
             const tool = TileType.BASE;
             spyOn(service, 'isTileDoor').and.returnValue(true);
             expect(service.isToolAndTileDoor(coords, tool)).toBeFalse();
-
         });
         it('should return false if the tool passed to the method is a DOOR and the tile is not a DOOR', () => {
             const coords = { x: 1, y: 1 };
             const tool = TileType.DOOR;
             spyOn(service, 'isTileDoor').and.returnValue(false);
             expect(service.isToolAndTileDoor(coords, tool)).toBeFalse();
-
+        });
+    });
+    describe('isToolAndTileDoor', () => {
+        it('should return true if the tile is a DOOR', () => {
+            const coords = { x: 1, y: 1 };
+            boardServiceMock.getTileType.and.returnValue(TileType.DOOR);
+            expect(service.isTileDoor(coords)).toBeTrue();
+        });
+        it('should return true if the tile is an OPENED_DOOR', () => {
+            const coords = { x: 1, y: 1 };
+            boardServiceMock.getTileType.and.returnValue(TileType.OPENED_DOOR);
+            expect(service.isTileDoor(coords)).toBeTrue();
+        });
+        it('should return false if the tile is not a DOOR or an OPENED_DOOR', () => {
+            const coords = { x: 1, y: 1 };
+            boardServiceMock.getTileType.and.returnValue(TileType.BASE);
+            expect(service.isTileDoor(coords)).toBeFalse();
         });
     });
 });
