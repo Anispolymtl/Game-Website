@@ -180,7 +180,6 @@ describe('NewGamePopupComponent', () => {
                 await component.onSubmit(event);
                 fail('Expected onSubmit to throw an error, but it did not.');
             } catch (error: unknown) {
-                // Ensure it's an object and has a 'message' property before accessing it
                 if (error instanceof Error) {
                     expect(error.message).toBe('Error while navigating to board');
                 } else {
