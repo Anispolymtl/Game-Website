@@ -1,82 +1,93 @@
-// import { TestBed } from '@angular/core/testing';
-// import { Coords } from '@common/interfaces';
-// import { TileClickEvent } from '@app/interfaces/tile-click-event';
-// import { ItemType, MouseButton, TileType, ClickType } from '@common/constants';
-// import { BoardService } from '@app/services/board-service/board.service';
-// import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
+import { TestBed } from '@angular/core/testing';
+import { BoardService } from '@app/services/board-service/board.service';
+import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
+import { ItemService } from '../item-service/item.service';
+import { BoardHelperService } from '../board-helper-service/board-helper.service';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
+import { TileClickEvent } from '@app/interfaces/tile-click-event';
+import { Coords } from '@common/interfaces';
 
-// describe('PaintingServiceService', () => {
-//     let service: PaintingToolService;
-//     let boardServiceMock: jasmine.SpyObj<BoardService>;
+describe('PaintingServiceService', () => {
+    let service: PaintingToolService;
+    let boardServiceMock: jasmine.SpyObj<BoardService>;
+    let itemServiceMock: jasmine.SpyObj<ItemService>;
+    let helperServiceMock: jasmine.SpyObj<BoardHelperService>
 
-//     beforeEach(() => {
-//         boardServiceMock = jasmine.createSpyObj('BoardService', [
-//             'getTileType',
-//             'updateTileType',
-//             'reverseDoorState',
-//             'hasTileObject',
-//             'moveItem',
-//             'getTileItem',
-//             'updateTileItem',
-//             'isTileDoor',
-//         ]);
-//         TestBed.configureTestingModule({
-//             providers: [{ provide: BoardService, useValue: boardServiceMock }],
-//         });
-//         service = TestBed.inject(PaintingToolService);
-//     });
+    beforeEach(() => {
+        boardServiceMock = jasmine.createSpyObj('BoardService', [
+            'getTileType',
+            'updateTileType',
+            'hasTileObject',
+            'getTileItem',
+        ]);
+        itemServiceMock = jasmine.createSpyObj('ItemService', [
+            'updateTileItem',
+            'moveItem'
+        ]);
+        helperServiceMock = jasmine.createSpyObj('BoardHelperService', [
+            'isToolAndTileDoor'
+        ]);
+        TestBed.configureTestingModule({
+            providers: [
+                { provide: BoardService, useValue: boardServiceMock },
+                { provide: ItemService, useValue: itemServiceMock },
+                { provide: BoardHelperService, useValue: helperServiceMock}
+            ],
+        });
+        service = TestBed.inject(PaintingToolService);
+    });
 
-//     it('should be created', () => {
-//         expect(service).toBeTruthy();
-//     });
+    it('should be created', () => {
+        expect(service).toBeTruthy();
+    });
 
-//     describe('changeTool', () => {
-//         it('should change the tool type', (done) => {
-//             const newTool = TileType.WALL;
-//             service.changeTool(newTool);
-//             service.getToolObservable.subscribe((tool) => {
-//                 expect(tool).toBe(newTool);
-//                 done();
-//             });
-//         });
-//     });
+    describe('changeTool', () => {
+        it('should change the tool type', (done) => {
+            const newTool = TileType.WALL;
+            service.changeTool(newTool);
+            service.getToolObservable.subscribe((tool) => {
+                expect(tool).toBe(newTool);
+                done();
+            });
+        });
+    });
 
-//     describe('handleTileAction', () => {
-//         it('should call handleObjectPlacement for drag events', () => {
-//             const event: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.DRAG, button: MouseButton.LEFT };
-//             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//             spyOn<any>(service, 'handleObjectPlacement');
-//             service.handleTileAction(event);
-//             expect(service['handleObjectPlacement']).toHaveBeenCalledWith(event);
-//         });
+    describe('handleTileAction', () => {
+        it('should call handleObjectPlacement for drag events', () => {
+            const event: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.DRAG, button: MouseButton.LEFT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'handleObjectPlacement');
+            service.handleTileAction(event);
+            expect(service['handleObjectPlacement']).toHaveBeenCalledWith(event);
+        });
 
-//         it('should call handleDrawing for non-drag events', () => {
-//             const event: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.DOWN, button: MouseButton.LEFT };
-//             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//             spyOn<any>(service, 'handleDrawing');
-//             service.handleTileAction(event);
-//             expect(service['handleDrawing']).toHaveBeenCalledWith(event);
-//         });
-//     });
+        it('should call handleDrawing for non-drag events', () => {
+            const event: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.DOWN, button: MouseButton.LEFT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'handleDrawing');
+            service.handleTileAction(event);
+            expect(service['handleDrawing']).toHaveBeenCalledWith(event);
+        });
+    });
 
-//     describe('returnItem', () => {
-//         it('should update tile item to NONE if initDragCoords matches tile item', () => {
-//             const coords: Coords = { x: 3, y: 3 };
-//             service.initDragCoords = coords;
-//             boardServiceMock.getTileItem.and.returnValue(service.selectedItem);
-//             service.returnItem(service.selectedItem);
-//             expect(boardServiceMock.updateTileItem).toHaveBeenCalledWith(coords, ItemType.NONE);
-//             expect(service.initDragCoords).toBeNull();
-//         });
+    describe('returnItem', () => {
+        it('should update tile item to NONE if initDragCoords matches tile item', () => {
+            const coords: Coords = { x: 3, y: 3 };
+            service.initDragCoords = coords;
+            boardServiceMock.getTileItem.and.returnValue(service.selectedItem);
+            service.returnItem(service.selectedItem);
+            expect(itemServiceMock.updateTileItem).toHaveBeenCalledWith(coords, ItemType.NONE);
+            expect(service.initDragCoords).toBeNull();
+        });
 
-//         it('should not update tile item if initDragCoords does not match tile item', () => {
-//             const coords: Coords = { x: 3, y: 3 };
-//             service.initDragCoords = coords;
-//             boardServiceMock.getTileItem.and.returnValue(ItemType.ATTR1);
-//             service.returnItem(ItemType.NONE);
-//             expect(boardServiceMock.updateTileItem).not.toHaveBeenCalled();
-//         });
-//     });
+        it('should not update tile item if initDragCoords does not match tile item', () => {
+            const coords: Coords = { x: 3, y: 3 };
+            service.initDragCoords = coords;
+            boardServiceMock.getTileItem.and.returnValue(ItemType.ATTR1);
+            service.returnItem(ItemType.NONE);
+            expect(itemServiceMock.updateTileItem).not.toHaveBeenCalled();
+        });
+    });
 
 //     describe('handleObjectPlacement', () => {
 //         it('should call handleItemDrop on DROP event', () => {
@@ -228,4 +239,4 @@
 //             expect(service['isSwipeEnabled']).toBeTrue();
 //         });
 //     });
-// });
+});
