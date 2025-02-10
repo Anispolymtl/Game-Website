@@ -3,17 +3,17 @@ import { Board } from '@app/classes/board';
 import { CommunicationService } from '@app/services/communication-service/communication.service';
 import {
     BoardSizeKey,
-    GAMEPLAY_ITEMS,
     GameMode,
     GameSizeConfig,
     ItemType,
     TERRAIN_TILES,
     TileType,
-    ValidBoardSizes,
+    ValidBoardSizes
 } from '@common/constants';
 import { BoardTile, Coords, GameInfo, GameSize, Log } from '@common/interfaces';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { HelperService } from '../helper-service/helper.service';
+import { ItemService } from '../item-service/item.service';
 
 @Injectable({
     providedIn: 'root',
@@ -21,27 +21,14 @@ import { HelperService } from '../helper-service/helper.service';
 export class BoardService {
     private readonly communicationService = inject(CommunicationService);
     private readonly helper = inject(HelperService);
-
-    private randomItemCount$: BehaviorSubject<number>;
-    private startItemCount$: BehaviorSubject<number>;
+    private readonly itemService = inject(ItemService);
 
     private currentBoard: Board;
 
     private initialGameInfo: GameInfo;
-    private gameInfo: GameInfo;
 
-    private sizeConfig: GameSize;
-    private itemCount: Record<ItemType, number>;
-    private totalItemCount: number;
-    private itemsRequired: Record<ItemType, number>;
-    private isItemAtCap: Record<ItemType, BehaviorSubject<boolean>>;
-
-    constructor() {
-        this.itemsRequired = this.helper.getInitializedItemRecord(() => 1);
-        this.isItemAtCap = this.helper.getInitializedItemRecord(() => new BehaviorSubject(false));
-        this.randomItemCount$ = new BehaviorSubject(0);
-        this.startItemCount$ = new BehaviorSubject(0);
-    }
+    gameInfo: GameInfo;
+    sizeConfig: GameSize;
 
     get name(): string {
         return this.gameInfo.name;
@@ -84,22 +71,10 @@ export class BoardService {
     resetBoard() {
         this.gameInfo = { ...this.initialGameInfo };
         const itemCoords = this.currentBoard.loadBoard(this.gameInfo.board);
-        this.loadItems(itemCoords);
-        this.reloadItemsInfo();
+        this.itemService.loadItems(itemCoords);
+        this.itemService.initialize();
     }
 
-    getItemObservable(item: ItemType): Observable<boolean> {
-        return this.isItemAtCap[item];
-    }
-
-    getItemCountObservable(type: ItemType): Observable<number> | null {
-        let observable: Observable<number> | null = null;
-
-        if (type === ItemType.RAND) observable = this.randomItemCount$.asObservable();
-        else if (type === ItemType.START) observable = this.startItemCount$.asObservable();
-
-        return observable;
-    }
 
     /// ///////////////////////////////////////////////////////
     loadBoard(gameInfo: GameInfo) {
@@ -107,7 +82,7 @@ export class BoardService {
         this.gameInfo = gameInfo;
         this.initializeConfig();
         const itemCoords = this.currentBoard.loadBoard(gameInfo.board);
-        this.loadItems(itemCoords);
+        this.itemService.loadItems(itemCoords);
     }
 
     loadEmptyBoard(size: BoardSizeKey, gamemode: GameMode) {
@@ -121,26 +96,15 @@ export class BoardService {
         return this.currentBoard.getTileItem(coords) !== ItemType.NONE;
     }
 
+    updateTileItem(coords: Coords, item: ItemType) {
+        this.currentBoard.updateTileItem(coords, item);
+    }
+
     updateTileType(coords: Coords, type: TileType) {
         if (!TERRAIN_TILES.includes(type) && this.currentBoard.getTileItem(coords) !== ItemType.NONE) {
             this.updateTileItem(coords, ItemType.NONE);
         }
         this.currentBoard.updateTileType(coords, type);
-    }
-
-    updateTileItem(coords: Coords, item: ItemType) {
-        if (!this.isItemAtCap[item].value && TERRAIN_TILES.includes(this.getTileType(coords))) {
-            this.updateItemsState(coords, item);
-            this.currentBoard.updateTileItem(coords, item);
-        }
-    }
-
-    moveItem(initCoords: Coords, finalCoords: Coords) {
-        const item = this.getTileItem(initCoords);
-        if (this.isItemMoveValid(finalCoords)) {
-            this.updateTileItem(initCoords, ItemType.NONE);
-            this.updateTileItem(finalCoords, item);
-        }
     }
 
     getTileObservable(coords: Coords): Observable<BoardTile> {
@@ -166,78 +130,9 @@ export class BoardService {
         return tile === TileType.DOOR || tile === TileType.OPENED_DOOR;
     }
 
-    private loadItems(itemCoords: [Coords, ItemType][]) {
-        for (const [coord, item] of itemCoords) this.updateTileItem(coord, item);
-    }
-
     private initializeConfig() {
         this.currentBoard = new Board(ValidBoardSizes[this.gameInfo.size]);
         this.sizeConfig = GameSizeConfig[this.gameInfo.size];
-        this.setItemCountRequirements();
-        this.reloadItemsInfo();
-    }
-
-    private reloadItemsInfo() {
-        this.itemCount = this.helper.getInitializedItemRecord(() => 0);
-        this.totalItemCount = 0;
-        this.updateStackableItemsView();
-        this.resetItemCap();
-    }
-
-    private resetItemCap() {
-        Object.values(this.isItemAtCap).forEach((val) => val.next(false));
-    }
-
-    private isItemMoveValid(coords: Coords): boolean {
-        return TERRAIN_TILES.includes(this.getTileType(coords));
-    }
-
-    private setItemCountRequirements() {
-        this.itemsRequired[ItemType.RAND] = this.sizeConfig.maxItems;
-        this.itemsRequired[ItemType.START] = this.sizeConfig.maxPlayers;
-        this.itemsRequired[ItemType.FLAG] = this.gameInfo.gameMode === GameMode.CTF ? 1 : 0;
-    }
-
-    private updateItemsState(coords: Coords, item: ItemType) {
-        const itemAtCoords = this.currentBoard.getTileItem(coords);
-
-        if (itemAtCoords !== ItemType.NONE) this.reduceItemCount(itemAtCoords);
-
-        if (item !== ItemType.NONE) this.increaseItemCount(item);
-
-        this.updateStackableItemsView();
-    }
-
-    private updateStackableItemsView() {
-        const startItemsLeft = this.sizeConfig.maxPlayers - this.itemCount[ItemType.START];
-        if (this.startItemCount$.value !== startItemsLeft) this.startItemCount$.next(startItemsLeft);
-
-        const randomItemsLeft = this.sizeConfig.maxItems - this.totalItemCount;
-        if (this.randomItemCount$.value !== randomItemsLeft) this.randomItemCount$.next(randomItemsLeft);
-    }
-
-    private reduceItemCount(item: ItemType) {
-        this.itemCount[item]--;
-
-        if (this.isGameplayItem(item) && this.totalItemCount-- === this.sizeConfig.maxItems) this.updateGameplayItemsState();
-        else this.isItemAtCap[item].next(false);
-    }
-
-    private increaseItemCount(item: ItemType) {
-        this.itemCount[item]++;
-
-        if (this.isGameplayItem(item) && ++this.totalItemCount === this.sizeConfig.maxItems) {
-            this.updateGameplayItemsState();
-        } else if (this.itemCount[item] === this.itemsRequired[item]) this.isItemAtCap[item].next(true);
-    }
-
-    private updateGameplayItemsState() {
-        for (const item of GAMEPLAY_ITEMS) {
-            this.isItemAtCap[item].next(this.totalItemCount === this.sizeConfig.maxItems || this.itemCount[item] === this.itemsRequired[item]);
-        }
-    }
-
-    private isGameplayItem(item: ItemType) {
-        return GAMEPLAY_ITEMS.includes(item);
+        this.itemService.initialize();
     }
 }

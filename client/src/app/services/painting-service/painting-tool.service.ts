@@ -5,12 +5,14 @@ import { BoardService } from '@app/services/board-service/board.service';
 import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
 import { Coords } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { ItemService } from '../item-service/item.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class PaintingToolService implements TileInteractionService {
     boardService = inject(BoardService);
+    itemService = inject(ItemService);
 
     selectedItem = ItemType.NONE;
     initDragCoords: Coords | null = null;
@@ -49,7 +51,7 @@ export class PaintingToolService implements TileInteractionService {
         if (!this.initDragCoords) {
             this.boardService.updateTileItem(coords, this.selectedItem);
         } else {
-            this.boardService.moveItem(this.initDragCoords, coords);
+            this.itemService.moveItem(this.initDragCoords, coords);
             this.initDragCoords = null;
         }
     }
@@ -85,7 +87,7 @@ export class PaintingToolService implements TileInteractionService {
 
     private handleRightDown(coords: Coords) {
         if (this.boardService.hasTileObject(coords)) {
-            this.boardService.updateTileItem(coords, ItemType.NONE);
+            this.itemService.updateTileItem(coords, ItemType.NONE);
             this.isSwipeEnabled = false;
         } else this.updateTile(coords, TileType.BASE);
     }
