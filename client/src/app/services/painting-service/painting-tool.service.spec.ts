@@ -245,4 +245,22 @@ describe('PaintingServiceService', () => {
             expect(itemServiceMock['updateTileItem']).toHaveBeenCalledWith(coords, ItemType.NONE);
         });
     });
+    describe('reverseDoorState', () => {
+        it('should call updateTileType with the coords and the newDoorState OPENED_DOOR', () => {
+            const coords: Coords = { x: 6, y: 6 };
+            boardServiceMock.getTileType.and.returnValue(TileType.DOOR);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'updateTileType');
+            service['reverseDoorState'](coords);
+            expect(service['updateTileType']).toHaveBeenCalledWith(coords, TileType.OPENED_DOOR);
+        });
+        it('should call updateTileType with the coords and the newDoorState DOOR', () => {
+            const coords: Coords = { x: 6, y: 6 };
+            boardServiceMock.getTileType.and.returnValue(TileType.OPENED_DOOR);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'updateTileType');
+            service['reverseDoorState'](coords);
+            expect(service['updateTileType']).toHaveBeenCalledWith(coords, TileType.DOOR);
+        });
+    });
 });
