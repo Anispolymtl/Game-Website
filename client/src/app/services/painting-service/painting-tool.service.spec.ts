@@ -127,111 +127,115 @@ describe('PaintingServiceService', () => {
         });
     });
 
-//     describe('handleDrawing', () => {
-//         it('should call handleMouseDown when clickEvent type is DOWN', () => {
-//             const clickEvent: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.DOWN, button: MouseButton.LEFT };
-//             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//             spyOn<any>(service, 'handleMouseDown');
-//             service['handleDrawing'](clickEvent);
-//             expect(service['handleMouseDown']).toHaveBeenCalledWith(clickEvent);
-//         });
+    describe('handleDrawing', () => {
+        it('should call handleMouseDown when clickEvent type is DOWN', () => {
+            const clickEvent: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.DOWN, button: MouseButton.LEFT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'handleMouseDown');
+            service['handleDrawing'](clickEvent);
+            expect(service['handleMouseDown']).toHaveBeenCalledWith(clickEvent);
+        });
 
-//         it('should call handleSwipe when clickEvent type is SWIPE', () => {
-//             const clickEvent: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.SWIPE, button: MouseButton.LEFT };
-//             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//             spyOn<any>(service, 'handleSwipe');
-//             service['handleDrawing'](clickEvent);
-//             expect(service['handleSwipe']).toHaveBeenCalledWith(clickEvent);
-//         });
+        it('should call handleSwipe when clickEvent type is SWIPE', () => {
+            const clickEvent: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.SWIPE, button: MouseButton.LEFT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'handleSwipe');
+            service['handleDrawing'](clickEvent);
+            expect(service['handleSwipe']).toHaveBeenCalledWith(clickEvent);
+        });
 
-//         it('should call handleMouseUp when clickEvent type is UP', () => {
-//             const clickEvent: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.UP, button: MouseButton.LEFT };
-//             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//             spyOn<any>(service, 'handleMouseUp');
-//             service['handleDrawing'](clickEvent);
-//             expect(service['handleMouseUp']).toHaveBeenCalled();
-//         });
-//     });
+        it('should call handleMouseUp when clickEvent type is UP', () => {
+            const clickEvent: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.UP, button: MouseButton.LEFT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'handleMouseUp');
+            service['handleDrawing'](clickEvent);
+            expect(service['handleMouseUp']).toHaveBeenCalled();
+        });
+    });
 
-//     describe('handleMouseDown', () => {
-//         it('should call handleLeftDown when clickEvent button is LEFT', () => {
-//             const clickEvent: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.DOWN, button: MouseButton.LEFT };
-//             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//             spyOn<any>(service, 'handleLeftDown');
-//             service['handleMouseDown'](clickEvent);
-//             expect(service['handleLeftDown']).toHaveBeenCalledWith(clickEvent.coords);
-//         });
+    describe('handleMouseDown', () => {
+        it('should call handleLeftDown when clickEvent button is LEFT', () => {
+            const clickEvent: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.DOWN, button: MouseButton.LEFT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'handleLeftDown');
+            service['handleMouseDown'](clickEvent);
+            expect(service['handleLeftDown']).toHaveBeenCalledWith(clickEvent.coords);
+        });
 
-//         it('should call handleRightDown when clickEvent button is RIGHT', () => {
-//             const clickEvent: TileClickEvent = { coords: { x: 2, y: 2 }, type: ClickType.DOWN, button: MouseButton.RIGHT };
-//             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//             spyOn<any>(service, 'handleRightDown');
-//             service['handleMouseDown'](clickEvent);
-//             expect(service['handleRightDown']).toHaveBeenCalledWith(clickEvent.coords);
-//         });
-//     });
+        it('should call handleRightDown when clickEvent button is RIGHT', () => {
+            const clickEvent: TileClickEvent = { coords: { x: 2, y: 2 }, type: ClickType.DOWN, button: MouseButton.RIGHT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'handleRightDown');
+            service['handleMouseDown'](clickEvent);
+            expect(service['handleRightDown']).toHaveBeenCalledWith(clickEvent.coords);
+        });
+    });
 
-//     describe('handleLeftDown', () => {
-//         it('should reverse door state and set isSwipeEnable to false if tool is DOOR and tile is a door', () => {
-//             const coords: Coords = { x: 4, y: 4 };
-//             service.changeTool(TileType.DOOR);
-//             boardServiceMock.isTileDoor.and.returnValue(true);
-//             service['handleLeftDown'](coords);
-//             expect(boardServiceMock.reverseDoorState).toHaveBeenCalledWith(coords);
-//             expect(service['isSwipeEnabled']).toBeFalse();
-//         });
-//         it('should call updateTile and set isSwipeEnabled to true when tool is not DOOR or tile is not a door', () => {
-//             const coords: Coords = { x: 2, y: 2 };
-//             const toolType = TileType.BASE;
-//             service['tool$'].next(toolType);
-//             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//             spyOn<any>(service, 'isToolAndTileDoor').and.returnValue(false);
-//             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//             spyOn<any>(service, 'updateTile').and.callThrough();
-//             service['handleLeftDown'](coords);
-//             expect(service['updateTile']).toHaveBeenCalledWith(coords, toolType);
-//             expect(service['isSwipeEnabled']).toBeTrue();
-//         });
-//     });
+    describe('handleLeftDown', () => {
+        it('should reverse door state and set isSwipeEnable to false if tool is DOOR and tile is a door', () => {
+            const coords: Coords = { x: 4, y: 4 };
+            service.changeTool(TileType.DOOR);
+            helperServiceMock.isToolAndTileDoor.and.returnValue(true);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'reverseDoorState')
+            service['handleLeftDown'](coords);
+            expect(service['reverseDoorState']).toHaveBeenCalledWith(coords);
+            expect(service['isSwipeEnabled']).toBeFalse();
+        });
+        it('should call updateTile and set isSwipeEnabled to true when tool is not DOOR or tile is not a door', () => {
+            const coords: Coords = { x: 2, y: 2 };
+            const toolType = TileType.BASE;
+            service['tool$'].next(toolType);
+            helperServiceMock.isToolAndTileDoor.and.returnValue(false);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'updateTile').and.callThrough();
+            service['handleLeftDown'](coords);
+            expect(service['updateTile']).toHaveBeenCalledWith(coords, toolType);
+            expect(service['isSwipeEnabled']).toBeTrue();
+        });
+    });
 
-//     describe('handleRightDown', () => {
-//         it('should remove tile object if it exists', () => {
-//             const coords: Coords = { x: 6, y: 6 };
-//             boardServiceMock.hasTileObject.and.returnValue(true);
-//             service['handleRightDown'](coords);
-//             expect(boardServiceMock.updateTileItem).toHaveBeenCalledWith(coords, ItemType.NONE);
-//         });
+    describe('handleRightDown', () => {
+        it('should remove tile object if it exists', () => {
+            const coords: Coords = { x: 6, y: 6 };
+            boardServiceMock.hasTileObject.and.returnValue(true);
+            service['handleRightDown'](coords);
+            expect(itemServiceMock.updateTileItem).toHaveBeenCalledWith(coords, ItemType.NONE);
+            expect(service['isSwipeEnabled']).toBeFalse();
+        });
 
-//         it('should update tile to BASE if no object exists', () => {
-//             const coords: Coords = { x: 7, y: 7 };
-//             boardServiceMock.hasTileObject.and.returnValue(false);
-//             service['handleRightDown'](coords);
-//             expect(boardServiceMock.updateTileType).toHaveBeenCalledWith(coords, TileType.BASE);
-//         });
-//     });
+        it('should update tile to BASE if no object exists', () => {
+            const coords: Coords = { x: 7, y: 7 };
+            boardServiceMock.hasTileObject.and.returnValue(false);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'updateTileType')
+            service['handleRightDown'](coords);
+            expect(service['updateTileType']).toHaveBeenCalledWith(coords, TileType.BASE);
+        });
+    });
 
-//     describe('handleSwipe', () => {
-//         it('should return early if isSwipeEnabled is false', () => {
-//             const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.SWIPE, button: MouseButton.LEFT };
-//             service['isSwipeEnabled'] = false;
-//             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//             spyOn<any>(service, 'updateTile').and.callThrough();
-//             service['handleSwipe'](event);
-//             expect(service['updateTile']).not.toHaveBeenCalled();
-//         });
-//         it('should update tile type on left click and not affect isSwipeEnabled', () => {
-//             const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.SWIPE, button: MouseButton.LEFT };
-//             const initialSwipeState = service['isSwipeEnabled'];
-//             service['handleSwipe'](event);
-//             expect(boardServiceMock.updateTileType).toHaveBeenCalledWith(event.coords, service['tool$'].value);
-//             expect(service['isSwipeEnabled']).toBe(initialSwipeState);
-//         });
-//         it('should update tile type to BASE on right click', () => {
-//             const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.SWIPE, button: MouseButton.RIGHT };
-//             service['handleSwipe'](event);
-//             expect(boardServiceMock.updateTileType).toHaveBeenCalledWith(event.coords, TileType.BASE);
-//         });
-//     });
+    // describe('handleSwipe', () => {
+    //     it('should return early if isSwipeEnabled is false', () => {
+    //         const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.SWIPE, button: MouseButton.LEFT };
+    //         service['isSwipeEnabled'] = false;
+    //         // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    //         spyOn<any>(service, 'updateTile').and.callThrough();
+    //         service['handleSwipe'](event);
+    //         expect(service['updateTile']).not.toHaveBeenCalled();
+    //     });
+    //     it('should update tile type on left click and not affect isSwipeEnabled', () => {
+    //         const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.SWIPE, button: MouseButton.LEFT };
+    //         const initialSwipeState = service['isSwipeEnabled'];
+    //         service['handleSwipe'](event);
+    //         expect(boardServiceMock.updateTileType).toHaveBeenCalledWith(event.coords, service['tool$'].value);
+    //         expect(service['isSwipeEnabled']).toBe(initialSwipeState);
+    //     });
+    //     it('should update tile type to BASE on right click', () => {
+    //         const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.SWIPE, button: MouseButton.RIGHT };
+    //         service['handleSwipe'](event);
+    //         expect(boardServiceMock.updateTileType).toHaveBeenCalledWith(event.coords, TileType.BASE);
+    //     });
+    // });
 //     describe('handleMouseUp', () => {
 //         it('should set isSwipeEnabled to true', () => {
 //             service['isSwipeEnabled'] = false;
