@@ -2,11 +2,16 @@ import { ChatGateway } from '@app-server/gateways/chat/chat.gateway';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
 import { GameInfoController } from './controllers/game-info/game-info.controller';
+import { ImageController } from './controllers/upload/upload.controller';
 import { gameInfoSchema, GameInfoSchema } from './model/database/game-info.schema';
 import { BoardValidationLoggerService } from './services/board-validation-logger/board-validation-logger.service';
 import { BoardValidationService } from './services/board-validation/board-validation.service';
 import { GameInfoService } from './services/game-info/game-info.service';
+import { PreviewImageService } from './services/preview-image/preview-image.service';
+
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
@@ -18,8 +23,11 @@ import { GameInfoService } from './services/game-info/game-info.service';
             }),
         }),
         MongooseModule.forFeature([{ name: GameInfoSchema.name, schema: gameInfoSchema, collection: 'gameInfos' }]),
+        ServeStaticModule.forRoot({
+            rootPath: join(process.cwd(), 'public'),
+        })
     ],
-    controllers: [GameInfoController],
-    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService],
+    controllers: [GameInfoController, ImageController],
+    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, PreviewImageService],
 })
 export class AppModule {}

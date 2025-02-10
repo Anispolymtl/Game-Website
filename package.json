@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "html2canvas": "^1.4.1",
     "@nestjs/config": "^4.0.0",
     "@nestjs/mongoose": "^11.0.0",
     "mongoose": "^8.9.5",

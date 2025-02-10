@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, inject, Input, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, Input, OnInit, signal, ViewChild, OnDestroy } from '@angular/core';
 import { BoardService } from '@app/services/board-service/board.service';
 import { ImageService } from '@app/services/image-service/image.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
-import { ItemType, ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH } from '@common/constants';
-import { Observable } from 'rxjs';
+import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ItemType } from '@common/constants';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-item-tile',
@@ -12,12 +12,12 @@ import { Observable } from 'rxjs';
     templateUrl: './item-tile.component.html',
     styleUrl: './item-tile.component.scss',
 })
-export class ItemTileComponent implements OnInit {
+export class ItemTileComponent implements OnInit, OnDestroy {
     @ViewChild('itemImage', { static: true }) itemImage!: ElementRef<HTMLImageElement>;
     @Input() type: ItemType;
 
-    capObservable: Observable<boolean>;
-    countObservable: Observable<number> | null;
+    capSubscription: Subscription;
+    countSubscription: Subscription;
     isInactive = false;
 
     tileHeight = ITEM_TILE_HEIGHT;
@@ -32,10 +32,13 @@ export class ItemTileComponent implements OnInit {
 
     ngOnInit() {
         this.image = this.imageService.getItemImage(this.type);
-        this.capObservable = this.boardService.getItemObservable(this.type);
+        this.setCapSubscription();
+        this.setCountSubscription();
+    }
 
-        this.capObservable.subscribe((state) => (this.isInactive = state));
-        this.setCountObserver();
+    ngOnDestroy() {
+        if (this.capSubscription) this.capSubscription.unsubscribe();
+        if (this.countSubscription) this.countSubscription.unsubscribe();
     }
 
     onDragStart(event: DragEvent) {
@@ -64,11 +67,16 @@ export class ItemTileComponent implements OnInit {
         this.paintingService.returnItem(this.type);
     }
 
-    setCountObserver() {
-        this.countObservable = this.boardService.getItemCountObservable(this.type);
+    setCapSubscription() {
+        const capObservable = this.boardService.getItemObservable(this.type);
+        this.capSubscription = capObservable.subscribe((state) => (this.isInactive = state));
+    }
 
-        if (this.countObservable) {
-            this.countObservable.subscribe((newCount) => {
+    setCountSubscription() {
+        const countObservable = this.boardService.getItemCountObservable(this.type);
+
+        if (countObservable) {
+            this.capSubscription = countObservable.subscribe((newCount) => {
                 this.count.set(newCount);
             });
         }

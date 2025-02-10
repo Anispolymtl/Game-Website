@@ -14,17 +14,18 @@ import {
     getGenericGameinfo,
     getInitializedItemRecord,
 } from '@common/constants';
-import { BoardTile, Coords, GameInfo, GameSize, Log } from '@common/interfaces';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BoardTile, Coords, GameInfo, GameInfoHttpResponse, GameSize } from '@common/interfaces';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class BoardService {
-    communicationService = inject(CommunicationService);
+    private readonly communicationService = inject(CommunicationService);
 
     private randomItemCount$: BehaviorSubject<number>;
     private startItemCount$: BehaviorSubject<number>;
+    private screenshotSubject: Subject<void>;
 
     private currentBoard: Board;
 
@@ -42,6 +43,7 @@ export class BoardService {
         this.isItemAtCap = getInitializedItemRecord(() => new BehaviorSubject(false));
         this.randomItemCount$ = new BehaviorSubject(0);
         this.startItemCount$ = new BehaviorSubject(0);
+        this.screenshotSubject = new Subject();
     }
 
     get name(): string {
@@ -72,7 +74,20 @@ export class BoardService {
         return this.gameInfo.gameMode;
     }
 
-    saveGameInfo(name: string, description: string): Observable<Log[]> {
+    setGameId(id: string) {
+        this.gameInfo._id = id;
+    }
+
+    screenshotBoard() {
+        this.screenshotSubject.next();
+    }
+
+    uploadImage(blob: Blob) {
+        const file = new File([blob], `${this.gameInfo._id}.png`, { type: 'image/jpeg' });
+        return this.communicationService.uploadImage(file);
+    }
+
+    saveGameInfo(name: string, description: string): Observable<GameInfoHttpResponse> {
         this.gameInfo.board = this.currentBoard.board;
         this.gameInfo.name = name;
         this.gameInfo.description = description;
@@ -91,6 +106,10 @@ export class BoardService {
 
     getItemObservable(item: ItemType): Observable<boolean> {
         return this.isItemAtCap[item];
+    }
+
+    getScreenshotObservable() {
+        return this.screenshotSubject.asObservable();
     }
 
     getItemCountObservable(type: ItemType): Observable<number> | null {
@@ -190,7 +209,7 @@ export class BoardService {
     }
 
     private isItemMoveValid(coords: Coords): boolean {
-        return !TERRAIN_TILES.includes(this.getTileType(coords));
+        return TERRAIN_TILES.includes(this.getTileType(coords));
     }
 
     private setItemCountRequirements() {

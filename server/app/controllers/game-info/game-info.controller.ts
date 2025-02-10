@@ -1,7 +1,7 @@
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { GameInfoService } from '@app-server/services/game-info/game-info.service';
-import { Log } from '@common/interfaces';
-import { Body, Controller, Delete, Get, HttpStatus, Logger, Param, Post, Put, Query, Res } from '@nestjs/common';
+import { GameInfoHttpResponse, Log } from '@common/interfaces';
+import { Body, Controller, Delete, Get, HttpStatus, Param, Post, Put, Query, Res } from '@nestjs/common';
 import { ApiBody, ApiOperation } from '@nestjs/swagger';
 import { Response } from 'express';
 
@@ -14,14 +14,14 @@ export class GameInfoController {
     @ApiBody({})
     async addGameInfo(@Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
         try {
-            const logs: Log[] = await this.gameInfoService.addGameInfo(gameInfoDto);
+            const data: GameInfoHttpResponse = await this.gameInfoService.addGameInfo(gameInfoDto);
 
-            if (logs.length !== 0) res.status(HttpStatus.BAD_REQUEST).send(logs);
-            else res.status(HttpStatus.CREATED).send(logs);
+            if (data.logs.length !== 0) res.status(HttpStatus.BAD_REQUEST).send(data);
+            else res.status(HttpStatus.CREATED).send(data);
 
         } catch {
             const logs: Log = { title: 'Server error while attempting to save the game', errors: [] };
-            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send(logs);
+            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ id: '', logs });
         }
     }
 
@@ -30,15 +30,14 @@ export class GameInfoController {
     @ApiBody({})
     async updateBoard(@Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
         try {
-            Logger.log(gameInfoDto);
-            const logs: Log[] = await this.gameInfoService.updateGameInfo(gameInfoDto);
+            const data: GameInfoHttpResponse = await this.gameInfoService.updateGameInfo(gameInfoDto);
 
-            if (logs.length !== 0) res.status(HttpStatus.BAD_REQUEST).send(logs);
-            else res.status(HttpStatus.OK).send(logs);
+            if (data.logs.length !== 0) res.status(HttpStatus.BAD_REQUEST).send(data);
+            else res.status(HttpStatus.OK).send(data);
 
         } catch {
             const logs: Log = { title: 'Server error while attempting to save the game', errors: [] };
-            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send(logs);
+            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ id: '', logs });
         }
     }
 
