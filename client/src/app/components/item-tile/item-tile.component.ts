@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, inject, Input, OnInit, signal, ViewChild } from '@angular/core';
 import { ImageService } from '@app/services/image-service/image.service';
-import { ItemService } from '@app/services/item-service/item.service';
+import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ItemType } from '@common/constants';
 import { Observable } from 'rxjs';
@@ -25,14 +25,14 @@ export class ItemTileComponent implements OnInit {
 
     imageService = inject(ImageService);
     paintingService = inject(PaintingToolService);
-    itemService = inject(ItemService);
+    itemStateService = inject(ItemStateService);
 
     image: string;
     count = signal(0);
 
     ngOnInit() {
         this.image = this.imageService.getItemImage(this.type);
-        this.capObservable = this.itemService.getItemObservable(this.type);
+        this.capObservable = this.itemStateService.getItemObservable(this.type);
 
         this.capObservable.subscribe((state) => (this.isInactive = state));
         this.setCountObserver();
@@ -65,7 +65,7 @@ export class ItemTileComponent implements OnInit {
     }
 
     setCountObserver() {
-        this.countObservable = this.itemService.getItemCountObservable(this.type);
+        this.countObservable = this.itemStateService.getItemCountObservable(this.type);
 
         if (this.countObservable) {
             this.countObservable.subscribe((newCount) => {

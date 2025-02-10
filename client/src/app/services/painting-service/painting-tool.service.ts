@@ -49,7 +49,7 @@ export class PaintingToolService implements TileInteractionService {
 
     private handleItemDrop(coords: Coords) {
         if (!this.initDragCoords) {
-            this.boardService.updateTileItem(coords, this.selectedItem);
+            this.itemService.updateTileItem(coords, this.selectedItem);
         } else {
             this.itemService.moveItem(this.initDragCoords, coords);
             this.initDragCoords = null;

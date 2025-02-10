@@ -29,17 +29,17 @@ export class Board {
         return this.size[1];
     }
 
-    loadBoard(board2Load: BoardTile[][]): [Coords, ItemType][] {
-        const itemsCoords: [Coords, ItemType][] = [];
+    loadBoard(board2Load: BoardTile[][]): ItemType[] {
+        const items: ItemType[] = [];
         if (this._size[0] === board2Load[1].length && this._size[0] === board2Load.length)
             board2Load.forEach((row, y) => {
                 row.forEach((cell, x) => {
-                    this._board[y][x].next({ type: cell.type, item: ItemType.NONE });
-                    if (cell.item !== ItemType.NONE) itemsCoords.push([{ x, y }, cell.item]);
+                    this._board[y][x].next({ type: cell.type, item: cell.item });
+                    if (cell.item !== ItemType.NONE) items.push(cell.item);
                 });
             });
 
-        return itemsCoords;
+        return items;
     }
 
     initializeBoard(size: readonly [x: number, y: number]) {

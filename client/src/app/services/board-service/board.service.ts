@@ -12,16 +12,16 @@ import {
 } from '@common/constants';
 import { BoardTile, Coords, GameInfo, GameSize, Log } from '@common/interfaces';
 import { Observable } from 'rxjs';
-import { HelperService } from '../helper-service/helper.service';
-import { ItemService } from '../item-service/item.service';
+import { ItemStateService } from '../item-state/item-state.service';
+import { GenericTypeGeneratorService } from '../generic-type-generatior/generic-type-generator.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class BoardService {
     private readonly communicationService = inject(CommunicationService);
-    private readonly helper = inject(HelperService);
-    private readonly itemService = inject(ItemService);
+    private readonly itemStateService = inject(ItemStateService);
+    private readonly genericTypeGenerator = inject(GenericTypeGeneratorService);
 
     private currentBoard: Board;
 
@@ -54,8 +54,16 @@ export class BoardService {
         return this.currentBoard.height;
     }
 
-    get gamemode(): GameMode {
+    get gameMode(): GameMode {
         return this.gameInfo.gameMode;
+    }
+
+    get maxPlayers(): number {
+        return this.sizeConfig.maxPlayers;
+    }
+
+    get maxItems(): number {
+        return this.sizeConfig.maxItems;
     }
 
     saveGameInfo(name: string, description: string): Observable<Log[]> {
@@ -71,25 +79,25 @@ export class BoardService {
     resetBoard() {
         this.gameInfo = { ...this.initialGameInfo };
         const itemCoords = this.currentBoard.loadBoard(this.gameInfo.board);
-        this.itemService.loadItems(itemCoords);
-        this.itemService.initialize();
+        this.itemStateService.loadItems(itemCoords);
+        this.itemStateService.reset();
     }
 
 
     /// ///////////////////////////////////////////////////////
     loadBoard(gameInfo: GameInfo) {
-        this.initialGameInfo = this.helper.cloneGameInfo(gameInfo);
+        this.initialGameInfo = this.genericTypeGenerator.cloneGameInfo(gameInfo);
         this.gameInfo = gameInfo;
         this.initializeConfig();
         const itemCoords = this.currentBoard.loadBoard(gameInfo.board);
-        this.itemService.loadItems(itemCoords);
+        this.itemStateService.loadItems(itemCoords);
     }
 
     loadEmptyBoard(size: BoardSizeKey, gamemode: GameMode) {
-        this.gameInfo = this.helper.getGenericGameinfo(size, gamemode);
+        this.gameInfo = this.genericTypeGenerator.getGenericGameinfo(size, gamemode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
-        this.initialGameInfo = this.helper.cloneGameInfo(this.gameInfo);
+        this.initialGameInfo = this.genericTypeGenerator.cloneGameInfo(this.gameInfo);
     }
 
     hasTileObject(coords: Coords) {
@@ -133,6 +141,6 @@ export class BoardService {
     private initializeConfig() {
         this.currentBoard = new Board(ValidBoardSizes[this.gameInfo.size]);
         this.sizeConfig = GameSizeConfig[this.gameInfo.size];
-        this.itemService.initialize();
+        this.itemStateService.initialize(this.maxPlayers, this.maxItems, this.gameMode);
     }
 }
