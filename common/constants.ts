@@ -40,6 +40,15 @@ export enum TileType {
     DOOR = 5,
 }
 
+export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
+    0: 'Tuile de base: Les joueurs se déplacent normalement sur cette tuile.',
+    1: 'Tuile d\'eau : Les joueurs se déplace plus lentement sur cette tuile.',
+    2: 'Tuile de glace: Les joueurs glissent sur cette tuile, ne coute pas de points de déplacement.',
+    3: 'Porte ouverte: Les joueurs peuvent passer a travers cette tuile.',
+    4: 'Tuile Muree: Les joueurs ne peuvent pas passer a travers cette tuile.',
+    5: 'Porte fermée: Les joueurs ne peuvent passer a travers cette tuile qu\'après l\'avoir ouverte. Coute 1 point de déplacement pour l\'ouvrir.',
+}
+
 export enum ItemType {
     NONE = 0,
     ATTR1 = 1,
@@ -51,6 +60,19 @@ export enum ItemType {
     RAND = 7,
     START = 8,
     FLAG = 9,
+}
+
+export const ITEM_TYPE_DESCRIPTIONS: Record<ItemType, string> = {
+    0: 'Aucun item: Aucun effet.',
+    1: 'Épée: Donne +2 de dégâts et +1 de vitesse.',
+    2: 'Hache: Donne +4 de dégat et -1 de vitesse.',
+    3: 'Cond 1',
+    4: 'Cond2',
+    5: 'Fonc1',
+    6: 'Fonc2',
+    7: 'Random: Place un item aléatoire sur la tuile.',
+    8: 'Start: Place un point de départ de joueur sur la tuile.',
+    9: 'Flag: Place un drapeau à capturé sur la tuile.',
 }
 
 export const GAMEPLAY_ITEMS = [

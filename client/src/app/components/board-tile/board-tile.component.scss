@@ -1,4 +1,5 @@
 .content {
+    position: relative;
     display: flex;
     background-size: cover;
     border: solid 0.1em black;
@@ -14,4 +15,26 @@
 
 .hidden {
     opacity: 0;
+}
+
+.description-popup {
+    position: absolute;
+    top: 0%;
+    left: 100%;
+    margin: 0px;
+    overflow: hidden;
+    word-wrap: break-word;
+    font-size: small;
+    z-index: 1000;
+
+    background-color: rgba(12, 10, 10, 0.8);
+    color: rgb(255, 115, 0);
+    padding: 5px;
+    border-radius: 8px;
+
+    min-width: 100px;
+    max-width: 200px;
+    min-height: 100px;
+    max-height: 250px;
+
 }

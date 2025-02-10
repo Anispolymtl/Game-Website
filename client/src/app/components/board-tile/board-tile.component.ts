@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild, OnDestroy } from '@angular/core';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ImageService } from '@app/services/image-service/image.service';
-import { ItemType, MouseButton, TileType, ClickType } from '@common/constants';
+import { ClickType, ITEM_TYPE_DESCRIPTIONS, ItemType, MouseButton, TileType } from '@common/constants';
 import { BoardTile } from '@common/interfaces';
 import { Observable, Subscription } from 'rxjs';
 
@@ -28,6 +28,10 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     tileSubscription: Subscription;
 
+    itemDescription = '';
+    hoveredItemId: number | null = null;
+    currentItem: ItemType;
+
     imageStyle = '';
     itemImage: string;
     tileImage: string;
@@ -49,6 +53,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     updateItem(item: ItemType) {
         this.itemImage = this.imageService.getItemImage(item);
+        this.currentItem = item;
     }
 
     onMouseDown(event: MouseEvent) {
@@ -63,6 +68,13 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         if (BoardTileComponent.pressedMouseButton !== MouseButton.NONE) {
             this.clickEvent.emit(this.generateClickEvent(ClickType.SWIPE));
         }
+        this.hoveredItemId = this.currentItem;
+        this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.currentItem];
+    }
+
+    onMouseLeave() {
+        this.hoveredItemId = null;
+        this.itemDescription = '';
     }
 
     onMouseUp() {
