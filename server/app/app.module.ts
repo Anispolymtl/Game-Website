@@ -3,6 +3,7 @@ import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
 import { GameInfoController } from './controllers/game-info/game-info.controller';
 import { ImageController } from './controllers/upload/upload.controller';
 import { gameInfoSchema, GameInfoSchema } from './model/database/game-info.schema';
@@ -23,7 +24,7 @@ import { PreviewImageService } from './services/preview-image/preview-image.serv
         }),
         MongooseModule.forFeature([{ name: GameInfoSchema.name, schema: gameInfoSchema, collection: 'gameInfos' }]),
         ServeStaticModule.forRoot({
-            rootPath: 'public',
+            rootPath: join(process.cwd(), 'public'),
         })
     ],
     controllers: [GameInfoController, ImageController],

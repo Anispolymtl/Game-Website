@@ -6,7 +6,7 @@ import { join } from 'path';
 export class PreviewImageService {
     // function to verify if the file exis, et puis fuull link to file
     getImagePath(id: string): string {
-        const imagePath = join('./public', `${id}.png`);
+        const imagePath = join(process.cwd(), 'public', `${id}.png`);
         if (!fs.existsSync(imagePath)) {
             Logger.error(`Image not found at: ${imagePath}`);
         }
