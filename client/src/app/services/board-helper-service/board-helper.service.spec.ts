@@ -38,7 +38,7 @@ describe('BoardHelperService', () => {
     });
     describe('isItemMoveValid', () => {
         it('should return true if we want to move the item on a terrain tile', () => {
-            const coords = {x: 1, y: 1};
+            const coords = { x: 1, y: 1 };
             boardServiceMock.getTileType.and.returnValue(TileType.BASE);
             expect(service.isItemMoveValid(coords)).toBeTrue();
 
@@ -47,6 +47,28 @@ describe('BoardHelperService', () => {
             const coords = {x: 1, y: 1};
             boardServiceMock.getTileType.and.returnValue(TileType.DOOR);
             expect(service.isItemMoveValid(coords)).toBeFalse();
+        });
+    });
+    describe('isToolAndTileDoor', () => {
+        it('should return true if the tool passed to the method is a DOOR and the tile is a DOOR', () => {
+            const coords = { x: 1, y: 1 };
+            const tool = TileType.DOOR;
+            spyOn(service, 'isTileDoor').and.returnValue(true);
+            expect(service.isToolAndTileDoor(coords, tool)).toBeTrue();
+        });
+        it('should return false if the tool passed to the method is not DOOR and the tile is a DOOR', () => {
+            const coords = { x: 1, y: 1 };
+            const tool = TileType.BASE;
+            spyOn(service, 'isTileDoor').and.returnValue(true);
+            expect(service.isToolAndTileDoor(coords, tool)).toBeFalse();
+
+        });
+        it('should return false if the tool passed to the method is a DOOR and the tile is not a DOOR', () => {
+            const coords = { x: 1, y: 1 };
+            const tool = TileType.DOOR;
+            spyOn(service, 'isTileDoor').and.returnValue(false);
+            expect(service.isToolAndTileDoor(coords, tool)).toBeFalse();
+
         });
     });
 });
