@@ -76,11 +76,17 @@ export class WaitPageComponent implements OnInit {
     }
 
     sendMessage(): void {
+        const gmtDate = new Date();
+        const hours = String(gmtDate.getUTCHours()).padStart(2, '0');
+        const minutes = String(gmtDate.getUTCMinutes()).padStart(2, '0');
+        const seconds = String(gmtDate.getUTCSeconds()).padStart(2, '0');
+        const utcTime = `${hours}:${minutes}:${seconds}`;
+
         if (this.newMessage.trim()) {
             const message = {
                 user: this.playerName, // Remplacez par le nom de l'utilisateur actuel
                 text: this.newMessage.trim(),
-                time: new Date().toLocaleTimeString(),
+                time: utcTime,
             };
             this.messages.push(message);
             this.newMessage = '';
