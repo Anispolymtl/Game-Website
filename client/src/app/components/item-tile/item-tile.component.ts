@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, inject, Input, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, Input, OnInit, signal, ViewChild, OnDestroy } from '@angular/core';
+import { BoardService } from '@app/services/board-service/board.service';
 import { ImageService } from '@app/services/image-service/image.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ItemType } from '@common/constants';
-import { Observable } from 'rxjs';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-item-tile',
@@ -12,12 +13,12 @@ import { Observable } from 'rxjs';
     templateUrl: './item-tile.component.html',
     styleUrl: './item-tile.component.scss',
 })
-export class ItemTileComponent implements OnInit {
+export class ItemTileComponent implements OnInit, OnDestroy {
     @ViewChild('itemImage', { static: true }) itemImage!: ElementRef<HTMLImageElement>;
     @Input() type: ItemType;
 
-    capObservable: Observable<boolean>;
-    countObservable: Observable<number> | null;
+    capSubscription: Subscription;
+    countSubscription: Subscription;
     isInactive = false;
 
     tileHeight = ITEM_TILE_HEIGHT;
@@ -32,10 +33,13 @@ export class ItemTileComponent implements OnInit {
 
     ngOnInit() {
         this.image = this.imageService.getItemImage(this.type);
-        this.capObservable = this.itemStateService.getItemObservable(this.type);
+        this.setCapSubscription();
+        this.setCountSubscription();
+    }
 
-        this.capObservable.subscribe((state) => (this.isInactive = state));
-        this.setCountObserver();
+    ngOnDestroy() {
+        if (this.capSubscription) this.capSubscription.unsubscribe();
+        if (this.countSubscription) this.countSubscription.unsubscribe();
     }
 
     onDragStart(event: DragEvent) {
@@ -65,10 +69,10 @@ export class ItemTileComponent implements OnInit {
     }
 
     setCountObserver() {
-        this.countObservable = this.itemStateService.getItemCountObservable(this.type);
+        const countObservable = this.itemStateService.getItemCountObservable(this.type);
 
-        if (this.countObservable) {
-            this.countObservable.subscribe((newCount) => {
+        if (countObservable) {
+            this.capSubscription = countObservable.subscribe((newCount) => {
                 this.count.set(newCount);
             });
         }

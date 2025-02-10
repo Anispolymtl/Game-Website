@@ -17,39 +17,32 @@ export class AdminPageService {
 
     constructor() {
         this.games$ = this.games.asObservable();
-        this.initializeGames();
+        this.loadGames();
     }
 
-    // TODO
-    async updateGame(name: string, visibility: boolean): Promise<void> {
-        const gameBoards = this.games.value;
-        const updatedBoards = gameBoards.map((game) => (game.name === name ? { ...game, visibility } : game));
-        this.games.next(updatedBoards);
-    }
-
-    // Fonctionne
-    saveGame() {
-        this.communicationService.getAllGames(false).subscribe((gameInfos) => {
-            this.games.next(gameInfos);
+    updateGame(updatedGame: GameInfo): void {
+        this.communicationService.updateGame(updatedGame).subscribe(() => {
+            this.loadGames();
         });
+    }
+
+    saveGame(): void {
+        this.loadGames();
 
         this.router.navigate(['/admin-page']);
     }
 
-    // FONCTIONNE
-    deleteGame(id: string) {
+    deleteGame(id: string): void {
         try {
             this.communicationService.deleteGame(id).subscribe(() => {
-                this.communicationService.getAllGames(false).subscribe((gameInfos) => {
-                    this.games.next(gameInfos);
-                });
+                this.loadGames();
             });
         } catch (error) {
             throw new Error('Error deleting game');
         }
     }
 
-    private initializeGames() {
+    loadGames(): void {
         this.communicationService.getAllGames(false).subscribe((gameInfos) => {
             this.games.next(gameInfos);
         });

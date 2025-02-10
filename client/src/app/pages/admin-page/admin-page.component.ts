@@ -2,7 +2,6 @@ import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angula
 import { AdminPageTileComponent } from '@app/components/admin-page-tile/admin-page-tile.component';
 import { NewGamePopupComponent } from '@app/components/new-game-popup/new-game-popup.component';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
-import { CommunicationService } from '@app/services/communication-service/communication.service';
 import { GameInfo } from '@common/interfaces';
 import { Subscription } from 'rxjs';
 
@@ -14,6 +13,9 @@ import { Subscription } from 'rxjs';
     styleUrl: './admin-page.component.scss',
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
+    adminService = inject(AdminPageService);
+    cdr = inject(ChangeDetectorRef);
+
     showNewGamePopup: boolean = false;
 
     games: GameInfo[];
@@ -25,6 +27,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     private readonly cdr = inject(ChangeDetectorRef);
 
     ngOnInit() {
+        this.adminService.loadGames();
         this.subscription = this.adminService.games$.subscribe((games) => (this.games = games));
     }
 
@@ -34,8 +37,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
 
     handleVisibilityChange(event: { updatedGame: GameInfo }) {
         const { updatedGame } = event;
-        this.adminService.updateGame(updatedGame.name, updatedGame.visibility);
-        this.communicationService.updateGame(updatedGame);
+        this.adminService.updateGame(updatedGame);
     }
 
     handleDeleteGame(id: string) {
@@ -50,5 +52,6 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     cancelNewGame(event: { isCanceled: boolean }) {
         this.showNewGamePopup = !event.isCanceled;
         this.cdr.detectChanges();
+        this.adminService.loadGames();
     }
 }

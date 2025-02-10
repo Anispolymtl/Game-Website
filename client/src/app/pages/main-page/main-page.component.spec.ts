@@ -1,22 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MainPageComponent } from './main-page.component';
 
 describe('MainPageComponent', () => {
     let component: MainPageComponent;
     let fixture: ComponentFixture<MainPageComponent>;
+    let routerSpy: jasmine.SpyObj<Router>;
 
     beforeEach(async () => {
+        routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
+
         await TestBed.configureTestingModule({
-            imports: [MainPageComponent, RouterLink],
+            imports: [MainPageComponent],
             providers: [
-                {
-                    provide: ActivatedRoute,
-                    useValue: {},
-                },
+                { provide: ActivatedRoute, useValue: {} },
+                { provide: Router, useValue: routerSpy },
             ],
         }).compileComponents();
+
         fixture = TestBed.createComponent(MainPageComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -39,9 +41,17 @@ describe('MainPageComponent', () => {
         expect(buttons[2].nativeElement.textContent).toBe('Administrer les jeux');
     });
 
-    it('should have the correct routerLinks', () => {
-        const buttons = fixture.debugElement.queryAll(By.css('.custom-button'));
-        expect(buttons[1].attributes['routerLink']).toBe('/game-creation');
-        expect(buttons[2].attributes['routerLink']).toBe('/admin-page');
+    describe('naviguateToAdminPage', () => {
+        it('should call getAllGames and navigate to admin page', () => {
+            component.naviguateToAdminPage();
+            expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin-page']);
+        });
+    });
+
+    describe('naviguateToGamePage', () => {
+        it('should call getAllGames and navigate to game creation page', () => {
+            component.naviguateToGamePage();
+            expect(routerSpy.navigate).toHaveBeenCalledWith(['/game-creation']);
+        });
     });
 });

@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -6,12 +6,16 @@ import { Model, Types } from 'mongoose';
 import { GameInfoSchema } from '@app-server/model/database/game-info.schema';
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { BoardValidationService } from '@app-server/services/board-validation/board-validation.service';
-import { GameInfo, Log } from '@common/interfaces';
+import { GameInfo, GameInfoHttpResponse, Log } from '@common/interfaces';
+import { PreviewImageService } from '@app-server/services/preview-image/preview-image.service';
 
 
 @Injectable()
 export class GameInfoService {
-    constructor(@InjectModel(GameInfoSchema.name) public gameInfoModel: Model<GameInfoSchema>, private validationService: BoardValidationService) {}
+    constructor(@InjectModel(GameInfoSchema.name)
+    public gameInfoModel: Model<GameInfoSchema>,
+        private readonly validationService: BoardValidationService,
+        private readonly previewService: PreviewImageService) {}
 
     async isNameTaken(name: string, exludeId: string = ''): Promise<boolean> {
         try {
@@ -22,19 +26,20 @@ export class GameInfoService {
         }
     }
 
-    async addGameInfo(gameInfoDto: GameInfoDto): Promise<Log[]> {
+    async addGameInfo(gameInfoDto: GameInfoDto): Promise<GameInfoHttpResponse> {
         try {
+            let id = '';
             const isNameTaken = await this.isNameTaken(gameInfoDto.name);
             const logs: Log[] = this.validationService.validateGame(gameInfoDto, isNameTaken);
-            if (logs.length === 0) await this.gameInfoModel.create(gameInfoDto);
+            if (logs.length === 0) id = (await this.gameInfoModel.create(gameInfoDto))._id.toString();
 
-            return logs;
+            return { id, logs };
         } catch (error) {
             throw new Error(`Failed to create game: ${error.message}`);
         }
     }
 
-    async updateGameInfo(gameInfoDto: GameInfoDto): Promise<Log[]> {
+    async updateGameInfo(gameInfoDto: GameInfoDto): Promise<GameInfoHttpResponse> {
         try {
             const id = gameInfoDto._id;
             const isNameTaken = await this.isNameTaken(gameInfoDto.name, id);
@@ -51,7 +56,7 @@ export class GameInfoService {
                 if (!updatedGame) logs.push({ title: `Game with name ${gameInfoDto.name} not found`, errors: [] });
             }
 
-            return logs;
+            return { id, logs };
         } catch (error) {
             throw new Error(`Failed to save game: ${error.message}`);
         }
@@ -62,15 +67,14 @@ export class GameInfoService {
             const objectId = new Types.ObjectId(id);
             const result = await this.gameInfoModel.findByIdAndDelete(objectId);
 
+            if (result) this.previewService.deleteImage(id);
             // Check if this okay
             return result !== null;
         } catch (error) {
-            Logger.error(error.message);
             throw new Error(`Failed to delete game: ${error.message}`);
         }
     }
 
-    // to test
     async getAllGames(visibilityParsing: boolean): Promise<GameInfo[]> {
         try {
             let games: GameInfoSchema[];

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { API_URL } from '@common/constants';
-import { GameInfo, Log } from '@common/interfaces';
+import { API_URL, API_URL_TEMP } from '@common/constants';
+import { GameInfo, GameInfoHttpResponse } from '@common/interfaces';
 import { catchError, Observable } from 'rxjs';
 
 // METTRE NOS TYPES DE RETOUR PARTOUT!!
@@ -12,12 +12,19 @@ import { catchError, Observable } from 'rxjs';
 export class CommunicationService {
     private readonly http = inject(HttpClient);
 
-    saveGame(game: GameInfo): Observable<Log[]> {
-        return this.http.post<Log[]>(API_URL, game).pipe();
+    uploadImage(file: File): Observable<void> {
+        const formData = new FormData();
+        formData.append('image', file);
+
+        return this.http.post<void>(`${API_URL_TEMP}/preview`, formData);
     }
 
-    updateGame(game: GameInfo): Observable<Log[]> {
-        return this.http.put<Log[]>(API_URL, game).pipe();
+    saveGame(game: GameInfo): Observable<GameInfoHttpResponse> {
+        return this.http.post<GameInfoHttpResponse>(API_URL, game).pipe();
+    }
+
+    updateGame(game: GameInfo): Observable<GameInfoHttpResponse> {
+        return this.http.put<GameInfoHttpResponse>(API_URL, game).pipe();
     }
 
     getAllGames(onlyVisibleBoards: boolean): Observable<GameInfo[]> {

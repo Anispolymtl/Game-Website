@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board-service/board.service';
+import { ImageService } from '@app/services/image-service/image.service';
 import { ValidBoardSizes } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
 
@@ -18,6 +19,7 @@ export class AdminPageTileComponent {
 
     router = inject(Router);
     boardService = inject(BoardService);
+    imageService = inject(ImageService);
 
     validBoardSizes = ValidBoardSizes;
     hoveredGameName: string | null = null;

@@ -5,7 +5,7 @@ import { GenericObjectGeneratorService } from '@app/services/generic-object-gene
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { BoardSizeKey, GameMode, GameSizeConfig, ItemType, TileType, ValidBoardSizes } from '@common/constants';
 import { BoardTile, Coords, GameInfo, GameSize, Log } from '@common/interfaces';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -18,6 +18,8 @@ export class BoardService {
 
     private initialGameInfo: GameInfo;
 
+    private screenshotSubject: Subject<void>;
+
     private readonly communicationService: CommunicationService;
     private readonly itemStateService: ItemStateService;
     private readonly genericTypeGenerator: GenericObjectGeneratorService;
@@ -26,6 +28,7 @@ export class BoardService {
         this.communicationService = inject(CommunicationService);
         this.itemStateService = inject(ItemStateService);
         this.genericTypeGenerator = inject(GenericObjectGeneratorService);
+        this.screenshotSubject = new Subject();
     }
 
     get name(): string {
@@ -64,7 +67,28 @@ export class BoardService {
         return this.sizeConfig.maxItems;
     }
 
-    saveGameInfo(name: string, description: string): Observable<Log[]> {
+    get maxPlayers(): number {
+        return this.sizeConfig.maxPlayers;
+    }
+
+    get maxItems(): number {
+        return this.sizeConfig.maxItems;
+    }
+
+    setGameId(id: string) {
+        this.gameInfo._id = id;
+    }
+
+    screenshotBoard() {
+        this.screenshotSubject.next();
+    }
+
+    uploadImage(blob: Blob) {
+        const file = new File([blob], `${this.gameInfo._id}.png`, { type: 'image/jpeg' });
+        return this.communicationService.uploadImage(file);
+    }
+
+    saveGameInfo(name: string, description: string): Observable<GameInfoHttpResponse> {
         this.gameInfo.board = this.currentBoard.board;
         this.gameInfo.name = name;
         this.gameInfo.description = description;
@@ -77,6 +101,10 @@ export class BoardService {
         this.gameInfo = { ...this.initialGameInfo };
         const itemCoords = this.currentBoard.loadBoard(this.gameInfo.board);
         this.itemStateService.loadItems(itemCoords);
+    }
+
+    getScreenshotObservable() {
+        return this.screenshotSubject.asObservable();
     }
 
     loadBoard(gameInfo: GameInfo) {
