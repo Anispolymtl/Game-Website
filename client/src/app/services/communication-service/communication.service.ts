@@ -12,14 +12,13 @@ import { catchError, Observable } from 'rxjs';
 export class CommunicationService {
     private readonly http = inject(HttpClient);
 
-    uploadImage(file: File) {
+    uploadImage(file: File): Observable<void> {
         const formData = new FormData();
         formData.append('image', file);
 
-        this.http.post(`${API_URL_TEMP}/preview`, formData).subscribe();
+        return this.http.post<void>(`${API_URL_TEMP}/preview`, formData);
     }
 
-    // Ask if we can return two types depending on response status
     saveGame(game: GameInfo): Observable<GameInfoHttpResponse> {
         return this.http.post<GameInfoHttpResponse>(API_URL, game).pipe();
     }

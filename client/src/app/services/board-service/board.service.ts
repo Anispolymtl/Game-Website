@@ -84,7 +84,7 @@ export class BoardService {
 
     uploadImage(blob: Blob) {
         const file = new File([blob], `${this.gameInfo._id}.png`, { type: 'image/jpeg' });
-        this.communicationService.uploadImage(file);
+        return this.communicationService.uploadImage(file);
     }
 
     saveGameInfo(name: string, description: string): Observable<GameInfoHttpResponse> {

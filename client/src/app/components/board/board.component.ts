@@ -64,7 +64,7 @@ export class BoardComponent implements OnInit {
         html2canvas(this.captureElement.nativeElement).then((canvas: HTMLCanvasElement) => {
             canvas.toBlob((blob: Blob | null) => {
                 if (!blob) return;
-                this.boardService.uploadImage(blob);
+                this.boardService.uploadImage(blob).subscribe(() => this.router.navigate(['/admin-page']));
             }, 'image/png');
         });
     }

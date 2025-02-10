@@ -23,6 +23,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
 
     ngOnInit() {
         this.subscription = this.adminService.games$.subscribe((games) => (this.games = games));
+        this.adminService.initializeGames();
     }
 
     ngOnDestroy() {

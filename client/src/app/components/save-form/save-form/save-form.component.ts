@@ -35,13 +35,10 @@ export class SaveFormComponent {
 
         this.boardService.saveGameInfo(name, description).subscribe({
             next: (res) => {
-                console.log(JSON.stringify(res));
-                this.adminPageService.saveGame();
                 this.boardService.setGameId(res.id);
                 this.boardService.screenshotBoard();
             },
             error: (error) => {
-                console.log(JSON.stringify(error.error));
                 if (error.status === HttpStatusCode.BadRequest) this.logs = error.error.logs as Log[];
             },
         });
