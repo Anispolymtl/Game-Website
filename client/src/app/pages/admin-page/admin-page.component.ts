@@ -13,9 +13,6 @@ import { Subscription } from 'rxjs';
     styleUrl: './admin-page.component.scss',
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
-    adminService = inject(AdminPageService);
-    cdr = inject(ChangeDetectorRef);
-
     showNewGamePopup: boolean = false;
 
     games: GameInfo[];
@@ -23,7 +20,6 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     private subscription: Subscription;
 
     private readonly adminService = inject(AdminPageService);
-    private readonly communicationService = inject(CommunicationService);
     private readonly cdr = inject(ChangeDetectorRef);
 
     ngOnInit() {

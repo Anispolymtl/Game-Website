@@ -4,7 +4,7 @@ import { CommunicationService } from '@app/services/communication-service/commun
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generatior/generic-object-generator.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { BoardSizeKey, GameMode, GameSizeConfig, ItemType, TileType, ValidBoardSizes } from '@common/constants';
-import { BoardTile, Coords, GameInfo, GameSize, Log } from '@common/interfaces';
+import { BoardTile, Coords, GameInfo, GameInfoHttpResponse, GameSize } from '@common/interfaces';
 import { Observable, Subject } from 'rxjs';
 
 @Injectable({
@@ -57,14 +57,6 @@ export class BoardService {
 
     get gameMode(): GameMode {
         return this.gameInfo.gameMode;
-    }
-
-    get maxPlayers(): number {
-        return this.sizeConfig.maxPlayers;
-    }
-
-    get maxItems(): number {
-        return this.sizeConfig.maxItems;
     }
 
     get maxPlayers(): number {
