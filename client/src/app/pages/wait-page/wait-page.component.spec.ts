@@ -99,7 +99,7 @@ describe('WaitPageComponent', () => {
             component.newMessage = 'Test message';
             component.sendMessage();
 
-            const timeRegex = /^\d{1,2}:\d{2}:\d{2}$/;
+            const timeRegex = /^\d{2}:\d{2}:\d{2}$/;
             expect(timeRegex.test(component.messages[0].time)).toBeTrue();
         });
     });
