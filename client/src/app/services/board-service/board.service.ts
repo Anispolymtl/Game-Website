@@ -14,14 +14,14 @@ import {
     getGenericGameinfo,
     getInitializedItemRecord,
 } from '@common/constants';
-import { BoardTile, Coords, GameInfo, GameSize, Log } from '@common/interfaces';
+import { BoardTile, Coords, GameInfo, GameInfoHttpResponse, GameSize } from '@common/interfaces';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class BoardService {
-    communicationService = inject(CommunicationService);
+    private readonly communicationService = inject(CommunicationService);
 
     private randomItemCount$: BehaviorSubject<number>;
     private startItemCount$: BehaviorSubject<number>;
@@ -74,15 +74,20 @@ export class BoardService {
         return this.gameInfo.gameMode;
     }
 
+    setGameId(id: string) {
+        this.gameInfo._id = id;
+    }
+
     screenshotBoard() {
         this.screenshotSubject.next();
     }
 
-    uploadImage(file: File) {
+    uploadImage(blob: Blob) {
+        const file = new File([blob], `${this.gameInfo._id}.png`, { type: 'image/jpeg' });
         this.communicationService.uploadImage(file);
     }
 
-    saveGameInfo(name: string, description: string): Observable<Log[]> {
+    saveGameInfo(name: string, description: string): Observable<GameInfoHttpResponse> {
         this.gameInfo.board = this.currentBoard.board;
         this.gameInfo.name = name;
         this.gameInfo.description = description;
@@ -99,7 +104,6 @@ export class BoardService {
         this.reloadItemsInfo();
     }
 
-    // Ask abt getters
     getItemObservable(item: ItemType): Observable<boolean> {
         return this.isItemAtCap[item];
     }

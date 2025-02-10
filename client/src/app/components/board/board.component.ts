@@ -64,8 +64,7 @@ export class BoardComponent implements OnInit {
         html2canvas(this.captureElement.nativeElement).then((canvas: HTMLCanvasElement) => {
             canvas.toBlob((blob: Blob | null) => {
                 if (!blob) return;
-                const file = new File([blob], `screenshot-${Date.now()}.png`, { type: 'image/png' });
-                this.boardService.uploadImage(file);
+                this.boardService.uploadImage(blob);
             }, 'image/png');
         });
     }
