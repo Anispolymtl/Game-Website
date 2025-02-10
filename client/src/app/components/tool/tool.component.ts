@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, WritableSignal, inject, signal } from '@angular/core';
+import { Component, Input, OnInit, WritableSignal, inject, signal, OnDestroy } from '@angular/core';
 import { ImageService } from '@app/services/image-service/image.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { TileType } from '@common/constants';
@@ -12,7 +12,7 @@ import { Subscription } from 'rxjs';
     styleUrl: './tool.component.scss',
     standalone: true,
 })
-export class ToolComponent implements OnInit {
+export class ToolComponent implements OnInit, OnDestroy {
     @Input() type: TileType;
 
     readonly defaultBoxShadow: string = '0px 8px 20px rgba(0, 0, 0, 0.3)';

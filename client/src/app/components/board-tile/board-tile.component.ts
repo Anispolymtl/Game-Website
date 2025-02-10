@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild, OnDestroy } from '@angular/core';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ImageService } from '@app/services/image-service/image.service';
 import { ItemType, MouseButton, TileType, ClickType } from '@common/constants';
@@ -13,7 +13,7 @@ import { Observable, Subscription } from 'rxjs';
     styleUrl: './board-tile.component.scss',
     standalone: true,
 })
-export class BoardTileComponent implements OnInit {
+export class BoardTileComponent implements OnInit, OnDestroy {
     static pressedMouseButton = MouseButton.NONE;
 
     @ViewChild('itemImageElem', { static: false }) itemImageElem!: ElementRef<HTMLImageElement>;

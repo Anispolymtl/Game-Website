@@ -16,7 +16,7 @@ export class ImageService {
     getGamePreviewImage(id: string | undefined) {
         let imagePath: string;
         if (id) imagePath = `${SERVER_URL}/${id}.png`;
-        else imagePath = "./assets/logo.png";
+        else imagePath = './assets/logo.png';
 
         return imagePath;
     }

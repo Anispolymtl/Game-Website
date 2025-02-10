@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, inject, Input, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, Input, OnInit, signal, ViewChild, OnDestroy } from '@angular/core';
 import { BoardService } from '@app/services/board-service/board.service';
 import { ImageService } from '@app/services/image-service/image.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
@@ -12,7 +12,7 @@ import { Subscription } from 'rxjs';
     templateUrl: './item-tile.component.html',
     styleUrl: './item-tile.component.scss',
 })
-export class ItemTileComponent implements OnInit {
+export class ItemTileComponent implements OnInit, OnDestroy {
     @ViewChild('itemImage', { static: true }) itemImage!: ElementRef<HTMLImageElement>;
     @Input() type: ItemType;
 
@@ -69,7 +69,7 @@ export class ItemTileComponent implements OnInit {
 
     setCapSubscription() {
         const capObservable = this.boardService.getItemObservable(this.type);
-        this.capSubscription = capObservable.subscribe(state => (this.isInactive = state));
+        this.capSubscription = capObservable.subscribe((state) => (this.isInactive = state));
     }
 
     setCountSubscription() {

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, inject, Inject, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, Inject, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardTileComponent } from '@app/components/board-tile/board-tile.component';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
@@ -17,7 +17,7 @@ import { Subscription } from 'rxjs';
     styleUrl: './board.component.scss',
     standalone: true,
 })
-export class BoardComponent implements OnInit {
+export class BoardComponent implements OnInit, OnDestroy {
     @ViewChild('capture', { static: false }) captureElement: ElementRef;
 
     boardVisualHeight = BOARD_VISUAL_HEIGHT;
@@ -64,7 +64,7 @@ export class BoardComponent implements OnInit {
         html2canvas(this.captureElement.nativeElement).then((canvas: HTMLCanvasElement) => {
             canvas.toBlob((blob: Blob | null) => {
                 if (!blob) return;
-                this.boardService.uploadImage(blob).subscribe(() => this.router.navigate(['/admin-page']));
+                this.boardService.uploadImage(blob).subscribe(async () => this.router.navigate(['/admin-page']));
             }, 'image/png');
         });
     }

@@ -121,7 +121,7 @@ export class BoardService {
         return observable;
     }
 
-    //////////////////////////////////////////////////////////
+    /// ///////////////////////////////////////////////////////
     loadBoard(gameInfo: GameInfo) {
         this.initialGameInfo = cloneGameInfo(gameInfo);
         this.gameInfo = gameInfo;
