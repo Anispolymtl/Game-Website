@@ -1,27 +1,32 @@
-<table
-    class="board"
-    (contextmenu)="preventDefault($event)"
-    [ngStyle]="{
-        width: boardVisualWidth,
-        height: boardVisualHeight
-    }"
->
-    <tbody>
-        @for (rows of getSizeArray(boardService.size[1]); track $index; let y = $index) {
-        <tr>
-            @for (cols of getSizeArray(boardService.size[0]); track $index; let x = $index) {
-            <td>
-                <app-board-tile
-                    [tile$]="boardService.getTileObservable({ x, y })"
-                    [x]="x"
-                    [y]="y"
-                    [tileVisualSize]="[tileVisualWidth, tileVisualHeight]"
-                    (clickEvent)="handleClick($event)"
-                >
-                </app-board-tile>
-            </td>
+@if (boardService.size && boardService.size[0] !== undefined && boardService.size[1] !== undefined) {
+    <table
+        #capture
+        class="board"
+        (contextmenu)="preventDefault($event)"
+        [ngStyle]="{
+            width: boardVisualWidth,
+            height: boardVisualHeight
+        }"
+    >
+        <tbody>
+            @for (rows of getSizeArray(boardService.size[1]); track $index; let y = $index) {
+                <tr>
+                    @for (cols of getSizeArray(boardService.size[0]); track $index; let x = $index) {
+                        <td>
+                            <app-board-tile
+                                [tile$]="boardService.getTileObservable({ x, y })"
+                                [x]="x"
+                                [y]="y"
+                                [tileVisualSize]="[tileVisualWidth, tileVisualHeight]"
+                                (clickEvent)="handleClick($event)"
+                            >
+                            </app-board-tile>
+                        </td>
+                    }
+                </tr>
             }
-        </tr>
-        }
-    </tbody>
-</table>
+        </tbody>
+    </table>
+} @else {
+    <p>Le plateau est en cours d'initialisation...</p>
+}

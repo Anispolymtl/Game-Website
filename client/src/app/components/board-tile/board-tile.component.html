@@ -12,6 +12,6 @@
     (drop)="onDrop($event)"
 >
     @if (itemImage) {
-    <img #itemImageElem [ngClass]="imageStyle" draggable="true" (dragstart)="onDragStart($event)" (dragend)="onDragEnd()" [src]="itemImage" />
+        <img #itemImageElem [ngClass]="imageStyle" draggable="true" (dragstart)="onDragStart($event)" (dragend)="onDragEnd()" [src]="itemImage" />
     }
 </div>

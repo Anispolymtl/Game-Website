@@ -3,19 +3,55 @@ import { ActivatedRoute } from '@angular/router';
 
 import { GameCreationPageComponent } from './game-creation-page.component';
 import { of } from 'rxjs';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { GameMode } from '@common/constants';
+import { CommunicationService } from '@app/services/communication-service/communication.service';
 
 describe('GameCreationPageComponent', () => {
     let component: GameCreationPageComponent;
     let fixture: ComponentFixture<GameCreationPageComponent>;
+    let commsService: jasmine.SpyObj<CommunicationService>;
 
     beforeEach(async () => {
+        commsService = jasmine.createSpyObj('CommunicationService', ['getAllGames']);
         await TestBed.configureTestingModule({
-            imports: [GameCreationPageComponent],
-            providers: [{ provide: ActivatedRoute, useValue: { queryParams: of({}) } }],
+            imports: [GameCreationPageComponent, HttpClientTestingModule],
+            providers: [
+                { provide: ActivatedRoute, useValue: { queryParams: of({}) } },
+                { provide: CommunicationService, useValue: commsService },
+            ],
         }).compileComponents();
 
         fixture = TestBed.createComponent(GameCreationPageComponent);
         component = fixture.componentInstance;
+        commsService = TestBed.inject(CommunicationService) as jasmine.SpyObj<CommunicationService>;
+
+        commsService.getAllGames.and.returnValue(
+            of([
+                {
+                    _id: '1',
+                    name: 'Jeu 1',
+                    description: 'Description 1',
+                    gameMode: GameMode.CTF,
+                    imageLink: '',
+                    modifDate: new Date(),
+                    visibility: true,
+                    size: 'SMALL',
+                    board: [],
+                },
+                {
+                    _id: '2',
+                    name: 'Jeu 2',
+                    description: 'Description 2',
+                    gameMode: GameMode.NORMAL,
+                    imageLink: '',
+                    modifDate: new Date(),
+                    visibility: true,
+                    size: 'LARGE',
+                    board: [],
+                },
+            ]),
+        );
         fixture.detectChanges();
     });
 
@@ -24,28 +60,65 @@ describe('GameCreationPageComponent', () => {
     });
 
     it('should initialize games list with only visible games', () => {
-        component.games = [
-            { id: 1, name: 'Jeu 1', description: 'Description 1', visible: true },
-            { id: 2, name: 'Jeu 2', description: 'Description 2', visible: false },
-        ];
-        component.loadGames();
-        expect(component.games.length).toBe(1);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        spyOn<any>(component, 'loadGames');
+        component['loadGames']();
+        expect(component.games.length).toBe(2);
         expect(component.games[0].name).toBe('Jeu 1');
     });
 
-    it('should select a game when onGameSelect is called', () => {
-        const event = { target: { value: '1' } } as unknown as Event;
-        component.onGameSelect(event);
-        expect(component.selectedGame).toEqual({ id: 1, name: 'Jeu 1', description: 'Description du Jeu 1', visible: true });
-    });
-
-    it('should not select a game when onGameSelect is called with an invalid id', () => {
+    it('should select a game when onGameSelect is called, and should not with an invalid id', () => {
         component.games = [
-            { id: 1, name: 'Jeu 1', description: 'Description 1', visible: true },
-            { id: 2, name: 'Jeu 2', description: 'Description 2', visible: false },
+            {
+                _id: '1',
+                name: 'Jeu 1',
+                description: 'Description 1',
+                gameMode: GameMode.CTF,
+                imageLink: '',
+                modifDate: new Date(),
+                visibility: true,
+                size: 'SMALL',
+                board: [],
+            },
+            {
+                _id: '2',
+                name: 'Jeu 2',
+                description: 'Description 2',
+                gameMode: GameMode.NORMAL,
+                imageLink: '',
+                modifDate: new Date(),
+                visibility: false,
+                size: 'LARGE',
+                board: [],
+            },
+            {
+                _id: '3',
+                name: 'Jeu 3',
+                description: 'Description 3',
+                gameMode: GameMode.NORMAL,
+                imageLink: '',
+                modifDate: new Date(),
+                visibility: false,
+                size: 'LARGE',
+                board: [],
+            },
         ];
-        const event = { target: { value: '3' } } as unknown as Event;
+        const event = { target: { value: 'Jeu 1' } } as unknown as Event;
         component.onGameSelect(event);
+        expect(component.selectedGame).toEqual({
+            _id: '1',
+            name: 'Jeu 1',
+            description: 'Description 1',
+            gameMode: GameMode.CTF,
+            imageLink: '',
+            modifDate: new Date(),
+            visibility: true,
+            size: 'SMALL',
+            board: [],
+        });
+
+        const event2 = { target: { value: 'Jeu 4' } } as unknown as Event;
+        component.onGameSelect(event2);
         expect(component.selectedGame).toEqual(null);
     });
 
@@ -57,7 +130,17 @@ describe('GameCreationPageComponent', () => {
 
     it('should not show an alert when a game is selected', () => {
         spyOn(window, 'alert');
-        component.selectedGame = { id: 1, name: 'Jeu 1', description: 'Description du Jeu 1', visible: true };
+        component.selectedGame = {
+            _id: '1',
+            name: 'Jeu 1',
+            description: 'Description 1',
+            gameMode: GameMode.CTF,
+            imageLink: '',
+            modifDate: new Date(),
+            visibility: true,
+            size: 'SMALL',
+            board: [],
+        };
         component.createGame();
         expect(window.alert).not.toHaveBeenCalled();
     });

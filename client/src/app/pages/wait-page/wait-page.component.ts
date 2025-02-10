@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 const RANDOM_CODE1 = 1000;
 const RANDOM_CODE2 = 9000;
 
@@ -14,7 +14,7 @@ interface Player {
 
 @Component({
     selector: 'app-wait-page',
-    imports: [CommonModule, RouterLink, FormsModule],
+    imports: [CommonModule, FormsModule],
     templateUrl: './wait-page.component.html',
     styleUrls: ['./wait-page.component.scss'],
 })
