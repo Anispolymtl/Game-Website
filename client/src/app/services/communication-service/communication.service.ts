@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { API_IMAGE_URL, API_URL } from '@common/constants';
+import { API_URL, API_URL_TEMP } from '@common/constants';
 import { GameInfo, GameInfoHttpResponse } from '@common/interfaces';
 import { catchError, Observable } from 'rxjs';
 
@@ -16,12 +16,7 @@ export class CommunicationService {
         const formData = new FormData();
         formData.append('image', file);
 
-        const url = `${API_IMAGE_URL}/preview`;
-        this.http.post<{ imageUrl: string }>(url, formData).pipe(
-            catchError((error) => {
-                throw new Error(`Error uploading image: ${error}`);
-            }),
-        );
+        this.http.post(`${API_URL_TEMP}/preview`, formData).subscribe();
     }
 
     // Ask if we can return two types depending on response status

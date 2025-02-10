@@ -3,7 +3,6 @@ import { Controller, Logger, Post, UploadedFile, UseInterceptors } from '@nestjs
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiOperation } from '@nestjs/swagger';
 import { diskStorage } from 'multer';
-import { join } from 'path';
 
 @Controller('upload')
 export class ImageController {
@@ -23,15 +22,19 @@ export class ImageController {
             },
         },
     })
-    @Post('upload')
+    @Post('/preview')
     @UseInterceptors(
         FileInterceptor('image', {
             storage: diskStorage({
-                destination: join(__dirname, '..', '..', 'public'),
+                destination: 'public',
+                filename: (_, file, cb) => {
+                    cb(null, file.originalname);
+                },
             }),
         }),
     )
     uploadImage(@UploadedFile() file: Express.Multer.File) {
-        Logger.log(file.originalname);
+        Logger.log(file.filename);
+        Logger.log('allo');
     }
 }
