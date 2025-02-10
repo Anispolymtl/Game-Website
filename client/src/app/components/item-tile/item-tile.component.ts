@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, inject, Input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
-import { BoardService } from '@app/services/board-service/board.service';
 import { ImageService } from '@app/services/image-service/image.service';
+import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ITEM_TYPE_DESCRIPTIONS, ItemType } from '@common/constants';
 import { Subscription } from 'rxjs';
@@ -29,7 +29,7 @@ export class ItemTileComponent implements OnInit, OnDestroy {
 
     imageService = inject(ImageService);
     paintingService = inject(PaintingToolService);
-    boardService = inject(BoardService);
+    itemStateService = inject(ItemStateService);
 
     image: string;
     count = signal(0);
@@ -82,12 +82,11 @@ export class ItemTileComponent implements OnInit, OnDestroy {
     }
 
     setCapSubscription() {
-        const capObservable = this.boardService.getItemObservable(this.type);
-        this.capSubscription = capObservable.subscribe((state) => (this.isInactive = state));
+        this.itemStateService.getItemObservable(this.type).subscribe((isCapped) => (this.isInactive = isCapped));
     }
 
     setCountSubscription() {
-        const countObservable = this.boardService.getItemCountObservable(this.type);
+        const countObservable = this.itemStateService.getItemCountObservable(this.type);
 
         if (countObservable) {
             this.capSubscription = countObservable.subscribe((newCount) => {

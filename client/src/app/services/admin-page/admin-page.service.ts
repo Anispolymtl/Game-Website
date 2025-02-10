@@ -8,11 +8,12 @@ import { BehaviorSubject, Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class AdminPageService {
-    router = inject(Router);
-    communicationService = inject(CommunicationService);
-
     games$: Observable<GameInfo[]>;
+
     private games = new BehaviorSubject<GameInfo[]>([]);
+
+    private readonly router = inject(Router);
+    private readonly communicationService = inject(CommunicationService);
 
     constructor() {
         this.games$ = this.games.asObservable();
