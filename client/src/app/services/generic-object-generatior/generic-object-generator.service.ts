@@ -3,9 +3,9 @@ import { BoardSizeKey, GameMode, ItemType } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
-export class GenericTypeGeneratorService {
+export class GenericObjectGeneratorService {
     getInitializedItemRecord<T>(initializeFunc: () => T) {
         const newRecord = {} as Record<ItemType, T>;
 
@@ -28,15 +28,13 @@ export class GenericTypeGeneratorService {
             visibility: false,
             size: sizeKey,
             board: [[]],
-        }
+        };
     }
 
     cloneGameInfo(gameInfo: GameInfo) {
         const newGameInfo = { ...gameInfo };
 
-        newGameInfo.board = gameInfo.board.map(row =>
-            row.map(tile => ({ ...tile }))
-        );
+        newGameInfo.board = gameInfo.board.map((row) => row.map((tile) => ({ ...tile })));
 
         return newGameInfo;
     }

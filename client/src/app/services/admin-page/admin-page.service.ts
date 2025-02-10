@@ -8,27 +8,17 @@ import { BehaviorSubject, Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class AdminPageService {
+    games$: Observable<GameInfo[]>;
+
+    private games = new BehaviorSubject<GameInfo[]>([]);
+
     private readonly router = inject(Router);
     private readonly communicationService = inject(CommunicationService);
-
-    games$: Observable<GameInfo[]>;
-    private games = new BehaviorSubject<GameInfo[]>([]);
 
     constructor() {
         this.games$ = this.games.asObservable();
         this.initializeGames();
     }
-
-    // TODO
-    // getGame(name: string): GameInfo {
-    //     // logique pour serveur/communication service
-    //     const gameIndex = this.games.value.findIndex((g) => g.name === name);
-    //     if (gameIndex !== -1) {
-    //         const currentArray = [...this.games.value];
-    //         return currentArray[gameIndex];
-    //     }
-    //     return this.helperService.getGenericGameinfo('SMALL', GameMode.CTF);
-    // }
 
     // TODO
     async updateGame(name: string, visibility: boolean): Promise<void> {

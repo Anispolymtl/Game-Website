@@ -1,15 +1,15 @@
 import { inject, Injectable } from '@angular/core';
+import { BoardService } from '@app/services/board-service/board.service';
+import { BoardHelperService } from '@app/services/board-helper-service/board-board-helper.service';
+import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { ItemType, TERRAIN_TILES } from '@common/constants';
 import { Coords } from '@common/interfaces';
-import { BoardService } from '../board-service/board.service';
-import { HelperService } from '../helper-service/helper.service';
-import { ItemStateService } from '../item-state/item-state.service';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class ItemService {
-    private readonly helper = inject(HelperService);
+    private readonly helper = inject(BoardHelperService);
     private readonly boardService = inject(BoardService);
     private readonly itemStateService = inject(ItemStateService);
 

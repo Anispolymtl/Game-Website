@@ -1,12 +1,12 @@
 import { inject, Injectable } from '@angular/core';
+import { BoardService } from '@app/services/board-service/board.service';
 import { TERRAIN_TILES } from '@common/constants';
 import { BoardTile, Coords } from '@common/interfaces';
-import { BoardService } from '../board-service/board.service';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
-export class HelperService {
+export class BoardHelperService {
     private readonly boardService: BoardService = inject(BoardService);
 
     isBoardEmpty(board: BoardTile[][]) {

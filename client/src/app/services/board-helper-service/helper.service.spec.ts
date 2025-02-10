@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { HelperService } from './helper.service';
+import { BoardHelperService } from './board-board-helper.service';
 
-describe('HelperService', () => {
-  let service: HelperService;
+describe('BoardHelperService', () => {
+  let service: BoardHelperService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(HelperService);
+    service = TestBed.inject(BoardHelperService);
   });
 
   it('should be created', () => {

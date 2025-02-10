@@ -2,10 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board-service/board.service';
-import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
+import { ItemService } from '@app/services/item-service/item.service';
+import { ClickType, ItemType, MouseButton, TERRAIN_TILES, TileType } from '@common/constants';
 import { Coords } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { ItemService } from '../item-service/item.service';
 
 @Injectable({
     providedIn: 'root',
@@ -63,7 +63,7 @@ export class PaintingToolService implements TileInteractionService {
     }
 
     private updateTile(coords: Coords, tool: TileType) {
-        if (!this.isToolAndTileDoor(coords, tool)) this.boardService.updateTileType(coords, tool);
+        if (!this.isToolAndTileDoor(coords, tool)) this.updateTileType(coords, tool);
     }
 
     private isDragEvent(clicktype: ClickType): boolean {
@@ -105,5 +105,12 @@ export class PaintingToolService implements TileInteractionService {
 
     private handleMouseUp() {
         this.isSwipeEnabled = true;
+    }
+
+    private updateTileType(coords: Coords, type: TileType) {
+        if (!TERRAIN_TILES.includes(type) && this.boardService.getTileItem(coords) !== ItemType.NONE) {
+            this.itemService.updateTileItem(coords, ItemType.NONE);
+        }
+        this.boardService.updateTileType(coords, type);
     }
 }

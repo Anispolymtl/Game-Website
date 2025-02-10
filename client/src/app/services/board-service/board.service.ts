@@ -1,34 +1,32 @@
 import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { CommunicationService } from '@app/services/communication-service/communication.service';
-import {
-    BoardSizeKey,
-    GameMode,
-    GameSizeConfig,
-    ItemType,
-    TERRAIN_TILES,
-    TileType,
-    ValidBoardSizes
-} from '@common/constants';
+import { GenericObjectGeneratorService } from '@app/services/generic-object-generatior/generic-object-generator.service';
+import { ItemStateService } from '@app/services/item-state/item-state.service';
+import { BoardSizeKey, GameMode, GameSizeConfig, ItemType, TileType, ValidBoardSizes } from '@common/constants';
 import { BoardTile, Coords, GameInfo, GameSize, Log } from '@common/interfaces';
 import { Observable } from 'rxjs';
-import { ItemStateService } from '../item-state/item-state.service';
-import { GenericTypeGeneratorService } from '../generic-type-generatior/generic-type-generator.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class BoardService {
-    private readonly communicationService = inject(CommunicationService);
-    private readonly itemStateService = inject(ItemStateService);
-    private readonly genericTypeGenerator = inject(GenericTypeGeneratorService);
+    gameInfo: GameInfo;
+    sizeConfig: GameSize;
 
     private currentBoard: Board;
 
     private initialGameInfo: GameInfo;
 
-    gameInfo: GameInfo;
-    sizeConfig: GameSize;
+    private readonly communicationService: CommunicationService;
+    private readonly itemStateService: ItemStateService;
+    private readonly genericTypeGenerator: GenericObjectGeneratorService;
+
+    constructor() {
+        this.communicationService = inject(CommunicationService);
+        this.itemStateService = inject(ItemStateService);
+        this.genericTypeGenerator = inject(GenericObjectGeneratorService);
+    }
 
     get name(): string {
         return this.gameInfo.name;
@@ -75,18 +73,13 @@ export class BoardService {
         return this.gameInfo._id ? this.communicationService.updateGame(this.gameInfo) : this.communicationService.saveGame(this.gameInfo);
     }
 
-    /// //////////////////////////////////////////////////////
     resetBoard() {
         this.gameInfo = { ...this.initialGameInfo };
         const itemCoords = this.currentBoard.loadBoard(this.gameInfo.board);
         this.itemStateService.loadItems(itemCoords);
-        this.itemStateService.reset();
     }
 
-
-    /// ///////////////////////////////////////////////////////
     loadBoard(gameInfo: GameInfo) {
-        this.initialGameInfo = this.genericTypeGenerator.cloneGameInfo(gameInfo);
         this.gameInfo = gameInfo;
         this.initializeConfig();
         const itemCoords = this.currentBoard.loadBoard(gameInfo.board);
@@ -97,7 +90,7 @@ export class BoardService {
         this.gameInfo = this.genericTypeGenerator.getGenericGameinfo(size, gamemode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
-        this.initialGameInfo = this.genericTypeGenerator.cloneGameInfo(this.gameInfo);
+        this.itemStateService.loadItems();
     }
 
     hasTileObject(coords: Coords) {
@@ -109,9 +102,6 @@ export class BoardService {
     }
 
     updateTileType(coords: Coords, type: TileType) {
-        if (!TERRAIN_TILES.includes(type) && this.currentBoard.getTileItem(coords) !== ItemType.NONE) {
-            this.updateTileItem(coords, ItemType.NONE);
-        }
         this.currentBoard.updateTileType(coords, type);
     }
 
@@ -141,6 +131,7 @@ export class BoardService {
     private initializeConfig() {
         this.currentBoard = new Board(ValidBoardSizes[this.gameInfo.size]);
         this.sizeConfig = GameSizeConfig[this.gameInfo.size];
+        this.initialGameInfo = this.genericTypeGenerator.cloneGameInfo(this.gameInfo);
         this.itemStateService.initialize(this.maxPlayers, this.maxItems, this.gameMode);
     }
 }

@@ -14,13 +14,15 @@ import { Subscription } from 'rxjs';
     styleUrl: './admin-page.component.scss',
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
-    adminService = inject(AdminPageService);
-    communicationService = inject(CommunicationService);
-    private readonly cdr = inject(ChangeDetectorRef);
     showNewGamePopup: boolean = false;
 
     games: GameInfo[];
+
     private subscription: Subscription;
+
+    private readonly adminService = inject(AdminPageService);
+    private readonly communicationService = inject(CommunicationService);
+    private readonly cdr = inject(ChangeDetectorRef);
 
     ngOnInit() {
         this.subscription = this.adminService.games$.subscribe((games) => (this.games = games));
@@ -34,7 +36,6 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         const { updatedGame } = event;
         this.adminService.updateGame(updatedGame.name, updatedGame.visibility);
         this.communicationService.updateGame(updatedGame);
-        console.log("allo");
     }
 
     handleDeleteGame(id: string) {
