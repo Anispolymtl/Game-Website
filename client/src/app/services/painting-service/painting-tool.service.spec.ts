@@ -89,43 +89,43 @@ describe('PaintingServiceService', () => {
         });
     });
 
-//     describe('handleObjectPlacement', () => {
-//         it('should call handleItemDrop on DROP event', () => {
-//             const event: TileClickEvent = { coords: { x: 2, y: 2 }, type: ClickType.DROP, button: MouseButton.LEFT };
-//             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//             spyOn<any>(service, 'handleItemDrop');
-//             service['handleObjectPlacement'](event);
-//             expect(service['handleItemDrop']).toHaveBeenCalledWith(event.coords);
-//         });
-//         it('should store coordinates when DRAG event occurs', () => {
-//             const dragEvent: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.DRAG, button: MouseButton.LEFT };
-//             service['handleObjectPlacement'](dragEvent);
-//             expect(service.initDragCoords).toEqual(dragEvent.coords);
-//         });
+    describe('handleObjectPlacement', () => {
+        it('should call handleItemDrop on DROP event', () => {
+            const event: TileClickEvent = { coords: { x: 2, y: 2 }, type: ClickType.DROP, button: MouseButton.LEFT };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'handleItemDrop');
+            service['handleObjectPlacement'](event);
+            expect(service['handleItemDrop']).toHaveBeenCalledWith(event.coords);
+        });
+        it('should store coordinates when DRAG event occurs', () => {
+            const dragEvent: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.DRAG, button: MouseButton.LEFT };
+            service['handleObjectPlacement'](dragEvent);
+            expect(service.initDragCoords).toEqual(dragEvent.coords);
+        });
 
-//         it('should clear coordinates when DRAGEND event occurs', () => {
-//             service.initDragCoords = { x: 5, y: 5 };
-//             const dragEndEvent: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.DRAGEND, button: MouseButton.LEFT };
-//             service['handleObjectPlacement'](dragEndEvent);
-//             expect(service.initDragCoords).toBeNull();
-//         });
-//     });
+        it('should clear coordinates when DRAGEND event occurs', () => {
+            service.initDragCoords = { x: 5, y: 5 };
+            const dragEndEvent: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.DRAGEND, button: MouseButton.LEFT };
+            service['handleObjectPlacement'](dragEndEvent);
+            expect(service.initDragCoords).toBeNull();
+        });
+    });
 
-//     describe('handleItemDrop', () => {
-//         it('should update tile item if no initDragCoords', () => {
-//             const coords: Coords = { x: 3, y: 3 };
-//             service['handleItemDrop'](coords);
-//             expect(boardServiceMock.updateTileItem).toHaveBeenCalledWith(coords, service.selectedItem);
-//         });
-//         it('should move the item and set initDragCoords to null if initDragCoords is set', () => {
-//             const coords: Coords = { x: 3, y: 3 };
-//             const initCoords: Coords = { x: 1, y: 1 };
-//             service.initDragCoords = initCoords;
-//             service['handleItemDrop'](coords);
-//             expect(boardServiceMock.moveItem).toHaveBeenCalledWith(initCoords, coords);
-//             expect(service.initDragCoords).toBeNull();
-//         });
-//     });
+    describe('handleItemDrop', () => {
+        it('should update tile item if no initDragCoords', () => {
+            const coords: Coords = { x: 3, y: 3 };
+            service['handleItemDrop'](coords);
+            expect(itemServiceMock.updateTileItem).toHaveBeenCalledWith(coords, service.selectedItem);
+        });
+        it('should move the item and set initDragCoords to null if initDragCoords is set', () => {
+            const coords: Coords = { x: 3, y: 3 };
+            const initCoords: Coords = { x: 1, y: 1 };
+            service.initDragCoords = initCoords;
+            service['handleItemDrop'](coords);
+            expect(itemServiceMock.moveItem).toHaveBeenCalledWith(initCoords, coords);
+            expect(service.initDragCoords).toBeNull();
+        });
+    });
 
 //     describe('handleDrawing', () => {
 //         it('should call handleMouseDown when clickEvent type is DOWN', () => {
