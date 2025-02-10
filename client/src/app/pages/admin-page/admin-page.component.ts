@@ -14,17 +14,17 @@ import { Subscription } from 'rxjs';
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
     showNewGamePopup: boolean = false;
-
     games: GameInfo[];
 
     private subscription: Subscription;
 
-    private readonly adminService = inject(AdminPageService);
+    private readonly adminPageService = inject(AdminPageService);
     private readonly cdr = inject(ChangeDetectorRef);
 
     ngOnInit() {
-        this.adminService.loadGames();
-        this.subscription = this.adminService.games$.subscribe((games) => (this.games = games));
+        this.adminPageService.loadGames();
+        this.subscription = this.adminPageService.games$.subscribe((games) => (this.games = games));
+        this.adminPageService.isSaving = false;
     }
 
     ngOnDestroy() {
@@ -33,11 +33,11 @@ export class AdminPageComponent implements OnInit, OnDestroy {
 
     handleVisibilityChange(event: { updatedGame: GameInfo }) {
         const { updatedGame } = event;
-        this.adminService.updateGame(updatedGame);
+        this.adminPageService.updateGame(updatedGame);
     }
 
     handleDeleteGame(id: string) {
-        this.adminService.deleteGame(id);
+        this.adminPageService.deleteGame(id);
     }
 
     handleNewGame() {
@@ -48,6 +48,6 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     cancelNewGame(event: { isCanceled: boolean }) {
         this.showNewGamePopup = !event.isCanceled;
         this.cdr.detectChanges();
-        this.adminService.loadGames();
+        this.adminPageService.loadGames();
     }
 }

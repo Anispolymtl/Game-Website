@@ -18,7 +18,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.5em;
-    width: 16.3em;
+    width: 16em;
     margin-top: 2em;
     margin-bottom: 2em;
     padding: 1em;
@@ -26,6 +26,7 @@
     background-color: #868686;
     border: solid 0.2em black;
     overflow-y: auto;
+    font-size: normal;
 }
 
 .save-form-container {
