@@ -33,5 +33,7 @@ export class ImageController {
             }),
         }),
     )
-    async uploadImage() {}
+    async uploadImage() {
+        Logger.log('Image uploaded');
+    }
 }

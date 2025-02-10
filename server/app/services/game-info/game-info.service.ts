@@ -7,12 +7,15 @@ import { GameInfoSchema } from '@app-server/model/database/game-info.schema';
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { BoardValidationService } from '@app-server/services/board-validation/board-validation.service';
 import { GameInfo, GameInfoHttpResponse, Log } from '@common/interfaces';
-import { PreviewImageService } from '../preview-image/preview-image.service';
+import { PreviewImageService } from '@app-server/services/preview-image/preview-image.service';
 
 
 @Injectable()
 export class GameInfoService {
-    constructor(@InjectModel(GameInfoSchema.name) public gameInfoModel: Model<GameInfoSchema>, private readonly validationService: BoardValidationService, private readonly previewService: PreviewImageService) {}
+    constructor(@InjectModel(GameInfoSchema.name)
+    public gameInfoModel: Model<GameInfoSchema>,
+        private readonly validationService: BoardValidationService,
+        private readonly previewService: PreviewImageService) {}
 
     async isNameTaken(name: string, exludeId: string = ''): Promise<boolean> {
         try {

@@ -18,7 +18,7 @@ export class PreviewImageService {
             const imagePath = this.getImagePath(id);
             fs.unlinkSync(imagePath);
         } catch {
-            Logger.error("Error while attempting to erase image");
+            Logger.error('Error while attempting to erase image');
         }
     }
 }
