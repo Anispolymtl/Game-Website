@@ -1,5 +1,5 @@
-import { ImageService } from '@app-server/image/image.service';
-import { Controller, Logger, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { PreviewImageService } from '@app-server/services/preview-image/preview-image.service';
+import { Controller, Logger, Post, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiOperation } from '@nestjs/swagger';
 import { diskStorage } from 'multer';
@@ -7,7 +7,7 @@ import { diskStorage } from 'multer';
 @Controller('upload')
 export class ImageController {
     private readonly logger = new Logger(ImageController.name);
-    constructor(private readonly imageService: ImageService) {}
+    constructor(private readonly imageService: PreviewImageService) {}
 
     @ApiOperation({ summary: 'Upload an image' })
     @ApiConsumes('multipart/form-data')
@@ -33,8 +33,5 @@ export class ImageController {
             }),
         }),
     )
-    uploadImage(@UploadedFile() file: Express.Multer.File) {
-        Logger.log(file.filename);
-        Logger.log('allo');
-    }
+    async uploadImage() {}
 }

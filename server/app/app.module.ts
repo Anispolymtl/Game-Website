@@ -4,12 +4,12 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { GameInfoController } from './controllers/game-info/game-info.controller';
-import { ImageController } from './image/image.controller';
-import { ImageService } from './image/image.service';
+import { ImageController } from './controllers/upload/upload.controller';
 import { gameInfoSchema, GameInfoSchema } from './model/database/game-info.schema';
 import { BoardValidationLoggerService } from './services/board-validation-logger/board-validation-logger.service';
 import { BoardValidationService } from './services/board-validation/board-validation.service';
 import { GameInfoService } from './services/game-info/game-info.service';
+import { PreviewImageService } from './services/preview-image/preview-image.service';
 
 @Module({
     imports: [
@@ -27,6 +27,6 @@ import { GameInfoService } from './services/game-info/game-info.service';
         })
     ],
     controllers: [GameInfoController, ImageController],
-    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, ImageService],
+    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, PreviewImageService],
 })
 export class AppModule {}
