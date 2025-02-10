@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { BoardService } from '@app/services/board-service/board.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
-import { ItemService } from '../item-service/item.service';
-import { BoardHelperService } from '../board-helper-service/board-helper.service';
+import { ItemService } from '@app/services/item-service/item.service';
+import { BoardHelperService } from '@app/services/board-helper-service/board-helper.service';
 import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { Coords } from '@common/interfaces';
@@ -11,27 +11,17 @@ describe('PaintingServiceService', () => {
     let service: PaintingToolService;
     let boardServiceMock: jasmine.SpyObj<BoardService>;
     let itemServiceMock: jasmine.SpyObj<ItemService>;
-    let helperServiceMock: jasmine.SpyObj<BoardHelperService>
+    let helperServiceMock: jasmine.SpyObj<BoardHelperService>;
 
     beforeEach(() => {
-        boardServiceMock = jasmine.createSpyObj('BoardService', [
-            'getTileType',
-            'updateTileType',
-            'hasTileObject',
-            'getTileItem',
-        ]);
-        itemServiceMock = jasmine.createSpyObj('ItemService', [
-            'updateTileItem',
-            'moveItem'
-        ]);
-        helperServiceMock = jasmine.createSpyObj('BoardHelperService', [
-            'isToolAndTileDoor'
-        ]);
+        boardServiceMock = jasmine.createSpyObj('BoardService', ['getTileType', 'updateTileType', 'hasTileObject', 'getTileItem']);
+        itemServiceMock = jasmine.createSpyObj('ItemService', ['updateTileItem', 'moveItem']);
+        helperServiceMock = jasmine.createSpyObj('BoardHelperService', ['isToolAndTileDoor']);
         TestBed.configureTestingModule({
             providers: [
                 { provide: BoardService, useValue: boardServiceMock },
                 { provide: ItemService, useValue: itemServiceMock },
-                { provide: BoardHelperService, useValue: helperServiceMock}
+                { provide: BoardHelperService, useValue: helperServiceMock },
             ],
         });
         service = TestBed.inject(PaintingToolService);
@@ -177,7 +167,7 @@ describe('PaintingServiceService', () => {
             service.changeTool(TileType.DOOR);
             helperServiceMock.isToolAndTileDoor.and.returnValue(true);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            spyOn<any>(service, 'reverseDoorState')
+            spyOn<any>(service, 'reverseDoorState');
             service['handleLeftDown'](coords);
             expect(service['reverseDoorState']).toHaveBeenCalledWith(coords);
             expect(service['isSwipeEnabled']).toBeFalse();
@@ -208,7 +198,7 @@ describe('PaintingServiceService', () => {
             const coords: Coords = { x: 7, y: 7 };
             boardServiceMock.hasTileObject.and.returnValue(false);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            spyOn<any>(service, 'updateTileType')
+            spyOn<any>(service, 'updateTileType');
             service['handleRightDown'](coords);
             expect(service['updateTileType']).toHaveBeenCalledWith(coords, TileType.BASE);
         });
@@ -245,6 +235,14 @@ describe('PaintingServiceService', () => {
             service['isSwipeEnabled'] = false;
             service['handleMouseUp']();
             expect(service['isSwipeEnabled']).toBeTrue();
+        });
+    });
+    describe('updateTileType', () => {
+        it('shoud call updateTileItem if the terrain tiles does not include the type and the item is not none', () => {
+            const coords: Coords = { x: 6, y: 6 };
+            boardServiceMock.getTileItem.and.returnValue(ItemType.ATTR1);
+            service['updateTileType'](coords, TileType.DOOR);
+            expect(itemServiceMock['updateTileItem']).toHaveBeenCalledWith(coords, ItemType.NONE);
         });
     });
 });
