@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { ImageService } from './image.service';
-import { ItemType, TileType } from '@common/constants';
+import { ItemType, SERVER_URL, TileType } from '@common/constants';
 
 describe('ImageService', () => {
     let service: ImageService;
@@ -31,6 +31,18 @@ describe('ImageService', () => {
             const tileItem = ItemType.NONE;
             const expectedPath = '';
             expect(service.getItemImage(tileItem)).toBe(expectedPath);
+        });
+    });
+    describe('getGamePreviewImage', () => {
+        it('should return the correct preview image path when an ID is provided', () => {
+            const id = '12345';
+            const expectedPath = `${SERVER_URL}/${id}.png`;
+            expect(service.getGamePreviewImage(id)).toBe(expectedPath);
+        });
+
+        it('should return the default logo path when no ID is provided', () => {
+            const expectedPath = './assets/logo.png';
+            expect(service.getGamePreviewImage(undefined)).toBe(expectedPath);
         });
     });
 });
