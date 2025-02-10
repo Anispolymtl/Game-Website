@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditingToolboxComponent } from './editing-toolbox.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
 
 describe('EditingToolboxComponent', () => {
     let component: EditingToolboxComponent;
@@ -9,7 +10,8 @@ describe('EditingToolboxComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [EditingToolboxComponent, HttpClientTestingModule],
+            imports: [EditingToolboxComponent],
+            providers: [provideHttpClient(), provideHttpClientTesting()],
         }).compileComponents();
 
         fixture = TestBed.createComponent(EditingToolboxComponent);
