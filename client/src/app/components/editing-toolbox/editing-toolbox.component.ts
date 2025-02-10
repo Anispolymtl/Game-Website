@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { ToolComponent } from '@app/components/tool/tool.component';
+import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { TileType } from '@common/constants';
 
 @Component({
@@ -9,7 +10,7 @@ import { TileType } from '@common/constants';
     styleUrl: './editing-toolbox.component.scss',
     standalone: true,
 })
-export class EditingToolboxComponent {
+export class EditingToolboxComponent implements OnInit {
     tileType = TileType;
 
     preventDefault(event: MouseEvent) {

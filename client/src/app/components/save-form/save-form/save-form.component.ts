@@ -34,11 +34,12 @@ export class SaveFormComponent {
         const description = formData.get('description') as string;
 
         this.boardService.saveGameInfo(name, description).subscribe({
-            next: () => {
-                this.adminPageService.saveGame();
+            next: (res) => {
+                this.boardService.setGameId(res.id);
+                this.boardService.screenshotBoard();
             },
             error: (error) => {
-                if (error.status === HttpStatusCode.BadRequest) this.logs = error.error;
+                if (error.status === HttpStatusCode.BadRequest) this.logs = error.error.logs as Log[];
             },
         });
     }

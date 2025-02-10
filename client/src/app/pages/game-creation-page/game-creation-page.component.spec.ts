@@ -104,7 +104,8 @@ describe('GameCreationPageComponent', () => {
                 board: [],
             },
         ];
-        const event = { target: { value: 'Jeu 1' } } as unknown as Event;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const event = { target: { value: 'Jeu 1' } } as any as Event;
         component.onGameSelect(event);
         expect(component.selectedGame).toEqual({
             _id: '1',
@@ -117,8 +118,8 @@ describe('GameCreationPageComponent', () => {
             size: 'SMALL',
             board: [],
         });
-
-        const event2 = { target: { value: 'Jeu 4' } } as unknown as Event;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const event2 = { target: { value: 'Jeu 4' } } as any as Event;
         component.onGameSelect(event2);
         expect(component.selectedGame).toEqual(null);
     });

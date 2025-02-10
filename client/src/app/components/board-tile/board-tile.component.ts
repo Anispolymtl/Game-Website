@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild, OnDestroy } from '@angular/core';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ImageService } from '@app/services/image-service/image.service';
-import { ItemType, MouseButton, TileType, ClickType } from '@common/constants';
+import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TileType } from '@common/constants';
 import { BoardTile } from '@common/interfaces';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-board-tile',
@@ -13,7 +13,7 @@ import { Observable } from 'rxjs';
     styleUrl: './board-tile.component.scss',
     standalone: true,
 })
-export class BoardTileComponent implements OnInit {
+export class BoardTileComponent implements OnInit, OnDestroy {
     static pressedMouseButton = MouseButton.NONE;
 
     @ViewChild('itemImageElem', { static: false }) itemImageElem!: ElementRef<HTMLImageElement>;
@@ -26,15 +26,27 @@ export class BoardTileComponent implements OnInit {
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
     imageService = inject(ImageService);
 
+    tileSubscription: Subscription;
+
+    isBeingDragged = false;
+    itemDescription = '';
+    itemTitle = '';
+    hoveredItemId: number | null = null;
+    currentItem: ItemType;
+
     imageStyle = '';
     itemImage: string;
     tileImage: string;
 
     ngOnInit() {
-        this.tile$.subscribe((updatedTile) => {
+        this.tileSubscription = this.tile$.subscribe((updatedTile) => {
             this.updateType(updatedTile.type);
             this.updateItem(updatedTile.item);
         });
+    }
+
+    ngOnDestroy() {
+        if (this.tileSubscription) this.tileSubscription.unsubscribe();
     }
 
     updateType(type: TileType): void {
@@ -43,6 +55,7 @@ export class BoardTileComponent implements OnInit {
 
     updateItem(item: ItemType) {
         this.itemImage = this.imageService.getItemImage(item);
+        this.currentItem = item;
     }
 
     onMouseDown(event: MouseEvent) {
@@ -57,6 +70,15 @@ export class BoardTileComponent implements OnInit {
         if (BoardTileComponent.pressedMouseButton !== MouseButton.NONE) {
             this.clickEvent.emit(this.generateClickEvent(ClickType.SWIPE));
         }
+        this.hoveredItemId = this.currentItem;
+        this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.currentItem];
+        this.itemTitle = ITEM_TYPE_TITLE[this.currentItem];
+    }
+
+    onMouseLeave() {
+        this.hoveredItemId = null;
+        this.itemDescription = '';
+        this.itemTitle = '';
     }
 
     onMouseUp() {
@@ -66,11 +88,13 @@ export class BoardTileComponent implements OnInit {
 
     onDragOver(event: DragEvent) {
         event.preventDefault();
+        this.isBeingDragged = true;
     }
 
     onDrop(event: DragEvent) {
         event.preventDefault();
         this.clickEvent.emit(this.generateClickEvent(ClickType.DROP));
+        this.isBeingDragged = false;
     }
 
     onDragStart(event: DragEvent) {

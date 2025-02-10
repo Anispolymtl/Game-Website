@@ -1,5 +1,6 @@
 @if (boardService.size && boardService.size[0] !== undefined && boardService.size[1] !== undefined) {
     <table
+        #capture
         class="board"
         (contextmenu)="preventDefault($event)"
         [ngStyle]="{

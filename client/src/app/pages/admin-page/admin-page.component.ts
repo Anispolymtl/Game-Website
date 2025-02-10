@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { AdminPageTileComponent } from '@app/components/admin-page-tile/admin-page-tile.component';
 import { NewGamePopupComponent } from '@app/components/new-game-popup/new-game-popup.component';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
@@ -13,11 +13,14 @@ import { Subscription } from 'rxjs';
     styleUrl: './admin-page.component.scss',
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
-    adminService = inject(AdminPageService);
     showNewGamePopup: boolean = false;
 
     games: GameInfo[];
+
     private subscription: Subscription;
+
+    private readonly adminService = inject(AdminPageService);
+    private readonly cdr = inject(ChangeDetectorRef);
 
     ngOnInit() {
         this.adminService.loadGames();
@@ -39,10 +42,12 @@ export class AdminPageComponent implements OnInit, OnDestroy {
 
     handleNewGame() {
         this.showNewGamePopup = true;
+        this.cdr.detectChanges();
     }
 
     cancelNewGame(event: { isCanceled: boolean }) {
         this.showNewGamePopup = !event.isCanceled;
+        this.cdr.detectChanges();
         this.adminService.loadGames();
     }
 }
