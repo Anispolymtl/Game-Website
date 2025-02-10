@@ -60,15 +60,6 @@ export const GAMEPLAY_ITEMS = [
     ItemType.RAND,
 ];
 
-export const BoardConfig = {
-    MIN_NAME_CHAR_LENGTH: 3,
-    MAX_NAME_CHAR_LENGTH: 200,
-    MIN_DESCRIPTION_CHARACTERS: 3,
-    MAX_DESCRIPTION_CHARACTERS: 700,
-    MAX_WIDTH: 50,
-    MAX_HEIGHT: 50
-};
-
 
 export const TERRAIN_TILES = [
     TileType.BASE,
