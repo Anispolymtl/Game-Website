@@ -4,7 +4,7 @@ import { CommunicationService } from '@app/services/communication-service/commun
 import {
     BoardSizeKey,
     GAMEPLAY_ITEMS,
-    gameMode,
+    GameMode,
     GameSizeConfig,
     ItemType,
     TERRAIN_TILES,
@@ -68,7 +68,7 @@ export class BoardService {
         return this.currentBoard.height;
     }
 
-    get gamemode(): GameMode {
+    get gameMode(): GameMode {
         return this.gameInfo.gameMode;
     }
 
@@ -111,7 +111,7 @@ export class BoardService {
         this.loadItems(itemCoords);
     }
 
-    loadEmptyBoard(size: BoardSizeKey, gameMode: gameMode) {
+    loadEmptyBoard(size: BoardSizeKey, gameMode: GameMode) {
         this.gameInfo = getGenericGameinfo(size, gameMode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;

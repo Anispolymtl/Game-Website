@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AdminPageTileComponent } from './admin-page-tile.component';
 import { BoardService } from '@app/services/board-service/board.service';
-import { ValidBoardSizes, gameMode } from '@common/constants';
+import { ValidBoardSizes, GameMode } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
 
 describe('AdminPageTileComponent', () => {
@@ -12,9 +12,9 @@ describe('AdminPageTileComponent', () => {
     let mockRouter: jasmine.SpyObj<Router>;
 
     const mockGame: GameInfo = {
-        id: 0,
+        id?: 0,
         imageLink: '../../../assets/logo.png',
-        gameMode: gameMode.CTF,
+        gameMode: GameMode.CTF,
         modifDate: new Date(),
         visibility: true,
         name: 'blabla',
