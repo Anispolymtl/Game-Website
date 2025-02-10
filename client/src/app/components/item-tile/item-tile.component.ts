@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, inject, Input, OnInit, signal, ViewChild, OnDestroy } from '@angular/core';
+import { Component, ElementRef, inject, Input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { BoardService } from '@app/services/board-service/board.service';
 import { ImageService } from '@app/services/image-service/image.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
-import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ItemType } from '@common/constants';
+import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ITEM_TYPE_DESCRIPTIONS, ItemType } from '@common/constants';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -15,6 +15,7 @@ import { Subscription } from 'rxjs';
 export class ItemTileComponent implements OnInit, OnDestroy {
     @ViewChild('itemImage', { static: true }) itemImage!: ElementRef<HTMLImageElement>;
     @Input() type: ItemType;
+    @Input() itemId: number;
 
     capSubscription: Subscription;
     countSubscription: Subscription;
@@ -22,6 +23,9 @@ export class ItemTileComponent implements OnInit, OnDestroy {
 
     tileHeight = ITEM_TILE_HEIGHT;
     tileWidth = ITEM_TILE_WIDTH;
+
+    hoveredItemId: number | null = null;
+    itemDescription: string;
 
     imageService = inject(ImageService);
     paintingService = inject(PaintingToolService);
@@ -65,6 +69,16 @@ export class ItemTileComponent implements OnInit, OnDestroy {
     onDrop(event: DragEvent) {
         event.preventDefault();
         this.paintingService.returnItem(this.type);
+    }
+
+    onHover(item: number) {
+        this.hoveredItemId = item;
+        this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.type];
+    }
+
+    onLeave() {
+        this.hoveredItemId = null;
+        this.itemDescription = '';
     }
 
     setCapSubscription() {
