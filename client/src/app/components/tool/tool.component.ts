@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit, WritableSignal, inject, signal, OnDestroy } from '@angular/core';
 import { ImageService } from '@app/services/image-service/image.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
-import { TILE_TYPE_DESCRIPTIONS, TileType } from '@common/constants';
+import { TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE, TileType } from '@common/constants';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -24,6 +24,7 @@ export class ToolComponent implements OnInit, OnDestroy {
     paintService = inject(PaintingToolService);
 
     tileDescription: string;
+    tileTitle: string;
 
     image: string;
     typeName: WritableSignal<string>;
@@ -53,6 +54,7 @@ export class ToolComponent implements OnInit, OnDestroy {
     onHover(name: string) {
         this.hoveredToolName = name;
         this.tileDescription = TILE_TYPE_DESCRIPTIONS[this.type];
+        this.tileTitle = TILE_TYPE_TITLE[this.type];
     }
 
     onMouseDown() {
@@ -62,5 +64,7 @@ export class ToolComponent implements OnInit, OnDestroy {
     onMouseLeave() {
         this.heldBoxShadow = this.defaultBoxShadow;
         this.hoveredToolName = null;
+        this.tileDescription = '';
+        this.tileTitle = '';
     }
 }
