@@ -22,7 +22,7 @@ describe('BoardHelperService', () => {
         expect(service).toBeTruthy();
     });
     describe('isBoardEmpty', () => {
-        it('should return false is the board is not empty', () => {
+        it('should return false if the board is not empty', () => {
             const board = [
                 [
                     { type: TileType.BASE, item: ItemType.NONE }, { type: TileType.WATER, item: ItemType.NONE }, { type: TileType.ICE, item: ItemType.ATTR1 }, { type: TileType.BASE, item: ItemType.NONE }, { type: TileType.DOOR, item: ItemType.NONE },
@@ -31,9 +31,22 @@ describe('BoardHelperService', () => {
             ];
             expect(service.isBoardEmpty(board)).toBeFalse();
         });
-        it('should return true is the board is empty', () => {
+        it('should return true if the board is empty', () => {
             const board = [[]];
             expect(service.isBoardEmpty(board)).toBeTrue();
+        });
+    });
+    describe('isItemMoveValid', () => {
+        it('should return true if we want to move the item on a terrain tile', () => {
+            const coords = {x: 1, y: 1};
+            boardServiceMock.getTileType.and.returnValue(TileType.BASE);
+            expect(service.isItemMoveValid(coords)).toBeTrue();
+
+        });
+        it('should return false if we want to move somewhere other than on a terrain tile', () => {
+            const coords = {x: 1, y: 1};
+            boardServiceMock.getTileType.and.returnValue(TileType.DOOR);
+            expect(service.isItemMoveValid(coords)).toBeFalse();
         });
     });
 });
