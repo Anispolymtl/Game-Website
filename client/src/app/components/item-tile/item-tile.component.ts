@@ -68,7 +68,11 @@ export class ItemTileComponent implements OnInit, OnDestroy {
         this.paintingService.returnItem(this.type);
     }
 
-    setCountObserver() {
+    setCapSubscription() {
+        this.itemStateService.getItemObservable(this.type).subscribe(isCapped => this.isInactive = isCapped);
+    }
+
+    setCountSubscription() {
         const countObservable = this.itemStateService.getItemCountObservable(this.type);
 
         if (countObservable) {
