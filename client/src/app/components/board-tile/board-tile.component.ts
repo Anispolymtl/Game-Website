@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild, OnDestroy } from '@angular/core';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ImageService } from '@app/services/image-service/image.service';
-import { ClickType, ITEM_TYPE_DESCRIPTIONS, ItemType, MouseButton, TileType } from '@common/constants';
+import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TileType } from '@common/constants';
 import { BoardTile } from '@common/interfaces';
 import { Observable, Subscription } from 'rxjs';
 
@@ -28,7 +28,9 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     tileSubscription: Subscription;
 
+    isBeingDragged = false;
     itemDescription = '';
+    itemTitle = '';
     hoveredItemId: number | null = null;
     currentItem: ItemType;
 
@@ -70,11 +72,13 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         }
         this.hoveredItemId = this.currentItem;
         this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.currentItem];
+        this.itemTitle = ITEM_TYPE_TITLE[this.currentItem];
     }
 
     onMouseLeave() {
         this.hoveredItemId = null;
         this.itemDescription = '';
+        this.itemTitle = '';
     }
 
     onMouseUp() {
@@ -84,11 +88,13 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     onDragOver(event: DragEvent) {
         event.preventDefault();
+        this.isBeingDragged = true;
     }
 
     onDrop(event: DragEvent) {
         event.preventDefault();
         this.clickEvent.emit(this.generateClickEvent(ClickType.DROP));
+        this.isBeingDragged = false;
     }
 
     onDragStart(event: DragEvent) {

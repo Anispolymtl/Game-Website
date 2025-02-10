@@ -48,11 +48,10 @@
 
 .description-popup {
     position: absolute;
-    top: 0%;
-    left: 100%;
-    margin: 0px;
+    top: -15%;
+    margin: 2px;
     overflow: hidden;
-    word-wrap: break-word;
+    word-wrap: normal; 
     font-size: small;
     z-index: 1000;
 
@@ -61,9 +60,31 @@
     padding: 5px;
     border-radius: 8px;
 
-    min-width: 100px;
-    max-width: 200px;
+    width: 150px;
     min-height: 100px;
-    max-height: 250px;
+    max-height: 200px;
 
+    &.left-side {
+        left: -250%;
+    }
+
+    &.right-side {
+        left: 100%;
+    }
+}
+
+.description-popup p {
+    margin: 0px;
+    padding: 4px;
+    text-align: center;
+}
+
+.item-title {
+    display: block;
+    margin: 2px;
+    font-style: italic;
+    font-size: normal;
+    text-decoration: underline;
+    text-align: center;
+    color: red;
 }

@@ -10,6 +10,7 @@
     (mouseenter)="onHover(name)" >
     @if (hoveredToolName === name ) {
         <div class="description-popup">
+            <p class="tile-title"> {{tileTitle}}</p>
             <p>{{ tileDescription }}</p>
         </div>
     }

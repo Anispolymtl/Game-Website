@@ -3,7 +3,7 @@ import { Component, ElementRef, inject, Input, OnDestroy, OnInit, signal, ViewCh
 import { ImageService } from '@app/services/image-service/image.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
-import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ITEM_TYPE_DESCRIPTIONS, ItemType } from '@common/constants';
+import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType } from '@common/constants';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -24,8 +24,10 @@ export class ItemTileComponent implements OnInit, OnDestroy {
     tileHeight = ITEM_TILE_HEIGHT;
     tileWidth = ITEM_TILE_WIDTH;
 
+    isBeingDragged = false;
     hoveredItemId: number | null = null;
     itemDescription: string;
+    itemTitle: string;
 
     imageService = inject(ImageService);
     paintingService = inject(PaintingToolService);
@@ -56,10 +58,12 @@ export class ItemTileComponent implements OnInit, OnDestroy {
             event.dataTransfer.setDragImage(this.itemImage.nativeElement, mouseOffset, mouseOffset);
             this.paintingService.selectedItem = this.type;
         }
+        this.isBeingDragged = true;
     }
 
     onDragEnd() {
         this.paintingService.selectedItem = ItemType.NONE;
+        this.isBeingDragged = false;
     }
 
     onDragOver(event: DragEvent) {
@@ -69,16 +73,19 @@ export class ItemTileComponent implements OnInit, OnDestroy {
     onDrop(event: DragEvent) {
         event.preventDefault();
         this.paintingService.returnItem(this.type);
+        this.isBeingDragged = false;
     }
 
     onHover(item: number) {
         this.hoveredItemId = item;
         this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.type];
+        this.itemTitle = ITEM_TYPE_TITLE[this.type];
     }
 
     onLeave() {
         this.hoveredItemId = null;
         this.itemDescription = '';
+        this.itemTitle = '';
     }
 
     setCapSubscription() {
