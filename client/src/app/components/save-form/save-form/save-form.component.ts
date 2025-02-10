@@ -20,32 +20,42 @@ export class SaveFormComponent {
     isValid = true;
     logs: Log[] = [];
 
+    isResetting = false;
     maxDescriptionCharacters = MAX_DESCRIPTION_CHARACTERS;
 
     maxNameCharacters = MAX_NAME_CHARACTERS;
 
     saveBoard(event: SubmitEvent) {
         event.preventDefault();
+        if (!this.adminPageService.isSaving) {
+            this.adminPageService.isSaving = true;
 
-        const form = event.target as HTMLFormElement;
-        const formData = new FormData(form);
+            const form = event.target as HTMLFormElement;
+            const formData = new FormData(form);
 
-        const name = formData.get('name') as string;
-        const description = formData.get('description') as string;
+            const name = formData.get('name') as string;
+            const description = formData.get('description') as string;
 
-        this.boardService.saveGameInfo(name, description).subscribe({
-            next: (res) => {
-                this.boardService.setGameId(res.id);
-                this.boardService.screenshotBoard();
-            },
-            error: (error) => {
-                if (error.status === HttpStatusCode.BadRequest) this.logs = error.error.logs as Log[];
-            },
-        });
+            this.boardService.saveGameInfo(name, description).subscribe({
+                next: (res) => {
+                    this.boardService.setGameId(res.id);
+                    this.boardService.screenshotBoard();
+                    // naviguate in boardcomponent- screenshot();
+                },
+                error: (error) => {
+                    if (error.status === HttpStatusCode.BadRequest) this.logs = error.error.logs as Log[];
+                    this.adminPageService.isSaving = false;
+                },
+            });
+        }
     }
 
     resetBoard() {
+        // if (!this.isResetting) {
+        // this.isResetting = true;
         this.boardService.resetBoard();
         this.logs = [];
+        // }
+        // this.isResetting = false;
     }
 }

@@ -20,11 +20,11 @@ export class CommunicationService {
     }
 
     saveGame(game: GameInfo): Observable<GameInfoHttpResponse> {
-        return this.http.post<GameInfoHttpResponse>(API_URL, game).pipe();
+        return this.http.post<GameInfoHttpResponse>(API_URL, game);
     }
 
     updateGame(game: GameInfo): Observable<GameInfoHttpResponse> {
-        return this.http.put<GameInfoHttpResponse>(API_URL, game).pipe();
+        return this.http.put<GameInfoHttpResponse>(API_URL, game);
     }
 
     getAllGames(onlyVisibleBoards: boolean): Observable<GameInfo[]> {
