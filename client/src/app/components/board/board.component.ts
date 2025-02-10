@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, Inject } from '@angular/core';
+import { Component, inject, Inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardTileComponent } from '@app/components/board-tile/board-tile.component';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
@@ -31,8 +31,8 @@ export class BoardComponent implements OnInit {
     }
 
     ngOnInit() {
-        this.tileVisualHeight = `${BOARD_VISUAL_HEIGHT} / ${this.boardService.height}`;
-        this.tileVisualWidth = `${BOARD_VISUAL_WIDTH} / ${this.boardService.width}`;
+        this.tileVisualHeight = `${BOARD_VISUAL_HEIGHT} / ${this.boardService?.height}`;
+        this.tileVisualWidth = `${BOARD_VISUAL_WIDTH} / ${this.boardService?.width}`;
     }
 
     getSizeArray(size: number): number[] {

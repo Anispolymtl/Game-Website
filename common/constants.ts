@@ -12,7 +12,7 @@ export const MIN_DESCRIPTION_CHARACTERS = 10;
 export const MAX_NAME_CHARACTERS = 30;
 export const MIN_NAME_CHARACTERS = 4;
 
-export const API_URL = 'http://localhost:3000/api/boards';
+export const API_URL = 'http://localhost:3000/api/game-info';
 
 export enum ClickType {
     UP = 0,
@@ -24,7 +24,7 @@ export enum ClickType {
 }
 
 export enum GameMode {
-    NORMAL = 'Classique',
+    NORMAL = 'Classic',
     CTF = 'Capture The Flag',
 }
 
@@ -50,7 +50,6 @@ export enum ItemType {
     FLAG = 9,
 }
 
-// Might not be needed
 export const GAMEPLAY_ITEMS = [
     ItemType.ATTR1,
     ItemType.ATTR2,
@@ -60,6 +59,16 @@ export const GAMEPLAY_ITEMS = [
     ItemType.FONC2,
     ItemType.RAND,
 ];
+
+export const BoardConfig = {
+    MIN_NAME_CHAR_LENGTH: 3,
+    MAX_NAME_CHAR_LENGTH: 200,
+    MIN_DESCRIPTION_CHARACTERS: 3,
+    MAX_DESCRIPTION_CHARACTERS: 700,
+    MAX_WIDTH: 50,
+    MAX_HEIGHT: 50
+};
+
 
 export const TERRAIN_TILES = [
     TileType.BASE,
@@ -84,7 +93,6 @@ export const ValidBoardSizes = {
     LARGE: [20, 20],
 } as const;
 
-// Ask if its okay to make a type from the keys
 export type BoardSizeKey = keyof typeof ValidBoardSizes;
 
 export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
@@ -97,12 +105,12 @@ export function isBoardEmpty(board: BoardTile[][]) {
     return board.length === 1 && board[0].length === 0;
 }
 
-export function getGenericGameinfo(sizeKey: BoardSizeKey, gameMode: gameMode): GameInfo {
+export function getGenericGameinfo(sizeKey: BoardSizeKey, gameMode: GameMode): GameInfo {
     return {
-        name: '',
+        name: '-1',
         gameMode,
         imageLink: '',
-        descriptionText: '',
+        description: '',
         modifDate: new Date(),
         visibility: false,
         size: sizeKey,

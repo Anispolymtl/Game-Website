@@ -1,36 +1,37 @@
 <div class="wait-page-container">
-  <h2>Vue d'attente</h2>
-  <p>Votre code d'accès : <strong>{{ accessCode }}</strong></p>
-  
-  <h3>Liste des joueurs</h3>
-  <ul class="player-list">
-    @for (player of players; track player) {
-      <li [class.organizer]="player.isOrganizer">
-        <img [src]="player.avatar" alt="{{ player.name }}" class="avatar">
-        <span>{{ player.name }}</span>
-      </li>
-    }
-  </ul>
-  
-  <div class="chat-container">
-    <h3>Clavardage</h3>
-    <div class="chat-messages" #chatMessages>
-      @for (message of messages; track message) {
-        <div class="chat-message">
-          <span class="chat-time">[{{ message.time }}]</span>
-          <span class="chat-user">{{ message.user }}:</span>
-          <span class="chat-text">{{ message.text }}</span>
+    <h2>Vue d'attente</h2>
+    <p>
+        Votre code d'accès : <strong>{{ accessCode }}</strong>
+    </p>
+
+    <h3>Liste des joueurs</h3>
+    <ul class="player-list">
+        @for (player of players; track player) {
+        <li [class.organizer]="player.isOrganizer">
+            <img [src]="player.avatar" alt="{{ player.name }}" class="avatar" />
+            <span>{{ player.name }}</span>
+        </li>
+        }
+    </ul>
+
+    <div class="chat-container">
+        <h3>Clavardage</h3>
+        <div class="chat-messages" #chatMessages>
+            @for (message of messages; track message) {
+            <div class="chat-message">
+                <span class="chat-time">[{{ message.time }}]</span>
+                <span class="chat-user">{{ message.user }}:</span>
+                <span class="chat-text">{{ message.text }}</span>
+            </div>
+            }
         </div>
-      }
+        <div class="chat-input">
+            <input type="text" [(ngModel)]="newMessage" maxlength="200" placeholder="Tapez votre message..." (keydown.enter)="sendMessage()" />
+            <button (click)="sendMessage()">Envoyer</button>
+        </div>
     </div>
-    <div class="chat-input">
-      <input type="text" [(ngModel)]="newMessage" maxlength="200" placeholder="Tapez votre message..." (keydown.enter)="sendMessage()">
-      <button (click)="sendMessage()">Envoyer</button>
-    </div>
-  </div>
-  
-  @if (isOrganizer) {
+
+    @if (isOrganizer) {
     <button class="add-virtual-player-button" (click)="addVirtualPlayer()">Ajouter un joueur virtuel</button>
-  }
-  <button class="return-button" routerLink="/creation-form">Retour</button>
+    }
 </div>

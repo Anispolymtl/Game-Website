@@ -5,12 +5,17 @@
     "ignorePatterns": ["projects/**/*"],
     "extends": ["../.eslintrc.json"],
     "rules": {
-        "jsdoc/check-indentation": "off"
+        "jsdoc/check-indentation": "off",
+        "prettier/prettier": "off"
     },
     "globals": {
         "NodeJS": true,
         "Express": true,
         "Mocha": true
     },
-    "overrides": []
+    "overrides": [],
+    "env": {
+        "node": true,
+        "jest": true
+    }
 }

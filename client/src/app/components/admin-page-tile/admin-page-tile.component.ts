@@ -13,8 +13,8 @@ import { GameInfo } from '@common/interfaces';
 })
 export class AdminPageTileComponent {
     @Input() game: GameInfo;
-    @Output() visibilityChanged = new EventEmitter<{ updatedGame: GameInfo; name: string; visibility: boolean }>();
-    @Output() deletedGame = new EventEmitter<{ game: GameInfo; name: string }>();
+    @Output() visibilityChanged = new EventEmitter<{ updatedGame: GameInfo }>();
+    @Output() deletedGame = new EventEmitter<string>();
 
     router = inject(Router);
     boardService = inject(BoardService);
@@ -27,16 +27,11 @@ export class AdminPageTileComponent {
         updatedGame.visibility = !updatedGame.visibility;
         this.visibilityChanged.emit({
             updatedGame,
-            name: game.name,
-            visibility: !game.visibility,
         });
     }
 
-    onDeletedGame(game: GameInfo) {
-        this.deletedGame.emit({
-            game,
-            name: game.name,
-        });
+    onDeletedGame(id: string | undefined) {
+        if (id) this.deletedGame.emit(id);
     }
 
     onHover(gameName: string) {

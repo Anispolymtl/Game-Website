@@ -2,18 +2,19 @@
     <div class="name-container">
         <h2 class="pixelated-font">Name</h2>
         <input [attr.maxlength]="maxNameCharacters"
-            name="name" 
-            type="text">
+            name="name"
+            type="text" 
+            [value]="boardService.name"/>
     </div>
     <div class="description-container">
         <h2 class="pixelated-font">Description</h2>
         <textarea [attr.maxlength]="maxDescriptionCharacters"
-            name="description"></textarea>
+            name="description"
+            [value]="boardService.description"></textarea>
     </div>
-    <div class="error-container"
-        [ngClass]="{ 'hidden': logs.length === 0 }">
+    <div class="error-container" [ngClass]="{ hidden: logs.length === 0 }">
         @for(log of logs; track $index) {
-            <app-error-log [log]="log" />
+        <app-error-log [log]="log" />
         }
     </div>
     <button type="button" (click)="resetBoard()">Reset Board</button>

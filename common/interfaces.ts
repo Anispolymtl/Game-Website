@@ -1,5 +1,4 @@
-import { Coords } from "@app/interfaces/coords";
-import { BoardSizeKey, gameMode, ItemType, TileType } from "./constants";
+import { BoardSizeKey, GameMode, ItemType, TileType } from "./constants";
 
 export interface GameSize {
     readonly size: readonly [number, number],
@@ -8,16 +7,16 @@ export interface GameSize {
 }
 
 export interface GameInfo {
+    _id?: string,
     name: string,
-    gameMode: gameMode,
+    description: string,
+    gameMode: GameMode,
     imageLink: string,
-    descriptionText: string,
     modifDate: Date,
     visibility: boolean,
     size: BoardSizeKey,
     board: BoardTile[][],
 }
-
 
 export interface BoardTile {
     type: TileType,
@@ -25,6 +24,7 @@ export interface BoardTile {
 }
 
 export interface ValidityChecker {
+    isNameTaken: boolean,
     nameLength: number,
     descriptionLength: number,
     invalidDoors: Coords[],
@@ -40,4 +40,9 @@ export interface ValidityChecker {
 export interface Log {
     title: string,
     errors: string[],
+}
+
+export interface Coords {
+    x: number;
+    y: number;
 }

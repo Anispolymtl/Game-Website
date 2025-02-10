@@ -1,8 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
-import { Coords } from '@app/interfaces/coords';
-import { AdminPageService } from '@app/services/admin-page/admin-page.service';
-import { BoardValidationService } from '@app/services/board-validation/board-validation.service';
+import { CommunicationService } from '@app/services/communication-service/communication.service';
 import {
     BoardSizeKey,
     GAMEPLAY_ITEMS,
@@ -16,15 +14,14 @@ import {
     getGenericGameinfo,
     getInitializedItemRecord,
 } from '@common/constants';
-import { BoardTile, GameInfo, GameSize, Log } from '@common/interfaces';
+import { BoardTile, Coords, GameInfo, GameSize, Log } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class BoardService {
-    boardValidator = inject(BoardValidationService);
-    adminService = inject(AdminPageService);
+    communicationService = inject(CommunicationService);
 
     private randomItemCount$: BehaviorSubject<number>;
     private startItemCount$: BehaviorSubject<number>;
@@ -45,8 +42,14 @@ export class BoardService {
         this.isItemAtCap = getInitializedItemRecord(() => new BehaviorSubject(false));
         this.randomItemCount$ = new BehaviorSubject(0);
         this.startItemCount$ = new BehaviorSubject(0);
+    }
 
-        this.loadEmptyBoard('MEDIUM', gameMode.CTF);
+    get name(): string {
+        return this.gameInfo.name;
+    }
+
+    get description(): string {
+        return this.gameInfo.description;
     }
 
     get board(): BoardTile[][] {
@@ -65,20 +68,17 @@ export class BoardService {
         return this.currentBoard.height;
     }
 
-    get gameMode(): gameMode {
+    get gamemode(): GameMode {
         return this.gameInfo.gameMode;
     }
 
-    saveBoard(name: string, description: string): Log[] {
+    saveGameInfo(name: string, description: string): Observable<Log[]> {
         this.gameInfo.board = this.currentBoard.board;
         this.gameInfo.name = name;
-        this.gameInfo.descriptionText = description;
+        this.gameInfo.description = description;
         this.gameInfo.imageLink = '../../../assets/logo.png';
 
-        // A changer pour le bon service
-        this.adminService.saveGame(this.gameInfo);
-
-        return this.boardValidator.validateGame(this.gameInfo);
+        return this.gameInfo._id ? this.communicationService.updateGame(this.gameInfo) : this.communicationService.saveGame(this.gameInfo);
     }
 
     /// //////////////////////////////////////////////////////
@@ -196,7 +196,7 @@ export class BoardService {
     private setItemCountRequirements() {
         this.itemsRequired[ItemType.RAND] = this.sizeConfig.maxItems;
         this.itemsRequired[ItemType.START] = this.sizeConfig.maxPlayers;
-        this.itemsRequired[ItemType.FLAG] = this.gameInfo.gameMode === gameMode.CTF ? 1 : 0;
+        this.itemsRequired[ItemType.FLAG] = this.gameInfo.gameMode === GameMode.CTF ? 1 : 0;
     }
 
     private updateItemsState(coords: Coords, item: ItemType) {

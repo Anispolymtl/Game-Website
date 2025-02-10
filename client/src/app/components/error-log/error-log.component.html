@@ -1,6 +1,12 @@
-<p class="title">{{ log.title }}</p>
-<ul class="error-list">
-@for (error of log.errors; track $index) {
-    <li class="error">{{ error }}</li>
+@if (log) {
+    <h2>{{ log.title }}</h2>
+    @if (log.errors.length) {
+        <ul class="error-list">
+            @for (error of log.errors; track $index) {
+                <li class="error">{{ error }}</li>
+            }
+        </ul>
+    }
 }
-</ul>
+
+

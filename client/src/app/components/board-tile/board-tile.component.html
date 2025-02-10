@@ -1,21 +1,17 @@
-<div 
+<div
     class="content"
     [ngStyle]="{
         'background-image': 'url(' + tileImage + ')',
-        'width': 'calc(' + tileVisualSize[0] + ')',
-        'height': 'calc(' + tileVisualSize[1] + ')',
+        width: 'calc(' + tileVisualSize[0] + ')',
+        height: 'calc(' + tileVisualSize[1] + ')'
     }"
     (mousedown)="onMouseDown($event)"
     (mouseenter)="onMouseEnter()"
     (mouseup)="onMouseUp()"
     (dragover)="onDragOver($event)"
-    (drop)="onDrop($event)">
+    (drop)="onDrop($event)"
+>
     @if (itemImage) {
-        <img #itemImageElem
-            [ngClass]="imageStyle"
-            draggable="true"
-            (dragstart)="onDragStart($event)" 
-            (dragend)="onDragEnd()"
-            [src]="itemImage">
+    <img #itemImageElem [ngClass]="imageStyle" draggable="true" (dragstart)="onDragStart($event)" (dragend)="onDragEnd()" [src]="itemImage" />
     }
 </div>
