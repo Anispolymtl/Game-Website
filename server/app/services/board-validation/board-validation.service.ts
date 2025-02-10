@@ -1,6 +1,7 @@
 import { BoardTile } from '@app-server/model/database/board-tile.schema';
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { BoardValidationLoggerService } from '@app-server/services/board-validation-logger/board-validation-logger.service';
+import { HelperService } from '@app-server/services/helper/helper.service';
 import {
     DOOR_TILES,
     GameMode,
@@ -13,7 +14,6 @@ import {
 } from '@common/constants';
 import { Coords, GameSize, Log, ValidityChecker } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import { HelperService } from '../helper/helper.service';
 
 @Injectable()
 export class BoardValidationService {
