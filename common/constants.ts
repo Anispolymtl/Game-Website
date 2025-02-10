@@ -12,6 +12,7 @@ export const MIN_DESCRIPTION_CHARACTERS = 10;
 export const MAX_NAME_CHARACTERS = 30;
 export const MIN_NAME_CHARACTERS = 4;
 
+export const SERVER_URL = 'http://localhost:3000';
 export const API_URL = 'http://localhost:3000/api/game-info';
 export const API_IMAGE_URL = 'http://localhost:3000/api/public';
 export const API_URL_TEMP = 'http://localhost:3000/api/upload';
