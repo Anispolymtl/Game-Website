@@ -7,7 +7,11 @@ import { BoardTile, Coords } from '@common/interfaces';
     providedIn: 'root',
 })
 export class BoardHelperService {
-    private readonly boardService: BoardService = inject(BoardService);
+    private readonly boardService: BoardService;
+
+    constructor() {
+        this.boardService = inject(BoardService);
+    }
 
     isBoardEmpty(board: BoardTile[][]) {
         return board.length === 1 && board[0].length === 0;

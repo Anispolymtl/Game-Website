@@ -7,8 +7,6 @@ import { BehaviorSubject, Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class ItemStateService {
-    private readonly genericObjectGenerator = inject(GenericObjectGeneratorService);
-
     private randomItemCount$: BehaviorSubject<number>;
     private startItemCount$: BehaviorSubject<number>;
 
@@ -22,7 +20,11 @@ export class ItemStateService {
     private maxItems: number;
     private gameMode: GameMode;
 
+    private readonly genericObjectGenerator: GenericObjectGeneratorService;
+
     constructor() {
+        this.genericObjectGenerator = inject(GenericObjectGeneratorService);
+
         this.itemsRequired = this.genericObjectGenerator.getInitializedItemRecord(() => 1);
         this.itemAtCapSubj = this.genericObjectGenerator.getInitializedItemRecord(() => new BehaviorSubject(false));
 
@@ -61,17 +63,17 @@ export class ItemStateService {
         return this.itemAtCapSubj[item].value;
     }
 
-    reloadItemsInfo() {
-        this.itemCount = this.genericObjectGenerator.getInitializedItemRecord(() => 0);
-        this.totalItemCount = 0;
-        this.updateStackableItemsView();
-        this.resetItemCap();
-    }
-
     updateItemsState(itemAtCoords: ItemType, item: ItemType) {
         if (itemAtCoords !== ItemType.NONE) this.reduceItemCount(itemAtCoords);
         if (item !== ItemType.NONE) this.increaseItemCount(item);
         this.updateStackableItemsView();
+    }
+
+    private reloadItemsInfo() {
+        this.itemCount = this.genericObjectGenerator.getInitializedItemRecord(() => 0);
+        this.totalItemCount = 0;
+        this.updateStackableItemsView();
+        this.resetItemCap();
     }
 
     private resetItemCap() {

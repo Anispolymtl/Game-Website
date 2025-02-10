@@ -12,16 +12,22 @@ import { BoardHelperService } from '../board-helper-service/board-helper.service
     providedIn: 'root',
 })
 export class PaintingToolService implements TileInteractionService {
-    boardService = inject(BoardService);
-    itemService = inject(ItemService);
-    helper = inject(BoardHelperService);
-
     selectedItem = ItemType.NONE;
     initDragCoords: Coords | null = null;
 
     private tool$ = new BehaviorSubject<TileType>(TileType.BASE);
 
     private isSwipeEnabled = true;
+
+    private readonly boardService: BoardService;
+    private readonly itemService: ItemService;
+    private readonly helper: BoardHelperService;
+
+    constructor() {
+        this.boardService = inject(BoardService);
+        this.itemService = inject(ItemService);
+        this.helper = inject(BoardHelperService);
+    }
 
     get getToolObservable(): Observable<TileType> {
         return this.tool$.asObservable();

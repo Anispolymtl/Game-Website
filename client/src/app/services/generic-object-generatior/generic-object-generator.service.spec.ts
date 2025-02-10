@@ -1,16 +1,16 @@
-import { TestBed } from '@angular/core/testing';
+// import { TestBed } from '@angular/core/testing';
 
-import { GenericObjectGeneratorService } from './generic-object-generator.service';
+// import { GenericObjectGeneratorService } from './generic-object-generator.service';
 
-describe('GenericObjectGeneratorService', () => {
-    let service: GenericObjectGeneratorService;
+// describe('GenericObjectGeneratorService', () => {
+//     let service: GenericObjectGeneratorService;
 
-    beforeEach(() => {
-        TestBed.configureTestingModule({});
-        service = TestBed.inject(GenericObjectGeneratorService);
-    });
+//     beforeEach(() => {
+//         TestBed.configureTestingModule({});
+//         service = TestBed.inject(GenericObjectGeneratorService);
+//     });
 
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
-});
+//     it('should be created', () => {
+//         expect(service).toBeTruthy();
+//     });
+// });

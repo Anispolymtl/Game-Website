@@ -9,9 +9,15 @@ import { Coords } from '@common/interfaces';
     providedIn: 'root',
 })
 export class ItemService {
-    private readonly helper = inject(BoardHelperService);
-    private readonly boardService = inject(BoardService);
-    private readonly itemStateService = inject(ItemStateService);
+    private readonly helper: BoardHelperService;
+    private readonly boardService: BoardService;
+    private readonly itemStateService: ItemStateService;
+
+    constructor() {
+        this.helper = inject(BoardHelperService);
+        this.boardService = inject(BoardService);
+        this.itemStateService = inject(ItemStateService);
+    }
 
     updateTileItem(coords: Coords, item: ItemType) {
         if (!this.itemStateService.isItemAtCap(item) && TERRAIN_TILES.includes(this.boardService.getTileType(coords))) {
