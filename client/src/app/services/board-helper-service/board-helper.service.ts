@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { BoardService } from '@app/services/board-service/board.service';
-import { TERRAIN_TILES } from '@common/constants';
+import { TERRAIN_TILES, TileType } from '@common/constants';
 import { BoardTile, Coords } from '@common/interfaces';
 
 @Injectable({
@@ -15,5 +15,14 @@ export class BoardHelperService {
 
     isItemMoveValid(coords: Coords): boolean {
         return TERRAIN_TILES.includes(this.boardService.getTileType(coords));
+    }
+
+    isToolAndTileDoor(coords: Coords, tool: TileType) {
+        return tool === TileType.DOOR && this.isTileDoor(coords);
+    }
+
+    isTileDoor(coords: Coords) {
+        const tile = this.boardService.getTileType(coords);
+        return tile === TileType.DOOR || tile === TileType.OPENED_DOOR;
     }
 }

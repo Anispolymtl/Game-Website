@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { BoardHelperService } from './board-board-helper.service';
+import { BoardHelperService } from './board-helper.service';
 
 describe('BoardHelperService', () => {
   let service: BoardHelperService;

@@ -117,17 +117,6 @@ export class BoardService {
         return this.currentBoard.getTileItem(coords);
     }
 
-    reverseDoorState(coords: Coords) {
-        const tileType = this.getTileType(coords);
-        const newDoorState = tileType === TileType.DOOR ? TileType.OPENED_DOOR : TileType.DOOR;
-        this.updateTileType(coords, newDoorState);
-    }
-
-    isTileDoor(coords: Coords) {
-        const tile = this.getTileType(coords);
-        return tile === TileType.DOOR || tile === TileType.OPENED_DOOR;
-    }
-
     private initializeConfig() {
         this.currentBoard = new Board(ValidBoardSizes[this.gameInfo.size]);
         this.sizeConfig = GameSizeConfig[this.gameInfo.size];
