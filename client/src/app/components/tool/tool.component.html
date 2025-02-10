@@ -7,7 +7,12 @@
     (click)="onClick()"
     (mousedown)="onMouseDown()"
     (mouseleave)="onMouseLeave()"
->
+    (mouseenter)="onHover(name)" >
+    @if (hoveredToolName === name ) {
+        <div class="description-popup">
+            <p>{{ tileDescription }}</p>
+        </div>
+    }
     <img [src]="image" />
     <h3>{{ typeName() }}</h3>
 </div>

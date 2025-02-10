@@ -4,8 +4,8 @@
             <h2 class="pixelated-font toolbox-title">Terrain tiles</h2>
         </div>
         <div class="grid-container">
-            <app-tool [type]="tileType.WATER"></app-tool>
-            <app-tool [type]="tileType.ICE"></app-tool>
+            <app-tool [type]="tileType.WATER" [name]="'WATER'"></app-tool>
+            <app-tool [type]="tileType.ICE" [name]="'ICE'"></app-tool>
         </div>
     </div>
     <div class="tool-type-container">
@@ -13,8 +13,8 @@
             <h2 class="pixelated-font toolbox-title">Structural tiles</h2>
         </div>
         <div class="grid-container">
-            <app-tool [type]="tileType.WALL"></app-tool>
-            <app-tool [type]="tileType.DOOR"></app-tool>
+            <app-tool [type]="tileType.WALL" [name]="'WALL'"></app-tool>
+            <app-tool [type]="tileType.DOOR" [name]="'DOOR'"></app-tool>
         </div>
     </div>
 </div>
