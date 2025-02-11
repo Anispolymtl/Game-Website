@@ -7,6 +7,7 @@ import { TileInteractionService } from '@app/interfaces/tile-interaction-service
 import { BoardService } from '@app/services/board/board.service';
 import { PaintingToolService } from '@app/services/painting/painting-tool.service';
 import { BOARD_VISUAL_HEIGHT, BOARD_VISUAL_WIDTH } from '@common/constants';
+import { GameInfo } from '@common/interfaces';
 import html2canvas from 'html2canvas';
 import { Subscription } from 'rxjs';
 
@@ -33,6 +34,8 @@ export class BoardComponent implements OnInit, OnDestroy {
 
     constructor(@Inject(Router) private router: Router) {
         if (this.router.url.includes('/edit')) this.handlingService = inject(PaintingToolService);
+
+        this.handlePreLoad();
     }
 
     ngOnInit() {
@@ -49,6 +52,20 @@ export class BoardComponent implements OnInit, OnDestroy {
 
     getSizeArray(size: number): number[] {
         return Array.from({ length: size });
+    }
+
+    handlePreLoad() {
+        try {
+            void this.boardService.board;
+        } catch {
+            const gameInfo = sessionStorage.getItem('game-info');
+
+            if (!gameInfo) {
+                this.router.navigate(['/admin-page']);
+            } else {
+                this.boardService.loadBoard(JSON.parse(gameInfo) as GameInfo);
+            }
+        }
     }
 
     handleClick(clickEvent: TileClickEvent) {

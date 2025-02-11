@@ -102,19 +102,15 @@ export class BoardService {
     loadBoard(gameInfo: GameInfo) {
         this.gameInfo = gameInfo;
         this.initializeConfig();
-
-        const itemCoords = this.currentBoard.loadBoard(gameInfo.board);
-        this.itemStateService.loadItems(itemCoords);
-        this.initialGameInfo = this.genericTypeGenerator.cloneGameInfo(this.gameInfo);
+        const items = this.currentBoard.loadBoard(gameInfo.board);
+        this.postConfig(items);
     }
 
     loadEmptyBoard(size: BoardSizeKey, gamemode: GameMode) {
         this.gameInfo = this.genericTypeGenerator.getGenericGameinfo(size, gamemode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
-
-        this.itemStateService.loadItems();
-        this.initialGameInfo = this.genericTypeGenerator.cloneGameInfo(this.gameInfo);
+        this.postConfig();
     }
 
     updateTileItem(coords: Coords, item: ItemType) {
@@ -141,5 +137,11 @@ export class BoardService {
         this.currentBoard = new Board(ValidBoardSizes[this.gameInfo.size]);
         this.sizeConfig = GameSizeConfig[this.gameInfo.size];
         this.itemStateService.initialize(this.maxPlayers, this.maxItems, this.gameMode);
+    }
+
+    private postConfig(items: ItemType[] = []) {
+        sessionStorage.setItem('game-info', JSON.stringify(this.gameInfo));
+        this.itemStateService.loadItems(items);
+        this.initialGameInfo = this.genericTypeGenerator.cloneGameInfo(this.gameInfo);
     }
 }
