@@ -37,6 +37,6 @@ describe('UploadController', () => {
 
         expect(res.status).toBe(HttpStatus.CREATED);
         sinon.assert.calledOnce(loggerSpy);
-        sinon.assert.calledWith(loggerSpy, 'Image uploaded')
+        sinon.assert.calledWith(loggerSpy, 'Image uploaded');
     });
 });
