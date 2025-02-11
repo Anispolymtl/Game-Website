@@ -41,6 +41,6 @@ describe('UploadController', () => {
         sinon.assert.calledOnce(loggerSpy);
         sinon.assert.calledWith(loggerSpy, 'Image uploaded');
 
-        fs.unlinkSync(join(process.cwd(), 'public', `test-image.png`));
+        fs.unlinkSync(join(process.cwd(), 'public', 'est-image.png'));
     });
 });
