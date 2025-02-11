@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board/board.service';
@@ -8,7 +9,7 @@ import { GameInfo } from '@common/interfaces';
 @Component({
     selector: 'app-game-info-tile',
     standalone: true,
-    imports: [],
+    imports: [CommonModule],
     templateUrl: './game-info-tile.component.html',
     styleUrl: './game-info-tile.component.scss',
 })

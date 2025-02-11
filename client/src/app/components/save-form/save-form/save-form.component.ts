@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpStatusCode } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ErrorLogComponent } from '@app/components/error-log/error-log.component';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
@@ -14,7 +14,7 @@ import { Log } from '@common/interfaces';
     templateUrl: './save-form.component.html',
     styleUrl: './save-form.component.scss',
 })
-export class SaveFormComponent {
+export class SaveFormComponent implements OnInit {
     boardService = inject(BoardService);
     adminPageService = inject(AdminPageService);
 
@@ -29,7 +29,7 @@ export class SaveFormComponent {
 
     maxNameCharacters = MAX_NAME_CHARACTERS;
 
-    constructor() {
+    ngOnInit() {
         this.name = this.boardService.name;
         this.description = this.boardService.description;
     }
