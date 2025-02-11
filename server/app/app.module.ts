@@ -12,6 +12,8 @@ import { BoardValidationService } from './services/board-validation/board-valida
 import { GameInfoService } from './services/game-info/game-info.service';
 import { HelperService } from './services/helper/helper.service';
 import { PreviewImageService } from './services/preview-image/preview-image.service';
+import { BoardValidationLoggerController } from './board-validation-logger/board-validation-logger.controller';
+import { BoardValidationLoggerService } from './board-validation-logger/board-validation-logger.service';
 
 @Module({
     imports: [
@@ -28,7 +30,7 @@ import { PreviewImageService } from './services/preview-image/preview-image.serv
             rootPath: join(process.cwd(), 'public'),
         })
     ],
-    controllers: [GameInfoController, ImageController],
+    controllers: [GameInfoController, ImageController, BoardValidationLoggerController],
     providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService],
 })
 export class AppModule {}
