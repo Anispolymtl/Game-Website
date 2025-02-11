@@ -49,85 +49,92 @@ describe('BoardValidationService', () => {
         expect(service).toBeDefined();
     });
 
-    it('should invalidate game with empty board', () => {
-        gameInfo.board = [[]];
-        const logs: Log[] = service.validateGame(gameInfo, false);
-        expect(logs.length).toBe(1);
+    describe('board validity', () => {
+        it('should invalidate game with empty board', () => {
+            gameInfo.board = [[]];
+            const logs: Log[] = service.validateGame(gameInfo, false);
+            expect(logs.length).toBe(1);
+        });
+
+        it('should validate game with valid board', () => {
+            const logs: Log[] = service.validateGame(gameInfo, false);
+            expect(logs.length).toBe(0);
+        });
     });
 
-    it('should validate game with valid board', () => {
-        const logs: Log[] = service.validateGame(gameInfo, false);
-        expect(logs.length).toBe(0);
-    });
+    describe('tile accessibility', () => {
+        it('should invalidate game with inaccessible tile', () => {
+            gameInfo.board[1][0].type = TileType.WALL;
+            gameInfo.board[0][1].type = TileType.WALL;
 
-    it('should invalidate game with inaccessible tile', () => {
-        gameInfo.board[1][0].type = TileType.WALL;
-        gameInfo.board[0][1].type = TileType.WALL;
+            const logs: Log[] = service.validateGame(gameInfo, false);
+            expect(logs.length).toBe(1);
+        });
 
-        const logs: Log[] = service.validateGame(gameInfo, false);
-        expect(logs.length).toBe(1);
-    });
-
-    it('should invalidate game with invalid doors', () => {
-        gameInfo.board[2][1].type = TileType.WALL;
-        gameInfo.board[1][2].type = TileType.WALL;
-        gameInfo.board[2][2].type = TileType.DOOR;
-
-        const logs: Log[] = service.validateGame(gameInfo, false);
-        expect(logs.length).toBe(1);
-    });
-
-    it('should invalidate game with item on structural tile', () => {
-        gameInfo.board[9][9].type = TileType.WALL;
-        gameInfo.board[9][9].item = ItemType.RAND;
-
-        const logs: Log[] = service.validateGame(gameInfo, false);
-        expect(logs.length).toBe(1);
-    });
-
-    it('should invalidate CTF game with no flags', () => {
-        gameInfo.gameMode = GameMode.CTF;
-
-        const logs: Log[] = service.validateGame(gameInfo, false);
-        expect(logs.length).toBe(1);
-    });
-
-    it('should invalidate a door on the edge of the board', () => {
-        gameInfo.board[0][1].type = TileType.DOOR;
-        gameInfo.board[0][0].type = TileType.WALL;
-        gameInfo.board[0][2].type = TileType.WALL;
-
-        const logs: Log[] = service.validateGame(gameInfo, false);
-        expect(logs.length).toBe(1);
-    });
-
-    it('should invalidate a door surrounded by walls for invalid door and inaccessible tile', () => {
-        gameInfo.board[3][3].type = TileType.DOOR;
-
-        gameInfo.board[2][3].type = TileType.WALL;
-        gameInfo.board[3][2].type = TileType.WALL;
-        gameInfo.board[4][3].type = TileType.WALL;
-        gameInfo.board[3][4].type = TileType.WALL;
-
-        const logs: Log[] = service.validateGame(gameInfo, false);
-        console.log(JSON.stringify(logs));
-        expect(logs.length).toBe(2);
-    });
-
-    // eslint-disable-next-line max-len
-    it('should consider board with only structure tiles as all tiles accessible even if terrain tile percentage/totale items/starting positions will cause log errors', () => {
-        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-        gameInfo.board = Array(10).fill(null).map(() =>
+        // eslint-disable-next-line max-len
+        it('should consider board with only structure tiles as all tiles accessible even if terrain tile percentage/totale items/starting positions will cause log errors', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            Array(10).fill(null).map(() => {
-                const tile = new BoardTileDto();
-                tile.type = TileType.WALL;
-                tile.item = ItemType.NONE;
-                return tile;
-            }));
+            gameInfo.board = Array(10).fill(null).map(() =>
+                // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+                Array(10).fill(null).map(() => {
+                    const tile = new BoardTileDto();
+                    tile.type = TileType.WALL;
+                    tile.item = ItemType.NONE;
+                    return tile;
+                }));
 
-        const logs: Log[] = service.validateGame(gameInfo, false);
-        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-        expect(logs.length).toBe(3);
+            const logs: Log[] = service.validateGame(gameInfo, false);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(logs.length).toBe(3);
+        });
+    });
+
+    describe('items', () => {
+        it('should invalidate game with item on structural tile', () => {
+            gameInfo.board[9][9].type = TileType.WALL;
+            gameInfo.board[9][9].item = ItemType.RAND;
+
+            const logs: Log[] = service.validateGame(gameInfo, false);
+            expect(logs.length).toBe(1);
+        });
+
+        it('should invalidate CTF game with no flags', () => {
+            gameInfo.gameMode = GameMode.CTF;
+
+            const logs: Log[] = service.validateGame(gameInfo, false);
+            expect(logs.length).toBe(1);
+        });
+    });
+
+    describe('door placement', () => {
+        it('should invalidate game with invalid doors', () => {
+            gameInfo.board[2][1].type = TileType.WALL;
+            gameInfo.board[1][2].type = TileType.WALL;
+            gameInfo.board[2][2].type = TileType.DOOR;
+
+            const logs: Log[] = service.validateGame(gameInfo, false);
+            expect(logs.length).toBe(1);
+        });
+
+        it('should invalidate a door on the edge of the board', () => {
+            gameInfo.board[0][1].type = TileType.DOOR;
+            gameInfo.board[0][0].type = TileType.WALL;
+            gameInfo.board[0][2].type = TileType.WALL;
+
+            const logs: Log[] = service.validateGame(gameInfo, false);
+            expect(logs.length).toBe(1);
+        });
+
+        it('should invalidate a door surrounded by walls for invalid door and inaccessible tile', () => {
+            gameInfo.board[3][3].type = TileType.DOOR;
+
+            gameInfo.board[2][3].type = TileType.WALL;
+            gameInfo.board[3][2].type = TileType.WALL;
+            gameInfo.board[4][3].type = TileType.WALL;
+            gameInfo.board[3][4].type = TileType.WALL;
+
+            const logs: Log[] = service.validateGame(gameInfo, false);
+            expect(logs.length).toBe(2);
+        });
     });
 });
