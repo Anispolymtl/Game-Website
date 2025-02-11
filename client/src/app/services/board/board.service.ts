@@ -67,15 +67,15 @@ export class BoardService {
         return this.sizeConfig.maxItems;
     }
 
-    setGameId(id: string) {
+    setGameId(id: string): void {
         this.gameInfo._id = id;
     }
 
-    screenshotBoard() {
+    screenshotBoard(): void {
         this.screenshotSubject.next();
     }
 
-    uploadImage(blob: Blob) {
+    uploadImage(blob: Blob): Observable<void> {
         const file = new File([blob], `${this.gameInfo._id}.png`, { type: 'image/jpeg' });
         return this.communicationService.uploadImage(file);
     }
@@ -89,35 +89,35 @@ export class BoardService {
         return this.gameInfo._id ? this.communicationService.updateGame(this.gameInfo) : this.communicationService.saveGame(this.gameInfo);
     }
 
-    resetBoard() {
+    resetBoard(): void {
         this.gameInfo = { ...this.initialGameInfo };
         const itemCoords = this.currentBoard.loadBoard(this.gameInfo.board);
         this.itemStateService.loadItems(itemCoords);
     }
 
-    getScreenshotObservable() {
+    getScreenshotObservable(): Observable<void> {
         return this.screenshotSubject.asObservable();
     }
 
-    loadBoard(gameInfo: GameInfo) {
+    loadBoard(gameInfo: GameInfo): void {
         this.gameInfo = gameInfo;
         this.initializeConfig();
         const items = this.currentBoard.loadBoard(gameInfo.board);
         this.postConfig(items);
     }
 
-    loadEmptyBoard(size: BoardSizeKey, gamemode: GameMode) {
+    loadEmptyBoard(size: BoardSizeKey, gamemode: GameMode): void {
         this.gameInfo = this.genericTypeGenerator.getGenericGameinfo(size, gamemode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
         this.postConfig();
     }
 
-    updateTileItem(coords: Coords, item: ItemType) {
+    updateTileItem(coords: Coords, item: ItemType): void {
         this.currentBoard.updateTileItem(coords, item);
     }
 
-    updateTileType(coords: Coords, type: TileType) {
+    updateTileType(coords: Coords, type: TileType): void {
         this.currentBoard.updateTileType(coords, type);
     }
 
@@ -133,13 +133,13 @@ export class BoardService {
         return this.currentBoard.getTileItem(coords);
     }
 
-    private initializeConfig() {
+    private initializeConfig(): void {
         this.currentBoard = new Board(ValidBoardSizes[this.gameInfo.size]);
         this.sizeConfig = GameSizeConfig[this.gameInfo.size];
         this.itemStateService.initialize(this.maxPlayers, this.maxItems, this.gameMode);
     }
 
-    private postConfig(items: ItemType[] = []) {
+    private postConfig(items: ItemType[] = []): void {
         sessionStorage.setItem('game-info', JSON.stringify(this.gameInfo));
         this.itemStateService.loadItems(items);
         this.initialGameInfo = this.genericTypeGenerator.cloneGameInfo(this.gameInfo);

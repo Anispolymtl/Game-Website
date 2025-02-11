@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ImageService } from '@app/services/image/image.service';
 import { PaintingToolService } from '@app/services/painting/painting-tool.service';
-import { TileType } from '@common/constants';
+import { TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE, TileType } from '@common/constants';
 import { BehaviorSubject } from 'rxjs';
 import { ToolComponent } from './tool.component';
 
@@ -87,6 +87,12 @@ describe('ToolComponent', () => {
             component.heldBoxShadow = 'none';
             component.onMouseLeave();
             expect(component.heldBoxShadow).toBe(component.defaultBoxShadow);
+        });
+
+        it('should assign the values to the attributes on hover', () => {
+            component.onHover('Test Tool');
+            expect(component.tileDescription).toBe(TILE_TYPE_DESCRIPTIONS[mockType]);
+            expect(component.tileTitle).toBe(TILE_TYPE_TITLE[mockType]);
         });
     });
 

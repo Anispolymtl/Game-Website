@@ -42,7 +42,7 @@ export class Board {
         return items;
     }
 
-    initializeBoard(size: readonly [x: number, y: number]) {
+    initializeBoard(size: readonly [x: number, y: number]): void {
         const [x, y] = size;
         if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y)) {
             this._board = Array.from({ length: x }, () =>
@@ -50,20 +50,16 @@ export class Board {
                     return new BehaviorSubject<BoardTile>({ type: TileType.BASE, item: ItemType.NONE });
                 }),
             );
-        }
-
-        // CHANGE ALERT
-        else alert('Taille de plateau invalide');
+        } else alert('Taille de plateau invalide');
     }
 
-    // Ask about these two functions if they are too similar and counts as code dupe
-    updateTileType(coords: Coords, type: TileType) {
+    updateTileType(coords: Coords, type: TileType): void {
         const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
         tile.value.type = type;
         this._board[coords.y][coords.x].next(tile.value);
     }
 
-    updateTileItem(coords: Coords, item: ItemType) {
+    updateTileItem(coords: Coords, item: ItemType): void {
         const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
         tile.value.item = item;
         this._board[coords.y][coords.x].next(tile.value);

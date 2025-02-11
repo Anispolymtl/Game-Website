@@ -12,7 +12,7 @@ import { TileType } from '@common/constants';
 export class EditingToolboxComponent {
     tileType = TileType;
 
-    preventDefault(event: MouseEvent) {
+    preventDefault(event: MouseEvent): void {
         event.preventDefault();
     }
 }

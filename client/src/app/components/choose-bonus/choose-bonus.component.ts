@@ -15,7 +15,7 @@ export class ChooseBonusComponent {
 
     @Output() changeEmitted = new EventEmitter<void>();
 
-    onChange() {
+    onChange(): void {
         this.changeEmitted.emit();
     }
 }

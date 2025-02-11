@@ -39,23 +39,23 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     tileImage: string;
 
     @HostListener('document:mouseleave')
-    onMouseLeaveDocument() {
+    onMouseLeaveDocument(): void {
         BoardTileComponent.pressedMouseButton = MouseButton.NONE;
     }
 
     @HostListener('document:mouseup')
-    onMouseUpDocument() {
+    onMouseUpDocument(): void {
         BoardTileComponent.pressedMouseButton = MouseButton.NONE;
     }
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.tileSubscription = this.tile$.subscribe((updatedTile) => {
             this.updateType(updatedTile.type);
             this.updateItem(updatedTile.item);
         });
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         if (this.tileSubscription) this.tileSubscription.unsubscribe();
     }
 
@@ -63,12 +63,12 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         this.tileImage = this.imageService.getTileImage(type);
     }
 
-    updateItem(item: ItemType) {
+    updateItem(item: ItemType): void {
         this.itemImage = this.imageService.getItemImage(item);
         this.currentItem = item;
     }
 
-    onMouseDown(event: MouseEvent) {
+    onMouseDown(event: MouseEvent): void {
         if (event.target instanceof HTMLImageElement && event.button !== MouseButton.RIGHT) return;
 
         event.preventDefault();
@@ -76,7 +76,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         this.clickEvent.emit(this.generateClickEvent(ClickType.DOWN));
     }
 
-    onMouseEnter() {
+    onMouseEnter(): void {
         if (BoardTileComponent.pressedMouseButton !== MouseButton.NONE) {
             this.clickEvent.emit(this.generateClickEvent(ClickType.SWIPE));
         }
@@ -85,29 +85,29 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         this.itemTitle = ITEM_TYPE_TITLE[this.currentItem];
     }
 
-    onMouseLeave() {
+    onMouseLeave(): void {
         this.hoveredItemId = null;
         this.itemDescription = '';
         this.itemTitle = '';
     }
 
-    onMouseUp() {
+    onMouseUp(): void {
         BoardTileComponent.pressedMouseButton = MouseButton.NONE;
         this.clickEvent.emit(this.generateClickEvent(ClickType.UP));
     }
 
-    onDragOver(event: DragEvent) {
+    onDragOver(event: DragEvent): void {
         event.preventDefault();
         this.isBeingDragged = true;
     }
 
-    onDrop(event: DragEvent) {
+    onDrop(event: DragEvent): void {
         event.preventDefault();
         this.clickEvent.emit(this.generateClickEvent(ClickType.DROP));
         this.isBeingDragged = false;
     }
 
-    onDragStart(event: DragEvent) {
+    onDragStart(event: DragEvent): void {
         const mouseOffset = 20;
 
         if (event.dataTransfer) {
@@ -116,11 +116,11 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         }
     }
 
-    onDragEnd() {
+    onDragEnd(): void {
         this.clickEvent.emit(this.generateClickEvent(ClickType.DRAGEND));
     }
 
-    generateClickEvent(clickType: ClickType) {
+    generateClickEvent(clickType: ClickType): TileClickEvent {
         const clickEvent: TileClickEvent = {
             coords: { x: this.x, y: this.y },
             button: BoardTileComponent.pressedMouseButton,

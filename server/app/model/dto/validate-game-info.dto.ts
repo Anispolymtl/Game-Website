@@ -7,7 +7,7 @@ export class GameInfoDto {
     @ApiProperty()
     @IsString()
     @IsOptional()
-    _id: string;
+    _id?: string;
 
     @ApiProperty()
     @IsString()

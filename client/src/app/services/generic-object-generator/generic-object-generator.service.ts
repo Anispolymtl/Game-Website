@@ -6,7 +6,7 @@ import { GameInfo } from '@common/interfaces';
     providedIn: 'root',
 })
 export class GenericObjectGeneratorService {
-    getInitializedItemRecord<T>(initializeFunc: () => T) {
+    getInitializedItemRecord<T>(initializeFunc: () => T): Record<ItemType, T> {
         const newRecord = {} as Record<ItemType, T>;
 
         for (const itemType of Object.values(ItemType)) {
@@ -30,9 +30,9 @@ export class GenericObjectGeneratorService {
         };
     }
 
-    cloneGameInfo(gameInfo: GameInfo) {
+    cloneGameInfo(gameInfo: GameInfo): GameInfo {
         const newDate = new Date(gameInfo.modifDate);
-        const newGameInfo = JSON.parse(JSON.stringify(gameInfo));
+        const newGameInfo: GameInfo = JSON.parse(JSON.stringify(gameInfo));
         newGameInfo.modifDate = newDate;
         return newGameInfo;
     }

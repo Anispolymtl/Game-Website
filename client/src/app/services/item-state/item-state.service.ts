@@ -32,7 +32,7 @@ export class ItemStateService {
         this.startItemCount$ = new BehaviorSubject(0);
     }
 
-    initialize(maxPlayers: number, maxItems: number, gameMode: GameMode) {
+    initialize(maxPlayers: number, maxItems: number, gameMode: GameMode): void {
         this.maxPlayers = maxPlayers;
         this.maxItems = maxItems;
         this.gameMode = gameMode;
@@ -42,7 +42,7 @@ export class ItemStateService {
         this.updateStackableItemsView();
     }
 
-    loadItems(items: ItemType[] = []) {
+    loadItems(items: ItemType[] = []): void {
         this.reloadItemsInfo();
         for (const item of items) this.increaseItemCount(item);
         this.updateStackableItemsView();
@@ -65,29 +65,29 @@ export class ItemStateService {
         return this.itemAtCapSubj[item].value;
     }
 
-    updateItemsState(itemAtCoords: ItemType, item: ItemType) {
+    updateItemsState(itemAtCoords: ItemType, item: ItemType): void {
         if (itemAtCoords !== ItemType.NONE) this.reduceItemCount(itemAtCoords);
         if (item !== ItemType.NONE) this.increaseItemCount(item);
         this.updateStackableItemsView();
     }
 
-    private reloadItemsInfo() {
+    private reloadItemsInfo(): void {
         this.itemCount = this.genericObjectGenerator.getInitializedItemRecord(() => 0);
         this.totalItemCount = 0;
         this.resetItemCap();
     }
 
-    private resetItemCap() {
+    private resetItemCap(): void {
         Object.values(this.itemAtCapSubj).forEach((val) => val.next(false));
     }
 
-    private setItemCountRequirements() {
+    private setItemCountRequirements(): void {
         this.itemsRequired[ItemType.RAND] = this.maxItems;
         this.itemsRequired[ItemType.START] = this.maxPlayers;
         this.itemsRequired[ItemType.FLAG] = this.gameMode === GameMode.CTF ? 1 : 0;
     }
 
-    private updateStackableItemsView() {
+    private updateStackableItemsView(): void {
         const startItemsLeft = this.maxPlayers - this.itemCount[ItemType.START];
         if (this.startItemCount$.value !== startItemsLeft) this.startItemCount$.next(startItemsLeft);
 
@@ -95,7 +95,7 @@ export class ItemStateService {
         if (this.randomItemCount$.value !== randomItemsLeft) this.randomItemCount$.next(randomItemsLeft);
     }
 
-    private increaseItemCount(item: ItemType) {
+    private increaseItemCount(item: ItemType): void {
         this.itemCount[item]++;
 
         if (GAMEPLAY_ITEMS.includes(item) && ++this.totalItemCount === this.maxItems) {
@@ -103,14 +103,14 @@ export class ItemStateService {
         } else if (this.itemCount[item] === this.itemsRequired[item]) this.itemAtCapSubj[item].next(true);
     }
 
-    private reduceItemCount(item: ItemType) {
+    private reduceItemCount(item: ItemType): void {
         this.itemCount[item]--;
 
         if (GAMEPLAY_ITEMS.includes(item) && this.totalItemCount-- === this.maxItems) this.updateGameplayItemsState();
         else this.itemAtCapSubj[item].next(false);
     }
 
-    private updateGameplayItemsState() {
+    private updateGameplayItemsState(): void {
         for (const item of GAMEPLAY_ITEMS) {
             this.itemAtCapSubj[item].next(this.totalItemCount === this.maxItems || this.itemCount[item] === this.itemsRequired[item]);
         }

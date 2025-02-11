@@ -24,7 +24,7 @@ export class NewGamePopupComponent {
 
     private readonly cdr = inject(ChangeDetectorRef);
 
-    handleModeSelection(event: Event) {
+    handleModeSelection(event: Event): void {
         const inputMode = event.target as HTMLSelectElement;
         if (inputMode.value === 'CTF') {
             this.selectedMode = GameMode.CTF;
@@ -33,13 +33,13 @@ export class NewGamePopupComponent {
         }
     }
 
-    handleCancel() {
+    handleCancel(): void {
         this.cancelled.emit({
             isCanceled: true,
         });
     }
 
-    handleSizeSelection(event: Event) {
+    handleSizeSelection(event: Event): void {
         const selectedSize = event.target as HTMLSelectElement;
 
         switch (selectedSize.value) {
@@ -68,7 +68,7 @@ export class NewGamePopupComponent {
         this.cdr.detectChanges();
     }
 
-    async onSubmit(event: Event) {
+    async onSubmit(event: Event): Promise<void> {
         event.preventDefault();
 
         this.boardService.loadEmptyBoard(this.size, this.selectedMode);
