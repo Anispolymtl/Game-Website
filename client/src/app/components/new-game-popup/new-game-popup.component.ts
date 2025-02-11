@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Output, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board/board.service';
 import { BoardSizeKey, GameMode } from '@common/constants';
@@ -11,6 +11,7 @@ import { BoardSizeKey, GameMode } from '@common/constants';
 })
 export class NewGamePopupComponent {
     @Output() cancelled = new EventEmitter<{ isCanceled: boolean }>();
+    private readonly cdr = inject(ChangeDetectorRef);
 
     router = inject(Router);
     boardService = inject(BoardService);
@@ -62,6 +63,8 @@ export class NewGamePopupComponent {
             default:
                 break;
         }
+
+        this.cdr.detectChanges();
     }
 
     async onSubmit(event: Event) {
