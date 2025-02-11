@@ -6,7 +6,7 @@ import { ItemType, SERVER_URL, TileType } from '@common/constants';
 })
 export class ImageService {
     getTileImage(type: TileType): string {
-        return `/assets/tiles/${type}.png`;
+        return `/assets/tiles/${type}.jpg`;
     }
 
     getItemImage(item: ItemType) {
