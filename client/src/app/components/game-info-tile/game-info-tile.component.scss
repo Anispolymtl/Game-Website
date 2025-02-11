@@ -1,0 +1,116 @@
+:host {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 7px;
+}
+
+.detail-container {
+    display: flex;
+    flex-direction: row;
+    padding: 10px;
+}
+
+.description-popup {
+    position: absolute;
+    top: 0%;
+    left: 0%;
+    margin: 0px;
+    overflow: hidden;
+    word-wrap: break-word;
+
+    background-color: rgba(0, 0, 0, 0.8);
+    color: rgb(255, 115, 0);
+    padding: 5px;
+    border-radius: 8px;
+
+    min-width: 100px;
+    max-width: 250px;
+    min-height: 100px;
+    max-height: 300px;
+}
+
+.game-container {
+    width: 450px;
+    height: 450px;
+    padding: 15px;
+    border-style: solid;
+    border-color: blue;
+    border-radius: 5%;
+    border-width: 1px;
+}
+
+.game-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+}
+
+.image-info {
+    position: relative;
+    display: inline-block;
+}
+
+.game-visibility {
+    display: flex;
+    flex-direction: row;
+}
+
+.contained-text {
+    display: inline-block;
+    overflow: hidden;
+    word-wrap: break-word;
+    margin-left: 5px;
+    color: rgb(255, 160, 83);
+}
+
+.game-image {
+    display: block;
+    width: 300px;
+    height: 300px;
+    object-fit: contain;
+    object-position: center;
+    border-width: 1px;
+    border-style: solid;
+    border-color: black;
+}
+
+.custom-button {
+    width: 150px;
+    height: 50px;
+    margin: 5px;
+    font-style: italic;
+    color: rgb(185, 170, 170);
+    background-image: url('/assets/button3.jpg');
+    background-size: 100%, 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: transparent;
+    border: none;
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        background-color 0.3s ease;
+
+    &:hover {
+        transform: scale(1.1);
+        cursor: pointer;
+        color: rgb(255, 115, 0);
+    }
+
+    &.button-type-2 {
+        background-image: url('/assets/button2.jpg');
+        background-size: 115%, 100%;
+    }
+
+}
+
+.selected-game {
+    border: 2px solid red;
+}
+
+.tile-buttons {
+    display:flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-evenly;
+}

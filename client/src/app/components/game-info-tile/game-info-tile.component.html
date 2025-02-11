@@ -1,0 +1,42 @@
+<div class="game-container" [ngClass]="{ 'selected-game': isSelected }">
+    <p class="contained-text">{{ game.name }}</p>
+    <div class="detail-container">
+        <div class="image-info" 
+        (mouseenter)="onHover(game.name)" 
+        (mouseleave)="onLeave()">
+            <img class="game-image" alt="image-x" [src]="imageService.getGamePreviewImage(game._id)" />
+            @if (hoveredGameName === game.name) {
+                <div class="description-popup">
+                    <p>{{ game.description }}</p>
+                </div>
+            }
+        </div>
+
+        <div class="game-info">
+            @if(showAdminButtons) {
+                <div class="game-visibility">
+                        <input id="{{game.name}} + 'visibility'" 
+                        name="visibility" 
+                        type="checkbox" 
+                        [checked]="game.visibility" 
+                        (change)="onVisibilityChange(game)" />
+                        <label for="{{game.name}} + 'visibility'" class="contained-text"> Visible par les joueurs </label>
+                </div>
+            }
+            <p class="contained-text"><b>Taille:</b> {{ getSizeAsString() }}</p>
+            <p class="contained-text"><b>Mode:</b> {{ game.gameMode }}</p>
+            <p class="contained-text"><b>Dernière modification:</b> {{ game.modifDate }}</p>
+        </div>
+    </div>
+    @if(showAdminButtons) {
+        <div class="tile-buttons">
+            <button  class="custom-button button-type-2" (mousedown)="navigateToBoard(game)">Modifier la partie</button>
+            <button  class="custom-button button-type-2" (mousedown)="onDeletedGame(game._id)">Supprimer la partie</button>
+        </div>
+    } @else {
+        <div class="tile-buttons">
+            <button  class="custom-button button-type-2" (click)="onGameSelect()">Sélectionner la partie</button>
+         </div>
+    }
+
+</div>

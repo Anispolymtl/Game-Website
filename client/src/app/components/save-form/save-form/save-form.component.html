@@ -4,13 +4,13 @@
         <input [attr.maxlength]="maxNameCharacters"
             name="name"
             type="text" 
-            [value]="boardService.name"/>
+            [(ngModel)]="name"/>
     </div>
     <div class="description-container">
         <h2 class="pixelated-font">Description</h2>
         <textarea [attr.maxlength]="maxDescriptionCharacters"
             name="description"
-            [value]="boardService.description"></textarea>
+            [(ngModel)]="description"></textarea>
     </div>
     <div class="error-container" [ngClass]="{ hidden: logs.length === 0 }">
         @for(log of logs; track $index) {

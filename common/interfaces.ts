@@ -11,7 +11,6 @@ export interface GameInfo {
     name: string,
     description: string,
     gameMode: GameMode,
-    imageLink: string,
     modifDate: Date,
     visibility: boolean,
     size: BoardSizeKey,

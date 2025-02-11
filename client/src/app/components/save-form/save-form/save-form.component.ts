@@ -1,21 +1,25 @@
 import { CommonModule } from '@angular/common';
 import { HttpStatusCode } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ErrorLogComponent } from '@app/components/error-log/error-log.component';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
-import { BoardService } from '@app/services/board-service/board.service';
+import { BoardService } from '@app/services/board/board.service';
 import { MAX_DESCRIPTION_CHARACTERS, MAX_NAME_CHARACTERS } from '@common/constants';
 import { Log } from '@common/interfaces';
 
 @Component({
     selector: 'app-save-form',
-    imports: [ErrorLogComponent, CommonModule],
+    imports: [ErrorLogComponent, CommonModule, FormsModule],
     templateUrl: './save-form.component.html',
     styleUrl: './save-form.component.scss',
 })
-export class SaveFormComponent {
+export class SaveFormComponent implements OnInit {
     boardService = inject(BoardService);
     adminPageService = inject(AdminPageService);
+
+    name: string;
+    description: string;
 
     isValid = true;
     logs: Log[] = [];
@@ -24,6 +28,11 @@ export class SaveFormComponent {
     maxDescriptionCharacters = MAX_DESCRIPTION_CHARACTERS;
 
     maxNameCharacters = MAX_NAME_CHARACTERS;
+
+    ngOnInit() {
+        this.name = this.boardService.name;
+        this.description = this.boardService.description;
+    }
 
     saveBoard(event: SubmitEvent) {
         event.preventDefault();
@@ -55,6 +64,8 @@ export class SaveFormComponent {
         // this.isResetting = true;
         this.boardService.resetBoard();
         this.logs = [];
+        this.name = this.boardService.name;
+        this.description = this.boardService.description;
         // }
         // this.isResetting = false;
     }

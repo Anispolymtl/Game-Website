@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, WritableSignal, inject, signal, OnDestroy } from '@angular/core';
-import { ImageService } from '@app/services/image-service/image.service';
-import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
+import { Component, Input, OnDestroy, OnInit, WritableSignal, inject, signal } from '@angular/core';
+import { ImageService } from '@app/services/image/image.service';
+import { PaintingToolService } from '@app/services/painting/painting-tool.service';
 import { TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE, TileType } from '@common/constants';
 import { Subscription } from 'rxjs';
 

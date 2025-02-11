@@ -1,4 +1,4 @@
-import { BoardTile } from '@app-server/model/database/board-tile.schema';
+import { BoardTileDto } from '@app-server/model/dto/board-tile.dto';
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { BoardValidationLoggerService } from '@app-server/services/board-validation-logger/board-validation-logger.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
@@ -30,7 +30,7 @@ export class BoardValidationService {
 
     private sizeConfig: GameSize;
 
-    private tileSet: Set<BoardTile>;
+    private tileSet: Set<BoardTileDto>;
 
     private checker: ValidityChecker;
 
@@ -65,7 +65,7 @@ export class BoardValidationService {
     }
 
     private initializeValidityChecker() {
-        this.tileSet = new Set<BoardTile>();
+        this.tileSet = new Set<BoardTileDto>();
 
         this.checker = {
             isNameTaken: false,
@@ -87,7 +87,7 @@ export class BoardValidationService {
         this.checker.descriptionLength = this.gameInfo.description.length;
     }
 
-    private getBoardTile(coords: Coords) {
+    private getBoardTileDto(coords: Coords) {
         return this.gameInfo.board[coords.y][coords.x];
     }
 
@@ -100,12 +100,12 @@ export class BoardValidationService {
         });
     }
 
-    private handleTerrain(tile: BoardTile) {
+    private handleTerrain(tile: BoardTileDto) {
         this.checker.terrainTileCount++;
         this.processItem(tile);
     }
 
-    private handleStructural(tile: BoardTile, coords: Coords) {
+    private handleStructural(tile: BoardTileDto, coords: Coords) {
         this.processItem(tile);
 
         if (tile.item !== ItemType.NONE) {
@@ -117,7 +117,7 @@ export class BoardValidationService {
         }
     }
 
-    private processItem(tile: BoardTile) {
+    private processItem(tile: BoardTileDto) {
         if (tile.item !== ItemType.NONE) {
             this.checker.itemCount[tile.item]++;
             if (GAMEPLAY_ITEMS.includes(tile.item)) this.checker.totalItems++;
@@ -143,13 +143,15 @@ export class BoardValidationService {
 
             isValid = TERRAIN_TILES.includes(type1) && TERRAIN_TILES.includes(type2);
             isValid = isValid || (TileType.WALL === type1 && TileType.WALL === type2);
-        } else isValid = false;
+        } else {
+            isValid = false;
+        }
 
         return isValid;
     }
 
     private dfs(coords: Coords) {
-        this.tileSet.add(this.getBoardTile(coords));
+        this.tileSet.add(this.getBoardTileDto(coords));
 
         for (const direction of Object.values(this.directions)) {
             const newCoords = this.getNewCoords(coords, direction);
@@ -160,7 +162,7 @@ export class BoardValidationService {
     }
 
     private isTileDfs(coords: Coords): boolean {
-        const tile = this.getBoardTile(coords);
+        const tile = this.getBoardTileDto(coords);
         return !this.tileSet.has(tile) && tile.type !== TileType.WALL;
     }
 
@@ -182,7 +184,9 @@ export class BoardValidationService {
             this.dfs(initCoords);
 
             this.checker.areAllTilesAccessible = this.checker.terrainTileCount === this.tileSet.size - this.doorCount;
-        } else this.checker.areAllTilesAccessible = true;
+        } else {
+            this.checker.areAllTilesAccessible = true;
+        }
     }
 
     private findTerrainTile(): Coords | null {

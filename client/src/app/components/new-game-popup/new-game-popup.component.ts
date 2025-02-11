@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Output, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BoardService } from '@app/services/board-service/board.service';
+import { BoardService } from '@app/services/board/board.service';
 import { BoardSizeKey, GameMode } from '@common/constants';
 
 @Component({
@@ -21,6 +21,8 @@ export class NewGamePopupComponent {
 
     size: BoardSizeKey = 'SMALL';
     selectedMode: GameMode = GameMode.CTF;
+
+    private readonly cdr = inject(ChangeDetectorRef);
 
     handleModeSelection(event: Event) {
         const inputMode = event.target as HTMLSelectElement;
@@ -62,6 +64,8 @@ export class NewGamePopupComponent {
             default:
                 break;
         }
+
+        this.cdr.detectChanges();
     }
 
     async onSubmit(event: Event) {

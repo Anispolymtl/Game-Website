@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild, OnDestroy } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
-import { ImageService } from '@app/services/image-service/image.service';
+import { ImageService } from '@app/services/image/image.service';
 import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TileType } from '@common/constants';
 import { BoardTile } from '@common/interfaces';
 import { Observable, Subscription } from 'rxjs';
@@ -37,6 +37,16 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     imageStyle = '';
     itemImage: string;
     tileImage: string;
+
+    @HostListener('document:mouseleave')
+    onMouseLeaveDocument() {
+        BoardTileComponent.pressedMouseButton = MouseButton.NONE;
+    }
+
+    @HostListener('document:mouseup')
+    onMouseUpDocument() {
+        BoardTileComponent.pressedMouseButton = MouseButton.NONE;
+    }
 
     ngOnInit() {
         this.tileSubscription = this.tile$.subscribe((updatedTile) => {

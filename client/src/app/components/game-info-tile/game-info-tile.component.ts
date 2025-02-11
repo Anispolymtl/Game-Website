@@ -1,0 +1,65 @@
+import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { BoardService } from '@app/services/board/board.service';
+import { ImageService } from '@app/services/image/image.service';
+import { ValidBoardSizes } from '@common/constants';
+import { GameInfo } from '@common/interfaces';
+
+@Component({
+    selector: 'app-game-info-tile',
+    standalone: true,
+    imports: [CommonModule],
+    templateUrl: './game-info-tile.component.html',
+    styleUrl: './game-info-tile.component.scss',
+})
+export class GameInfoTileComponent {
+    @Input() game: GameInfo;
+    @Input() showAdminButtons: boolean = true;
+    @Input() isSelected: boolean = false;
+
+    @Output() visibilityChanged = new EventEmitter<{ updatedGame: GameInfo }>();
+    @Output() deletedGame = new EventEmitter<string>();
+    @Output() gameSelected = new EventEmitter<GameInfo>();
+
+    router = inject(Router);
+    boardService = inject(BoardService);
+    imageService = inject(ImageService);
+
+    validBoardSizes = ValidBoardSizes;
+    hoveredGameName: string | null = null;
+
+    onGameSelect(): void {
+        this.gameSelected.emit(this.game);
+    }
+
+    onVisibilityChange(game: GameInfo) {
+        const updatedGame = game;
+        updatedGame.visibility = !updatedGame.visibility;
+        this.visibilityChanged.emit({
+            updatedGame,
+        });
+    }
+
+    onDeletedGame(id: string | undefined) {
+        if (id) this.deletedGame.emit(id);
+    }
+
+    onHover(gameName: string) {
+        this.hoveredGameName = gameName;
+    }
+
+    onLeave() {
+        this.hoveredGameName = null;
+    }
+
+    navigateToBoard(game: GameInfo) {
+        this.boardService.loadBoard(game);
+        this.router.navigate(['/edit']);
+    }
+
+    getSizeAsString() {
+        const size = ValidBoardSizes[this.game.size];
+        return `${size[0]} x ${size[1]}`;
+    }
+}

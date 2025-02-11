@@ -1,0 +1,126 @@
+import { Injectable, inject } from '@angular/core';
+import { TileClickEvent } from '@app/interfaces/tile-click-event';
+import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
+import { BoardHelperService } from '@app/services/board-helper/board-helper.service';
+import { BoardService } from '@app/services/board/board.service';
+import { ItemService } from '@app/services/item/item.service';
+import { ClickType, ItemType, MouseButton, TERRAIN_TILES, TileType } from '@common/constants';
+import { Coords } from '@common/interfaces';
+import { BehaviorSubject, Observable } from 'rxjs';
+
+@Injectable({
+    providedIn: 'root',
+})
+export class PaintingToolService implements TileInteractionService {
+    selectedItem = ItemType.NONE;
+    initDragCoords: Coords | null = null;
+
+    private tool$ = new BehaviorSubject<TileType>(TileType.BASE);
+
+    private isSwipeEnabled = true;
+
+    private readonly boardService: BoardService;
+    private readonly itemService: ItemService;
+    private readonly helper: BoardHelperService;
+
+    constructor() {
+        this.boardService = inject(BoardService);
+        this.itemService = inject(ItemService);
+        this.helper = inject(BoardHelperService);
+    }
+
+    get getToolObservable(): Observable<TileType> {
+        return this.tool$.asObservable();
+    }
+
+    changeTool(type: TileType) {
+        this.tool$.next(type);
+    }
+
+    handleTileAction(clickEvent: TileClickEvent): void {
+        if (this.isDragEvent(clickEvent.type)) this.handleObjectPlacement(clickEvent);
+        else this.handleDrawing(clickEvent);
+    }
+
+    returnItem(item: ItemType) {
+        if (this.initDragCoords && this.boardService.getTileItem(this.initDragCoords) === item) {
+            this.itemService.updateTileItem(this.initDragCoords, ItemType.NONE);
+            this.initDragCoords = null;
+        }
+    }
+
+    private handleObjectPlacement(clickEvent: TileClickEvent) {
+        if (clickEvent.type === ClickType.DROP) this.handleItemDrop(clickEvent.coords);
+        else if (clickEvent.type === ClickType.DRAG) this.initDragCoords = clickEvent.coords;
+        else if (clickEvent.type === ClickType.DRAGEND) this.initDragCoords = null;
+    }
+
+    private handleItemDrop(coords: Coords) {
+        if (!this.initDragCoords) {
+            this.itemService.updateTileItem(coords, this.selectedItem);
+        } else {
+            this.itemService.moveItem(this.initDragCoords, coords);
+            this.initDragCoords = null;
+        }
+    }
+
+    private handleDrawing(clickEvent: TileClickEvent): void {
+        if (clickEvent.type === ClickType.DOWN) this.handleMouseDown(clickEvent);
+        else if (clickEvent.type === ClickType.SWIPE) this.handleSwipe(clickEvent);
+        else if (clickEvent.type === ClickType.UP) this.handleMouseUp();
+    }
+
+    private updateTile(coords: Coords, tool: TileType) {
+        if (!this.helper.isToolAndTileDoor(coords, tool)) this.updateTileType(coords, tool);
+    }
+
+    private isDragEvent(clicktype: ClickType): boolean {
+        return clicktype === ClickType.DROP || clicktype === ClickType.DRAG || clicktype === ClickType.DRAGEND;
+    }
+
+    private handleMouseDown(clickEvent: TileClickEvent) {
+        if (clickEvent.button === MouseButton.LEFT) this.handleLeftDown(clickEvent.coords);
+        else if (clickEvent.button === MouseButton.RIGHT) this.handleRightDown(clickEvent.coords);
+    }
+
+    private handleLeftDown(coords: Coords) {
+        if (this.helper.isToolAndTileDoor(coords, this.tool$.value)) {
+            this.reverseDoorState(coords);
+            this.isSwipeEnabled = false;
+        } else {
+            this.updateTile(coords, this.tool$.value);
+            this.isSwipeEnabled = true;
+        }
+    }
+
+    private handleRightDown(coords: Coords) {
+        if (this.helper.hasTileObject(coords)) {
+            this.itemService.updateTileItem(coords, ItemType.NONE);
+            this.isSwipeEnabled = false;
+        } else this.updateTile(coords, TileType.BASE);
+    }
+
+    private handleSwipe(clickEvent: TileClickEvent) {
+        if (!this.isSwipeEnabled) return;
+
+        if (clickEvent.button === MouseButton.LEFT) this.updateTile(clickEvent.coords, this.tool$.value);
+        else if (clickEvent.button === MouseButton.RIGHT) this.updateTile(clickEvent.coords, TileType.BASE);
+    }
+
+    private handleMouseUp() {
+        this.isSwipeEnabled = true;
+    }
+
+    private updateTileType(coords: Coords, type: TileType) {
+        if (!TERRAIN_TILES.includes(type) && this.boardService.getTileItem(coords) !== ItemType.NONE) {
+            this.itemService.updateTileItem(coords, ItemType.NONE);
+        }
+        this.boardService.updateTileType(coords, type);
+    }
+
+    private reverseDoorState(coords: Coords) {
+        const tileType = this.boardService.getTileType(coords);
+        const newDoorState = tileType === TileType.DOOR ? TileType.OPENED_DOOR : TileType.DOOR;
+        this.updateTileType(coords, newDoorState);
+    }
+}

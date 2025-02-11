@@ -1,9 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BoardTileComponent } from './board-tile.component';
-import { ImageService } from '@app/services/image-service/image.service';
-import { of } from 'rxjs';
-import { TileType, ItemType, MouseButton, ClickType } from '@common/constants';
 import { ElementRef } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ImageService } from '@app/services/image/image.service';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
+import { of } from 'rxjs';
+import { BoardTileComponent } from './board-tile.component';
 
 describe('BoardTileComponent', () => {
     let component: BoardTileComponent;

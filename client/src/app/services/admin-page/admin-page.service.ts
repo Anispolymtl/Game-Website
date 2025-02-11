@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { CommunicationService } from '@app/services/communication-service/communication.service';
+import { CommunicationService } from '@app/services/communication/communication.service';
 import { GameInfo } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
