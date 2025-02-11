@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { BoardHelperService } from '@app/services/board-helper-service/board-helper.service';
+import { BoardHelperService } from '@app/services/board-helper/board-helper.service';
 import { BoardService } from '@app/services/board-service/board.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { ItemType, TERRAIN_TILES } from '@common/constants';
