@@ -1,6 +1,6 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { AdminPageService } from './admin-page.service';
-import { CommunicationService } from '@app/services/communication-service/communication.service';
+import { CommunicationService } from '@app/services/communication/communication.service';
 import { GameInfo, GameInfoHttpResponse } from '@common/interfaces';
 import { GameMode } from '@common/constants';
 import { of, throwError, BehaviorSubject } from 'rxjs';
@@ -14,7 +14,6 @@ describe('AdminPageService', () => {
     const mockGames: GameInfo[] = [
         {
             _id: '0',
-            imageLink: '../../../assets/logo.png',
             gameMode: GameMode.CTF,
             modifDate: new Date(),
             visibility: true,
@@ -25,7 +24,6 @@ describe('AdminPageService', () => {
         },
         {
             _id: '1',
-            imageLink: '../../../assets/logo.png',
             gameMode: GameMode.NORMAL,
             modifDate: new Date(),
             visibility: true,
@@ -38,7 +36,6 @@ describe('AdminPageService', () => {
 
     const updatedGame: GameInfo = {
         _id: '3',
-        imageLink: '../../../assets/logo.png',
         gameMode: GameMode.CTF,
         modifDate: new Date(),
         visibility: true,
@@ -65,11 +62,7 @@ describe('AdminPageService', () => {
         mockCommunicationService.deleteGame.and.returnValue(of(void 0));
 
         TestBed.configureTestingModule({
-            providers: [
-                AdminPageService,
-                { provide: CommunicationService, useValue: mockCommunicationService },
-                provideHttpClient()
-            ],
+            providers: [AdminPageService, { provide: CommunicationService, useValue: mockCommunicationService }, provideHttpClient()],
         });
 
         // Get the service after TestBed is configured

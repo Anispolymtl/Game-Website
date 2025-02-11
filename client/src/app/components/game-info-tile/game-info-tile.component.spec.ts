@@ -1,19 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { BoardService } from '@app/services/board-service/board.service';
+import { BoardService } from '@app/services/board/board.service';
 import { GameMode, ValidBoardSizes } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
-import { AdminPageTileComponent } from './admin-page-tile.component';
+import { GameInfoTileComponent } from './game-info-tile.component';
 
-describe('AdminPageTileComponent', () => {
-    let component: AdminPageTileComponent;
-    let fixture: ComponentFixture<AdminPageTileComponent>;
+describe('GameInfoTileComponent', () => {
+    let component: GameInfoTileComponent;
+    let fixture: ComponentFixture<GameInfoTileComponent>;
     let mockBoardService: jasmine.SpyObj<BoardService>;
     let mockRouter: jasmine.SpyObj<Router>;
 
     const mockGame: GameInfo = {
         _id: '0',
-        imageLink: '../../../assets/logo.png',
         gameMode: GameMode.CTF,
         modifDate: new Date(),
         visibility: true,
@@ -27,14 +26,14 @@ describe('AdminPageTileComponent', () => {
         mockBoardService = jasmine.createSpyObj('BoardService', ['loadBoard']);
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
         await TestBed.configureTestingModule({
-            imports: [AdminPageTileComponent],
+            imports: [GameInfoTileComponent],
             providers: [
                 { provide: Router, useValue: mockRouter },
                 { provide: BoardService, useValue: mockBoardService },
             ],
         }).compileComponents();
 
-        fixture = TestBed.createComponent(AdminPageTileComponent);
+        fixture = TestBed.createComponent(GameInfoTileComponent);
         component = fixture.componentInstance;
         component.game = mockGame;
         fixture.detectChanges();
@@ -47,7 +46,6 @@ describe('AdminPageTileComponent', () => {
     it('should handle visibility change correctly', () => {
         const updatedGame: GameInfo = {
             _id: '1',
-            imageLink: '../../../assets/logo.png',
             gameMode: GameMode.CTF,
             modifDate: new Date(),
             visibility: true,

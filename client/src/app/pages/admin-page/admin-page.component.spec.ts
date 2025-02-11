@@ -18,7 +18,6 @@ describe('AdminPageComponent', () => {
     const mockGames: GameInfo[] = [
         {
             _id: '0',
-            imageLink: '../../../assets/logo.png',
             gameMode: GameMode.CTF,
             modifDate: new Date(),
             visibility: true,
@@ -29,7 +28,6 @@ describe('AdminPageComponent', () => {
         },
         {
             _id: '1',
-            imageLink: '../../../assets/logo.png',
             gameMode: GameMode.NORMAL,
             modifDate: new Date(),
             visibility: true,
@@ -74,7 +72,6 @@ describe('AdminPageComponent', () => {
         const newGames: GameInfo[] = [
             {
                 _id: '2',
-                imageLink: '../../../assets/logo.png',
                 gameMode: GameMode.CTF,
                 modifDate: new Date(),
                 visibility: false,
@@ -92,7 +89,6 @@ describe('AdminPageComponent', () => {
     it('should handle visibility change correctly', () => {
         const updatedGame: GameInfo = {
             _id: '3',
-            imageLink: '../../../assets/logo.png',
             gameMode: GameMode.CTF,
             modifDate: new Date(),
             visibility: true,
