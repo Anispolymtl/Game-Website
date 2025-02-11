@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { CommunicationService } from './communication.service';
-import { API_URL, GameMode } from '@common/constants';
-// import { API_URL, API_URL_TEMP, GameMode } from '@common/constants';
+import { API_URL, API_URL_TEMP, GameMode } from '@common/constants';
 import { GameInfo, GameInfoHttpResponse } from '@common/interfaces';
 import { provideHttpClient } from '@angular/common/http';
 
@@ -27,18 +26,18 @@ describe('CommunicationService', () => {
         expect(service).toBeTruthy();
     });
 
-    // it('should upload an image', () => {
-    //     const dummyFile = new File(['content'], 'test.png', { type: 'image/png' });
+    it('should upload an image', () => {
+        const dummyFile = new File(['content'], 'test.png', { type: 'image/png' });
 
-    //     service.uploadImage(dummyFile).subscribe(response => {
-    //         expect(response).toBeUndefined();
-    //     });
+        service.uploadImage(dummyFile).subscribe((response) => {
+            expect(response).toBeNull();
+        });
 
-    //     const req = httpMock.expectOne(`${API_URL_TEMP}/preview`);
-    //     expect(req.request.method).toBe('POST');
-    //     expect(req.request.body instanceof FormData).toBeTruthy();
-    //     req.flush(null); // Simule une réponse vide
-    // });
+        const req = httpMock.expectOne(`${API_URL_TEMP}/preview`);
+        expect(req.request.method).toBe('POST');
+        expect(req.request.body instanceof FormData).toBeTruthy();
+        req.flush(null);
+    });
 
     it('should save a game', () => {
         const mockGame: GameInfo = {
