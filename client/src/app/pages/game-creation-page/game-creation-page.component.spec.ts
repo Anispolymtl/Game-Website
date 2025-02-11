@@ -113,7 +113,7 @@ describe('GameCreationPageComponent', () => {
             description: 'Description 1',
             gameMode: GameMode.CTF,
             imageLink: '',
-            modifDate: new Date(),
+            modifDate: component.games[0].modifDate,
             visibility: true,
             size: 'SMALL',
             board: [],
