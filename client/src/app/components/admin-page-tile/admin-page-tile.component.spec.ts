@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AdminPageTileComponent } from './admin-page-tile.component';
 import { BoardService } from '@app/services/board-service/board.service';
-import { ValidBoardSizes, GameMode } from '@common/constants';
+import { GameMode, ValidBoardSizes } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
+import { AdminPageTileComponent } from './admin-page-tile.component';
 
 describe('AdminPageTileComponent', () => {
     let component: AdminPageTileComponent;
@@ -12,16 +12,17 @@ describe('AdminPageTileComponent', () => {
     let mockRouter: jasmine.SpyObj<Router>;
 
     const mockGame: GameInfo = {
-        id?: 0,
+        _id: '0',
         imageLink: '../../../assets/logo.png',
         gameMode: GameMode.CTF,
         modifDate: new Date(),
         visibility: true,
         name: 'blabla',
-        descriptionText: 'Description0',
+        description: 'Description0',
         size: 'SMALL',
         board: [],
     };
+
     beforeEach(async () => {
         mockBoardService = jasmine.createSpyObj('BoardService', ['loadBoard']);
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
@@ -44,37 +45,46 @@ describe('AdminPageTileComponent', () => {
     });
 
     it('should handle visibility change correctly', () => {
+        const updatedGame: GameInfo = {
+            _id: '1',
+            imageLink: '../../../assets/logo.png',
+            gameMode: GameMode.CTF,
+            modifDate: new Date(),
+            visibility: true,
+            name: 'blabla',
+            description: 'Description0',
+            size: 'SMALL',
+            board: [],
+        };
+
         const spy = jasmine.createSpy();
         component.visibilityChanged.subscribe(spy);
-        component.onVisibilityChange(mockGame);
+        component.onVisibilityChange(updatedGame);
 
-        expect(spy).toHaveBeenCalledWith({
-            id: mockGame.id,
-            visibility: !mockGame.visibility,
-        });
+        expect(spy).toHaveBeenCalledWith({ updatedGame });
     });
 
     it('should handle deleting correctly', () => {
         const spy = jasmine.createSpy();
         component.deletedGame.subscribe(spy);
-        component.onDeletedGame(mockGame);
+        component.onDeletedGame(mockGame._id);
 
-        expect(spy).toHaveBeenCalledWith({ id: mockGame.id });
+        expect(spy).toHaveBeenCalledWith(mockGame._id);
     });
 
     it('should handle hover states correctly', () => {
-        component.onHover(mockGame.id);
-        expect(component.hoveredGameId).toBe(mockGame.id);
+        component.onHover(mockGame.name);
+        expect(component.hoveredGameName).toBe(mockGame.name);
 
         component.onLeave();
-        expect(component.hoveredGameId).toBeNull();
+        expect(component.hoveredGameName).toBeNull();
     });
 
     it('should navigate to board editor correctly', () => {
         component.navigateToBoard(mockGame);
 
         expect(mockBoardService.loadBoard).toHaveBeenCalledWith(mockGame);
-        expect(mockRouter.navigate).toHaveBeenCalledWith([`/edit/:${mockGame.id}`]);
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/edit']);
     });
 
     it('should format board size correctly', () => {
