@@ -11,7 +11,6 @@ import { BoardSizeKey, GameMode } from '@common/constants';
 })
 export class NewGamePopupComponent {
     @Output() cancelled = new EventEmitter<{ isCanceled: boolean }>();
-    private readonly cdr = inject(ChangeDetectorRef);
 
     router = inject(Router);
     boardService = inject(BoardService);
@@ -22,6 +21,8 @@ export class NewGamePopupComponent {
 
     size: BoardSizeKey = 'SMALL';
     selectedMode: GameMode = GameMode.CTF;
+
+    private readonly cdr = inject(ChangeDetectorRef);
 
     handleModeSelection(event: Event) {
         const inputMode = event.target as HTMLSelectElement;
