@@ -3,15 +3,17 @@ import { GameSize, Log, ValidityChecker } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BoardValidationLoggerService } from './board-validation-logger.service';
 
-const GAME_WIDTH = 10;
-const GAME_HEIGHT = 10;
-const DEFAULT_GAME_SIZE = [GAME_WIDTH, GAME_HEIGHT] as const;
-const MAX_ITEMS = 10;
-const MAX_PLAYERS = 4;
-
 describe('BoardValidationLoggerService', () => {
+	const GAME_WIDTH = 10;
+	const GAME_HEIGHT = 10;
+	const DEFAULT_GAME_SIZE = [GAME_WIDTH, GAME_HEIGHT] as const;
+	const MAX_ITEMS = 10;
+	const MAX_PLAYERS = 4;
+
 	let service: BoardValidationLoggerService;
 	let checker: ValidityChecker;
+
+	let sizeConfig: GameSize;
 
 	beforeEach(async () => {
 		const module: TestingModule = await Test.createTestingModule({
@@ -19,6 +21,8 @@ describe('BoardValidationLoggerService', () => {
 		}).compile();
 
 		service = module.get<BoardValidationLoggerService>(BoardValidationLoggerService);
+
+		sizeConfig = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
 
 		checker = {
 			nameLength: 0,
@@ -46,7 +50,6 @@ describe('BoardValidationLoggerService', () => {
 	it('should log name errors', () => {
 		checker.nameLength = 35;
 
-		const sizeConfig: GameSize = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
 		const logs: Log[] = service.log(checker, sizeConfig);
 
 		expect(logs).toEqual(expect.arrayContaining([{ title: service.nameTitle, errors: [] }]));
@@ -55,7 +58,6 @@ describe('BoardValidationLoggerService', () => {
 	it('should log description errors', () => {
 		checker.descriptionLength = 5;
 
-		const sizeConfig: GameSize = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
 		const logs: Log[] = service.log(checker, sizeConfig);
 
 		expect(logs).toEqual(expect.arrayContaining([{ title: service.descriptionTitle, errors: [] }]));
@@ -64,7 +66,6 @@ describe('BoardValidationLoggerService', () => {
 	it('should log terrain percentage errors', () => {
 		checker.terrainTilePercentage = 0.4;
 
-		const sizeConfig: GameSize = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
 		const logs: Log[] = service.log(checker, sizeConfig);
 
 		expect(logs).toEqual(expect.arrayContaining([{ title: service.terrainPercentTitle, errors: [] }]));
@@ -73,7 +74,6 @@ describe('BoardValidationLoggerService', () => {
 	it('should log tile accessibility errors', () => {
 		checker.areAllTilesAccessible = false;
 
-		const sizeConfig: GameSize = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
 		const logs: Log[] = service.log(checker, sizeConfig);
 
 		expect(logs).toEqual(expect.arrayContaining([{ title: service.nonAccessibleTileTitle, errors: [] }]));
@@ -82,7 +82,6 @@ describe('BoardValidationLoggerService', () => {
 	it('should log door placement errors', () => {
 		checker.invalidDoors = ([{ x: 1, y: 1 }]);
 
-		const sizeConfig: GameSize = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
 		const logs: Log[] = service.log(checker, sizeConfig);
 
 		expect(logs).toEqual(
@@ -100,7 +99,6 @@ describe('BoardValidationLoggerService', () => {
 	it('should log starting position errors', () => {
 		checker.itemCount = { ...createItemCount(), [ItemType.START]: 2 };
 
-		const sizeConfig: GameSize = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
 		const logs: Log[] = service.log(checker, sizeConfig);
 
 		expect(logs).toEqual(
@@ -116,7 +114,6 @@ describe('BoardValidationLoggerService', () => {
 	it('should log flag errors', () => {
 		checker.itemCount = { ...createItemCount(), [ItemType.FLAG]: 1 };
 
-		const sizeConfig: GameSize = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
 		const logs: Log[] = service.log(checker, sizeConfig);
 
 		expect(logs).toEqual(expect.arrayContaining([{ title: service.flagTitle, errors: [] }]));
@@ -125,7 +122,6 @@ describe('BoardValidationLoggerService', () => {
 	it('should log total item errors', () => {
 		checker.totalItems = 15;
 
-		const sizeConfig: GameSize = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
 		const logs: Log[] = service.log(checker, sizeConfig);
 
 		expect(logs).toEqual(
@@ -141,16 +137,22 @@ describe('BoardValidationLoggerService', () => {
 	it('should log non unique names', () => {
 		checker.isNameTaken = true;
 
-		const sizeConfig: GameSize = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
 		const logs: Log[] = service.log(checker, sizeConfig);
 
 		expect(logs).toEqual(expect.arrayContaining([{ title: service.nameTakenTitle, errors: [] }]));
 	});
 
+	it('should log item on structures', () => {
+		checker.isItemOnStructure = true;
+
+		const logs: Log[] = service.log(checker, sizeConfig);
+
+		expect(logs).toEqual(expect.arrayContaining([{ title: service.itemOnStructureTitle, errors: [] }]));
+	});
+
 	it('should log if too many specific gameplay items', () => {
 		checker.itemCount = { ...createItemCount(), [ItemType.ATTR1]: 4 };
 
-		const sizeConfig: GameSize = { size: DEFAULT_GAME_SIZE, maxItems: MAX_ITEMS, maxPlayers: MAX_PLAYERS };
 		const logs: Log[] = service.log(checker, sizeConfig);
 
 		expect(logs).toEqual(

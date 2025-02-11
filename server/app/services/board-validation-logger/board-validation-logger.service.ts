@@ -19,6 +19,7 @@ export class BoardValidationLoggerService {
 
     readonly nameTakenTitle = 'Board name is already taken';
     readonly terrainPercentTitle = 'More than half the tiles have to be terrain tiles.';
+    readonly itemOnStructureTitle = 'Items can\'t be places on structures';
     readonly nonAccessibleTileTitle = 'All terrain tiles must be accessible.';
     readonly doorPlacementTitle = 'Doors must be placed between opposite walls and opposite terrain. Invalid door at:';
     readonly tooManyTotalItemsTitle = 'There are too many total items on the board.';
@@ -93,6 +94,7 @@ export class BoardValidationLoggerService {
     private logItems() {
         this.logTotalItems();
         this.logIndividualItems();
+        this.logItemOnStructure();
     }
 
     private logTotalItems() {
@@ -121,6 +123,12 @@ export class BoardValidationLoggerService {
 
         if (log.errors.length > 0) {
             this.logs.push(log);
+        }
+    }
+
+    private logItemOnStructure() {
+        if (this.checker.isItemOnStructure) {
+            this.logs.push({ title: this.itemOnStructureTitle, errors: [] });
         }
     }
 
