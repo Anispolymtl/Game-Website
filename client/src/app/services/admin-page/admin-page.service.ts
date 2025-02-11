@@ -9,14 +9,16 @@ import { BehaviorSubject, Observable } from 'rxjs';
 export class AdminPageService {
     games$: Observable<GameInfo[]>;
 
-    isSaving = false;
-    private games = new BehaviorSubject<GameInfo[]>([]);
+    isSaving: boolean;
+    private games: BehaviorSubject<GameInfo[]>;
 
     private readonly communicationService = inject(CommunicationService);
 
     constructor() {
         this.games$ = this.games.asObservable();
         this.loadGames();
+        this.isSaving = false;
+        this.games = new BehaviorSubject<GameInfo[]>([]);
     }
 
     updateGame(updatedGame: GameInfo): void {
