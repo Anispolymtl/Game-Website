@@ -41,16 +41,16 @@ describe('MainPageComponent', () => {
         expect(buttons[2].nativeElement.textContent).toBe('Administrer les jeux');
     });
 
-    describe('naviguateToAdminPage', () => {
+    describe('navigateToAdminPage', () => {
         it('should call getAllGames and navigate to admin page', () => {
-            component.naviguateToAdminPage();
+            component.navigateToAdminPage();
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin-page']);
         });
     });
 
-    describe('naviguateToGamePage', () => {
+    describe('navigateToGamePage', () => {
         it('should call getAllGames and navigate to game creation page', () => {
-            component.naviguateToGamePage();
+            component.navigateToGamePage();
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/game-creation']);
         });
     });

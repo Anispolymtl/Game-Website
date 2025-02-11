@@ -19,7 +19,7 @@ export class ItemService {
         this.itemStateService = inject(ItemStateService);
     }
 
-    updateTileItem(coords: Coords, item: ItemType) {
+    updateTileItem(coords: Coords, item: ItemType): void {
         if (!this.itemStateService.isItemAtCap(item) && TERRAIN_TILES.includes(this.boardService.getTileType(coords))) {
             const itemAtCoords = this.boardService.getTileItem(coords);
             this.itemStateService.updateItemsState(itemAtCoords, item);
@@ -27,7 +27,7 @@ export class ItemService {
         }
     }
 
-    moveItem(initCoords: Coords, finalCoords: Coords) {
+    moveItem(initCoords: Coords, finalCoords: Coords): void {
         const item = this.boardService.getTileItem(initCoords);
         if (this.helper.isItemMoveValid(finalCoords)) {
             this.updateTileItem(initCoords, ItemType.NONE);

@@ -9,11 +9,11 @@ export class ImageService {
         return `/assets/tiles/${type}.jpg`;
     }
 
-    getItemImage(item: ItemType) {
+    getItemImage(item: ItemType): string {
         return item !== ItemType.NONE ? `/assets/items/${item}.png` : '';
     }
 
-    getGamePreviewImage(id: string | undefined) {
+    getGamePreviewImage(id: string | undefined): string {
         return `${SERVER_URL}/${id}.png`;
     }
 }

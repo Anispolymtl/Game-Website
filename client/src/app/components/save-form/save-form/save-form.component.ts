@@ -29,12 +29,12 @@ export class SaveFormComponent implements OnInit {
 
     maxNameCharacters = MAX_NAME_CHARACTERS;
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.name = this.boardService.name;
         this.description = this.boardService.description;
     }
 
-    saveBoard(event: SubmitEvent) {
+    saveBoard(event: SubmitEvent): void {
         event.preventDefault();
         if (!this.adminPageService.isSaving) {
             this.adminPageService.isSaving = true;
@@ -49,7 +49,7 @@ export class SaveFormComponent implements OnInit {
                 next: (res) => {
                     this.boardService.setGameId(res.id);
                     this.boardService.screenshotBoard();
-                    // naviguate in boardcomponent- screenshot();
+                    // navigate in boardcomponent- screenshot();
                 },
                 error: (error) => {
                     if (error.status === HttpStatusCode.BadRequest) this.logs = error.error.logs as Log[];
@@ -59,7 +59,7 @@ export class SaveFormComponent implements OnInit {
         }
     }
 
-    resetBoard() {
+    resetBoard(): void {
         // if (!this.isResetting) {
         // this.isResetting = true;
         this.boardService.resetBoard();

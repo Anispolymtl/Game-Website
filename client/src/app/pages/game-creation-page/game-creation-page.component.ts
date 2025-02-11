@@ -25,7 +25,7 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
         this.loadGames();
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         this.subscription.unsubscribe();
     }
 

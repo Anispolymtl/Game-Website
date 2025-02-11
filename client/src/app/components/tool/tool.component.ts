@@ -32,7 +32,7 @@ export class ToolComponent implements OnInit, OnDestroy {
     heldBoxShadow: string = this.defaultBoxShadow;
     hoveredToolName: string | null = null;
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.image = this.imageService.getTileImage(this.type);
         this.typeName = signal(TileType[this.type][0] + TileType[this.type].slice(1).toLocaleLowerCase());
 
@@ -42,26 +42,26 @@ export class ToolComponent implements OnInit, OnDestroy {
         });
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         if (this.toolSubscription) this.toolSubscription.unsubscribe();
     }
 
-    onClick() {
+    onClick(): void {
         this.paintService.changeTool(this.type);
         this.heldBoxShadow = this.defaultBoxShadow;
     }
 
-    onHover(name: string) {
+    onHover(name: string): void {
         this.hoveredToolName = name;
         this.tileDescription = TILE_TYPE_DESCRIPTIONS[this.type];
         this.tileTitle = TILE_TYPE_TITLE[this.type];
     }
 
-    onMouseDown() {
+    onMouseDown(): void {
         this.heldBoxShadow = 'none';
     }
 
-    onMouseLeave() {
+    onMouseLeave(): void {
         this.heldBoxShadow = this.defaultBoxShadow;
         this.hoveredToolName = null;
         this.tileDescription = '';
