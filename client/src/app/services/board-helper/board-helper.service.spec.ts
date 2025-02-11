@@ -12,7 +12,7 @@ describe('BoardHelperService', () => {
     let coords: Coords;
 
     beforeEach(() => {
-        boardServiceMock = jasmine.createSpyObj('BoardService', ['getTileType']);
+        boardServiceMock = jasmine.createSpyObj('BoardService', ['getTileType', 'getTileItem']);
         TestBed.configureTestingModule({ providers: [{ provide: BoardService, useValue: boardServiceMock }] });
         service = TestBed.inject(BoardHelperService);
 
@@ -105,7 +105,7 @@ describe('BoardHelperService', () => {
 
         it('should return false if the tile has no item', () => {
             boardServiceMock.getTileItem.and.returnValue(ItemType.NONE);
-            expect(service.hasTileObject(coords)).toBeTrue();
+            expect(service.hasTileObject(coords)).toBeFalse();
         });
     });
 });
