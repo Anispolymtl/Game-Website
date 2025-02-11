@@ -1,6 +1,8 @@
 import { UploadController } from '@app-server/controllers/upload/upload.controller';
 import { HttpStatus, INestApplication, Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import * as fs from 'fs';
+import { join } from 'path';
 import * as sinon from 'sinon';
 import * as request from 'supertest';
 
@@ -38,5 +40,7 @@ describe('UploadController', () => {
         expect(res.status).toBe(HttpStatus.CREATED);
         sinon.assert.calledOnce(loggerSpy);
         sinon.assert.calledWith(loggerSpy, 'Image uploaded');
+
+        fs.unlinkSync(join(process.cwd(), 'public', `test-image.png`));
     });
 });
