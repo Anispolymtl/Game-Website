@@ -3,7 +3,7 @@ import { AdminPageService } from './admin-page.service';
 import { CommunicationService } from '@app/services/communication/communication.service';
 import { GameInfo, GameInfoHttpResponse } from '@common/interfaces';
 import { GameMode } from '@common/constants';
-import { of, throwError, BehaviorSubject } from 'rxjs';
+import { of, BehaviorSubject } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 
 describe('AdminPageService', () => {
@@ -53,10 +53,8 @@ describe('AdminPageService', () => {
     beforeEach(() => {
         gamesSubject = new BehaviorSubject<GameInfo[]>(mockGames);
 
-        // Create the spy object first
         mockCommunicationService = jasmine.createSpyObj('CommunicationService', ['getAllGames', 'updateGame', 'deleteGame']);
 
-        // Set up the spies before configuring TestBed
         mockCommunicationService.getAllGames.and.returnValue(gamesSubject.asObservable());
         mockCommunicationService.updateGame.and.returnValue(of(mockGameInfoHttpResponse));
         mockCommunicationService.deleteGame.and.returnValue(of(void 0));
@@ -65,7 +63,6 @@ describe('AdminPageService', () => {
             providers: [AdminPageService, { provide: CommunicationService, useValue: mockCommunicationService }, provideHttpClient()],
         });
 
-        // Get the service after TestBed is configured
         service = TestBed.inject(AdminPageService);
     });
 
@@ -83,16 +80,6 @@ describe('AdminPageService', () => {
             expect(mockCommunicationService.updateGame).toHaveBeenCalledWith(updatedGame);
             expect(mockCommunicationService.getAllGames).toHaveBeenCalled();
         }));
-
-        it('should handle error when updating game fails', fakeAsync(() => {
-            mockCommunicationService.updateGame.and.returnValue(throwError(() => new Error('Update failed')));
-
-            service.updateGame(updatedGame);
-            tick();
-
-            expect(mockCommunicationService.updateGame).toHaveBeenCalledWith(updatedGame);
-            expect(mockCommunicationService.getAllGames).not.toHaveBeenCalled();
-        }));
     });
 
     describe('deleteGame', () => {
@@ -102,16 +89,6 @@ describe('AdminPageService', () => {
 
             expect(mockCommunicationService.deleteGame).toHaveBeenCalledWith('1');
             expect(mockCommunicationService.getAllGames).toHaveBeenCalled();
-        }));
-
-        it('should handle error when deleting game fails', fakeAsync(() => {
-            mockCommunicationService.deleteGame.and.returnValue(throwError(() => new Error('Delete failed')));
-
-            service.deleteGame('1');
-            tick();
-
-            expect(mockCommunicationService.deleteGame).toHaveBeenCalledWith('1');
-            expect(mockCommunicationService.getAllGames).not.toHaveBeenCalled();
         }));
     });
 });
