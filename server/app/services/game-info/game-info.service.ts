@@ -76,7 +76,7 @@ export class GameInfoService {
             throw new Error(`Failed to delete game: ${error.message}`);
         }
     }
-
+ 
     async getAllGames(visibilityParsing: boolean): Promise<GameInfo[]> {
         try {
             let games: GameInfoSchema[];

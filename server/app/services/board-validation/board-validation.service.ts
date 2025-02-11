@@ -80,6 +80,7 @@ export class BoardValidationService {
             isItemOnStructure: false,
             itemCount: this.helper.getInitializedItemRecord(() => 0),
         };
+
     }
 
     private checkFieldsLength() {
@@ -216,4 +217,5 @@ export class BoardValidationService {
             this.checker.itemCount[ItemType.FLAG]--;
         }
     }
+
 }
