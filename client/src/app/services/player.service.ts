@@ -4,8 +4,8 @@ import { Injectable } from '@angular/core';
     providedIn: 'root',
 })
 export class PlayerService {
-    playerName: string; 
-    avatar: string; 
+    playerName: string;
+    avatar: string;
     attributes: { vie: number; rapidite: number; attaque: number; defense: number };
 
     constructor() {

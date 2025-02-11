@@ -23,31 +23,6 @@ describe('BoardHelperService', () => {
         expect(service).toBeTruthy();
     });
 
-    describe('isBoardEmpty', () => {
-        it('should return false if the board is not empty', () => {
-            const board = [
-                [
-                    { type: TileType.BASE, item: ItemType.NONE },
-                    { type: TileType.WATER, item: ItemType.NONE },
-                    { type: TileType.ICE, item: ItemType.ATTR1 },
-                    { type: TileType.BASE, item: ItemType.NONE },
-                    { type: TileType.DOOR, item: ItemType.NONE },
-                    { type: TileType.BASE, item: ItemType.COND2 },
-                    { type: TileType.WALL, item: ItemType.NONE },
-                    { type: TileType.ICE, item: ItemType.FONC1 },
-                    { type: TileType.BASE, item: ItemType.NONE },
-                    { type: TileType.BASE, item: ItemType.NONE },
-                ],
-            ];
-            expect(service.isBoardEmpty(board)).toBeFalse();
-        });
-
-        it('should return true if the board is empty', () => {
-            const board = [[]];
-            expect(service.isBoardEmpty(board)).toBeTrue();
-        });
-    });
-
     describe('isItemMoveValid', () => {
         it('should return true if we want to move the item on a terrain tile', () => {
             boardServiceMock.getTileType.and.returnValue(TileType.BASE);
@@ -63,19 +38,22 @@ describe('BoardHelperService', () => {
     describe('isToolAndTileDoor', () => {
         it('should return true if the tool passed to the method is a DOOR and the tile is a DOOR', () => {
             const tool = TileType.DOOR;
-            spyOn(service, 'isTileDoor').and.returnValue(true);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'isTileDoor').and.returnValue(true);
             expect(service.isToolAndTileDoor(coords, tool)).toBeTrue();
         });
 
         it('should return false if the tool passed to the method is not DOOR and the tile is a DOOR', () => {
             const tool = TileType.BASE;
-            spyOn(service, 'isTileDoor').and.returnValue(true);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'isTileDoor').and.returnValue(true);
             expect(service.isToolAndTileDoor(coords, tool)).toBeFalse();
         });
 
         it('should return false if the tool passed to the method is a DOOR and the tile is not a DOOR', () => {
             const tool = TileType.DOOR;
-            spyOn(service, 'isTileDoor').and.returnValue(false);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'isTileDoor').and.returnValue(false);
             expect(service.isToolAndTileDoor(coords, tool)).toBeFalse();
         });
     });
@@ -83,17 +61,23 @@ describe('BoardHelperService', () => {
     describe('isTileDoor', () => {
         it('should return true if the tile is a DOOR', () => {
             boardServiceMock.getTileType.and.returnValue(TileType.DOOR);
-            expect(service.isTileDoor(coords)).toBeTrue();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'isTileDoor').and.callThrough();
+            expect(service['isTileDoor'](coords)).toBeTrue();
         });
 
         it('should return true if the tile is an OPENED_DOOR', () => {
             boardServiceMock.getTileType.and.returnValue(TileType.OPENED_DOOR);
-            expect(service.isTileDoor(coords)).toBeTrue();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'isTileDoor').and.callThrough();
+            expect(service['isTileDoor'](coords)).toBeTrue();
         });
 
         it('should return false if the tile is not a DOOR or an OPENED_DOOR', () => {
             boardServiceMock.getTileType.and.returnValue(TileType.BASE);
-            expect(service.isTileDoor(coords)).toBeFalse();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'isTileDoor').and.callThrough();
+            expect(service['isTileDoor'](coords)).toBeFalse();
         });
     });
 

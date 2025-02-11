@@ -20,7 +20,6 @@ describe('PlayerService', () => {
         expect(service.playerName).toBe(playerName);
         expect(service.avatar).toBe(avatar);
     });
-    
 
     it('should set and get attributes', () => {
         const attributes = {
