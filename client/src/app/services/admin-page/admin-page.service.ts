@@ -26,13 +26,9 @@ export class AdminPageService {
     }
 
     deleteGame(id: string): void {
-        try {
-            this.communicationService.deleteGame(id).subscribe(() => {
-                this.loadGames();
-            });
-        } catch (error) {
-            throw new Error('Error deleting game');
-        }
+        this.communicationService.deleteGame(id).subscribe(() => {
+            this.loadGames();
+        });
     }
 
     loadGames(): void {
