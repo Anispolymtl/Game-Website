@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board-service/board.service';
@@ -8,14 +9,18 @@ import { GameInfo } from '@common/interfaces';
 @Component({
     selector: 'app-admin-page-tile',
     standalone: true,
-    imports: [],
+    imports: [CommonModule],
     templateUrl: './admin-page-tile.component.html',
-    styleUrl: './admin-page-tile.component.scss',
+    styleUrls: ['./admin-page-tile.component.scss'],
 })
 export class AdminPageTileComponent {
     @Input() game: GameInfo;
+    @Input() showAdminButtons: boolean = true;
+    @Input() isSelected: boolean = false;
+
     @Output() visibilityChanged = new EventEmitter<{ updatedGame: GameInfo }>();
     @Output() deletedGame = new EventEmitter<string>();
+    @Output() gameSelected = new EventEmitter<GameInfo>();
 
     router = inject(Router);
     boardService = inject(BoardService);
@@ -23,6 +28,10 @@ export class AdminPageTileComponent {
 
     validBoardSizes = ValidBoardSizes;
     hoveredGameName: string | null = null;
+
+    onGameSelect(): void {
+        this.gameSelected.emit(this.game);
+    }
 
     onVisibilityChange(game: GameInfo) {
         const updatedGame = game;

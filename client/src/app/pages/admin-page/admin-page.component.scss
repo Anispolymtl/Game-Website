@@ -14,7 +14,7 @@
     gap: 7px;
     min-height: calc(100vh - 140px);
     width: 100%;
-    background-image: URL('../../../assets/admin-view3.png');
+    background-image: URL('/assets/admin-view3.png');
     background-size: 100%, 100%;
     background-position: center;
     background-repeat: repeat;
@@ -39,7 +39,7 @@
     margin: 5px;
     font-style: italic;
     color: rgb(185, 170, 170);
-    background-image: url('../../../assets/button3.jpg');
+    background-image: url('/assets/button3.jpg');
     background-size: 100%, 100%;
     background-position: center;
     background-repeat: no-repeat;
@@ -58,7 +58,7 @@
     }
 
     &.button-type-2 {
-        background-image: url('../../../assets/button2.jpg');
+        background-image: url('/assets/button2.jpg');
         background-size: 115%, 100%;
     }
 }

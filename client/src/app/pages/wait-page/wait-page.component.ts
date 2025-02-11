@@ -22,10 +22,10 @@ export class WaitPageComponent implements OnInit {
     accessCode: string;
     players: Player[] = [];
     isOrganizer: boolean = true;
-    messages: { user: string; text: string; time: string }[] = []; // Tableau pour stocker les messages du chat
+    messages: { user: string; text: string; time: string }[] = [];
     newMessage: string = '';
     playerName: string = '';
-    avatar: string = ''; // URL de l'avatar
+    avatar: string = '';
 
     constructor(private route: ActivatedRoute) {}
 
@@ -84,7 +84,7 @@ export class WaitPageComponent implements OnInit {
 
         if (this.newMessage.trim()) {
             const message = {
-                user: this.playerName, // Remplacez par le nom de l'utilisateur actuel
+                user: this.playerName,
                 text: this.newMessage.trim(),
                 time: utcTime,
             };
