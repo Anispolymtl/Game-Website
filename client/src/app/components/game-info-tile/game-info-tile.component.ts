@@ -1,19 +1,18 @@
-import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BoardService } from '@app/services/board-service/board.service';
-import { ImageService } from '@app/services/image-service/image.service';
+import { BoardService } from '@app/services/board/board.service';
+import { ImageService } from '@app/services/image/image.service';
 import { ValidBoardSizes } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
 
 @Component({
-    selector: 'app-admin-page-tile',
+    selector: 'app-game-info-tile',
     standalone: true,
-    imports: [CommonModule],
-    templateUrl: './admin-page-tile.component.html',
-    styleUrls: ['./admin-page-tile.component.scss'],
+    imports: [],
+    templateUrl: './game-info-tile.component.html',
+    styleUrl: './game-info-tile.component.scss',
 })
-export class AdminPageTileComponent {
+export class GameInfoTileComponent {
     @Input() game: GameInfo;
     @Input() showAdminButtons: boolean = true;
     @Input() isSelected: boolean = false;

@@ -1,7 +1,7 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { CommunicationService } from '@app/services/communication-service/communication.service';
+import { CommunicationService } from '@app/services/communication/communication.service';
 import { GameMode } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
 import { of } from 'rxjs';
@@ -34,7 +34,6 @@ describe('GameCreationPageComponent', () => {
                     name: 'Jeu 1',
                     description: 'Description 1',
                     gameMode: GameMode.CTF,
-                    imageLink: '',
                     modifDate: new Date(),
                     visibility: true,
                     size: 'SMALL',
@@ -45,7 +44,6 @@ describe('GameCreationPageComponent', () => {
                     name: 'Jeu 2',
                     description: 'Description 2',
                     gameMode: GameMode.NORMAL,
-                    imageLink: '',
                     modifDate: new Date(),
                     visibility: true,
                     size: 'LARGE',

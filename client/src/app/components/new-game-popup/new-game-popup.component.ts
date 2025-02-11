@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BoardService } from '@app/services/board-service/board.service';
+import { BoardService } from '@app/services/board/board.service';
 import { BoardSizeKey, GameMode } from '@common/constants';
 
 @Component({

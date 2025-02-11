@@ -1,15 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { CommunicationService } from '@app/services/communication-service/communication.service';
+import { GameInfoTileComponent } from '@app/components/game-info-tile/game-info-tile.component';
+import { CommunicationService } from '@app/services/communication/communication.service';
 import { GameInfo } from '@common/interfaces';
 import { Subscription } from 'rxjs';
-import { AdminPageTileComponent } from '@app/components/admin-page-tile/admin-page-tile.component';
 
 @Component({
     selector: 'app-game-creation-page',
     standalone: true,
-    imports: [RouterLink, CommonModule, AdminPageTileComponent],
+    imports: [RouterLink, CommonModule, GameInfoTileComponent],
     templateUrl: './game-creation-page.component.html',
     styleUrls: ['./game-creation-page.component.scss'],
 })

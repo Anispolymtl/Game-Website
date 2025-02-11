@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
-import { CommunicationService } from '@app/services/communication-service/communication.service';
+import { CommunicationService } from '@app/services/communication/communication.service';
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { BoardSizeKey, GameMode, GameSizeConfig, ItemType, TileType, ValidBoardSizes } from '@common/constants';

@@ -2,13 +2,13 @@
     <div class="background">
         @for(game of games; track game.name) {
             @if(game.visibility) {
-                <app-admin-page-tile 
+                <app-game-info-tile 
                 [game]="game" 
                 [isSelected]="selectedGame === game" 
                 [showAdminButtons]="false" 
                 (gameSelected)="onGameSelect($event)"
                 >
-                </app-admin-page-tile>
+                </app-game-info-tile>
             }
         }
     </div>
