@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { GenericObjectGeneratorService } from '@app/services/generic-object-generatior/generic-object-generator.service';
+import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
 import { GameMode, GAMEPLAY_ITEMS, ItemType } from '@common/constants';
 import { BehaviorSubject, Observable } from 'rxjs';
 

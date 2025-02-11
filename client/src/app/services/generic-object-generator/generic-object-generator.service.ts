@@ -22,7 +22,6 @@ export class GenericObjectGeneratorService {
         return {
             name: '',
             gameMode,
-            imageLink: '',
             description: '',
             modifDate: new Date(),
             visibility: false,

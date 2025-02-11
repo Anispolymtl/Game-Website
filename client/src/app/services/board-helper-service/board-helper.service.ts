@@ -13,7 +13,7 @@ export class BoardHelperService {
         this.boardService = inject(BoardService);
     }
 
-    isBoardEmpty(board: BoardTile[][]) {
+    isBoardEmpty(board: BoardTile[][]): boolean {
         return board.length === 1 && board[0].length === 0;
     }
 
@@ -21,16 +21,16 @@ export class BoardHelperService {
         return TERRAIN_TILES.includes(this.boardService.getTileType(coords));
     }
 
-    isToolAndTileDoor(coords: Coords, tool: TileType) {
+    isToolAndTileDoor(coords: Coords, tool: TileType): boolean {
         return tool === TileType.DOOR && this.isTileDoor(coords);
     }
 
-    isTileDoor(coords: Coords) {
+    isTileDoor(coords: Coords): boolean {
         const tile = this.boardService.getTileType(coords);
         return tile === TileType.DOOR || tile === TileType.OPENED_DOOR;
     }
 
-    hasTileObject(coords: Coords) {
+    hasTileObject(coords: Coords): boolean {
         return this.boardService.getTileItem(coords) !== ItemType.NONE;
     }
 }

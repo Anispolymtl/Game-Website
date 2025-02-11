@@ -33,9 +33,6 @@ export class GameInfoSchema {
     @Prop({ required: true })
     gameMode: GameMode;
 
-    @Prop({ required: true, default: '' })
-    imageLink: string;
-
     @Prop({ required: true })
     modifDate: Date;
 

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { CommunicationService } from '@app/services/communication-service/communication.service';
-import { GenericObjectGeneratorService } from '@app/services/generic-object-generatior/generic-object-generator.service';
+import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { BoardSizeKey, GameMode, GameSizeConfig, ItemType, TileType, ValidBoardSizes } from '@common/constants';
 import { BoardTile, Coords, GameInfo, GameInfoHttpResponse, GameSize } from '@common/interfaces';
@@ -85,7 +85,6 @@ export class BoardService {
         this.gameInfo.name = name;
         this.gameInfo.modifDate = new Date();
         this.gameInfo.description = description;
-        this.gameInfo.imageLink = '../../../assets/logo.png';
 
         return this.gameInfo._id ? this.communicationService.updateGame(this.gameInfo) : this.communicationService.saveGame(this.gameInfo);
     }

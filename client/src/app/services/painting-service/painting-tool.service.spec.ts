@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { BoardService } from '@app/services/board-service/board.service';
-import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
-import { ItemService } from '@app/services/item-service/item.service';
-import { BoardHelperService } from '@app/services/board-helper-service/board-helper.service';
-import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
+import { BoardHelperService } from '@app/services/board-helper-service/board-helper.service';
+import { BoardService } from '@app/services/board-service/board.service';
+import { ItemService } from '@app/services/item-service/item.service';
+import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
 import { Coords } from '@common/interfaces';
 
 describe('PaintingServiceService', () => {
@@ -14,9 +14,9 @@ describe('PaintingServiceService', () => {
     let helperServiceMock: jasmine.SpyObj<BoardHelperService>;
 
     beforeEach(() => {
-        boardServiceMock = jasmine.createSpyObj('BoardService', ['getTileType', 'updateTileType', 'hasTileObject', 'getTileItem']);
+        boardServiceMock = jasmine.createSpyObj('BoardService', ['getTileType', 'updateTileType', 'getTileItem']);
         itemServiceMock = jasmine.createSpyObj('ItemService', ['updateTileItem', 'moveItem']);
-        helperServiceMock = jasmine.createSpyObj('BoardHelperService', ['isToolAndTileDoor']);
+        helperServiceMock = jasmine.createSpyObj('BoardHelperService', ['hasTileObject', 'isToolAndTileDoor']);
         TestBed.configureTestingModule({
             providers: [
                 { provide: BoardService, useValue: boardServiceMock },
@@ -188,7 +188,7 @@ describe('PaintingServiceService', () => {
     describe('handleRightDown', () => {
         it('should remove tile object if it exists', () => {
             const coords: Coords = { x: 6, y: 6 };
-            boardServiceMock.hasTileObject.and.returnValue(true);
+            helperServiceMock.hasTileObject.and.returnValue(true);
             service['handleRightDown'](coords);
             expect(itemServiceMock.updateTileItem).toHaveBeenCalledWith(coords, ItemType.NONE);
             expect(service['isSwipeEnabled']).toBeFalse();
@@ -196,7 +196,7 @@ describe('PaintingServiceService', () => {
 
         it('should update tile to BASE if no object exists', () => {
             const coords: Coords = { x: 7, y: 7 };
-            boardServiceMock.hasTileObject.and.returnValue(false);
+            helperServiceMock.hasTileObject.and.returnValue(false);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'updateTileType');
             service['handleRightDown'](coords);
