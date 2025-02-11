@@ -11,11 +11,11 @@ export class MainPageComponent {
     router = inject(Router);
     readonly title: string = 'DUNGEONS OF MYSTERY';
 
-    naviguateToAdminPage() {
+    navigateToAdminPage(): void {
         this.router.navigate(['/admin-page']);
     }
 
-    naviguateToGamePage() {
+    navigateToGamePage(): void {
         this.router.navigate(['/game-creation']);
     }
 }

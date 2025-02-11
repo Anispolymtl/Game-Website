@@ -88,13 +88,13 @@ export class CreationFormPageComponent implements OnInit {
         this.setImageAvatar(this.currentImg);
     }
 
-    onChange() {
+    onChange(): void {
         const selectedAttribute = this.characterForm.get('selectedBonusAttribute')?.value;
         this.characterForm.patchValue({ [selectedAttribute === 'vie' ? 'rapidite' : 'vie']: 4 });
         this.changeAttributeValue(selectedAttribute, 2);
     }
 
-    applyDice() {
+    applyDice(): void {
         const selectedAttribute = this.characterForm.get('selectedDiceAttribute')?.value;
         this.characterForm.patchValue({ selectedD4: selectedAttribute === 'attaque' ? 'defense' : 'attaque' });
     }
@@ -115,7 +115,7 @@ export class CreationFormPageComponent implements OnInit {
         }
     }
 
-    private changeAttributeValue(attribute: string, value: number) {
+    private changeAttributeValue(attribute: string, value: number): void {
         if (attribute) {
             const currentValue = this.characterForm.value[attribute];
             this.characterForm.patchValue({

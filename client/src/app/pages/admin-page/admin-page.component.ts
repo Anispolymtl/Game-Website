@@ -21,31 +21,31 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     private readonly adminPageService = inject(AdminPageService);
     private readonly cdr = inject(ChangeDetectorRef);
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.adminPageService.loadGames();
         this.subscription = this.adminPageService.games$.subscribe((games) => (this.games = games));
         this.adminPageService.isSaving = false;
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         this.subscription.unsubscribe();
     }
 
-    handleVisibilityChange(event: { updatedGame: GameInfo }) {
+    handleVisibilityChange(event: { updatedGame: GameInfo }): void {
         const { updatedGame } = event;
         this.adminPageService.updateGame(updatedGame);
     }
 
-    handleDeleteGame(id: string) {
+    handleDeleteGame(id: string): void {
         this.adminPageService.deleteGame(id);
     }
 
-    handleNewGame() {
+    handleNewGame(): void {
         this.showNewGamePopup = true;
         this.cdr.detectChanges();
     }
 
-    cancelNewGame(event: { isCanceled: boolean }) {
+    cancelNewGame(event: { isCanceled: boolean }): void {
         this.showNewGamePopup = !event.isCanceled;
         this.cdr.detectChanges();
         this.adminPageService.loadGames();

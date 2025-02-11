@@ -38,7 +38,7 @@ export class BoardComponent implements OnInit, OnDestroy {
         this.handlePreLoad();
     }
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.tileVisualHeight = `${BOARD_VISUAL_HEIGHT} / ${this.boardService.height}`;
         this.tileVisualWidth = `${BOARD_VISUAL_WIDTH} / ${this.boardService.width}`;
         this.screenshotSubscription = this.boardService.getScreenshotObservable().subscribe(() => {
@@ -46,7 +46,7 @@ export class BoardComponent implements OnInit, OnDestroy {
         });
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         if (this.screenshotSubscription) this.screenshotSubscription.unsubscribe();
     }
 
@@ -54,7 +54,7 @@ export class BoardComponent implements OnInit, OnDestroy {
         return Array.from({ length: size });
     }
 
-    handlePreLoad() {
+    handlePreLoad(): void {
         try {
             void this.boardService.board;
         } catch {
@@ -68,15 +68,15 @@ export class BoardComponent implements OnInit, OnDestroy {
         }
     }
 
-    handleClick(clickEvent: TileClickEvent) {
+    handleClick(clickEvent: TileClickEvent): void {
         this.handlingService.handleTileAction(clickEvent);
     }
 
-    preventDefault(event: MouseEvent) {
+    preventDefault(event: MouseEvent): void {
         event.preventDefault();
     }
 
-    screenShot() {
+    screenShot(): void {
         if (!this.captureElement) return;
         html2canvas(this.captureElement.nativeElement).then((canvas: HTMLCanvasElement) => {
             canvas.toBlob((blob: Blob | null) => {

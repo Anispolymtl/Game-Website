@@ -33,7 +33,7 @@ export class GameInfoTileComponent {
         this.gameSelected.emit(this.game);
     }
 
-    onVisibilityChange(game: GameInfo) {
+    onVisibilityChange(game: GameInfo): void {
         const updatedGame = game;
         updatedGame.visibility = !updatedGame.visibility;
         this.visibilityChanged.emit({
@@ -41,24 +41,24 @@ export class GameInfoTileComponent {
         });
     }
 
-    onDeletedGame(id: string | undefined) {
+    onDeletedGame(id: string | undefined): void {
         if (id) this.deletedGame.emit(id);
     }
 
-    onHover(gameName: string) {
+    onHover(gameName: string): void {
         this.hoveredGameName = gameName;
     }
 
-    onLeave() {
+    onLeave(): void {
         this.hoveredGameName = null;
     }
 
-    navigateToBoard(game: GameInfo) {
+    navigateToBoard(game: GameInfo): void {
         this.boardService.loadBoard(game);
         this.router.navigate(['/edit']);
     }
 
-    getSizeAsString() {
+    getSizeAsString(): string {
         const size = ValidBoardSizes[this.game.size];
         return `${size[0]} x ${size[1]}`;
     }
