@@ -3,6 +3,7 @@
         @for(game of games; track game.name) {
             <app-admin-page-tile 
             [game]="game" 
+            [showAdminButtons]="true" 
             (visibilityChanged)="handleVisibilityChange($event)" 
             (deletedGame)="handleDeleteGame($event)">
             </app-admin-page-tile>

@@ -1,9 +1,9 @@
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { CommunicationService } from '@app/services/communication-service/communication.service';
 import { GameMode } from '@common/constants';
+import { GameInfo } from '@common/interfaces';
 import { of } from 'rxjs';
 import { GameCreationPageComponent } from './game-creation-page.component';
 
@@ -101,10 +101,7 @@ describe('GameCreationPageComponent', () => {
                 board: [],
             },
         ];
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const event = { target: { value: 'Jeu 1' } } as any as Event;
-        component.onGameSelect(event);
-        expect(component.selectedGame).toEqual({
+        const gameInfo: GameInfo = {
             _id: '1',
             name: 'Jeu 1',
             description: 'Description 1',
@@ -113,11 +110,11 @@ describe('GameCreationPageComponent', () => {
             visibility: true,
             size: 'SMALL',
             board: [],
-        });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const event2 = { target: { value: 'Jeu 4' } } as any as Event;
-        component.onGameSelect(event2);
-        expect(component.selectedGame).toEqual(null);
+        };
+
+        // Appel correct
+        component.onGameSelect(gameInfo);
+        expect(component.selectedGame).toEqual(gameInfo);
     });
 
     it('should show an alert when trying to create a game without selecting one', () => {
