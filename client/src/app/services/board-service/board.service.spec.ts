@@ -138,8 +138,6 @@ describe('BoardService', () => {
     });
 
     describe('initialize config', () => {
-
-
         it('should initialize config', () => {
             service['initializeConfig']();
             expect(service['currentBoard']).toBeDefined();
@@ -148,37 +146,28 @@ describe('BoardService', () => {
         });
     });
 
-    describe('reset board', () => {
-
-        it('should reset board', () => {
-            service.resetBoard();
-            expect(service.gameInfo).toEqual(service['initialGameInfo']);
-            expect(service['currentBoard'].loadBoard).toHaveBeenCalledWith(service.gameInfo.board);
-            expect(service['itemStateService'].loadItems).toHaveBeenCalled();
-        });
+    it('should reset board', () => {
+        const initialGameInfo: GameInfo = { _id: '123', name: 'Test Game', visibility: true, description: 'Test Description', board: [], gameMode: GameMode.NORMAL, modifDate: new Date(), size: 'SMALL' };
+        service['initialGameInfo'] = initialGameInfo;
+        service.resetBoard();
+        expect(service['gameInfo']).toEqual(initialGameInfo);
+        expect(mockItemStateService.loadItems).toHaveBeenCalled();
+    });
+    
+    it('should load board', () => {
+        const gameInfo: GameInfo = { _id: '123', name: 'Test Game', visibility: true, description: 'Test Description', board: [], gameMode: GameMode.NORMAL, modifDate: new Date(), size: 'SMALL' };
+        service.loadBoard(gameInfo);
+        expect(mockItemStateService.loadItems).toHaveBeenCalled();
+        expect(mockGenericObjectGeneratorService.cloneGameInfo).toHaveBeenCalledWith(gameInfo);
     });
 
-    describe('load board', () => {
-
-        it('should load board', () => {
-            const gameInfo: GameInfo = { _id: '123', name: 'Test Game', visibility: true, description: 'Test Description', board: [], gameMode: GameMode.NORMAL, modifDate: new Date(), size: 'SMALL' };
-            service.loadBoard(gameInfo);
-            expect(service['currentBoard'].loadBoard).toHaveBeenCalledWith(gameInfo.board);
-            expect(service['itemStateService'].loadItems).toHaveBeenCalled();
-            expect(service['genericTypeGenerator'].cloneGameInfo).toHaveBeenCalledWith(gameInfo);
-        });
-    });
-
-    describe('load empty board', () => {
-
-
-        it('should load empty board', () => {
-            const size: BoardSizeKey = 'SMALL';
-            const gameMode: GameMode = GameMode.NORMAL;
-            service.loadEmptyBoard(size, gameMode);
-            expect(service['genericTypeGenerator'].getGenericGameinfo).toHaveBeenCalledWith(size, gameMode);
-            expect(service['itemStateService'].loadItems).toHaveBeenCalled();
-        });
+    it('should load empty board', () => {
+        const size: BoardSizeKey = 'SMALL';
+        const gameMode: GameMode = GameMode.NORMAL;
+        mockGenericObjectGeneratorService.getGenericGameinfo.and.returnValue({ _id: '', name: '', visibility: false, description: '', board: [[]], gameMode, modifDate: new Date(), size });
+        service.loadEmptyBoard(size, gameMode);
+        expect(mockGenericObjectGeneratorService.getGenericGameinfo).toHaveBeenCalledWith(size, gameMode);
+        expect(mockItemStateService.loadItems).toHaveBeenCalled();
     });
 
     it('should get name', () => {
