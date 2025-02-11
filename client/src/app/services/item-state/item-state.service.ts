@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { GenericObjectGeneratorService } from '@app/services/generic-object-generatior/generic-object-generator.service';
+import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
 import { GameMode, GAMEPLAY_ITEMS, ItemType } from '@common/constants';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -39,11 +39,13 @@ export class ItemStateService {
 
         this.setItemCountRequirements();
         this.reloadItemsInfo();
+        this.updateStackableItemsView();
     }
 
     loadItems(items: ItemType[] = []) {
-        this.resetItemCap();
+        this.reloadItemsInfo();
         for (const item of items) this.increaseItemCount(item);
+        this.updateStackableItemsView();
     }
 
     getItemObservable(item: ItemType): Observable<boolean> {
@@ -72,7 +74,6 @@ export class ItemStateService {
     private reloadItemsInfo() {
         this.itemCount = this.genericObjectGenerator.getInitializedItemRecord(() => 0);
         this.totalItemCount = 0;
-        this.updateStackableItemsView();
         this.resetItemCap();
     }
 

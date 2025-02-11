@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 
-import { GameCreationPageComponent } from './game-creation-page.component';
-import { of } from 'rxjs';
-import { GameMode } from '@common/constants';
-import { CommunicationService } from '@app/services/communication-service/communication.service';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { CommunicationService } from '@app/services/communication-service/communication.service';
+import { GameMode } from '@common/constants';
+import { of } from 'rxjs';
+import { GameCreationPageComponent } from './game-creation-page.component';
 
 describe('GameCreationPageComponent', () => {
     let component: GameCreationPageComponent;
@@ -75,7 +75,6 @@ describe('GameCreationPageComponent', () => {
                 name: 'Jeu 1',
                 description: 'Description 1',
                 gameMode: GameMode.CTF,
-                imageLink: '',
                 modifDate: new Date(),
                 visibility: true,
                 size: 'SMALL',
@@ -86,7 +85,6 @@ describe('GameCreationPageComponent', () => {
                 name: 'Jeu 2',
                 description: 'Description 2',
                 gameMode: GameMode.NORMAL,
-                imageLink: '',
                 modifDate: new Date(),
                 visibility: false,
                 size: 'LARGE',
@@ -97,7 +95,6 @@ describe('GameCreationPageComponent', () => {
                 name: 'Jeu 3',
                 description: 'Description 3',
                 gameMode: GameMode.NORMAL,
-                imageLink: '',
                 modifDate: new Date(),
                 visibility: false,
                 size: 'LARGE',
@@ -112,7 +109,6 @@ describe('GameCreationPageComponent', () => {
             name: 'Jeu 1',
             description: 'Description 1',
             gameMode: GameMode.CTF,
-            imageLink: '',
             modifDate: new Date(),
             visibility: true,
             size: 'SMALL',
@@ -137,7 +133,6 @@ describe('GameCreationPageComponent', () => {
             name: 'Jeu 1',
             description: 'Description 1',
             gameMode: GameMode.CTF,
-            imageLink: '',
             modifDate: new Date(),
             visibility: true,
             size: 'SMALL',

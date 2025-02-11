@@ -26,11 +26,6 @@ export class GameInfoDto {
     gameMode: GameMode;
 
     @ApiProperty()
-    @IsString()
-    @IsDefined()
-    imageLink: string;
-
-    @ApiProperty()
     @IsDate()
     @IsDefined()
     @Type(() => Date)

@@ -64,6 +64,8 @@
     min-height: 100px;
     max-height: 200px;
 
+    pointer-events: none;
+
     &.left-side {
         left: -250%;
     }
