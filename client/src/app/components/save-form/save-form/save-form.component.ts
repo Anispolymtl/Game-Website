@@ -48,6 +48,7 @@ export class SaveFormComponent implements OnInit {
             this.boardService.saveGameInfo(name, description).subscribe({
                 next: (res) => {
                     this.boardService.setGameId(res.id);
+                    console.log('id:', res.id);
                     this.boardService.screenshotBoard();
                     // naviguate in boardcomponent- screenshot();
                 },

@@ -6,8 +6,8 @@ import { Model, Types } from 'mongoose';
 import { GameInfoSchema } from '@app-server/model/database/game-info.schema';
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { BoardValidationService } from '@app-server/services/board-validation/board-validation.service';
-import { GameInfo, GameInfoHttpResponse, Log } from '@common/interfaces';
 import { PreviewImageService } from '@app-server/services/preview-image/preview-image.service';
+import { GameInfo, GameInfoHttpResponse, Log } from '@common/interfaces';
 
 
 @Injectable()
@@ -53,7 +53,9 @@ export class GameInfoService {
                     { new: true }
                 );
 
-                if (!updatedGame) logs.push({ title: `Game with name ${gameInfoDto.name} not found`, errors: [] });
+                if (!updatedGame) {
+                    await this.gameInfoModel.create(gameInfoDto);
+                }
             }
 
             return { id, logs };
@@ -68,7 +70,7 @@ export class GameInfoService {
             const result = await this.gameInfoModel.findByIdAndDelete(objectId);
 
             if (result) this.previewService.deleteImage(id);
-            // Check if this okay
+
             return result !== null;
         } catch (error) {
             throw new Error(`Failed to delete game: ${error.message}`);
