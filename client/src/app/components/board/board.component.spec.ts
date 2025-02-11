@@ -21,7 +21,7 @@ describe('BoardComponent', () => {
         subject = new BehaviorSubject<void>(undefined);
         boardService.getScreenshotObservable.and.returnValue(subject.asObservable());
         await TestBed.configureTestingModule({
-            imports: [BoardComponent], // Déplacez BoardComponent ici
+            imports: [BoardComponent],
             providers: [
                 { provide: BoardService, useValue: boardService },
                 { provide: PaintingToolService, useValue: paintingToolService },
