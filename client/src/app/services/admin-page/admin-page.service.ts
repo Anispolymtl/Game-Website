@@ -15,10 +15,10 @@ export class AdminPageService {
     private readonly communicationService = inject(CommunicationService);
 
     constructor() {
+        this.games = new BehaviorSubject<GameInfo[]>([]);
         this.games$ = this.games.asObservable();
         this.loadGames();
         this.isSaving = false;
-        this.games = new BehaviorSubject<GameInfo[]>([]);
     }
 
     updateGame(updatedGame: GameInfo): void {
