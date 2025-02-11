@@ -1,10 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { BoardHelperService } from '@app/services/board-helper/board-helper.service';
-<<<<<<< HEAD:client/src/app/services/item-service/item.service.ts
-import { BoardService } from '@app/services/board-service/board.service';
-=======
 import { BoardService } from '@app/services/board/board.service';
->>>>>>> dev:client/src/app/services/item/item.service.ts
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { ItemType, TERRAIN_TILES } from '@common/constants';
 import { Coords } from '@common/interfaces';
