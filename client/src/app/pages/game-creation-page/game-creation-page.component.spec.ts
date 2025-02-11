@@ -66,7 +66,7 @@ describe('GameCreationPageComponent', () => {
         expect(component.games[0].name).toBe('Jeu 1');
     });
 
-    it('should select a game when onGameSelect is called, and should not with an invalid id', () => {
+    it('should select a game when onGameSelect is called', () => {
         component.games = [
             {
                 _id: '1',
