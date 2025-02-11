@@ -3,9 +3,9 @@ import { ActivatedRoute } from '@angular/router';
 
 import { GameCreationPageComponent } from './game-creation-page.component';
 import { of } from 'rxjs';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { GameMode } from '@common/constants';
 import { CommunicationService } from '@app/services/communication-service/communication.service';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('GameCreationPageComponent', () => {
     let component: GameCreationPageComponent;

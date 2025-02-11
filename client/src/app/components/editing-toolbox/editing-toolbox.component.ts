@@ -1,6 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { ToolComponent } from '@app/components/tool/tool.component';
-import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
 import { TileType } from '@common/constants';
 
 @Component({
@@ -10,20 +9,8 @@ import { TileType } from '@common/constants';
     styleUrl: './editing-toolbox.component.scss',
     standalone: true,
 })
-export class EditingToolboxComponent implements OnInit {
+export class EditingToolboxComponent {
     tileType = TileType;
-
-    toolValues: TileType[] = Object.values(TileType).filter((value) => !isNaN(Number(value))) as TileType[];
-
-    private readonly paintingService: PaintingToolService;
-
-    constructor() {
-        this.paintingService = inject(PaintingToolService);
-    }
-
-    ngOnInit() {
-        this.paintingService.changeTool(TileType.BASE);
-    }
 
     preventDefault(event: MouseEvent) {
         event.preventDefault();
