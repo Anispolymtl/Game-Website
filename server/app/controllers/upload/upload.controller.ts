@@ -1,4 +1,3 @@
-import { PreviewImageService } from '@app-server/services/preview-image/preview-image.service';
 import { Controller, Logger, Post, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiOperation } from '@nestjs/swagger';
@@ -6,10 +5,7 @@ import { diskStorage } from 'multer';
 import { join } from 'path';
 
 @Controller('upload')
-export class ImageController {
-    private readonly logger = new Logger(ImageController.name);
-    constructor(private readonly imageService: PreviewImageService) {}
-
+export class UploadController {
     @ApiOperation({ summary: 'Upload an image' })
     @ApiConsumes('multipart/form-data')
     @ApiBody({

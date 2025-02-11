@@ -5,7 +5,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { GameInfoController } from './controllers/game-info/game-info.controller';
-import { ImageController } from './controllers/upload/upload.controller';
+import { UploadController } from './controllers/upload/upload.controller';
 import { gameInfoSchema, GameInfoSchema } from './model/database/game-info.schema';
 import { BoardValidationLoggerService } from './services/board-validation-logger/board-validation-logger.service';
 import { BoardValidationService } from './services/board-validation/board-validation.service';
@@ -28,7 +28,7 @@ import { PreviewImageService } from './services/preview-image/preview-image.serv
             rootPath: join(process.cwd(), 'public'),
         })
     ],
-    controllers: [GameInfoController, ImageController],
+    controllers: [GameInfoController, UploadController, UploadController],
     providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService],
 })
 export class AppModule {}
