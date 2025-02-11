@@ -1,16 +1,141 @@
 import { TestBed } from '@angular/core/testing';
 
+import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
+import { GameMode, GAMEPLAY_ITEMS, ItemType } from '@common/constants';
 import { ItemStateService } from './item-state.service';
 
 describe('ItemStateService', () => {
     let service: ItemStateService;
+    let mockGenericObjectGeneratorService: jasmine.SpyObj<GenericObjectGeneratorService>;
+
+    const MAX_PLAYERS = 4;
+    const MAX_ITEMS = 4;
 
     beforeEach(() => {
-        TestBed.configureTestingModule({});
+        mockGenericObjectGeneratorService = jasmine.createSpyObj('GenericObjectGeneratorService', ['getInitializedItemRecord']);
+
+        mockGenericObjectGeneratorService.getInitializedItemRecord.and.callFake(<T>(initializeFunc: () => T) => {
+            const newRecord = {} as Record<ItemType, T>;
+            for (const itemType of Object.values(ItemType)) {
+                if (typeof itemType === 'number') {
+                    newRecord[itemType as ItemType] = initializeFunc();
+                }
+            }
+            return newRecord;
+        });
+
+        TestBed.configureTestingModule({
+            providers: [ItemStateService, { provide: GenericObjectGeneratorService, useValue: mockGenericObjectGeneratorService }],
+        });
+
         service = TestBed.inject(ItemStateService);
+
+        service.initialize(MAX_PLAYERS, MAX_ITEMS, GameMode.NORMAL);
     });
 
     it('should be created', () => {
+        const EXPECTED_ITEM_RECORDS_TO_INITIALIZE = 3;
+
         expect(service).toBeTruthy();
+        expect(mockGenericObjectGeneratorService.getInitializedItemRecord).toHaveBeenCalledTimes(EXPECTED_ITEM_RECORDS_TO_INITIALIZE);
+    });
+
+    describe('initialize', () => {
+        it('should initialize correctly', () => {
+            expect(service['maxPlayers']).toBe(MAX_PLAYERS);
+            expect(service['maxItems']).toBe(MAX_ITEMS);
+            expect(service['gameMode']).toBe(GameMode.NORMAL);
+
+            expect(service['itemsRequired'][ItemType.RAND]).toBe(MAX_ITEMS);
+            expect(service['itemsRequired'][ItemType.START]).toBe(MAX_PLAYERS);
+            expect(service['itemsRequired'][ItemType.FLAG]).toBe(0);
+
+            expect(service['itemCount']).toBeDefined();
+            expect(service['totalItemCount']).toBe(0);
+
+            service.getItemCountObservable(ItemType.START)?.subscribe((value) => {
+                expect(value).toBe(MAX_PLAYERS);
+            });
+
+            service.getItemCountObservable(ItemType.RAND)?.subscribe((value) => {
+                expect(value).toBe(MAX_ITEMS);
+            });
+        });
+
+        it('should require flag if gameMode is CTF', () => {
+            service.initialize(MAX_PLAYERS, MAX_ITEMS, GameMode.CTF);
+
+            expect(service['itemsRequired'][ItemType.FLAG]).toBe(1);
+        });
+    });
+
+    describe('loadItems', () => {
+        it('should load items correctly', () => {
+            service.loadItems([ItemType.RAND, ItemType.START, ItemType.ATTR1]);
+
+            expect(service['itemCount'][ItemType.RAND]).toBe(1);
+            expect(service['itemCount'][ItemType.START]).toBe(1);
+            expect(service['itemCount'][ItemType.ATTR1]).toBe(1);
+
+            expect(service.isItemAtCap(ItemType.RAND)).toBeFalse();
+            expect(service.isItemAtCap(ItemType.START)).toBeFalse();
+            expect(service.isItemAtCap(ItemType.ATTR1)).toBeTrue();
+        });
+
+        it('should cap all items if reaching max amount of items', () => {
+            service.loadItems([ItemType.ATTR1, ItemType.RAND, ItemType.RAND, ItemType.RAND]);
+
+            for (const item of GAMEPLAY_ITEMS) {
+                expect(service.isItemAtCap(item)).toBeTrue();
+            }
+        });
+    });
+
+    describe('updateItemState', () => {
+        it('should decrease removed item at coord and increase replacing item', () => {
+            service.loadItems([ItemType.RAND, ItemType.START]);
+
+            expect(service['itemCount'][ItemType.RAND]).toBe(1);
+            expect(service['itemCount'][ItemType.START]).toBe(1);
+
+            service.updateItemsState(ItemType.RAND, ItemType.START);
+
+            expect(service['itemCount'][ItemType.RAND]).toBe(0);
+            expect(service['itemCount'][ItemType.START]).toBe(2);
+        });
+
+        it('should update stackable item view', () => {
+            service.loadItems([ItemType.START]);
+            service.updateItemsState(ItemType.NONE, ItemType.START);
+
+            service.getItemCountObservable(ItemType.START)?.subscribe((count) => {
+                expect(count).toBe(MAX_ITEMS - service['itemCount'][ItemType.START]);
+            });
+        });
+
+        it('should uncap items correctly if reducing from max total gameplay items', () => {
+            service.loadItems([ItemType.ATTR1, ItemType.RAND, ItemType.RAND, ItemType.RAND]);
+
+            service.updateItemsState(ItemType.RAND, ItemType.NONE);
+
+            for (const item of GAMEPLAY_ITEMS) {
+                if (item !== ItemType.ATTR1) {
+                    expect(service.isItemAtCap(item)).toBeFalse();
+                } else {
+                    expect(service.isItemAtCap(item)).toBeTrue();
+                }
+            }
+        });
+    });
+
+    describe('getItemObservable', () => {
+        it('should notify when cap is reached', () => {
+            service.getItemObservable(ItemType.ATTR1).subscribe((isCap) => {
+                expect(isCap).toBe(service.isItemAtCap(ItemType.ATTR1));
+            });
+
+            service.loadItems([ItemType.ATTR1]);
+            service.updateItemsState(ItemType.ATTR1, ItemType.NONE);
+        });
     });
 });
