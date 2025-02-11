@@ -101,7 +101,7 @@ describe('BoardValidationService', () => {
         expect(logs.length).toBe(1);
     });
 
-    it('should invalidate a door surrounded by walls', () => {
+    it('should invalidate a door surrounded by walls for invalid door and inaccessible tile', () => {
         gameInfo.board[3][3].type = TileType.DOOR;
 
         gameInfo.board[2][3].type = TileType.WALL;
@@ -110,7 +110,8 @@ describe('BoardValidationService', () => {
         gameInfo.board[3][4].type = TileType.WALL;
 
         const logs: Log[] = service.validateGame(gameInfo, false);
-        expect(logs.length).toBe(1);
+        console.log(JSON.stringify(logs));
+        expect(logs.length).toBe(2);
     });
 
     // eslint-disable-next-line max-len
