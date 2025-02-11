@@ -12,8 +12,7 @@ describe('BoardComponent', () => {
     let boardService: jasmine.SpyObj<BoardService>;
     let paintingToolService: jasmine.SpyObj<PaintingToolService>;
     let routerSpy: jasmine.SpyObj<Router>;
-    let subject: BehaviorSubject<void>
-;
+    let subject: BehaviorSubject<void>;
     beforeEach(async () => {
         boardService = jasmine.createSpyObj('BoardService', ['getScreenshotObservable', 'loadBoard', 'uploadImage'], { height: 10, width: 10 });
         paintingToolService = jasmine.createSpyObj('PaintingToolService', ['handleTileAction']);
@@ -38,7 +37,6 @@ describe('BoardComponent', () => {
         Object.defineProperty(boardService, 'board', {
             get: jasmine.createSpy().and.throwError('Test error'),
         });
-        
 
         fixture.detectChanges();
     });
