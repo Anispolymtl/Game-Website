@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ToolComponent } from './tool.component';
-import { ImageService } from '@app/services/image-service/image.service';
-import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
+import { ImageService } from '@app/services/image/image.service';
+import { PaintingToolService } from '@app/services/painting/painting-tool.service';
 import { TileType } from '@common/constants';
 import { BehaviorSubject } from 'rxjs';
+import { ToolComponent } from './tool.component';
 
 describe('ToolComponent', () => {
     let component: ToolComponent;

@@ -1,6 +1,6 @@
 import { Component, inject, Input } from '@angular/core';
 import { ItemTileComponent } from '@app/components/item-tile/item-tile.component';
-import { BoardService } from '@app/services/board-service/board.service';
+import { BoardService } from '@app/services/board/board.service';
 import { GameMode, ItemType } from '@common/constants';
 
 @Component({
