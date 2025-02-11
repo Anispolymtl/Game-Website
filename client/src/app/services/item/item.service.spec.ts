@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 
+import { BoardHelperService } from '@app/services/board-helper/board-helper.service';
+import { BoardService } from '@app/services/board/board.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { ItemType, TERRAIN_TILES, TileType } from '@common/constants';
 import { Coords } from '@common/interfaces';
-import { BoardHelperService } from '../board-helper/board-helper.service';
-import { BoardService } from '../board/board.service';
 import { ItemService } from './item.service';
 
 describe('ItemService', () => {

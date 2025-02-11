@@ -56,7 +56,7 @@ export class BoardComponent implements OnInit, OnDestroy {
 
     handlePreLoad() {
         try {
-            this.boardService.board;
+            void this.boardService.board;
         } catch {
             const gameInfo = sessionStorage.getItem('game-info');
 
