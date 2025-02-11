@@ -12,6 +12,8 @@ describe('BoardValidationService', () => {
 
     let gameInfo: GameInfoDto;
 
+    const SIZE = 10;
+
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [BoardValidationService, BoardValidationLoggerService, HelperService],
@@ -23,10 +25,8 @@ describe('BoardValidationService', () => {
             _id: '',
             name: 'Test Game',
             description: 'Test Description',
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            board: Array(10).fill(null).map(() =>
-                // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-                Array(10).fill(null).map(() => {
+            board: Array(SIZE).fill(null).map(() =>
+                Array(SIZE).fill(null).map(() => {
                     const tile = new BoardTileDto();
                     tile.type = TileType.BASE;
                     tile.item = ItemType.NONE;
@@ -71,12 +71,11 @@ describe('BoardValidationService', () => {
             expect(logs.length).toBe(1);
         });
 
-        // eslint-disable-next-line max-len
-        it('should consider board with only structure tiles as all tiles accessible even if terrain tile percentage/totale items/starting positions will cause log errors', () => {
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            gameInfo.board = Array(10).fill(null).map(() =>
-                // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-                Array(10).fill(null).map(() => {
+        it('should consider board with only structure tiles as all tiles accessible', () => {
+            const EXPECTED_LOGS = 3;
+
+            gameInfo.board = Array(SIZE).fill(null).map(() =>
+                Array(SIZE).fill(null).map(() => {
                     const tile = new BoardTileDto();
                     tile.type = TileType.WALL;
                     tile.item = ItemType.NONE;
@@ -84,8 +83,8 @@ describe('BoardValidationService', () => {
                 }));
 
             const logs: Log[] = service.validateGame(gameInfo, false);
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(logs.length).toBe(3);
+            // terrain tile percentage/totale items/starting positions will cause errors nonetheless, but isn't what we are testing
+            expect(logs.length).toBe(EXPECTED_LOGS);
         });
     });
 

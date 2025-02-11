@@ -17,10 +17,10 @@ import { PreviewImageService } from './services/preview-image/preview-image.serv
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
         MongooseModule.forRootAsync({
-            imports: [ConfigModule], // ligne ou il faut ajouter le controller
+            imports: [ConfigModule],
             inject: [ConfigService],
             useFactory: async (config: ConfigService) => ({
-                uri: config.get<string>('DATABASE_URL'), // Loaded from .env
+                uri: config.get<string>('DATABASE_URL'),
             }),
         }),
         MongooseModule.forFeature([{ name: GameInfoSchema.name, schema: gameInfoSchema, collection: 'gameInfos' }]),
