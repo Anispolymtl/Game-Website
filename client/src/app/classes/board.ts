@@ -3,12 +3,10 @@ import { BoardTile, Coords } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 export class Board {
-    name: string;
+    private _board: BehaviorSubject<BoardTile>[][] = [];
+    private _size: [number, number];
 
-    private _size: [x: number, y: number];
-    private _board: BehaviorSubject<BoardTile>[][];
-
-    constructor(size: readonly [x: number, y: number]) {
+    constructor(size: readonly [number, number]) {
         this._size = [...size] as [number, number];
         this.initializeBoard(this._size);
     }
@@ -29,34 +27,34 @@ export class Board {
         return this.size[1];
     }
 
-    loadBoard(board2Load: BoardTile[][]): ItemType[] {
-        const items: ItemType[] = [];
-        if (this._size[0] === board2Load[1].length && this._size[0] === board2Load.length)
-            board2Load.forEach((row, y) => {
-                row.forEach((cell, x) => {
-                    this._board[y][x].next({ type: cell.type, item: cell.item });
-                    if (cell.item !== ItemType.NONE) items.push(cell.item);
-                });
-            });
-
-        return items;
-    }
-
-    initializeBoard(size: readonly [x: number, y: number]) {
+    initializeBoard(size: readonly [number, number]) {
         const [x, y] = size;
         if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y)) {
-            this._board = Array.from({ length: x }, () =>
-                Array.from({ length: y }, () => {
+            this._board = Array.from({ length: y }, () =>
+                Array.from({ length: x }, () => {
                     return new BehaviorSubject<BoardTile>({ type: TileType.BASE, item: ItemType.NONE });
                 }),
             );
+        } else {
+            alert('Taille de plateau invalide');
         }
-
-        // CHANGE ALERT
-        else alert('Taille de plateau invalide');
     }
 
-    // Ask about these two functions if they are too similar and counts as code dupe
+    loadBoard(board2Load: BoardTile[][]): ItemType[] {
+        const items: ItemType[] = [];
+        if (board2Load && board2Load.length > 0 && board2Load[0].length > 0) {
+            if (this._size[0] === board2Load[0].length && this._size[1] === board2Load.length) {
+                board2Load.forEach((row, y) => {
+                    row.forEach((cell, x) => {
+                        this._board[y][x].next({ type: cell.type, item: cell.item });
+                        if (cell.item !== ItemType.NONE) items.push(cell.item);
+                    });
+                });
+            }
+        }
+        return items;
+    }
+
     updateTileType(coords: Coords, type: TileType) {
         const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
         tile.value.type = type;
