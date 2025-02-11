@@ -50,13 +50,9 @@ export class Board {
                     return new BehaviorSubject<BoardTile>({ type: TileType.BASE, item: ItemType.NONE });
                 }),
             );
-        }
-
-        // CHANGE ALERT
-        else alert('Taille de plateau invalide');
+        } else alert('Taille de plateau invalide');
     }
 
-    // Ask about these two functions if they are too similar and counts as code dupe
     updateTileType(coords: Coords, type: TileType) {
         const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
         tile.value.type = type;
