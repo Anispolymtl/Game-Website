@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avatar.component';
@@ -7,8 +7,7 @@ import { ChooseBonusComponent } from '@app/components/choose-bonus/choose-bonus.
 import { InitialAttributesComponent } from '@app/components/initial-attributes/initial-attributes.component';
 import { InputNameComponent } from '@app/components/input-name/input-name.component';
 import { PlayerService } from '@app/services/player.service';
-
-const MAX_LENGHT_NAME = 10;
+import { MAX_LENGTH_NAME, MIN_LENGTH_NAME } from '@common/constants';
 
 @Component({
     selector: 'app-creation-form-page',
@@ -28,6 +27,7 @@ const MAX_LENGHT_NAME = 10;
 export class CreationFormPageComponent implements OnInit {
     characterForm: FormGroup;
     currentImg = 0;
+
     images = [
         { index: 0, link: 'assets/avatar1.png', visible: true, isTaken: false },
         { index: 1, link: 'assets/avatar2.png', visible: false, isTaken: false },
@@ -44,17 +44,15 @@ export class CreationFormPageComponent implements OnInit {
     ];
 
     attributes = [
-        { name: 'Vie', key: 'vie', description: "description de l'attribut vie" },
-        { name: 'Rapidité', key: 'rapidite', description: "description de l'attribut rapidité" },
-        { name: 'Attaque', key: 'attaque', description: "description de l'attribut attaque" },
-        { name: 'Défense', key: 'defense', description: "description de l'attribut défense" },
+        { name: 'vie', key: 'vie', description: "description de l'attribut vie" },
+        { name: 'rapidite', key: 'rapidite', description: "description de l'attribut rapidité" },
+        { name: 'attaque', key: 'attaque', description: "description de l'attribut attaque" },
+        { name: 'defense', key: 'defense', description: "description de l'attribut défense" },
     ];
 
-    constructor(
-        private fb: FormBuilder,
-        private router: Router,
-        private playerService: PlayerService,
-    ) {}
+    private router = inject(Router);
+    private fb = inject(FormBuilder);
+    private playerService = inject(PlayerService);
 
     get nameControl(): FormControl {
         return this.characterForm.get('name') as FormControl;
@@ -63,7 +61,7 @@ export class CreationFormPageComponent implements OnInit {
     ngOnInit(): void {
         const attributes = this.playerService.getAttributes();
         this.characterForm = this.fb.group({
-            name: ['', [Validators.required, Validators.maxLength(MAX_LENGHT_NAME)]],
+            name: ['', [Validators.required, Validators.maxLength(MAX_LENGTH_NAME), Validators.minLength(MIN_LENGTH_NAME)]],
             avatar: ['', Validators.required],
             vie: [attributes.vie],
             rapidite: [attributes.rapidite],

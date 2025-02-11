@@ -1,4 +1,4 @@
-import { BoardTile, GameInfo, GameSize } from "./interfaces";
+import { GameSize } from "@common/interfaces";
 
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
@@ -12,7 +12,13 @@ export const MIN_DESCRIPTION_CHARACTERS = 10;
 export const MAX_NAME_CHARACTERS = 30;
 export const MIN_NAME_CHARACTERS = 4;
 
+export const MAX_LENGTH_NAME = 14;
+export const MIN_LENGTH_NAME = 1;
+
+export const SERVER_URL = 'http://localhost:3000';
 export const API_URL = 'http://localhost:3000/api/game-info';
+export const API_IMAGE_URL = 'http://localhost:3000/api/public';
+export const API_URL_TEMP = 'http://localhost:3000/api/upload';
 
 export enum ClickType {
     UP = 0,
@@ -37,6 +43,24 @@ export enum TileType {
     DOOR = 5,
 }
 
+export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
+    0: 'Les joueurs se déplacent normalement sur cette tuile.',
+    1: 'Les joueurs se déplace plus lentement sur cette tuile.',
+    2: 'Les joueurs glissent sur cette tuile, ne coute pas de points de déplacement.',
+    3: 'Les joueurs peuvent passer a travers cette tuile.',
+    4: 'Les joueurs ne peuvent pas passer a travers cette tuile.',
+    5: 'Les joueurs ne peuvent passer a travers cette tuile qu\'après l\'avoir ouverte. Coute 1 point de déplacement pour l\'ouvrir.',
+}
+
+export const TILE_TYPE_TITLE: Record<TileType, string> = {
+    0: 'Tuile de Base',
+    1: 'Tuile d\'Eau',
+    2: 'Tuile de Glace',
+    3: 'Porte ouverte',
+    4: 'Mur',
+    5: 'Porte fermée',
+}
+
 export enum ItemType {
     NONE = 0,
     ATTR1 = 1,
@@ -49,6 +73,33 @@ export enum ItemType {
     START = 8,
     FLAG = 9,
 }
+
+export const ITEM_TYPE_DESCRIPTIONS: Record<ItemType, string> = {
+    0: 'Aucun item: Aucun effet.',
+    1: 'Donne +2 de dégâts et +1 de vitesse.',
+    2: 'Donne +4 de dégat et -1 de vitesse.',
+    3: 'Donne +3 de dégat et +1 de vitesse. Donne un débuff de -1 de vitesse à l\'adversaire.',
+    4: 'Donne +3 de défense et -1 de vitesse.',
+    5: 'Donne +2 de vitesse.',
+    6: 'Donne +2 de mana et +1 de force magique.',
+    7: 'Place un item aléatoire sur la tuile.',
+    8: 'Place un point de départ de joueur sur la tuile.',
+    9: 'Place un drapeau à capturé sur la tuile.',
+}
+
+export const ITEM_TYPE_TITLE: Record<ItemType, string> = {
+    0: 'Aucun item',
+    1: 'Épée',
+    2: 'Hache',
+    3: 'Épée de feu',
+    4: 'Bouclier',
+    5: 'Bottes de vitesse',
+    6: 'Chapeau du magicien',
+    7: 'Random',
+    8: 'Start',
+    9: 'Flag',
+}
+
 
 export const GAMEPLAY_ITEMS = [
     ItemType.ATTR1,
@@ -91,42 +142,3 @@ export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
     MEDIUM: { size: [15, 15], maxItems: 4, maxPlayers: 4 },
     LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6 },
 } as const;
-
-export function isBoardEmpty(board: BoardTile[][]) {
-    return board.length === 1 && board[0].length === 0;
-}
-
-export function getGenericGameinfo(sizeKey: BoardSizeKey, gameMode: GameMode): GameInfo {
-    return {
-        name: '-1',
-        gameMode,
-        imageLink: '',
-        description: '',
-        modifDate: new Date(),
-        visibility: false,
-        size: sizeKey,
-        board: [[]],
-    }
-}
-
-export function getInitializedItemRecord<T>(initializeFunc: () => T) {
-    const newRecord = {} as Record<ItemType, T>;
-
-    for (const itemType of Object.values(ItemType)) {
-        if (typeof itemType === 'number') {
-            newRecord[itemType] = initializeFunc();
-        }
-    }
-
-    return newRecord;
-}
-
-export function cloneGameInfo(gameInfo: GameInfo) {
-    const newGameInfo = { ...gameInfo };
-
-    newGameInfo.board = gameInfo.board.map(row =>
-        row.map(tile => ({ ...tile }))
-    );
-
-    return newGameInfo;
-}

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { AdminPageTileComponent } from '@app/components/admin-page-tile/admin-page-tile.component';
 import { NewGamePopupComponent } from '@app/components/new-game-popup/new-game-popup.component';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
@@ -13,15 +13,18 @@ import { Subscription } from 'rxjs';
     styleUrl: './admin-page.component.scss',
 })
 export class AdminPageComponent implements OnInit, OnDestroy {
-    adminService = inject(AdminPageService);
     showNewGamePopup: boolean = false;
-
     games: GameInfo[];
+
     private subscription: Subscription;
 
+    private readonly adminPageService = inject(AdminPageService);
+    private readonly cdr = inject(ChangeDetectorRef);
+
     ngOnInit() {
-        this.adminService.loadGames();
-        this.subscription = this.adminService.games$.subscribe((games) => (this.games = games));
+        this.adminPageService.loadGames();
+        this.subscription = this.adminPageService.games$.subscribe((games) => (this.games = games));
+        this.adminPageService.isSaving = false;
     }
 
     ngOnDestroy() {
@@ -30,19 +33,21 @@ export class AdminPageComponent implements OnInit, OnDestroy {
 
     handleVisibilityChange(event: { updatedGame: GameInfo }) {
         const { updatedGame } = event;
-        this.adminService.updateGame(updatedGame);
+        this.adminPageService.updateGame(updatedGame);
     }
 
     handleDeleteGame(id: string) {
-        this.adminService.deleteGame(id);
+        this.adminPageService.deleteGame(id);
     }
 
     handleNewGame() {
         this.showNewGamePopup = true;
+        this.cdr.detectChanges();
     }
 
     cancelNewGame(event: { isCanceled: boolean }) {
         this.showNewGamePopup = !event.isCanceled;
-        this.adminService.loadGames();
+        this.cdr.detectChanges();
+        this.adminPageService.loadGames();
     }
 }

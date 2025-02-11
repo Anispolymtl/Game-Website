@@ -1,5 +1,4 @@
 import { Injectable, inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { CommunicationService } from '@app/services/communication-service/communication.service';
 import { GameInfo } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -8,11 +7,12 @@ import { BehaviorSubject, Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class AdminPageService {
-    router = inject(Router);
-    communicationService = inject(CommunicationService);
-
     games$: Observable<GameInfo[]>;
+
+    isSaving = false;
     private games = new BehaviorSubject<GameInfo[]>([]);
+
+    private readonly communicationService = inject(CommunicationService);
 
     constructor() {
         this.games$ = this.games.asObservable();
@@ -23,12 +23,6 @@ export class AdminPageService {
         this.communicationService.updateGame(updatedGame).subscribe(() => {
             this.loadGames();
         });
-    }
-
-    saveGame(): void {
-        this.loadGames();
-
-        this.router.navigate(['/admin-page']);
     }
 
     deleteGame(id: string): void {

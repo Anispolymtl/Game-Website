@@ -3,9 +3,9 @@ import { ActivatedRoute } from '@angular/router';
 
 import { GameCreationPageComponent } from './game-creation-page.component';
 import { of } from 'rxjs';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { GameMode } from '@common/constants';
 import { CommunicationService } from '@app/services/communication-service/communication.service';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('GameCreationPageComponent', () => {
     let component: GameCreationPageComponent;
@@ -15,10 +15,11 @@ describe('GameCreationPageComponent', () => {
     beforeEach(async () => {
         commsService = jasmine.createSpyObj('CommunicationService', ['getAllGames']);
         await TestBed.configureTestingModule({
-            imports: [GameCreationPageComponent, HttpClientTestingModule],
+            imports: [GameCreationPageComponent],
             providers: [
                 { provide: ActivatedRoute, useValue: { queryParams: of({}) } },
                 { provide: CommunicationService, useValue: commsService },
+                provideHttpClientTesting(),
             ],
         }).compileComponents();
 
@@ -103,7 +104,8 @@ describe('GameCreationPageComponent', () => {
                 board: [],
             },
         ];
-        const event = { target: { value: 'Jeu 1' } } as unknown as Event;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const event = { target: { value: 'Jeu 1' } } as any as Event;
         component.onGameSelect(event);
         expect(component.selectedGame).toEqual({
             _id: '1',
@@ -116,8 +118,8 @@ describe('GameCreationPageComponent', () => {
             size: 'SMALL',
             board: [],
         });
-
-        const event2 = { target: { value: 'Jeu 4' } } as unknown as Event;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const event2 = { target: { value: 'Jeu 4' } } as any as Event;
         component.onGameSelect(event2);
         expect(component.selectedGame).toEqual(null);
     });

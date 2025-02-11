@@ -12,8 +12,6 @@ import { TileType } from '@common/constants';
 export class EditingToolboxComponent {
     tileType = TileType;
 
-    toolValues: TileType[] = Object.values(TileType).filter((value) => !isNaN(Number(value))) as TileType[];
-
     preventDefault(event: MouseEvent) {
         event.preventDefault();
     }

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 const RANDOM_CODE1 = 1000;
 const RANDOM_CODE2 = 9000;
 
@@ -14,7 +14,7 @@ interface Player {
 
 @Component({
     selector: 'app-wait-page',
-    imports: [CommonModule, RouterLink, FormsModule],
+    imports: [CommonModule, FormsModule],
     templateUrl: './wait-page.component.html',
     styleUrls: ['./wait-page.component.scss'],
 })
@@ -76,11 +76,17 @@ export class WaitPageComponent implements OnInit {
     }
 
     sendMessage(): void {
+        const gmtDate = new Date();
+        const hours = String(gmtDate.getUTCHours()).padStart(2, '0');
+        const minutes = String(gmtDate.getUTCMinutes()).padStart(2, '0');
+        const seconds = String(gmtDate.getUTCSeconds()).padStart(2, '0');
+        const utcTime = `${hours}:${minutes}:${seconds}`;
+
         if (this.newMessage.trim()) {
             const message = {
                 user: this.playerName, // Remplacez par le nom de l'utilisateur actuel
                 text: this.newMessage.trim(),
-                time: new Date().toLocaleTimeString(),
+                time: utcTime,
             };
             this.messages.push(message);
             this.newMessage = '';

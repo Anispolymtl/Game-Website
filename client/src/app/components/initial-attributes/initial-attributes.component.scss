@@ -1,3 +1,26 @@
 .attribute {
-    margin: 20px;
+    display:flex;
+    flex-direction: column;
+    margin: 10px;
+}
+
+.attribute-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-evenly;
+    height:100%;
+    width: 100%;
+}
+
+.attribute-label {
+    
+}
+
+.attribute-description  {
+    display: inline-block;
+    overflow: hidden;
+    word-wrap: break-word;
+    margin-left: 5px;
+    color: rgb(255, 160, 83);
 }
