@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 
 import { ItemType, TERRAIN_TILES, TileType } from '@common/constants';
 import { Coords } from '@common/interfaces';
-import { BoardHelperService } from '../board-helper-service/board-helper.service';
-import { BoardService } from '../board-service/board.service';
-import { ItemStateService } from '../item-state/item-state.service';
+import { BoardHelperService } from '@app/services/board-helper-service/board-helper.service';
+import { BoardService } from '@app/services/board-service/board.service';
+import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { ItemService } from './item.service';
 
 describe('ItemService', () => {
@@ -24,8 +24,8 @@ describe('ItemService', () => {
                 ItemService,
                 { provide: BoardHelperService, useValue: mockHelperService },
                 { provide: BoardService, useValue: mockBoardService },
-                { provide: ItemStateService, useValue: mockItemStateService }
-            ]
+                { provide: ItemStateService, useValue: mockItemStateService },
+            ],
         });
 
         service = TestBed.inject(ItemService);

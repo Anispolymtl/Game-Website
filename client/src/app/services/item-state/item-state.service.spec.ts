@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
+import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
 import { GameMode, GAMEPLAY_ITEMS, ItemType } from '@common/constants';
-import { GenericObjectGeneratorService } from '../generic-object-generator/generic-object-generator.service';
 import { ItemStateService } from './item-state.service';
 
 describe('ItemStateService', () => {
@@ -25,10 +25,7 @@ describe('ItemStateService', () => {
         });
 
         TestBed.configureTestingModule({
-            providers: [
-                ItemStateService,
-                { provide: GenericObjectGeneratorService, useValue: mockGenericObjectGeneratorService }
-            ]
+            providers: [ItemStateService, { provide: GenericObjectGeneratorService, useValue: mockGenericObjectGeneratorService }],
         });
 
         service = TestBed.inject(ItemStateService);
@@ -37,8 +34,10 @@ describe('ItemStateService', () => {
     });
 
     it('should be created', () => {
+        const EXPECTED_ITEM_RECORDS_TO_INITIALIZE = 3;
+
         expect(service).toBeTruthy();
-        expect(mockGenericObjectGeneratorService.getInitializedItemRecord).toHaveBeenCalledTimes(3);
+        expect(mockGenericObjectGeneratorService.getInitializedItemRecord).toHaveBeenCalledTimes(EXPECTED_ITEM_RECORDS_TO_INITIALIZE);
     });
 
     describe('initialize', () => {
@@ -54,11 +53,11 @@ describe('ItemStateService', () => {
             expect(service['itemCount']).toBeDefined();
             expect(service['totalItemCount']).toBe(0);
 
-            service.getItemCountObservable(ItemType.START)?.subscribe(value => {
+            service.getItemCountObservable(ItemType.START)?.subscribe((value) => {
                 expect(value).toBe(MAX_PLAYERS);
             });
 
-            service.getItemCountObservable(ItemType.RAND)?.subscribe(value => {
+            service.getItemCountObservable(ItemType.RAND)?.subscribe((value) => {
                 expect(value).toBe(MAX_ITEMS);
             });
         });
@@ -109,7 +108,7 @@ describe('ItemStateService', () => {
             service.loadItems([ItemType.START]);
             service.updateItemsState(ItemType.NONE, ItemType.START);
 
-            service.getItemCountObservable(ItemType.START)?.subscribe(count => {
+            service.getItemCountObservable(ItemType.START)?.subscribe((count) => {
                 expect(count).toBe(MAX_ITEMS - service['itemCount'][ItemType.START]);
             });
         });
@@ -131,7 +130,7 @@ describe('ItemStateService', () => {
 
     describe('getItemObservable', () => {
         it('should notify when cap is reached', () => {
-            service.getItemObservable(ItemType.ATTR1).subscribe(isCap => {
+            service.getItemObservable(ItemType.ATTR1).subscribe((isCap) => {
                 expect(isCap).toBe(service.isItemAtCap(ItemType.ATTR1));
             });
 
