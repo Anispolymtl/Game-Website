@@ -32,10 +32,9 @@ export class GenericObjectGeneratorService {
     }
 
     cloneGameInfo(gameInfo: GameInfo) {
-        const newGameInfo = { ...gameInfo };
-
-        newGameInfo.board = gameInfo.board.map((row) => row.map((tile) => ({ ...tile })));
-
+        const newDate = new Date(gameInfo.modifDate)
+        const newGameInfo = JSON.parse(JSON.stringify(gameInfo));
+        newGameInfo.modifDate = newDate;
         return newGameInfo;
     }
 }

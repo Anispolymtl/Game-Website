@@ -94,7 +94,7 @@ export class PaintingToolService implements TileInteractionService {
     }
 
     private handleRightDown(coords: Coords) {
-        if (this.boardService.hasTileObject(coords)) {
+        if (this.helper.hasTileObject(coords)) {
             this.itemService.updateTileItem(coords, ItemType.NONE);
             this.isSwipeEnabled = false;
         } else this.updateTile(coords, TileType.BASE);

@@ -83,6 +83,7 @@ export class BoardService {
     saveGameInfo(name: string, description: string): Observable<GameInfoHttpResponse> {
         this.gameInfo.board = this.currentBoard.board;
         this.gameInfo.name = name;
+        this.gameInfo.modifDate = new Date();
         this.gameInfo.description = description;
         this.gameInfo.imageLink = '../../../assets/logo.png';
 
@@ -102,19 +103,19 @@ export class BoardService {
     loadBoard(gameInfo: GameInfo) {
         this.gameInfo = gameInfo;
         this.initializeConfig();
+
         const itemCoords = this.currentBoard.loadBoard(gameInfo.board);
         this.itemStateService.loadItems(itemCoords);
+        this.initialGameInfo = this.genericTypeGenerator.cloneGameInfo(this.gameInfo);
     }
 
     loadEmptyBoard(size: BoardSizeKey, gamemode: GameMode) {
         this.gameInfo = this.genericTypeGenerator.getGenericGameinfo(size, gamemode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
-        this.itemStateService.loadItems();
-    }
 
-    hasTileObject(coords: Coords) {
-        return this.currentBoard.getTileItem(coords) !== ItemType.NONE;
+        this.itemStateService.loadItems();
+        this.initialGameInfo = this.genericTypeGenerator.cloneGameInfo(this.gameInfo);
     }
 
     updateTileItem(coords: Coords, item: ItemType) {
@@ -140,7 +141,6 @@ export class BoardService {
     private initializeConfig() {
         this.currentBoard = new Board(ValidBoardSizes[this.gameInfo.size]);
         this.sizeConfig = GameSizeConfig[this.gameInfo.size];
-        this.initialGameInfo = this.genericTypeGenerator.cloneGameInfo(this.gameInfo);
         this.itemStateService.initialize(this.maxPlayers, this.maxItems, this.gameMode);
     }
 }

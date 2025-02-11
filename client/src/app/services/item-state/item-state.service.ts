@@ -39,11 +39,13 @@ export class ItemStateService {
 
         this.setItemCountRequirements();
         this.reloadItemsInfo();
+        this.updateStackableItemsView();
     }
 
     loadItems(items: ItemType[] = []) {
-        this.resetItemCap();
+        this.reloadItemsInfo();
         for (const item of items) this.increaseItemCount(item);
+        this.updateStackableItemsView();
     }
 
     getItemObservable(item: ItemType): Observable<boolean> {
@@ -72,7 +74,6 @@ export class ItemStateService {
     private reloadItemsInfo() {
         this.itemCount = this.genericObjectGenerator.getInitializedItemRecord(() => 0);
         this.totalItemCount = 0;
-        this.updateStackableItemsView();
         this.resetItemCap();
     }
 
