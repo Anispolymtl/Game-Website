@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ImageService } from '@app/services/image-service/image.service';
+import { ImageService } from '@app/services/image/image.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
-import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
+import { PaintingToolService } from '@app/services/painting/painting-tool.service';
 import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType } from '@common/constants';
 import { BehaviorSubject } from 'rxjs';
 import { ItemTileComponent } from './item-tile.component';

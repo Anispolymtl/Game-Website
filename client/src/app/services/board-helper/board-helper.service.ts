@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { BoardService } from '@app/services/board/board.service';
-import { TERRAIN_TILES, TileType, ItemType } from '@common/constants';
+import { ItemType, TERRAIN_TILES, TileType } from '@common/constants';
 import { BoardTile, Coords } from '@common/interfaces';
 
 @Injectable({
