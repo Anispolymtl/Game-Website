@@ -41,7 +41,7 @@ export class GameInfoService {
 
     async updateGameInfo(gameInfoDto: GameInfoDto): Promise<GameInfoHttpResponse> {
         try {
-            const id = gameInfoDto._id;
+            let id = gameInfoDto._id;
             const isNameTaken = await this.isNameTaken(gameInfoDto.name, id);
             const logs: Log[] = this.validationService.validateGame(gameInfoDto, isNameTaken);
             delete gameInfoDto._id;
@@ -54,7 +54,7 @@ export class GameInfoService {
                 );
 
                 if (!updatedGame) {
-                    await this.gameInfoModel.create(gameInfoDto);
+                    id = (await this.gameInfoModel.create(gameInfoDto))._id.toString();
                 }
             }
 
