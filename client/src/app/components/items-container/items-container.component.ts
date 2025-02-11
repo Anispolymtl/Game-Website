@@ -12,6 +12,10 @@ import { GameMode, ItemType } from '@common/constants';
 export class ItemsContainerComponent {
     @Input() boardService = inject(BoardService);
 
-    isCtf = this.boardService.gameMode === GameMode.CTF;
+    isCtf: boolean;
     itemType = ItemType;
+
+    constructor() {
+        this.isCtf =  this.boardService.gameMode === GameMode.CTF;
+    }
 }

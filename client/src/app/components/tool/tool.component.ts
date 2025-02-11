@@ -16,12 +16,12 @@ export class ToolComponent implements OnInit, OnDestroy {
     @Input() type: TileType;
     @Input() name: string;
 
-    readonly defaultBoxShadow: string = '0px 8px 20px rgba(0, 0, 0, 0.3)';
+    readonly defaultBoxShadow: string;
 
     toolSubscription: Subscription;
 
-    imageService = inject(ImageService);
-    paintService = inject(PaintingToolService);
+    private readonly imageService = inject(ImageService);
+    private readonly paintService = inject(PaintingToolService);
 
     tileDescription: string;
     tileTitle: string;
@@ -29,8 +29,12 @@ export class ToolComponent implements OnInit, OnDestroy {
     image: string;
     typeName: WritableSignal<string>;
     backgroundColor: string;
-    heldBoxShadow: string = this.defaultBoxShadow;
+    heldBoxShadow: string;
     hoveredToolName: string | null = null;
+    constructor() {
+        this.defaultBoxShadow = '0px 8px 20px rgba(0, 0, 0, 0.3)';
+        this.heldBoxShadow = this.defaultBoxShadow;
+    }
 
     ngOnInit(): void {
         this.image = this.imageService.getTileImage(this.type);

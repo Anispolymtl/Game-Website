@@ -12,17 +12,23 @@ import { BoardSizeKey, GameMode } from '@common/constants';
 export class NewGamePopupComponent {
     @Output() cancelled = new EventEmitter<{ isCanceled: boolean }>();
 
-    router = inject(Router);
-    boardService = inject(BoardService);
-
-    displaySizeText: string = '';
-    displayPlayerCountText: string = '';
-    displayItemsCountText: string = '';
-
-    size: BoardSizeKey = 'SMALL';
-    selectedMode: GameMode = GameMode.CTF;
-
+    private readonly router = inject(Router);
+    private readonly boardService = inject(BoardService);
     private readonly cdr = inject(ChangeDetectorRef);
+
+    displaySizeText: string;
+    displayPlayerCountText: string;
+    displayItemsCountText: string;
+
+    size: BoardSizeKey;
+    selectedMode: GameMode;
+    constructor() {
+        this.size = 'SMALL';
+        this.selectedMode = GameMode.CTF;
+        this.displaySizeText = '';
+        this.displayPlayerCountText = '';
+        this.displayItemsCountText = '';
+    }
 
     handleModeSelection(event: Event): void {
         const inputMode = event.target as HTMLSelectElement;
