@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 
-import { BoardHelperService } from './board-helper.service';
-import { BoardService } from '@app/services/board-service/board.service';
+import { BoardService } from '@app/services/board/board.service';
 import { ItemType, TileType } from '@common/constants';
+import { BoardHelperService } from './board-helper.service';
 
 describe('BoardHelperService', () => {
     let service: BoardHelperService;

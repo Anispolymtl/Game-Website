@@ -4,7 +4,7 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ErrorLogComponent } from '@app/components/error-log/error-log.component';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
-import { BoardService } from '@app/services/board-service/board.service';
+import { BoardService } from '@app/services/board/board.service';
 import { MAX_DESCRIPTION_CHARACTERS, MAX_NAME_CHARACTERS } from '@common/constants';
 import { Log } from '@common/interfaces';
 

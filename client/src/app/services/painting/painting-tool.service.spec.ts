@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
-import { BoardHelperService } from '@app/services/board-helper-service/board-helper.service';
-import { BoardService } from '@app/services/board-service/board.service';
-import { ItemService } from '@app/services/item-service/item.service';
-import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
+import { BoardHelperService } from '@app/services/board-helper/board-helper.service';
+import { BoardService } from '@app/services/board/board.service';
+import { ItemService } from '@app/services/item/item.service';
+import { PaintingToolService } from '@app/services/painting/painting-tool.service';
 import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
 import { Coords } from '@common/interfaces';
 
