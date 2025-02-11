@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { MAX_LENGTH_NAME } from '@common/constants';
 
 @Component({
     selector: 'app-input-name',
@@ -9,4 +10,6 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 })
 export class InputNameComponent {
     @Input() nameControl!: FormControl;
+
+    nameLength = MAX_LENGTH_NAME;
 }
