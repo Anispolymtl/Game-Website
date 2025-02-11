@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { HttpResponse } from '@angular/common/http';
+import { of, Observable } from 'rxjs';
 
-import { Board } from '@app/classes/board';
-import { GameMode } from '@common/constants';
+import { GameMode, ItemType, TileType, BoardSizeKey } from '@common/constants';
+import { BoardTile, Coords, GameInfo } from '@common/interfaces';
 import { CommunicationService } from '../communication-service/communication.service';
 import { GenericObjectGeneratorService } from '../generic-object-generator/generic-object-generator.service';
 import { ItemStateService } from '../item-state/item-state.service';
 import { BoardService } from './board.service';
-import { Observable, of } from 'rxjs';
 
 describe('BoardService', () => {
     let service: BoardService;
@@ -14,13 +15,11 @@ describe('BoardService', () => {
     let mockCommunicationService: jasmine.SpyObj<CommunicationService>;
     let mockItemStateService: jasmine.SpyObj<ItemStateService>;
     let mockGenericObjectGeneratorService: jasmine.SpyObj<GenericObjectGeneratorService>;
-    let mockBoard: jasmine.SpyObj<Board>;
 
     beforeEach(() => {
         mockCommunicationService = jasmine.createSpyObj('CommunicationService', ['uploadImage', 'updateGame', 'saveGame']);
         mockItemStateService = jasmine.createSpyObj('ItemStateService', ['initialize', 'loadItems']);
         mockGenericObjectGeneratorService = jasmine.createSpyObj('GenericObjectGeneratorService', ['cloneGameInfo', 'getGenericGameinfo']);
-        mockBoard = jasmine.createSpyObj('Board', ['updateTileItem', 'updateTileType', 'getObservable', 'getTileType', 'getTileItem', 'loadBoard']);
 
         TestBed.configureTestingModule({
             providers: [
@@ -31,7 +30,15 @@ describe('BoardService', () => {
         });
         service = TestBed.inject(BoardService);
 
-        service.gameInfo = { _id: '', name: '', visibility: false, description: '', board: [], gameMode: GameMode.NORMAL, modifDate: new Date(), size: 'SMALL' };
+        service.gameInfo = { _id: '', name: 'Test Game', visibility: false, description: 'Test Description', board: [], gameMode: GameMode.NORMAL, modifDate: new Date(), size: 'SMALL' };
+        service['initializeConfig'](); 
+    });
+
+    afterEach(() => {
+        mockItemStateService.loadItems.calls.reset();
+        mockGenericObjectGeneratorService.getGenericGameinfo.calls.reset();
+        mockGenericObjectGeneratorService.cloneGameInfo.calls.reset();
+        mockItemStateService.initialize.calls.reset();
     });
 
     it('should be created', () => {
@@ -52,33 +59,161 @@ describe('BoardService', () => {
 
     it('should upload an image', () => {
         const blob = new Blob(['test']);
-        mockCommunicationService.uploadImage.and.returnValue(new Observable<void>);
+        mockCommunicationService.uploadImage.and.returnValue(of(new HttpResponse<void>({ status: 200 })));
 
         service.uploadImage(blob).subscribe((result) => {
-            expect(result).toBeTrue();
+            expect(result.status).toBe(200);
         });
 
         expect(mockCommunicationService.uploadImage).toHaveBeenCalled();
     });
 
     it('should save game info when game has ID', () => {
-        service.gameInfo = { _id: '123', name: '', description: '', board: [], gameMode: GameMode.Classic, modifDate: new Date(), size: 'Small' };
-        mockCommunicationService.updateGame.and.returnValue({ success: true });
+        service.gameInfo = { _id: '123', name: '', visibility: false, description: '', board: [], gameMode: GameMode.NORMAL, modifDate: new Date(), size: 'SMALL' };
+        service['initializeConfig'](); 
+        mockCommunicationService.updateGame.and.returnValue(of({ id: '123', logs: [] }));
 
         service.saveGameInfo('New Name', 'New Desc').subscribe((response) => {
-            expect(response.success).toBeTrue();
+            expect(response.id).toBe('123');
         });
 
         expect(mockCommunicationService.updateGame).toHaveBeenCalled();
     });
+
     it('should save game info when game has no ID', () => {
-        service.gameInfo = { _id: '', name: '', description: '', board: [], gameMode: GameMode.Classic, modifDate: new Date(), size: 'Small' };
-        mockCommunicationService.saveGame.and.returnValue(of({ success: true }));
+        service.gameInfo = { _id: '', name: '', visibility: false, description: '', board: [], gameMode: GameMode.NORMAL, modifDate: new Date(), size: 'SMALL' };
+        service['initializeConfig'](); 
+        mockCommunicationService.saveGame.and.returnValue(of({ id: '123', logs: [] }));
 
         service.saveGameInfo('New Name', 'New Desc').subscribe((response) => {
-            expect(response.success).toBeTrue();
+            expect(response.id).toBe('123');
         });
 
         expect(mockCommunicationService.saveGame).toHaveBeenCalled();
+    });
+
+    it('should update tile item', () => {
+        const coords: Coords = { x: 0, y: 0 };
+        const item: ItemType = ItemType.ATTR1; 
+        const updateTileItemSpy = spyOn(service['currentBoard'], 'updateTileItem');
+
+        service.updateTileItem(coords, item);
+        expect(updateTileItemSpy).toHaveBeenCalledWith(coords, item);
+    });
+
+    it('should update tile type', () => {
+        const coords: Coords = { x: 0, y: 0 };
+        const type: TileType = TileType.WALL;
+        const updateTileTypeSpy = spyOn(service['currentBoard'], 'updateTileType');
+
+        service.updateTileType(coords, type);
+        expect(updateTileTypeSpy).toHaveBeenCalledWith(coords, type);
+    });
+
+    it('should get tile observable', () => {
+        const coords: Coords = { x: 0, y: 0 };
+        const getObservableSpy = spyOn(service['currentBoard'], 'getObservable').and.returnValue(of({} as BoardTile));
+
+        const observable = service.getTileObservable(coords);
+        expect(getObservableSpy).toHaveBeenCalledWith(coords);
+        expect(observable).toBeInstanceOf(Observable);
+    });
+
+    it('should get tile type', () => {
+        const coords: Coords = { x: 0, y: 0 };
+        const getTileTypeSpy = spyOn(service['currentBoard'], 'getTileType').and.returnValue(TileType.WALL);
+
+        const tileType = service.getTileType(coords);
+        expect(getTileTypeSpy).toHaveBeenCalledWith(coords);
+        expect(tileType).toBe(TileType.WALL);
+    });
+
+    it('should get tile item', () => {
+        const coords: Coords = { x: 0, y: 0 };
+        const getTileItemSpy = spyOn(service['currentBoard'], 'getTileItem').and.returnValue(ItemType.ATTR1); 
+
+        const tileItem = service.getTileItem(coords);
+        expect(getTileItemSpy).toHaveBeenCalledWith(coords);
+        expect(tileItem).toBe(ItemType.ATTR1); 
+    });
+
+    describe('initialize config', () => {
+
+
+        it('should initialize config', () => {
+            service['initializeConfig']();
+            expect(service['currentBoard']).toBeDefined();
+            expect(service['sizeConfig']).toBeDefined();
+            expect(service['itemStateService'].initialize).toHaveBeenCalledWith(service.maxPlayers, service.maxItems, service.gameMode);
+        });
+    });
+
+    describe('reset board', () => {
+
+        it('should reset board', () => {
+            service.resetBoard();
+            expect(service.gameInfo).toEqual(service['initialGameInfo']);
+            expect(service['currentBoard'].loadBoard).toHaveBeenCalledWith(service.gameInfo.board);
+            expect(service['itemStateService'].loadItems).toHaveBeenCalled();
+        });
+    });
+
+    describe('load board', () => {
+
+        it('should load board', () => {
+            const gameInfo: GameInfo = { _id: '123', name: 'Test Game', visibility: true, description: 'Test Description', board: [], gameMode: GameMode.NORMAL, modifDate: new Date(), size: 'SMALL' };
+            service.loadBoard(gameInfo);
+            expect(service['currentBoard'].loadBoard).toHaveBeenCalledWith(gameInfo.board);
+            expect(service['itemStateService'].loadItems).toHaveBeenCalled();
+            expect(service['genericTypeGenerator'].cloneGameInfo).toHaveBeenCalledWith(gameInfo);
+        });
+    });
+
+    describe('load empty board', () => {
+
+
+        it('should load empty board', () => {
+            const size: BoardSizeKey = 'SMALL';
+            const gameMode: GameMode = GameMode.NORMAL;
+            service.loadEmptyBoard(size, gameMode);
+            expect(service['genericTypeGenerator'].getGenericGameinfo).toHaveBeenCalledWith(size, gameMode);
+            expect(service['itemStateService'].loadItems).toHaveBeenCalled();
+        });
+    });
+
+    it('should get name', () => {
+        expect(service.name).toBe('Test Game');
+    });
+
+    it('should get description', () => {
+        expect(service.description).toBe('Test Description');
+    });
+
+    it('should get board', () => {
+        const board = [[{ type: TileType.WALL, item: ItemType.ATTR1 }]];
+        service['currentBoard'] = { board } as any;
+        expect(service.board).toBe(board);
+    });
+
+    it('should get size', () => {
+        const size: [number, number] = [10, 10];
+        service['currentBoard'] = { size } as any;
+        expect(service.size).toBe(size);
+    });
+
+    it('should get width', () => {
+        const width = 10;
+        service['currentBoard'] = { width } as any;
+        expect(service.width).toBe(width);
+    });
+
+    it('should get height', () => {
+        const height = 10;
+        service['currentBoard'] = { height } as any;
+        expect(service.height).toBe(height);
+    });
+
+    it('should get game mode', () => {
+        expect(service.gameMode).toBe(GameMode.NORMAL);
     });
 });
