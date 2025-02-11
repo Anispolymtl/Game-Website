@@ -1,15 +1,19 @@
-<div class="game-creation-container">
-    <h2>Création d'une partie</h2>
-    <!-- Liste des jeux disponibles, générée dynamiquement -->
-    <div class="form-group">
-        <label for="game-select">Sélectionnez un jeu :</label>
-        <select id="game-select" (change)="onGameSelect($event)">
-            @for(game of games; track game) {
-            <option [value]="game.name">{{ game.name }} - {{ game.description }}</option>
+<div class="container">
+    <div class="background">
+        @for(game of games; track game.name) {
+            @if(game.visibility) {
+                <app-admin-page-tile 
+                [game]="game" 
+                [isSelected]="selectedGame === game" 
+                [showAdminButtons]="false" 
+                (gameSelected)="onGameSelect($event)"
+                >
+                </app-admin-page-tile>
             }
-        </select>
+        }
     </div>
-    <button class="create-game-button" (click)="createGame()">Créer la Partie</button>
-    <button class="button" routerLink="/creation-form">Créer votre avatar</button>
-    <button class="return-button" routerLink="/home">Retour à l'accueil</button>
+    <footer class="new-game-button">
+        <button class="custom-button" (click)="createGame()">Créer la partie</button>
+        <button class="custom-button" routerLink="/home">Retour à l'accueil</button>
+    </footer>
 </div>
