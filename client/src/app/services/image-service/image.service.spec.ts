@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
-import { ImageService } from './image.service';
 import { ItemType, SERVER_URL, TileType } from '@common/constants';
+import { ImageService } from './image.service';
 
 describe('ImageService', () => {
     let service: ImageService;
@@ -17,7 +17,7 @@ describe('ImageService', () => {
     describe('getTileImage', () => {
         it('should return the correct image path for a given tile type', () => {
             const tileTpe = TileType.WATER;
-            const expectedPath = `/assets/tiles/${tileTpe}.png`;
+            const expectedPath = `/assets/tiles/${tileTpe}.jpg`;
             expect(service.getTileImage(tileTpe)).toBe(expectedPath);
         });
     });
