@@ -27,7 +27,7 @@ export class BoardComponent implements OnInit, OnDestroy {
     tileVisualHeight: string;
     tileVisualWidth: string;
 
-    private readonly boardService = inject(BoardService);
+    readonly boardService = inject(BoardService);
 
     private screenshotSubscription: Subscription;
     private handlingService: TileInteractionService;
