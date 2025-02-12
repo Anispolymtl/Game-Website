@@ -55,7 +55,6 @@ export class SaveFormComponent implements OnInit {
                 next: (res) => {
                     this.boardService.setGameId(res.id);
                     this.boardService.screenshotBoard();
-                    // navigate in boardcomponent- screenshot();
                 },
                 error: (error) => {
                     if (error.status === HttpStatusCode.BadRequest) this.logs = error.error.logs as Log[];
