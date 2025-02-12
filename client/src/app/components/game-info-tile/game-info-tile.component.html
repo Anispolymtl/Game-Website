@@ -4,7 +4,7 @@
         <div class="image-info" 
         (mouseenter)="onHover(game.name)" 
         (mouseleave)="onLeave()">
-            <img class="game-image" alt="image-x" [src]="imageService.getGamePreviewImage(game._id)" />
+            <img class="game-image" alt="image-x" [src]="imageUrl()" />
             @if (hoveredGameName === game.name) {
                 <div class="description-popup">
                     <p>{{ game.description }}</p>

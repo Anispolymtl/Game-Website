@@ -92,7 +92,7 @@ describe('GameInfoController', () => {
             };
 
             res.send = (data) => {
-                expect(data.logs.length).toBe(1);
+                expect(data.logs.title).toBe('Erreur du serveur en essayent de sauvegarder le jeux : ');
                 return res;
             };
 
@@ -146,7 +146,7 @@ describe('GameInfoController', () => {
             };
 
             res.send = (data) => {
-                expect(data.logs.length).toBe(1);
+                expect(data.logs.title).toBe('Erreur du serveur en essayent de sauvegarder le jeux : ');
                 return res;
             };
 
