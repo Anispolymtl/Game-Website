@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, inject, Input, OnDestroy, OnInit, Output, signal, ViewChild, WritableSignal } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ClickEventService } from '@app/services/click-event/click-event.service';
 import { ImageService } from '@app/services/image/image.service';
@@ -32,14 +32,14 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     currentItem: ItemType;
 
     imageStyle: string;
-    itemImage: WritableSignal<string>;
-    tileImage: WritableSignal<string>;
+    itemImage: string;
+    tileImage: string;
     private readonly imageService: ImageService;
     private readonly clickEventService: ClickEventService;
 
     constructor() {
-        this.itemImage = signal('');
-        this.tileImage = signal('');
+        this.itemImage = '';
+        this.tileImage = '';
 
         this.hoveredItemId = null;
         this.isBeingDragged = false;
@@ -115,10 +115,10 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     }
 
     private updateItem(item: ItemType): void {
-        this.itemImage.set(this.imageService.getItemImage(item));
+        this.itemImage = this.imageService.getItemImage(item);
         this.currentItem = item;
     }
     private updateType(type: TileType): void {
-        this.tileImage.set(this.imageService.getTileImage(type));
+        this.tileImage = this.imageService.getTileImage(type);
     }
 }
