@@ -33,14 +33,6 @@ export class CommunicationService {
         );
     }
 
-    getGame(id: string): Observable<GameInfo> {
-        return this.http.get<GameInfo>(`${API_URL}/${id}`).pipe(
-            catchError((error) => {
-                throw new Error(`Error fetching game ${id} from the server: ${error}`);
-            }),
-        );
-    }
-
     deleteGame(id: string): Observable<void> {
         return this.http.delete<void>(`${API_URL}/${id}`).pipe(
             catchError((error) => {

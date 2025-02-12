@@ -114,26 +114,6 @@ describe('CommunicationService', () => {
         req.error(new ErrorEvent('Network error'));
     });
 
-    it('should get a game by ID', () => {
-        const mockGame: GameInfo = {
-            name: 'Test Game',
-            description: 'Desc',
-            gameMode: GameMode.NORMAL,
-            modifDate: new Date(),
-            visibility: true,
-            size: 'MEDIUM',
-            board: [],
-        };
-
-        service.getGame('123').subscribe((response) => {
-            expect(response).toEqual(mockGame);
-        });
-
-        const req = httpMock.expectOne(`${API_URL}/123`);
-        expect(req.request.method).toBe('GET');
-        req.flush(mockGame);
-    });
-
     it('should delete a game by ID', () => {
         service.deleteGame('123').subscribe((response) => {
             expect(response).toBeNull();
@@ -147,17 +127,6 @@ describe('CommunicationService', () => {
         service.deleteGame('999').subscribe({
             error: (error) => {
                 expect(error.message).toContain('Error Deleting the game');
-            },
-        });
-
-        const req = httpMock.expectOne(`${API_URL}/999`);
-        req.error(new ErrorEvent('Network error'));
-    });
-
-    it('should handle errors correctly', () => {
-        service.getGame('999').subscribe({
-            error: (error) => {
-                expect(error.message).toContain('Error fetching game 999');
             },
         });
 

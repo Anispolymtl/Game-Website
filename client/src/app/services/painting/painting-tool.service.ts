@@ -12,12 +12,12 @@ import { BehaviorSubject, Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class PaintingToolService implements TileInteractionService {
-    selectedItem = ItemType.NONE;
+    selectedItem: ItemType;
     initDragCoords: Coords | null = null;
 
-    private tool$ = new BehaviorSubject<TileType>(TileType.BASE);
+    private tool$: BehaviorSubject<TileType>;
 
-    private isSwipeEnabled = true;
+    private isSwipeEnabled: boolean;
 
     private readonly boardService: BoardService;
     private readonly itemService: ItemService;
@@ -27,6 +27,9 @@ export class PaintingToolService implements TileInteractionService {
         this.boardService = inject(BoardService);
         this.itemService = inject(ItemService);
         this.helper = inject(BoardHelperService);
+        this.selectedItem = ItemType.NONE;
+        this.isSwipeEnabled = true;
+        this.tool$ = new BehaviorSubject<TileType>(TileType.BASE);
     }
 
     get getToolObservable(): Observable<TileType> {

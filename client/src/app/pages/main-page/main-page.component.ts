@@ -8,8 +8,8 @@ import { Router } from '@angular/router';
     imports: [],
 })
 export class MainPageComponent {
-    router = inject(Router);
     readonly title: string = 'DUNGEONS OF MYSTERY';
+    private readonly router = inject(Router);
 
     navigateToAdminPage(): void {
         this.router.navigate(['/admin-page']);
