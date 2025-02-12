@@ -21,7 +21,7 @@ export class GameInfoController {
             else res.status(HttpStatus.CREATED).send(data);
         } catch {
             const logs: Log = { title: 'Erreur du serveur en essayent de sauvegarder le jeux : ', errors: [] };
-            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ id: '', logs });
+            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ id: '', logs, visibility: false });
         }
     }
 
@@ -37,7 +37,7 @@ export class GameInfoController {
 
         } catch {
             const logs: Log = { title: 'Erreur du serveur en essayent de sauvegarder le jeux : ', errors: [] };
-            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ id: '', logs });
+            res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ id: '', logs, visibility: false });
         }
     }
 
@@ -65,12 +65,13 @@ export class GameInfoController {
     }
 
     @Get('/:id')
-    async getBoardById(@Param('id') id: string, @Res() res: Response) {
+    @ApiOperation({ summary: ' Fetch one board by its id ' })
+    async getGameInfoById(@Param('id') id: string | undefined, @Res() res: Response) {
         try {
-            const board = await this.gameInfoService.getBoardById(id);
+            const board = await this.gameInfoService.getGameInfoById(id);
 
             if (board) res.status(HttpStatus.OK).send(board);
-            else res.status(HttpStatus.NOT_FOUND).send({ message: 'Le jeux n\'a pas été trouvé' });
+            else res.status(HttpStatus.NOT_FOUND).send({ message: 'Not found' });
         } catch (error) {
             res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });
         }

@@ -31,7 +31,7 @@ export class GameInfoService {
             const logs: Log[] = this.validationService.validateGame(gameInfoDto, isNameTaken);
             if (logs.length === 0) id = (await this.gameInfoModel.create(gameInfoDto))._id.toString();
 
-            return { id, logs };
+            return { id, logs, visibility: null };
         } catch (error) {
             throw new Error(`Impossible de trouver le jeux: ${error.message}`);
         }
@@ -56,7 +56,7 @@ export class GameInfoService {
                 }
             }
 
-            return { id, logs };
+            return { id, logs, visibility: null };
         } catch (error) {
             throw new Error(`Impossible de sauvegarder le jeux: ${error.message}`);
         }
@@ -90,10 +90,14 @@ export class GameInfoService {
         }
     }
 
-    async getBoardById(id: string): Promise<GameInfo | null> {
+    async getGameInfoById(id: string | undefined): Promise<GameInfo | null> {
         try {
-            const game: GameInfoSchema = await this.gameInfoModel.findById(id).lean().select('-__v').exec();
-            return game as GameInfo;
+            if (id !== undefined) {
+                const game: GameInfoSchema = await this.gameInfoModel.findById(id).lean().select('-__v').exec();
+                return game as GameInfo;
+            } else {
+                return null;
+            }
         } catch (error) {
             throw new Error(`Impossible de trouver le jeux: ${error.message}`);
         }

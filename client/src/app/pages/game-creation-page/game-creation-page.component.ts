@@ -33,6 +33,10 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
         this.selectedGame = game;
     }
 
+    onGameSelectInvalid() {
+        this.loadGames();
+    }
+
     createGame(): void {
         if (this.selectedGame) {
             this.router.navigate(['/creation-form'], { queryParams: { gameId: this.selectedGame._id } });

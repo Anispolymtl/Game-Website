@@ -1,13 +1,14 @@
-import { TestBed } from '@angular/core/testing';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { CommunicationService } from './communication.service';
+import { TestBed } from '@angular/core/testing';
 import { API_URL, API_URL_TEMP, GameMode } from '@common/constants';
 import { GameInfo, GameInfoHttpResponse } from '@common/interfaces';
-import { provideHttpClient } from '@angular/common/http';
+import { CommunicationService } from './communication.service';
 
 describe('CommunicationService', () => {
     let service: CommunicationService;
     let httpMock: HttpTestingController;
+    const errorNumber = 404;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -50,7 +51,7 @@ describe('CommunicationService', () => {
             board: [],
         };
 
-        const mockResponse: GameInfoHttpResponse = { id: '123', logs: [] };
+        const mockResponse: GameInfoHttpResponse = { id: '123', logs: [], visibility: false };
 
         service.saveGame(mockGame).subscribe((response) => {
             expect(response).toEqual(mockResponse);
@@ -73,7 +74,7 @@ describe('CommunicationService', () => {
             board: [],
         };
 
-        const mockResponse: GameInfoHttpResponse = { id: '123', logs: [] };
+        const mockResponse: GameInfoHttpResponse = { id: '123', logs: [], visibility: false };
 
         service.updateGame(mockGame).subscribe((response) => {
             expect(response).toEqual(mockResponse);
@@ -100,6 +101,7 @@ describe('CommunicationService', () => {
         expect(req.request.method).toBe('GET');
         req.flush(mockGames);
     });
+
     it('should throw an error when the server returns an error in getAllGames', () => {
         service.getAllGames(true).subscribe({
             next: () => {
@@ -123,14 +125,49 @@ describe('CommunicationService', () => {
         expect(req.request.method).toBe('DELETE');
         req.flush(null);
     });
-    it('should handle errors correctly in deleteGame', () => {
-        service.deleteGame('999').subscribe({
-            error: (error) => {
-                expect(error.message).toContain('Error Deleting the game');
+
+    it('should handle errors correctly in getGame', (done) => {
+        const errorMessage = 'Game not found';
+        const testId = '999';
+
+        service.getGame(testId).subscribe({
+            complete: () => {
+                fail('Should have failed with 404 error');
+                done();
+            },
+            next: () => {
+                fail('Should have failed with 404 error');
+                done();
+            },
+            error: (error: HttpErrorResponse) => {
+                expect(error.status).toBe(errorNumber);
+                expect(error.error).toBe(errorMessage);
+                done();
             },
         });
 
-        const req = httpMock.expectOne(`${API_URL}/999`);
-        req.error(new ErrorEvent('Network error'));
+        const req = httpMock.expectOne(`${API_URL}/${testId}`);
+        req.flush(errorMessage, { status: 404, statusText: 'Not Found' });
+    });
+
+    it('should get a game by ID', () => {
+        const mockGame: GameInfo = {
+            _id: '123',
+            name: 'Test Game',
+            description: 'A test game',
+            gameMode: GameMode.NORMAL,
+            modifDate: new Date(),
+            visibility: true,
+            size: 'MEDIUM',
+            board: [],
+        };
+
+        service.getGame('123').subscribe((response) => {
+            expect(response).toEqual(mockGame);
+        });
+
+        const req = httpMock.expectOne(`${API_URL}/123`);
+        expect(req.request.method).toBe('GET');
+        req.flush(mockGame);
     });
 });

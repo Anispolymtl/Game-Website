@@ -49,6 +49,7 @@ export interface Coords {
 export interface GameInfoHttpResponse {
     id: string,
     logs: Log[],
+    visibility: boolean;
 }
 
 export interface Player {
