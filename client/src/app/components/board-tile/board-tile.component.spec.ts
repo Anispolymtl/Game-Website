@@ -82,7 +82,7 @@ describe('BoardTileComponent', () => {
     });
 
     it('should emit click event on mouse down', () => {
-        clickEventService.generateClickEvent.and.returnValue(clickEvent)
+        clickEventService.generateClickEvent.and.returnValue(clickEvent);
 
         spyOn(component.clickEvent, 'emit');
         const event = new MouseEvent('mousedown', { button: MouseButton.LEFT });
@@ -100,7 +100,7 @@ describe('BoardTileComponent', () => {
 
     it('should emit swipe event on mouse enter if mouse button is pressed', () => {
         clickEvent.type = ClickType.SWIPE;
-        clickEventService.generateClickEvent.and.returnValue(clickEvent)
+        clickEventService.generateClickEvent.and.returnValue(clickEvent);
 
         spyOn(component.clickEvent, 'emit');
         clickEventService.pressedMouseButton = MouseButton.LEFT;
@@ -117,7 +117,7 @@ describe('BoardTileComponent', () => {
 
     it('should emit click event on mouse up', () => {
         clickEvent.type = ClickType.UP;
-        clickEventService.generateClickEvent.and.returnValue(clickEvent)
+        clickEventService.generateClickEvent.and.returnValue(clickEvent);
 
         spyOn(component.clickEvent, 'emit');
         component.onMouseUp();
@@ -134,7 +134,7 @@ describe('BoardTileComponent', () => {
 
     it('should emit drop event on drop', () => {
         clickEvent.type = ClickType.DROP;
-        clickEventService.generateClickEvent.and.returnValue(clickEvent)
+        clickEventService.generateClickEvent.and.returnValue(clickEvent);
 
         spyOn(component.clickEvent, 'emit');
         const event = new DragEvent('drop');
@@ -147,7 +147,7 @@ describe('BoardTileComponent', () => {
 
     it('should emit drag event on drag start with dataTransfer', () => {
         clickEvent.type = ClickType.DRAG;
-        clickEventService.generateClickEvent.and.returnValue(clickEvent)
+        clickEventService.generateClickEvent.and.returnValue(clickEvent);
         spyOn(component.clickEvent, 'emit');
         const event = new DragEvent('dragstart');
         spyOn(event, 'preventDefault');
@@ -171,7 +171,7 @@ describe('BoardTileComponent', () => {
 
     it('should emit drag end event on drag end', () => {
         clickEvent.type = ClickType.DRAGEND;
-        clickEventService.generateClickEvent.and.returnValue(clickEvent)
+        clickEventService.generateClickEvent.and.returnValue(clickEvent);
         spyOn(component.clickEvent, 'emit');
         component.onDragEnd();
         expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DRAGEND }));

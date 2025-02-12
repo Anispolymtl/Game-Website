@@ -15,17 +15,10 @@ describe('BoardContainerComponent', () => {
     let genericObjectGenerator: GenericObjectGeneratorService;
 
     beforeEach(async () => {
-
         await TestBed.configureTestingModule({
             imports: [BoardContainerComponent],
-            providers: [
-                BoardService,
-                HttpClient,
-                HttpHandler,
-                GenericObjectGeneratorService,
-            ],
+            providers: [BoardService, HttpClient, HttpHandler, GenericObjectGeneratorService],
         }).compileComponents();
-
 
         fixture = TestBed.createComponent(BoardContainerComponent);
         component = fixture.componentInstance;
