@@ -82,7 +82,7 @@ export class BoardComponent implements OnInit, OnDestroy {
             canvas.toBlob((blob: Blob | null) => {
                 if (!blob) return;
                 this.boardService.uploadImage(blob).subscribe(async () => this.router.navigate(['/admin-page']));
-            }, 'image/png');
+            }, 'image/webp', 0.8);
         });
     }
 }

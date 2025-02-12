@@ -77,7 +77,7 @@ export class BoardService {
     }
 
     uploadImage(blob: Blob): Observable<HttpResponse<void>> {
-        const file = new File([blob], `${this.gameInfo._id}.png`, { type: 'image/jpeg' });
+        const file = new File([blob], `${this.gameInfo._id}.webp`, { type: 'image/webp' });
         return this.communicationService.uploadImage(file);
     }
 

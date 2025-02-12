@@ -14,6 +14,6 @@ export class ImageService {
     }
 
     getGamePreviewImage(id: string | undefined): string {
-        return `${SERVER_URL}/${id}.png`;
+        return `${SERVER_URL}/${id}.webp`;
     }
 }
