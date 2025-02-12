@@ -60,6 +60,7 @@ describe('BoardComponent', () => {
     });
 
     it('should initialize tile visual dimensions on init', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn<any>(component, 'screenShot');
 
         component.ngOnInit();
