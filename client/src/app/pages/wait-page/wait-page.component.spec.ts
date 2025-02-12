@@ -129,14 +129,6 @@ describe('WaitPageComponent', () => {
             expect(mockChatMessages.scrollTop).toBe(mockChatMessages.scrollHeight);
         }
 
-        it('should scroll chat to bottom after sending message', () => {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            spyOn<any>(component, 'scrollToBottom');
-            component['scrollToBottom']();
-            jasmine.clock().tick(0);
-            expectChatToScroll();
-        });
-
         it('should scroll to bottom when sending a new message', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(component, 'scrollToBottom').and.callThrough();
