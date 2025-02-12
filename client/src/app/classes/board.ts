@@ -41,18 +41,7 @@ export class Board {
 
         return items;
     }
-
-    initializeBoard(size: readonly [x: number, y: number]): void {
-        const [x, y] = size;
-        if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y)) {
-            this._board = Array.from({ length: x }, () =>
-                Array.from({ length: y }, () => {
-                    return new BehaviorSubject<BoardTile>({ type: TileType.BASE, item: ItemType.NONE });
-                }),
-            );
-        } else alert('Taille de plateau invalide');
-    }
-
+    
     updateTileType(coords: Coords, type: TileType): void {
         const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
         tile.value.type = type;
@@ -64,7 +53,7 @@ export class Board {
         tile.value.item = item;
         this._board[coords.y][coords.x].next(tile.value);
     }
-
+    
     getObservable(coords: Coords): Observable<BoardTile> {
         return this._board[coords.y][coords.x].asObservable();
     }
@@ -75,5 +64,16 @@ export class Board {
 
     getTileItem(coords: Coords): ItemType {
         return this._board[coords.y][coords.x].value.item;
+    }
+    
+    private initializeBoard(size: readonly [x: number, y: number]): void {
+        const [x, y] = size;
+        if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y)) {
+            this._board = Array.from({ length: x }, () =>
+                Array.from({ length: y }, () => {
+                    return new BehaviorSubject<BoardTile>({ type: TileType.BASE, item: ItemType.NONE });
+                }),
+            );
+        } else alert('Taille de plateau invalide');
     }
 }

@@ -32,7 +32,7 @@ describe('BoardComponent', () => {
         fixture = TestBed.createComponent(BoardComponent);
         component = fixture.componentInstance;
 
-        spyOn(component, 'screenShot');
+        spyOn<any>(component, 'screenShot');
         spyOn(sessionStorage, 'getItem').and.returnValue(null);
         Object.defineProperty(boardService, 'board', {
             get: jasmine.createSpy().and.throwError('Test error'),
@@ -49,7 +49,7 @@ describe('BoardComponent', () => {
         component.ngOnInit();
         expect(component.tileVisualHeight).toBe(`${BOARD_VISUAL_HEIGHT} / ${boardService.height}`);
         expect(component.tileVisualWidth).toBe(`${BOARD_VISUAL_WIDTH} / ${boardService.width}`);
-        expect(component.screenShot).toHaveBeenCalled();
+        expect(component['screenShot']).toHaveBeenCalled();
     });
 
     it('should return an array of the given size', () => {

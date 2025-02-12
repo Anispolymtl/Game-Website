@@ -49,14 +49,18 @@ describe('BoardTileComponent', () => {
 
     it('should update tile type', () => {
         imageService.getTileImage.and.returnValue('tileImage');
-        component.updateType(TileType.BASE);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        spyOn<any>(component, 'updateType').and.callThrough();
+        component['updateType'](TileType.BASE);
         expect(imageService.getTileImage).toHaveBeenCalledWith(TileType.BASE);
         expect(component.tileImage).toBe('tileImage');
     });
 
     it('should update item', () => {
         imageService.getItemImage.and.returnValue('itemImage');
-        component.updateItem(ItemType.NONE);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        spyOn<any>(component, 'updateItem').and.callThrough();
+        component['updateItem'](ItemType.NONE);
         expect(imageService.getItemImage).toHaveBeenCalledWith(ItemType.NONE);
         expect(component.itemImage).toBe('itemImage');
     });
@@ -141,7 +145,9 @@ describe('BoardTileComponent', () => {
     });
 
     it('should generate click event', () => {
-        const clickEvent = component.generateClickEvent(ClickType.DOWN);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        spyOn<any>(component, 'generateClickEvent').and.callThrough();
+        const clickEvent = component['generateClickEvent'](ClickType.DOWN);
         expect(clickEvent).toEqual({
             coords: { x: component.x, y: component.y },
             button: BoardTileComponent.pressedMouseButton,
