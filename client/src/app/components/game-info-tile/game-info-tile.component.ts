@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board/board.service';
 import { ImageService } from '@app/services/image/image.service';
@@ -13,7 +13,7 @@ import { GameInfo } from '@common/interfaces';
     templateUrl: './game-info-tile.component.html',
     styleUrl: './game-info-tile.component.scss',
 })
-export class GameInfoTileComponent {
+export class GameInfoTileComponent implements OnInit {
     @Input() game: GameInfo;
     @Input() showAdminButtons: boolean = true;
     @Input() isSelected: boolean = false;
@@ -22,12 +22,18 @@ export class GameInfoTileComponent {
     @Output() deletedGame = new EventEmitter<string>();
     @Output() gameSelected = new EventEmitter<GameInfo>();
 
+    imageUrl = signal('');
     router = inject(Router);
     boardService = inject(BoardService);
     imageService = inject(ImageService);
 
     validBoardSizes = ValidBoardSizes;
     hoveredGameName: string | null = null;
+
+    ngOnInit() {
+        const url = this.imageService.getGamePreviewImage(this.game._id);
+        this.imageUrl.set(url);
+    }
 
     onGameSelect(): void {
         this.gameSelected.emit(this.game);

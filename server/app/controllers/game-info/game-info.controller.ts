@@ -5,6 +5,7 @@ import { Body, Controller, Delete, Get, HttpStatus, Param, Post, Put, Query, Res
 import { ApiBody, ApiOperation } from '@nestjs/swagger';
 import { Response } from 'express';
 
+
 @Controller('game-info')
 export class GameInfoController {
     constructor(private readonly gameInfoService: GameInfoService) {}
@@ -18,9 +19,8 @@ export class GameInfoController {
 
             if (data.logs.length !== 0) res.status(HttpStatus.BAD_REQUEST).send(data);
             else res.status(HttpStatus.CREATED).send(data);
-
         } catch {
-            const logs: Log = { title: 'Server error while attempting to save the game', errors: [] };
+            const logs: Log = { title: 'Erreur du serveur en essayent de sauvegarder le jeux : ', errors: [] };
             res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ id: '', logs });
         }
     }
@@ -28,7 +28,7 @@ export class GameInfoController {
     @Put('/')
     @ApiOperation({ summary: 'Update a board with its name' })
     @ApiBody({})
-    async updateBoard(@Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
+    async updateGameInfo(@Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
         try {
             const data: GameInfoHttpResponse = await this.gameInfoService.updateGameInfo(gameInfoDto);
 
@@ -36,16 +36,16 @@ export class GameInfoController {
             else res.status(HttpStatus.OK).send(data);
 
         } catch {
-            const logs: Log = { title: 'Server error while attempting to save the game', errors: [] };
+            const logs: Log = { title: 'Erreur du serveur en essayent de sauvegarder le jeux : ', errors: [] };
             res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ id: '', logs });
         }
     }
 
     @Delete('/:id')
     @ApiOperation({ summary: ' Delete a board' })
-    async removeBoard(@Param('id') id: string, @Res() res: Response) {
+    async deleteGameInfo(@Param('id') id: string, @Res() res: Response) {
         try {
-            const status = await this.gameInfoService.removeBoard(id) ? HttpStatus.NO_CONTENT : HttpStatus.NOT_FOUND;
+            const status = await this.gameInfoService.removeGameInfo(id) ? HttpStatus.NO_CONTENT : HttpStatus.NOT_FOUND;
             res.status(status).send();
         } catch {
             res.status(HttpStatus.INTERNAL_SERVER_ERROR).send();
@@ -54,7 +54,7 @@ export class GameInfoController {
 
     @Get('/')
     @ApiOperation({ summary: ' Fetch all boards ' })
-    async getAllBoards(@Query('visibilityParsing') visibilityParsing: string, @Res() res: Response) {
+    async getAllGames(@Query('visibilityParsing') visibilityParsing: string, @Res() res: Response) {
         try {
             const games = await this.gameInfoService.getAllGames(visibilityParsing === 'true');
 
@@ -70,10 +70,11 @@ export class GameInfoController {
             const board = await this.gameInfoService.getBoardById(id);
 
             if (board) res.status(HttpStatus.OK).send(board);
-            else res.status(HttpStatus.NOT_FOUND).send({ message: 'Board not found' });
+            else res.status(HttpStatus.NOT_FOUND).send({ message: 'Le jeux n\'a pas été trouvé' });
         } catch (error) {
             res.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ message: error.message });
         }
     }
 }
+
 
