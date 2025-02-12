@@ -1,13 +1,13 @@
 <form class="save-form-container" (submit)="saveBoard($event)">
     <div class="name-container">
-        <h2 class="pixelated-font">Name</h2>
+        <h2 class="pixelated-font">Nom du jeux</h2>
         <input [attr.maxlength]="maxNameCharacters"
             name="name"
             type="text" 
             [(ngModel)]="name"/>
     </div>
     <div class="description-container">
-        <h2 class="pixelated-font">Description</h2>
+        <h2 class="pixelated-font">Description du jeux</h2>
         <textarea [attr.maxlength]="maxDescriptionCharacters"
             name="description"
             [(ngModel)]="description"></textarea>

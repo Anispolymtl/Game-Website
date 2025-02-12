@@ -2,7 +2,6 @@ import { getModelToken, MongooseModule } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { connect, Connection, Model, Query } from 'mongoose';
-
 import { GameInfoSchema, gameInfoSchema } from '@app-server/model/database/game-info.schema';
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { BoardValidationLoggerService } from '@app-server/services/board-validation-logger/board-validation-logger.service';
@@ -104,28 +103,28 @@ describe('GameInfoService (MongoDB in-memory)', () => {
             exec: async () => Promise.reject(new Error('Database error')),
         } as unknown as Query<GameInfoSchema | null, GameInfoSchema>);
         await expect(service.isNameTaken('test-name')).rejects.toThrow(
-            'Failed to find name: Database error'
+          'Impossible de trouver le nom: Database error'
         );
     });
 
     it('should throw an error if addGameInfo fails', async () => {
         jest.spyOn(service, 'isNameTaken').mockRejectedValueOnce(new Error('Database error'));
         await expect(service.addGameInfo({ name: 'test', board: [] } as GameInfoDto)).rejects.toThrow(
-            'Failed to create game: Database error'
+          'Impossible de trouver le jeux: Database error'
         );
     });
 
     it('should throw an error if updateGameInfo fails', async () => {
         jest.spyOn(service, 'isNameTaken').mockRejectedValueOnce(new Error('Database error'));
         await expect(service.updateGameInfo({ _id: 'fake-id', name: 'test' } as GameInfoDto)).rejects.toThrow(
-            'Failed to save game: Database error'
+          'Impossible de sauvegarder le jeux: Database error'
         );
     });
 
     it('should throw an error if removeBoard fails', async () => {
         jest.spyOn(gameInfoModel, 'findByIdAndDelete').mockRejectedValueOnce(new Error('Database error'));
         await expect(service.removeGameInfo('507f1f77bcf86cd799439012')).rejects.toThrow(
-            'Failed to delete game: Database error'
+          'Impossible de supprimer le jeux: Database error'
         );
     });
 
@@ -140,9 +139,22 @@ describe('GameInfoService (MongoDB in-memory)', () => {
             }),
         } as unknown as Query<GameInfoSchema[], GameInfoSchema>);
         await expect(service.getAllGames(true)).rejects.toThrow(
-            'Failed to find games: Database error'
+          'Impossible de trouver le jeux: Database error'
         );
-    });
+      });
+    
+      it('should throw an error if getBoardById fails', async () => {
+        jest.spyOn(gameInfoModel, 'findById').mockReturnValueOnce({
+          lean: () => ({
+            select: () => ({
+              exec: jest.fn().mockRejectedValueOnce(new Error('Database error')),
+            }),
+          }),
+        } as unknown as Query<GameInfoSchema | null, GameInfoSchema>);
+        await expect(service.getBoardById('507f1f77bcf86cd799439011')).rejects.toThrow(
+          'Impossible de trouver le jeux: Database error'
+        );
+      });
 
     it('should return true if the name is already taken', async () => {
         await service.addGameInfo({
