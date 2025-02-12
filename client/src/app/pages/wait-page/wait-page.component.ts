@@ -2,15 +2,9 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { Player } from '@common/interfaces';
 const RANDOM_CODE1 = 1000;
 const RANDOM_CODE2 = 9000;
-
-interface Player {
-    id: number;
-    name: string;
-    avatar: string;
-    isOrganizer: boolean;
-}
 
 @Component({
     selector: 'app-wait-page',
@@ -20,14 +14,21 @@ interface Player {
 })
 export class WaitPageComponent implements OnInit {
     accessCode: string;
-    players: Player[] = [];
-    isOrganizer: boolean = true;
-    messages: { user: string; text: string; time: string }[] = [];
-    newMessage: string = '';
-    playerName: string = '';
-    avatar: string = '';
+    players: Player[];
+    isOrganizer: boolean;
+    messages: { user: string; text: string; time: string }[];
+    newMessage: string;
+    playerName: string;
+    avatar: string;
 
-    constructor(private route: ActivatedRoute) {}
+    constructor(private route: ActivatedRoute) {
+        this.players = [];
+        this.isOrganizer = true;
+        this.messages = [];
+        this.newMessage = '';
+        this.playerName = '';
+        this.avatar = '';
+    }
 
     ngOnInit(): void {
         this.route.queryParams.subscribe((params) => {
@@ -37,34 +38,7 @@ export class WaitPageComponent implements OnInit {
         this.loadAccessCode();
         this.addOrganizer();
     }
-
-    loadAccessCode(): void {
-        const storedAccessCode = localStorage.getItem('accessCode');
-        if (storedAccessCode) {
-            this.accessCode = storedAccessCode;
-        } else {
-            this.generateAccessCode();
-        }
-    }
-
-    saveAccessCode(): void {
-        localStorage.setItem('accessCode', this.accessCode);
-    }
-
-    generateAccessCode(): void {
-        this.accessCode = Math.floor(RANDOM_CODE1 + Math.random() * RANDOM_CODE2).toString();
-        this.saveAccessCode();
-    }
-
-    addOrganizer(): void {
-        this.players.push({
-            id: 1,
-            name: this.playerName,
-            avatar: this.avatar,
-            isOrganizer: true,
-        });
-    }
-
+    
     addVirtualPlayer(): void {
         const newPlayer = {
             id: this.players.length + 1,
@@ -74,7 +48,7 @@ export class WaitPageComponent implements OnInit {
         };
         this.players.push(newPlayer);
     }
-
+    
     sendMessage(): void {
         const gmtDate = new Date();
         const hours = String(gmtDate.getUTCHours()).padStart(2, '0');
@@ -93,13 +67,39 @@ export class WaitPageComponent implements OnInit {
             this.scrollToBottom();
         }
     }
+    
+    private saveAccessCode(): void {
+        localStorage.setItem('accessCode', this.accessCode);
+    }
+    
+    private generateAccessCode(): void {
+        this.accessCode = Math.floor(RANDOM_CODE1 + Math.random() * RANDOM_CODE2).toString();
+        this.saveAccessCode();
+    }
 
-    scrollToBottom(): void {
+    private addOrganizer(): void {
+        this.players.push({
+            id: 1,
+            name: this.playerName,
+            avatar: this.avatar,
+            isOrganizer: true,
+        });
+    }
+    private scrollToBottom(): void {
         setTimeout(() => {
             const chatMessages = document.querySelector('.chat-messages');
             if (chatMessages) {
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }
         }, 0);
+    }
+
+    private loadAccessCode(): void {
+        const storedAccessCode = localStorage.getItem('accessCode');
+        if (storedAccessCode) {
+            this.accessCode = storedAccessCode;
+        } else {
+            this.generateAccessCode();
+        }
     }
 }
