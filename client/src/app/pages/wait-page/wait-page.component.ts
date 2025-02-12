@@ -38,7 +38,7 @@ export class WaitPageComponent implements OnInit {
         this.loadAccessCode();
         this.addOrganizer();
     }
-    
+
     addVirtualPlayer(): void {
         const newPlayer = {
             id: this.players.length + 1,
@@ -48,7 +48,7 @@ export class WaitPageComponent implements OnInit {
         };
         this.players.push(newPlayer);
     }
-    
+
     sendMessage(): void {
         const gmtDate = new Date();
         const hours = String(gmtDate.getUTCHours()).padStart(2, '0');
@@ -67,11 +67,11 @@ export class WaitPageComponent implements OnInit {
             this.scrollToBottom();
         }
     }
-    
+
     private saveAccessCode(): void {
         localStorage.setItem('accessCode', this.accessCode);
     }
-    
+
     private generateAccessCode(): void {
         this.accessCode = Math.floor(RANDOM_CODE1 + Math.random() * RANDOM_CODE2).toString();
         this.saveAccessCode();
