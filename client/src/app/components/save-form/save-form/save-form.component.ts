@@ -15,19 +15,25 @@ import { Log } from '@common/interfaces';
     styleUrl: './save-form.component.scss',
 })
 export class SaveFormComponent implements OnInit {
-    boardService = inject(BoardService);
-    adminPageService = inject(AdminPageService);
-
     name: string;
     description: string;
 
-    isValid = true;
-    logs: Log[] = [];
+    isValid: boolean;
+    logs: Log[];
 
     isResetting = false;
-    maxDescriptionCharacters = MAX_DESCRIPTION_CHARACTERS;
+    maxDescriptionCharacters: number;
 
-    maxNameCharacters = MAX_NAME_CHARACTERS;
+    maxNameCharacters: number;
+    readonly adminPageService = inject(AdminPageService);
+    private readonly boardService = inject(BoardService);
+
+    constructor() {
+        this.isValid = true;
+        this.logs = [];
+        this.maxDescriptionCharacters = MAX_DESCRIPTION_CHARACTERS;
+        this.maxNameCharacters = MAX_NAME_CHARACTERS;
+    }
 
     ngOnInit(): void {
         this.name = this.boardService.name;

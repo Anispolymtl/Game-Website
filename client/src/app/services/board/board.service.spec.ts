@@ -238,7 +238,9 @@ describe('BoardService', () => {
 
     it('should get board', () => {
         service['currentBoard'] = new Board(TEST_BOARD_SIZE);
-        service['currentBoard'].initializeBoard(TEST_BOARD_SIZE);
+        // service['currentBoard'].initializeBoard(TEST_BOARD_SIZE);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service['currentBoard'] as any).initializeBoard(TEST_BOARD_SIZE);
         const board = Array.from({ length: TEST_BOARD_SIZE[0] }, () =>
             Array.from({ length: TEST_BOARD_SIZE[1] }, () => ({ type: TileType.WALL, item: ItemType.ATTR1 })),
         );

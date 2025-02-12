@@ -88,11 +88,11 @@ export class ItemTileComponent implements OnInit, OnDestroy {
         this.itemTitle = '';
     }
 
-    setCapSubscription(): void {
+    private setCapSubscription(): void {
         this.itemStateService.getItemObservable(this.type).subscribe((isCapped) => (this.isInactive = isCapped));
     }
 
-    setCountSubscription(): void {
+    private setCountSubscription(): void {
         const countObservable = this.itemStateService.getItemCountObservable(this.type);
 
         if (countObservable) {

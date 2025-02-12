@@ -11,5 +11,8 @@ import { MAX_LENGTH_NAME } from '@common/constants';
 export class InputNameComponent {
     @Input() nameControl!: FormControl;
 
-    nameLength = MAX_LENGTH_NAME;
+    nameLength: number;
+    constructor() {
+        this.nameLength = MAX_LENGTH_NAME;
+    }
 }

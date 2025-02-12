@@ -27,19 +27,6 @@ export class Board {
         return this.size[1];
     }
 
-    initializeBoard(size: readonly [x: number, y: number]): void {
-        const [x, y] = size;
-        if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y)) {
-            this._board = Array.from({ length: x }, () =>
-                Array.from({ length: y }, () => {
-                    return new BehaviorSubject<BoardTile>({ type: TileType.BASE, item: ItemType.NONE });
-                }),
-            );
-        } else {
-            throw new Error('Invalid board size');
-        }
-    }
-
     loadBoard(board2Load: BoardTile[][]): ItemType[] {
         const items: ItemType[] = [];
         if (board2Load && board2Load.length > 0 && board2Load[0].length > 0) {
@@ -77,5 +64,18 @@ export class Board {
 
     getTileItem(coords: Coords): ItemType {
         return this._board[coords.y][coords.x].value.item;
+    }
+
+    private initializeBoard(size: readonly [x: number, y: number]): void {
+        const [x, y] = size;
+        if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y)) {
+            this._board = Array.from({ length: x }, () =>
+                Array.from({ length: y }, () => {
+                    return new BehaviorSubject<BoardTile>({ type: TileType.BASE, item: ItemType.NONE });
+                }),
+            );
+        } else {
+            throw new Error('Invalid board size');
+        }
     }
 }
