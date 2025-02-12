@@ -13,7 +13,7 @@ export class PreviewImageService {
     }
 
     deleteImage(id: string): void {
-        try {
+         try {
             const imagePath = this.getImagePath(id);
             fs.unlinkSync(imagePath);
         } catch (error) {

@@ -30,5 +30,6 @@ import { PreviewImageService } from './services/preview-image/preview-image.serv
     ],
     controllers: [GameInfoController, UploadController, UploadController],
     providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService],
+    exports: [GameInfoService],
 })
 export class AppModule {}
