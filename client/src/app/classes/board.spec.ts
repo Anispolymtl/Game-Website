@@ -1,7 +1,7 @@
-import { Board } from './board';
 import { ItemType, TileType, ValidBoardSizes } from '@common/constants';
 import { BoardTile } from '@common/interfaces';
 import { firstValueFrom } from 'rxjs';
+import { Board } from './board';
 
 describe('Board', () => {
     let board: Board;
@@ -73,14 +73,12 @@ describe('Board', () => {
         });
     });
 
-    it('should alert when initialized with an invalid board size', () => {
+    it('should throw error when initialized with an invalid board size', () => {
         const INVALID_DIMENSION = 99;
         spyOn(window, 'alert');
         const invalidSize: [number, number] = [INVALID_DIMENSION, INVALID_DIMENSION];
 
-        new Board(invalidSize);
-
-        expect(window.alert).toHaveBeenCalledWith('Taille de plateau invalide');
+        expect(() => new Board(invalidSize)).toThrowError('Invalid board size');
     });
 
     describe('tile updates', () => {

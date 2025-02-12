@@ -1,14 +1,14 @@
-import { TestBed } from '@angular/core/testing';
 import { HttpResponse } from '@angular/common/http';
-import { of, Observable } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { Observable, of } from 'rxjs';
 
-import { GameMode, ItemType, TileType, BoardSizeKey } from '@common/constants';
-import { BoardTile, Coords, GameInfo } from '@common/interfaces';
-import { CommunicationService } from '@app/services/communication-service/communication.service';
+import { Board } from '@app/classes/board';
+import { CommunicationService } from '@app/services/communication/communication.service';
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
+import { BoardSizeKey, GameMode, ItemType, TileType } from '@common/constants';
+import { BoardTile, Coords, GameInfo } from '@common/interfaces';
 import { BoardService } from './board.service';
-import { Board } from '@app/classes/board';
 
 describe('BoardService', () => {
     let service: BoardService;
