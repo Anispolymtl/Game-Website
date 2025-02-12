@@ -21,13 +21,18 @@ export class SaveFormComponent implements OnInit {
     name: string;
     description: string;
 
-    isValid = true;
-    logs: Log[] = [];
+    isValid: boolean;
+    logs: Log[];
 
     isResetting = false;
     maxDescriptionCharacters = MAX_DESCRIPTION_CHARACTERS;
 
     maxNameCharacters = MAX_NAME_CHARACTERS;
+
+    constructor() {
+        this.isValid = true
+        this.logs = [];
+    }
 
     ngOnInit(): void {
         this.name = this.boardService.name;
@@ -52,6 +57,7 @@ export class SaveFormComponent implements OnInit {
                     // navigate in boardcomponent- screenshot();
                 },
                 error: (error) => {
+                    console.log(JSON.stringify(error));
                     if (error.status === HttpStatusCode.BadRequest) this.logs = error.error.logs as Log[];
                     this.adminPageService.isSaving = false;
                 },
