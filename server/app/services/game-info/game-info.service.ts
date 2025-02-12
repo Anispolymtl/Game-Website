@@ -64,7 +64,7 @@ export class GameInfoService {
         }
     }
 
-    async removeBoard(id: string): Promise<boolean> {
+    async removeGameInfo(id: string): Promise<boolean> {
         try {
             const objectId = new Types.ObjectId(id);
             const result = await this.gameInfoModel.findByIdAndDelete(objectId);
@@ -89,15 +89,6 @@ export class GameInfoService {
             return games as GameInfo[];
         } catch (error) {
             throw new Error(`Failed to find games: ${error.message}`);
-        }
-    }
-
-    async getBoardById(id: string): Promise<GameInfo | null> {
-        try {
-            const game: GameInfoSchema = await this.gameInfoModel.findById(id).lean().select('-__v').exec();
-            return game as GameInfo;
-        } catch (error) {
-            throw new Error(`Failed to find board: ${error.message}`);
         }
     }
 }

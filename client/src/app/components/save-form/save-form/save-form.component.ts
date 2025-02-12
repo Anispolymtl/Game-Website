@@ -35,6 +35,11 @@ export class SaveFormComponent implements OnInit {
         this.maxNameCharacters = MAX_NAME_CHARACTERS;
     }
 
+    constructor() {
+        this.isValid = true;
+        this.logs = [];
+    }
+
     ngOnInit(): void {
         this.name = this.boardService.name;
         this.description = this.boardService.description;

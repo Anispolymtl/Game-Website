@@ -14,7 +14,7 @@
     </div>
     <div class="error-container" [ngClass]="{ hidden: logs.length === 0 }">
         @for(log of logs; track $index) {
-        <app-error-log [log]="log" />
+            <app-error-log [log]="log" />
         }
     </div>
     <button type="button" (click)="resetBoard()" [disabled]="isResetting">{{ this.isResetting ? 'Resetting...' : 'Reset Board' }}</button>
