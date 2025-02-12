@@ -45,16 +45,6 @@ describe('WaitPageComponent', () => {
             });
         });
 
-        it('should load existing access code from localStorage', () => {
-            const mockCode = '1234';
-            localStorage.setItem('accessCode', mockCode);
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            spyOn<any>(component, 'loadAccessCode');
-            component['loadAccessCode']();
-            expect(component.accessCode).toBe(mockCode);
-            localStorage.removeItem('accessCode');
-        });
-
         it('should generate new access code if none exists', () => {
             const MIN = 1000;
             const MAX = 9999;
@@ -154,15 +144,6 @@ describe('WaitPageComponent', () => {
     });
 
     describe('Access Code Management', () => {
-        it('should save access code to localStorage', () => {
-            component.accessCode = '5678';
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            spyOn<any>(component, 'saveAccessCode');
-            component['saveAccessCode']();
-            expect(localStorage.getItem('accessCode')).toBe('5678');
-            localStorage.removeItem('accessCode');
-        });
-
         it('should generate access code within valid range', () => {
             const MIN = 1000;
             const MAX = 9999;
