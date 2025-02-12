@@ -47,7 +47,6 @@ describe('Board', () => {
         });
 
         it('should ignore loading invalid sized boards', () => {
-            // Create an invalid board with correct dimensions but wrong size
             const invalidBoard: BoardTile[][] = Array.from({ length: validSize[0] + 1 }, () =>
                 Array.from({ length: validSize[1] + 1 }, () => ({
                     type: TileType.BASE,

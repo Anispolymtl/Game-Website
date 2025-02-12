@@ -5,7 +5,7 @@ import { GameInfo } from '@common/interfaces';
 import { GameMode } from '@common/constants';
 import { AdminPageComponent } from './admin-page.component';
 import { BehaviorSubject } from 'rxjs';
-import { provideHttpClient } from '@angular/common/http'; // Import the necessary functions
+import { provideHttpClient } from '@angular/common/http';
 
 const routes: Routes = [];
 
@@ -47,11 +47,7 @@ describe('AdminPageComponent', () => {
 
         await TestBed.configureTestingModule({
             imports: [AdminPageComponent, RouterLink],
-            providers: [
-                provideRouter(routes),
-                provideHttpClient(), // Provide the HttpClient
-                { provide: AdminPageService, useValue: mockAdminPageService },
-            ],
+            providers: [provideRouter(routes), provideHttpClient(), { provide: AdminPageService, useValue: mockAdminPageService }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(AdminPageComponent);

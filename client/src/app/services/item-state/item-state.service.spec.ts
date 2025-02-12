@@ -96,7 +96,7 @@ describe('ItemStateService', () => {
 
             service.loadItems([ItemType.RAND, ItemType.RAND, ItemType.RAND, ItemType.RAND]);
 
-            expect(service.isItemAtCap(ItemType.RAND)).toBeTrue(); // Should be capped now
+            expect(service.isItemAtCap(ItemType.RAND)).toBeTrue();
         });
     });
 

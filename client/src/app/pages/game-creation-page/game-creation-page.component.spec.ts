@@ -110,7 +110,6 @@ describe('GameCreationPageComponent', () => {
             board: [],
         };
 
-        // Appel correct
         component.onGameSelect(gameInfo);
         expect(component.selectedGame).toEqual(gameInfo);
     });
