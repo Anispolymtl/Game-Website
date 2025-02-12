@@ -27,7 +27,6 @@ describe('ChatGateway', () => {
         }).compile();
 
         gateway = module.get<ChatGateway>(ChatGateway);
-        // We want to assign a value to the private field
         // eslint-disable-next-line dot-notation
         gateway['server'] = server;
     });
