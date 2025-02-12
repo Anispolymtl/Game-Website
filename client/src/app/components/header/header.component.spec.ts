@@ -9,9 +9,7 @@ describe('HeaderComponent', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({
             imports: [RouterLink, HeaderComponent],
-            providers: [
-                { provide: ActivatedRoute, useValue: { snapshot: { params: {} } } }
-            ]
+            providers: [{ provide: ActivatedRoute, useValue: { snapshot: { params: {} } } }],
         });
         fixture = TestBed.createComponent(HeaderComponent);
         component = fixture.componentInstance;
