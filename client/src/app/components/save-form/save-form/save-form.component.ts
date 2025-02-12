@@ -15,9 +15,6 @@ import { Log } from '@common/interfaces';
     styleUrl: './save-form.component.scss',
 })
 export class SaveFormComponent implements OnInit {
-    private readonly boardService = inject(BoardService);
-    private readonly adminPageService = inject(AdminPageService);
-
     name: string;
     description: string;
 
@@ -28,6 +25,8 @@ export class SaveFormComponent implements OnInit {
     maxDescriptionCharacters: number;
 
     maxNameCharacters: number;
+    private readonly boardService = inject(BoardService);
+    private readonly adminPageService = inject(AdminPageService);
 
     constructor() {
         this.isValid = true;

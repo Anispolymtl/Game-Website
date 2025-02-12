@@ -22,12 +22,12 @@ export class GameInfoTileComponent {
     @Output() deletedGame = new EventEmitter<string>();
     @Output() gameSelected = new EventEmitter<GameInfo>();
 
-    private readonly router = inject(Router);
-    private readonly boardService = inject(BoardService);
-    readonly imageService = inject(ImageService);
-
     validBoardSizes = ValidBoardSizes;
     hoveredGameName: string | null = null;
+
+    readonly imageService = inject(ImageService);
+    private readonly router = inject(Router);
+    private readonly boardService = inject(BoardService);
 
     constructor() {
         this.validBoardSizes = ValidBoardSizes;

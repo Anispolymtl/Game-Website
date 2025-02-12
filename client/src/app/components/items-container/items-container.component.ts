@@ -16,6 +16,6 @@ export class ItemsContainerComponent {
     itemType = ItemType;
 
     constructor() {
-        this.isCtf =  this.boardService.gameMode === GameMode.CTF;
+        this.isCtf = this.boardService.gameMode === GameMode.CTF;
     }
 }

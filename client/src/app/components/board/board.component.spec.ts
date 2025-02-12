@@ -31,7 +31,7 @@ describe('BoardComponent', () => {
 
         fixture = TestBed.createComponent(BoardComponent);
         component = fixture.componentInstance;
-
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn<any>(component, 'screenShot');
         spyOn(sessionStorage, 'getItem').and.returnValue(null);
         Object.defineProperty(boardService, 'board', {

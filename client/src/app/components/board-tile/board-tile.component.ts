@@ -24,8 +24,6 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     @Input() tileVisualSize: [string, string];
 
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
-    private readonly imageService = inject(ImageService);
-
     tileSubscription: Subscription;
 
     isBeingDragged: boolean;
@@ -37,6 +35,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     imageStyle: string;
     itemImage: string;
     tileImage: string;
+    private readonly imageService = inject(ImageService);
 
     constructor() {
         this.isBeingDragged = false;
@@ -68,7 +67,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     onMouseDown(event: MouseEvent): void {
         if (event.target instanceof HTMLImageElement && event.button !== MouseButton.RIGHT) return;
-        
+
         event.preventDefault();
         BoardTileComponent.pressedMouseButton = event.button;
         this.clickEvent.emit(this.generateClickEvent(ClickType.DOWN));
@@ -93,12 +92,12 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         BoardTileComponent.pressedMouseButton = MouseButton.NONE;
         this.clickEvent.emit(this.generateClickEvent(ClickType.UP));
     }
-    
+
     onDragOver(event: DragEvent): void {
         event.preventDefault();
         this.isBeingDragged = true;
     }
-    
+
     onDrop(event: DragEvent): void {
         event.preventDefault();
         this.clickEvent.emit(this.generateClickEvent(ClickType.DROP));
@@ -126,7 +125,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         };
         return clickEvent;
     }
-    
+
     private updateItem(item: ItemType): void {
         this.itemImage = this.imageService.getItemImage(item);
         this.currentItem = item;
@@ -135,4 +134,3 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         this.tileImage = this.imageService.getTileImage(type);
     }
 }
-

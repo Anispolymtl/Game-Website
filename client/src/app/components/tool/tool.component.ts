@@ -19,10 +19,6 @@ export class ToolComponent implements OnInit, OnDestroy {
     readonly defaultBoxShadow: string;
 
     toolSubscription: Subscription;
-
-    private readonly imageService = inject(ImageService);
-    private readonly paintService = inject(PaintingToolService);
-
     tileDescription: string;
     tileTitle: string;
 
@@ -31,6 +27,10 @@ export class ToolComponent implements OnInit, OnDestroy {
     backgroundColor: string;
     heldBoxShadow: string;
     hoveredToolName: string | null = null;
+
+    private readonly imageService = inject(ImageService);
+    private readonly paintService = inject(PaintingToolService);
+
     constructor() {
         this.defaultBoxShadow = '0px 8px 20px rgba(0, 0, 0, 0.3)';
         this.heldBoxShadow = this.defaultBoxShadow;
