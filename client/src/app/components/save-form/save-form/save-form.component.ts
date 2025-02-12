@@ -30,7 +30,7 @@ export class SaveFormComponent implements OnInit {
     maxNameCharacters = MAX_NAME_CHARACTERS;
 
     constructor() {
-        this.isValid = true
+        this.isValid = true;
         this.logs = [];
     }
 
@@ -57,7 +57,6 @@ export class SaveFormComponent implements OnInit {
                     // navigate in boardcomponent- screenshot();
                 },
                 error: (error) => {
-                    console.log(JSON.stringify(error));
                     if (error.status === HttpStatusCode.BadRequest) this.logs = error.error.logs as Log[];
                     this.adminPageService.isSaving = false;
                 },
