@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, WritableSignal, inject, signal } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, WritableSignal, inject, signal } from '@angular/core';
 import { ImageService } from '@app/services/image/image.service';
 import { PaintingToolService } from '@app/services/painting/painting-tool.service';
 import { TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE, TileType } from '@common/constants';
@@ -30,7 +30,6 @@ export class ToolComponent implements OnInit, OnDestroy {
 
     private readonly imageService = inject(ImageService);
     private readonly paintService = inject(PaintingToolService);
-    private readonly cdr = inject(ChangeDetectorRef);
 
     constructor() {
         this.defaultBoxShadow = '0px 8px 20px rgba(0, 0, 0, 0.3)';
@@ -54,7 +53,6 @@ export class ToolComponent implements OnInit, OnDestroy {
     onClick(): void {
         this.paintService.changeTool(this.type);
         this.heldBoxShadow = this.defaultBoxShadow;
-        this.cdr.detectChanges();
     }
 
     onHover(name: string): void {

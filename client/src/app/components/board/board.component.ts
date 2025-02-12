@@ -77,12 +77,18 @@ export class BoardComponent implements OnInit, OnDestroy {
     }
 
     screenShot(): void {
+        const QUALITY_PERCENTAGE = 0.8;
+
         if (!this.captureElement) return;
         html2canvas(this.captureElement.nativeElement).then((canvas: HTMLCanvasElement) => {
-            canvas.toBlob((blob: Blob | null) => {
-                if (!blob) return;
-                this.boardService.uploadImage(blob).subscribe(async () => this.router.navigate(['/admin-page']));
-            }, 'image/webp', 0.8);
+            canvas.toBlob(
+                (blob: Blob | null) => {
+                    if (!blob) return;
+                    this.boardService.uploadImage(blob).subscribe(async () => this.router.navigate(['/admin-page']));
+                },
+                'image/webp',
+                QUALITY_PERCENTAGE,
+            );
         });
     }
 }
