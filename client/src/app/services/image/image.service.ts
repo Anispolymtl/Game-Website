@@ -15,6 +15,6 @@ export class ImageService {
 
     getGamePreviewImage(id: string | undefined): string {
         const timestamp = new Date().getTime();
-        return `${SERVER_URL}/${id}.png?t=${timestamp}`;
+        return `${SERVER_URL}/${id}.webp?t=${timestamp}`;
     }
 }
