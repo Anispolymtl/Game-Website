@@ -21,13 +21,13 @@ import { Subscription } from 'rxjs';
 export class BoardComponent implements OnInit, OnDestroy {
     @ViewChild('capture', { static: false }) captureElement: ElementRef;
 
-    boardVisualHeight = BOARD_VISUAL_HEIGHT;
-    boardVisualWidth = BOARD_VISUAL_WIDTH;
+    boardVisualHeight: string;
+    boardVisualWidth: string;
 
     tileVisualHeight: string;
     tileVisualWidth: string;
 
-    boardService = inject(BoardService);
+    readonly boardService = inject(BoardService);
 
     private screenshotSubscription: Subscription;
     private handlingService: TileInteractionService;
@@ -36,6 +36,8 @@ export class BoardComponent implements OnInit, OnDestroy {
         if (this.router.url.includes('/edit')) this.handlingService = inject(PaintingToolService);
 
         this.handlePreLoad();
+        this.boardVisualHeight = BOARD_VISUAL_HEIGHT;
+        this.boardVisualWidth = BOARD_VISUAL_WIDTH;
     }
 
     ngOnInit(): void {
@@ -54,20 +56,6 @@ export class BoardComponent implements OnInit, OnDestroy {
         return Array.from({ length: size });
     }
 
-    handlePreLoad(): void {
-        try {
-            void this.boardService.board;
-        } catch {
-            const gameInfo = sessionStorage.getItem('game-info');
-
-            if (!gameInfo) {
-                this.router.navigate(['/admin-page']);
-            } else {
-                this.boardService.loadBoard(JSON.parse(gameInfo) as GameInfo);
-            }
-        }
-    }
-
     handleClick(clickEvent: TileClickEvent): void {
         this.handlingService.handleTileAction(clickEvent);
     }
@@ -76,7 +64,7 @@ export class BoardComponent implements OnInit, OnDestroy {
         event.preventDefault();
     }
 
-    screenShot(): void {
+    private screenShot(): void {
         const QUALITY_PERCENTAGE = 0.8;
 
         if (!this.captureElement) return;
@@ -90,5 +78,18 @@ export class BoardComponent implements OnInit, OnDestroy {
                 QUALITY_PERCENTAGE,
             );
         });
+    }
+    private handlePreLoad(): void {
+        try {
+            void this.boardService.board;
+        } catch {
+            const gameInfo = sessionStorage.getItem('game-info');
+
+            if (!gameInfo) {
+                this.router.navigate(['/admin-page']);
+            } else {
+                this.boardService.loadBoard(JSON.parse(gameInfo) as GameInfo);
+            }
+        }
     }
 }

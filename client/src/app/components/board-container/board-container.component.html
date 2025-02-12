@@ -1,6 +1,6 @@
 <div class="editing-container"
-    (mouseleave)="onMouseLeave()"
-    (mouseup)="onMouseUp()">
+    (mouseleave)="clickEventService.pressedMouseButton = mouseButton.NONE"
+    (mouseup)="clickEventService.pressedMouseButton = mouseButton.NONE">
     <div class="board-container">
         @if (isEditMode) {
         <app-items-container />

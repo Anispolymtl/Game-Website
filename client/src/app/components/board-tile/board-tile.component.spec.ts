@@ -129,6 +129,7 @@ describe('BoardTileComponent', () => {
         spyOn(event, 'preventDefault');
         component.onDragOver(event);
         expect(event.preventDefault).toHaveBeenCalled();
+        expect(component.isBeingDragged).toBeTrue();
     });
 
     it('should emit drop event on drop', () => {
@@ -141,6 +142,7 @@ describe('BoardTileComponent', () => {
         component.onDrop(event);
         expect(event.preventDefault).toHaveBeenCalled();
         expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DROP }));
+        expect(component.isBeingDragged).toBeFalse();
     });
 
     it('should emit drag event on drag start with dataTransfer', () => {
@@ -173,5 +175,15 @@ describe('BoardTileComponent', () => {
         spyOn(component.clickEvent, 'emit');
         component.onDragEnd();
         expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DRAGEND }));
+    });
+
+    it('should clear hovered item and descriptions on mouse leave', () => {
+        component.hoveredItemId = ItemType.FLAG;
+        component.itemDescription = 'Test description';
+        component.itemTitle = 'Test title';
+        component.onMouseLeave();
+        expect(component.hoveredItemId).toBeNull();
+        expect(component.itemDescription).toBe('');
+        expect(component.itemTitle).toBe('');
     });
 });

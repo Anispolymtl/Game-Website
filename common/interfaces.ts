@@ -50,3 +50,10 @@ export interface GameInfoHttpResponse {
     id: string,
     logs: Log[],
 }
+
+export interface Player {
+    id: number;
+    name: string;
+    avatar: string;
+    isOrganizer: boolean;
+}

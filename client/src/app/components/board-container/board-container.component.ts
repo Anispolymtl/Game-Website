@@ -14,18 +14,12 @@ import { MouseButton } from '@common/constants';
 export class BoardContainerComponent {
     isEditMode: boolean;
 
-    private readonly clickEventService: ClickEventService;
+    mouseButton = MouseButton;
+
+    readonly clickEventService: ClickEventService;
 
     constructor(private router: Router) {
         this.isEditMode = this.router.url.includes('/edit');
         this.clickEventService = inject(ClickEventService);
-    }
-
-    onMouseUp() {
-        this.clickEventService.pressedMouseButton = MouseButton.NONE;
-    }
-
-    onMouseLeave() {
-        this.clickEventService.pressedMouseButton = MouseButton.NONE;
     }
 }

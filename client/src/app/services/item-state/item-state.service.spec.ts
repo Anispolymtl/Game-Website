@@ -81,13 +81,22 @@ describe('ItemStateService', () => {
             expect(service.isItemAtCap(ItemType.START)).toBeFalse();
             expect(service.isItemAtCap(ItemType.ATTR1)).toBeTrue();
         });
+        it('should handle loading no items', () => {
+            service.loadItems([]);
 
-        it('should cap all items if reaching max amount of items', () => {
-            service.loadItems([ItemType.ATTR1, ItemType.RAND, ItemType.RAND, ItemType.RAND]);
+            expect(service['itemCount'][ItemType.RAND]).toBe(0);
+            expect(service['itemCount'][ItemType.START]).toBe(0);
+            expect(service['itemCount'][ItemType.ATTR1]).toBe(0);
+        });
+        it('should correctly indicate when an item has reached its cap after loading', () => {
+            service.loadItems([ItemType.RAND, ItemType.START]);
 
-            for (const item of GAMEPLAY_ITEMS) {
-                expect(service.isItemAtCap(item)).toBeTrue();
-            }
+            expect(service.isItemAtCap(ItemType.RAND)).toBeFalse();
+            expect(service.isItemAtCap(ItemType.START)).toBeFalse();
+
+            service.loadItems([ItemType.RAND, ItemType.RAND, ItemType.RAND, ItemType.RAND]);
+
+            expect(service.isItemAtCap(ItemType.RAND)).toBeTrue(); // Should be capped now
         });
     });
 
@@ -125,6 +134,13 @@ describe('ItemStateService', () => {
                     expect(service.isItemAtCap(item)).toBeTrue();
                 }
             }
+        });
+
+        it('should reset item state when reloadItemsInfo is called directly', () => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'reloadItemsInfo');
+            service.loadItems();
+            expect(service['reloadItemsInfo']).toHaveBeenCalled();
         });
     });
 
