@@ -25,7 +25,6 @@ describe('BoardComponent', () => {
         subject = new BehaviorSubject<void>(undefined);
         boardService.getScreenshotObservable.and.returnValue(subject.asObservable());
 
-        // Move these spies before component creation
         spyOn(sessionStorage, 'getItem').and.returnValue(null);
         Object.defineProperty(boardService, 'board', {
             get: jasmine.createSpy().and.throwError('Test error'),
@@ -66,7 +65,7 @@ describe('BoardComponent', () => {
         component.ngOnInit();
         fixture.detectChanges();
 
-        subject.next(); // Emit to trigger screenShot()
+        subject.next();
 
         expect(component.tileVisualHeight).toBe(`${BOARD_VISUAL_HEIGHT} / ${boardService.height}`);
         expect(component.tileVisualWidth).toBe(`${BOARD_VISUAL_WIDTH} / ${boardService.width}`);

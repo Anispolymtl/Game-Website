@@ -23,7 +23,7 @@ describe('BoardService', () => {
     beforeEach(() => {
         mockCommunicationService = jasmine.createSpyObj('CommunicationService', ['uploadImage', 'updateGame', 'saveGame']);
         mockItemStateService = jasmine.createSpyObj('ItemStateService', ['initialize', 'loadItems']);
-        mockGenericObjectGeneratorService = jasmine.createSpyObj('GenericObjectGeneratorService', ['cloneGameInfo', 'getGenericGameinfo']);
+        mockGenericObjectGeneratorService = jasmine.createSpyObj('GenericObjectGeneratorService', ['cloneGameInfo', 'getGenericGameInfo']);
 
         TestBed.configureTestingModule({
             providers: [
@@ -49,7 +49,7 @@ describe('BoardService', () => {
 
     afterEach(() => {
         mockItemStateService.loadItems.calls.reset();
-        mockGenericObjectGeneratorService.getGenericGameinfo.calls.reset();
+        mockGenericObjectGeneratorService.getGenericGameInfo.calls.reset();
         mockGenericObjectGeneratorService.cloneGameInfo.calls.reset();
         mockItemStateService.initialize.calls.reset();
     });
@@ -213,7 +213,7 @@ describe('BoardService', () => {
     it('should load empty board', () => {
         const size: BoardSizeKey = 'SMALL';
         const gameMode: GameMode = GameMode.NORMAL;
-        mockGenericObjectGeneratorService.getGenericGameinfo.and.returnValue({
+        mockGenericObjectGeneratorService.getGenericGameInfo.and.returnValue({
             _id: '',
             name: '',
             visibility: false,
@@ -224,7 +224,7 @@ describe('BoardService', () => {
             size,
         });
         service.loadEmptyBoard(size, gameMode);
-        expect(mockGenericObjectGeneratorService.getGenericGameinfo).toHaveBeenCalledWith(size, gameMode);
+        expect(mockGenericObjectGeneratorService.getGenericGameInfo).toHaveBeenCalledWith(size, gameMode);
         expect(mockItemStateService.loadItems).toHaveBeenCalled();
     });
 
@@ -238,7 +238,6 @@ describe('BoardService', () => {
 
     it('should get board', () => {
         service['currentBoard'] = new Board(TEST_BOARD_SIZE);
-        // service['currentBoard'].initializeBoard(TEST_BOARD_SIZE);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (service['currentBoard'] as any).initializeBoard(TEST_BOARD_SIZE);
         const board = Array.from({ length: TEST_BOARD_SIZE[0] }, () =>

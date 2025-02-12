@@ -18,7 +18,7 @@ export class GenericObjectGeneratorService {
         return newRecord;
     }
 
-    getGenericGameinfo(sizeKey: BoardSizeKey, gameMode: GameMode): GameInfo {
+    getGenericGameInfo(sizeKey: BoardSizeKey, gameMode: GameMode): GameInfo {
         return {
             name: '',
             gameMode,

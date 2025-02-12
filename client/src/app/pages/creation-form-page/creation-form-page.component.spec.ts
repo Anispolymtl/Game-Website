@@ -9,17 +9,17 @@ describe('CreationFormPageComponent', () => {
     let fixture: ComponentFixture<CreationFormPageComponent>;
     let playerService: jasmine.SpyObj<PlayerService>;
     let routerSpy: jasmine.SpyObj<Router>;
-    const VALUEATTR = 4;
-    const BONUSATTR = 6;
+    const VALUE_ATTR = 4;
+    const BONUS_ATTR = 6;
 
     beforeEach(async () => {
         playerService = jasmine.createSpyObj('PlayerService', ['setPlayer', 'setAttributes', 'getAttributes']);
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
         playerService.getAttributes.and.returnValue({
-            vie: VALUEATTR,
-            rapidite: VALUEATTR,
-            attaque: VALUEATTR,
-            defense: VALUEATTR,
+            vie: VALUE_ATTR,
+            rapidite: VALUE_ATTR,
+            attaque: VALUE_ATTR,
+            defense: VALUE_ATTR,
         });
 
         await TestBed.configureTestingModule({
@@ -65,7 +65,7 @@ describe('CreationFormPageComponent', () => {
         component.onChange();
         fixture.detectChanges();
         expect(component['changeAttributeValue']).toHaveBeenCalledWith('vie', 2);
-        expect(component.characterForm.get('rapidite')?.value).toBe(VALUEATTR);
+        expect(component.characterForm.get('rapidite')?.value).toBe(VALUE_ATTR);
     });
 
     it('should update vie when onChange is called', () => {
@@ -75,14 +75,14 @@ describe('CreationFormPageComponent', () => {
         component.onChange();
         fixture.detectChanges();
         expect(component['changeAttributeValue']).toHaveBeenCalledWith('rapidite', 2);
-        expect(component.characterForm.get('vie')?.value).toBe(VALUEATTR);
+        expect(component.characterForm.get('vie')?.value).toBe(VALUE_ATTR);
     });
 
     it('should correctly update the attribute value using changeAttributeValue', () => {
-        component.characterForm.patchValue({ vie: VALUEATTR, rapidite: VALUEATTR });
+        component.characterForm.patchValue({ vie: VALUE_ATTR, rapidite: VALUE_ATTR });
         component['changeAttributeValue']('vie', 2);
-        expect(component.characterForm.get('vie')?.value).toBe(BONUSATTR);
-        expect(component.characterForm.get('rapidite')?.value).toBe(VALUEATTR);
+        expect(component.characterForm.get('vie')?.value).toBe(BONUS_ATTR);
+        expect(component.characterForm.get('rapidite')?.value).toBe(VALUE_ATTR);
     });
 
     it('should apply d4 to defense is attaque is chosen as d6', () => {

@@ -26,7 +26,7 @@ describe('BoardContainerComponent', () => {
         boardService = TestBed.inject(BoardService);
         genericObjectGenerator = TestBed.inject(GenericObjectGeneratorService);
 
-        const gameInfo = genericObjectGenerator.getGenericGameinfo('SMALL', GameMode.NORMAL);
+        const gameInfo = genericObjectGenerator.getGenericGameInfo('SMALL', GameMode.NORMAL);
         gameInfo.board = Array(SIZE)
             .fill(null)
             .map(() =>

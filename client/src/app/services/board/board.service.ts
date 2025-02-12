@@ -108,7 +108,7 @@ export class BoardService {
     }
 
     loadEmptyBoard(size: BoardSizeKey, gamemode: GameMode): void {
-        this.gameInfo = this.genericTypeGenerator.getGenericGameinfo(size, gamemode);
+        this.gameInfo = this.genericTypeGenerator.getGenericGameInfo(size, gamemode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
         this.postConfig();
