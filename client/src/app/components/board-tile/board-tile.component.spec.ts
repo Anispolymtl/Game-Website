@@ -1,5 +1,7 @@
 import { ElementRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TileClickEvent } from '@app/interfaces/tile-click-event';
+import { ClickEventService } from '@app/services/click-event/click-event.service';
 import { ImageService } from '@app/services/image/image.service';
 import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
 import { of } from 'rxjs';
@@ -9,18 +11,34 @@ describe('BoardTileComponent', () => {
     let component: BoardTileComponent;
     let fixture: ComponentFixture<BoardTileComponent>;
     let imageService: jasmine.SpyObj<ImageService>;
+    let clickEventService: jasmine.SpyObj<ClickEventService>;
+    let clickEvent: TileClickEvent;
+
     const DRAG_IMAGE_OFFSET = 20;
 
     beforeEach(async () => {
         const imageServiceSpy = jasmine.createSpyObj('ImageService', ['getTileImage', 'getItemImage']);
+        const clickEventServiceSpy = jasmine.createSpyObj('ClickEventService', ['generateClickEvent']);
+
+        clickEvent = {
+            coords: { x: 1, y: 1 },
+            button: MouseButton.LEFT,
+            type: ClickType.DOWN,
+        };
+
         await TestBed.configureTestingModule({
             imports: [BoardTileComponent],
-            providers: [{ provide: ImageService, useValue: imageServiceSpy }],
+            providers: [
+                { provide: ImageService, useValue: imageServiceSpy },
+                { provide: ClickEventService, useValue: clickEventServiceSpy },
+            ],
         }).compileComponents();
 
         fixture = TestBed.createComponent(BoardTileComponent);
         component = fixture.componentInstance;
         imageService = TestBed.inject(ImageService) as jasmine.SpyObj<ImageService>;
+        clickEventService = TestBed.inject(ClickEventService) as jasmine.SpyObj<ClickEventService>;
+
         component.tile$ = of({ type: TileType.BASE, item: ItemType.NONE });
         component.x = 0;
         component.y = 0;
@@ -64,6 +82,8 @@ describe('BoardTileComponent', () => {
     });
 
     it('should emit click event on mouse down', () => {
+        clickEventService.generateClickEvent.and.returnValue(clickEvent);
+
         spyOn(component.clickEvent, 'emit');
         const event = new MouseEvent('mousedown', { button: MouseButton.LEFT });
         component.onMouseDown(event);
@@ -79,20 +99,26 @@ describe('BoardTileComponent', () => {
     });
 
     it('should emit swipe event on mouse enter if mouse button is pressed', () => {
+        clickEvent.type = ClickType.SWIPE;
+        clickEventService.generateClickEvent.and.returnValue(clickEvent);
+
         spyOn(component.clickEvent, 'emit');
-        BoardTileComponent.pressedMouseButton = MouseButton.LEFT;
+        clickEventService.pressedMouseButton = MouseButton.LEFT;
         component.onMouseEnter();
         expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.SWIPE }));
     });
 
     it('should not emit swipe event on mouse enter if no mouse button is pressed', () => {
         spyOn(component.clickEvent, 'emit');
-        BoardTileComponent.pressedMouseButton = MouseButton.NONE;
+        clickEventService.pressedMouseButton = MouseButton.NONE;
         component.onMouseEnter();
         expect(component.clickEvent.emit).not.toHaveBeenCalled();
     });
 
     it('should emit click event on mouse up', () => {
+        clickEvent.type = ClickType.UP;
+        clickEventService.generateClickEvent.and.returnValue(clickEvent);
+
         spyOn(component.clickEvent, 'emit');
         component.onMouseUp();
         expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.UP }));
@@ -107,6 +133,9 @@ describe('BoardTileComponent', () => {
     });
 
     it('should emit drop event on drop', () => {
+        clickEvent.type = ClickType.DROP;
+        clickEventService.generateClickEvent.and.returnValue(clickEvent);
+
         spyOn(component.clickEvent, 'emit');
         const event = new DragEvent('drop');
         spyOn(event, 'preventDefault');
@@ -117,6 +146,8 @@ describe('BoardTileComponent', () => {
     });
 
     it('should emit drag event on drag start with dataTransfer', () => {
+        clickEvent.type = ClickType.DRAG;
+        clickEventService.generateClickEvent.and.returnValue(clickEvent);
         spyOn(component.clickEvent, 'emit');
         const event = new DragEvent('dragstart');
         spyOn(event, 'preventDefault');
@@ -139,31 +170,11 @@ describe('BoardTileComponent', () => {
     });
 
     it('should emit drag end event on drag end', () => {
+        clickEvent.type = ClickType.DRAGEND;
+        clickEventService.generateClickEvent.and.returnValue(clickEvent);
         spyOn(component.clickEvent, 'emit');
         component.onDragEnd();
         expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DRAGEND }));
-    });
-
-    it('should generate click event', () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        spyOn<any>(component, 'generateClickEvent').and.callThrough();
-        const clickEvent = component['generateClickEvent'](ClickType.DOWN);
-        expect(clickEvent).toEqual({
-            coords: { x: component.x, y: component.y },
-            button: BoardTileComponent.pressedMouseButton,
-            type: ClickType.DOWN,
-        });
-    });
-    it('should reset pressedMouseButton on document mouseleave', () => {
-        BoardTileComponent.pressedMouseButton = MouseButton.LEFT;
-        component.onMouseLeaveDocument();
-        expect(BoardTileComponent.pressedMouseButton as MouseButton).toBe(MouseButton.NONE);
-    });
-
-    it('should reset pressedMouseButton on document mouseup', () => {
-        BoardTileComponent.pressedMouseButton = MouseButton.LEFT;
-        component.onMouseUpDocument();
-        expect(BoardTileComponent.pressedMouseButton as MouseButton).toBe(MouseButton.NONE);
     });
 
     it('should clear hovered item and descriptions on mouse leave', () => {

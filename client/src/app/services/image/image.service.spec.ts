@@ -48,7 +48,8 @@ describe('ImageService', () => {
     describe('getGamePreviewImage', () => {
         it('should return correct URL with valid game ID', () => {
             const gameId = 'game123';
-            const expectedUrl = `${SERVER_URL}/game123.png?t=123456789`;
+            const timestamp = new Date().getTime();
+            const expectedUrl = `${SERVER_URL}/game123.webp?t=${timestamp}`;
 
             const result = service.getGamePreviewImage(gameId);
 
@@ -57,7 +58,8 @@ describe('ImageService', () => {
 
         it('should handle undefined game ID', () => {
             const gameId = undefined;
-            const expectedUrl = `${SERVER_URL}/undefined.png?t=123456789`;
+            const timestamp = new Date().getTime();
+            const expectedUrl = `${SERVER_URL}/undefined.webp?t=${timestamp}`;
 
             const result = service.getGamePreviewImage(gameId);
 

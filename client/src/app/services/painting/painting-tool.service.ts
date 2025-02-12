@@ -12,6 +12,8 @@ import { BehaviorSubject, Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class PaintingToolService implements TileInteractionService {
+    lastPressedButton: MouseButton;
+
     selectedItem: ItemType;
     initDragCoords: Coords | null = null;
 
@@ -24,6 +26,7 @@ export class PaintingToolService implements TileInteractionService {
     private readonly helper: BoardHelperService;
 
     constructor() {
+        this.lastPressedButton = MouseButton.NONE;
         this.boardService = inject(BoardService);
         this.itemService = inject(ItemService);
         this.helper = inject(BoardHelperService);

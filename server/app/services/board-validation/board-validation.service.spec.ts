@@ -83,7 +83,6 @@ describe('BoardValidationService', () => {
                 }));
 
             const logs: Log[] = service.validateGame(gameInfo, false);
-            // terrain tile percentage/totale items/starting positions will cause errors nonetheless, but isn't what we are testing
             expect(logs.length).toBe(EXPECTED_LOGS);
         });
     });

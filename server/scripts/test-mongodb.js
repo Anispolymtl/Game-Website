@@ -1,7 +1,6 @@
 const mongoose = require('mongoose');
 require('dotenv').config();
 
-// Charger l'URI depuis le fichier .env
 const uri = process.env.DATABASE_URL || "mongodb+srv://EQUIPE301:qvWYHLpNledPl8PA@domdb.ohnqo.mongodb.net/?retryWrites=true&w=majority&appName=DOMDB";
 
 const clientOptions = { serverApi: { version: '1', strict: true, deprecationErrors: true } };

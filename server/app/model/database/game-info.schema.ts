@@ -52,5 +52,5 @@ export class GameInfoSchema {
     })
     board: BoardTile[][];
 }
-export const gameInfoSchema = SchemaFactory.createForClass(GameInfoSchema);// We have a lint error if we respect the PascalCase convention
+export const gameInfoSchema = SchemaFactory.createForClass(GameInfoSchema);
 

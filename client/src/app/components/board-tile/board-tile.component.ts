@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, EventEmitter, HostListener, inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
+import { ClickEventService } from '@app/services/click-event/click-event.service';
 import { ImageService } from '@app/services/image/image.service';
 import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TileType } from '@common/constants';
 import { BoardTile } from '@common/interfaces';
@@ -14,8 +15,6 @@ import { Observable, Subscription } from 'rxjs';
     standalone: true,
 })
 export class BoardTileComponent implements OnInit, OnDestroy {
-    static pressedMouseButton = MouseButton.NONE;
-
     @ViewChild('itemImageElem', { static: false }) itemImageElem!: ElementRef<HTMLImageElement>;
 
     @Input() tile$: Observable<BoardTile>;
@@ -29,29 +28,27 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     isBeingDragged: boolean;
     itemDescription: string;
     itemTitle: string;
-    hoveredItemId: number | null = null;
+    hoveredItemId: number | null;
     currentItem: ItemType;
 
     imageStyle: string;
     itemImage: string;
     tileImage: string;
-    private readonly imageService = inject(ImageService);
+    private readonly imageService: ImageService;
+    private readonly clickEventService: ClickEventService;
 
     constructor() {
+        this.itemImage = '';
+        this.tileImage = '';
+
+        this.hoveredItemId = null;
         this.isBeingDragged = false;
         this.itemDescription = '';
         this.itemTitle = '';
         this.imageStyle = '';
-    }
 
-    @HostListener('document:mouseleave')
-    onMouseLeaveDocument(): void {
-        BoardTileComponent.pressedMouseButton = MouseButton.NONE;
-    }
-
-    @HostListener('document:mouseup')
-    onMouseUpDocument(): void {
-        BoardTileComponent.pressedMouseButton = MouseButton.NONE;
+        this.imageService = inject(ImageService);
+        this.clickEventService = inject(ClickEventService);
     }
 
     ngOnInit(): void {
@@ -69,13 +66,13 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         if (event.target instanceof HTMLImageElement && event.button !== MouseButton.RIGHT) return;
 
         event.preventDefault();
-        BoardTileComponent.pressedMouseButton = event.button;
-        this.clickEvent.emit(this.generateClickEvent(ClickType.DOWN));
+        this.clickEventService.pressedMouseButton = event.button;
+        this.clickEvent.emit(this.clickEventService.generateClickEvent(ClickType.DOWN, { x: this.x, y: this.y }));
     }
 
     onMouseEnter(): void {
-        if (BoardTileComponent.pressedMouseButton !== MouseButton.NONE) {
-            this.clickEvent.emit(this.generateClickEvent(ClickType.SWIPE));
+        if (this.clickEventService.pressedMouseButton !== MouseButton.NONE) {
+            this.clickEvent.emit(this.clickEventService.generateClickEvent(ClickType.SWIPE, { x: this.x, y: this.y }));
         }
         this.hoveredItemId = this.currentItem;
         this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.currentItem];
@@ -89,8 +86,8 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     }
 
     onMouseUp(): void {
-        BoardTileComponent.pressedMouseButton = MouseButton.NONE;
-        this.clickEvent.emit(this.generateClickEvent(ClickType.UP));
+        this.clickEventService.pressedMouseButton = MouseButton.NONE;
+        this.clickEvent.emit(this.clickEventService.generateClickEvent(ClickType.UP, { x: this.x, y: this.y }));
     }
 
     onDragOver(event: DragEvent): void {
@@ -100,7 +97,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     onDrop(event: DragEvent): void {
         event.preventDefault();
-        this.clickEvent.emit(this.generateClickEvent(ClickType.DROP));
+        this.clickEvent.emit(this.clickEventService.generateClickEvent(ClickType.DROP, { x: this.x, y: this.y }));
         this.isBeingDragged = false;
     }
 
@@ -109,21 +106,12 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
         if (event.dataTransfer) {
             event.dataTransfer.setDragImage(this.itemImageElem.nativeElement, mouseOffset, mouseOffset);
-            this.clickEvent.emit(this.generateClickEvent(ClickType.DRAG));
+            this.clickEvent.emit(this.clickEventService.generateClickEvent(ClickType.DRAG, { x: this.x, y: this.y }));
         }
     }
 
     onDragEnd(): void {
-        this.clickEvent.emit(this.generateClickEvent(ClickType.DRAGEND));
-    }
-
-    private generateClickEvent(clickType: ClickType): TileClickEvent {
-        const clickEvent: TileClickEvent = {
-            coords: { x: this.x, y: this.y },
-            button: BoardTileComponent.pressedMouseButton,
-            type: clickType,
-        };
-        return clickEvent;
+        this.clickEvent.emit(this.clickEventService.generateClickEvent(ClickType.DRAGEND, { x: this.x, y: this.y }));
     }
 
     private updateItem(item: ItemType): void {
