@@ -92,4 +92,12 @@ describe('GameInfoTileComponent', () => {
 
         expect(result).toBe(expectedSize);
     });
+    it('should emit gameSelected event when onGameSelect is called', () => {
+        const spy = jasmine.createSpy();
+        component.gameSelected.subscribe(spy);
+
+        component.onGameSelect();
+
+        expect(spy).toHaveBeenCalledWith(mockGame);
+    });
 });
