@@ -24,6 +24,13 @@ describe('BoardComponent', () => {
 
         subject = new BehaviorSubject<void>(undefined);
         boardService.getScreenshotObservable.and.returnValue(subject.asObservable());
+
+        // Move these spies before component creation
+        spyOn(sessionStorage, 'getItem').and.returnValue(null);
+        Object.defineProperty(boardService, 'board', {
+            get: jasmine.createSpy().and.throwError('Test error'),
+        });
+
         await TestBed.configureTestingModule({
             imports: [BoardComponent],
             providers: [
@@ -35,7 +42,6 @@ describe('BoardComponent', () => {
 
         fixture = TestBed.createComponent(BoardComponent);
         component = fixture.componentInstance;
-
         component.captureElement = { nativeElement: document.createElement('div') } as ElementRef;
 
         spyOn(html2canvas, 'call' as never).and.returnValue(
@@ -45,11 +51,6 @@ describe('BoardComponent', () => {
                 },
             } as HTMLCanvasElement) as never,
         );
-
-        spyOn(sessionStorage, 'getItem').and.returnValue(null);
-        Object.defineProperty(boardService, 'board', {
-            get: jasmine.createSpy().and.throwError('Test error'),
-        });
 
         fixture.detectChanges();
     });
