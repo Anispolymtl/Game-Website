@@ -1,20 +1,20 @@
 <form class="save-form-container" (submit)="saveBoard($event)">
     <div class="name-container">
-        <h2 class="pixelated-font">Name</h2>
+        <h2 class="pixelated-font">Nom du jeux</h2>
         <input [attr.maxlength]="maxNameCharacters"
             name="name"
             type="text" 
             [(ngModel)]="name"/>
     </div>
     <div class="description-container">
-        <h2 class="pixelated-font">Description</h2>
+        <h2 class="pixelated-font">Description du jeux</h2>
         <textarea [attr.maxlength]="maxDescriptionCharacters"
             name="description"
             [(ngModel)]="description"></textarea>
     </div>
     <div class="error-container" [ngClass]="{ hidden: logs.length === 0 }">
         @for(log of logs; track $index) {
-        <app-error-log [log]="log" />
+            <app-error-log [log]="log" />
         }
     </div>
     <button type="button" (click)="resetBoard()" [disabled]="isResetting">{{ this.isResetting ? 'Resetting...' : 'Reset Board' }}</button>

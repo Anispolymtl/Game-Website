@@ -33,7 +33,7 @@ describe('PreviewImageService', () => {
             const id = 'non-existent';
             jest.spyOn(fs, 'existsSync').mockReturnValue(false);
 
-            expect(() => service.getImagePath(id)).toThrowError('Image does not exist');
+            expect(() => service.getImagePath(id)).toThrowError('L\'image n\'existe pas.');
         });
     });
 
@@ -53,14 +53,14 @@ describe('PreviewImageService', () => {
         it('should log an error if the file does not exist', () => {
             const id = 'non-existent';
             jest.spyOn(service, 'getImagePath').mockImplementation(() => {
-                throw new Error('Image does not exist');
+                throw new Error('L\'image n\'existe pas.');
             });
 
             const loggerSpy = jest.spyOn(Logger, 'error').mockImplementation();
 
             service.deleteImage(id);
 
-            expect(loggerSpy).toHaveBeenCalledWith(expect.stringContaining('Error while attempting to erase image'));
+            expect(loggerSpy).toHaveBeenCalledWith(expect.stringContaining('Erreur lors de la suppression d\'image: Error: L\'image n\'existe pas.'));
 
             loggerSpy.mockRestore();
         });

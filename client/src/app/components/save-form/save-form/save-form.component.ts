@@ -66,13 +66,13 @@ export class SaveFormComponent implements OnInit {
     }
 
     resetBoard(): void {
-        // if (!this.isResetting) {
-        // this.isResetting = true;
-        this.boardService.resetBoard();
-        this.logs = [];
-        this.name = this.boardService.name;
-        this.description = this.boardService.description;
-        // }
-        // this.isResetting = false;
+        if (!this.isResetting) {
+            this.isResetting = true;
+            this.boardService.resetBoard();
+            this.logs = [];
+            this.name = this.boardService.name;
+            this.description = this.boardService.description;
+        }
+        this.isResetting = false;
     }
 }

@@ -1,7 +1,7 @@
 <div id="toolbox" (contextmenu)="preventDefault($event)" (mousedown)="preventDefault($event)">
     <div class="tool-type-container">
         <div class="tool-type-title-container">
-            <h2 class="pixelated-font toolbox-title">Terrain tiles</h2>
+            <h2 class="pixelated-font toolbox-title">Tuiles de terrain</h2>
         </div>
         <div class="grid-container">
             <app-tool [type]="tileType.WATER" [name]="'WATER'"></app-tool>
@@ -10,7 +10,7 @@
     </div>
     <div class="tool-type-container">
         <div class="tool-type-title-container">
-            <h2 class="pixelated-font toolbox-title">Structural tiles</h2>
+            <h2 class="pixelated-font toolbox-title">Tuile de structure</h2>
         </div>
         <div class="grid-container">
             <app-tool [type]="tileType.WALL" [name]="'WALL'"></app-tool>
@@ -18,3 +18,4 @@
         </div>
     </div>
 </div>
+

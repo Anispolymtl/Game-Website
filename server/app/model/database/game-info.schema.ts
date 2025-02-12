@@ -18,15 +18,15 @@ export type GameInfoDocument = HydratedDocument<GameInfoSchema>;
 export class GameInfoSchema {
     @Prop({
         required: true, unique: true,
-        minlength: [MIN_NAME_CHARACTERS, `Name must be at least ${MIN_NAME_CHARACTERS} characters long`],
-        maxlength: [MAX_NAME_CHARACTERS, `Name must be at most ${MAX_NAME_CHARACTERS} characters long`]
+        minlength: [MIN_NAME_CHARACTERS, `Le nom doit avoir au minimum ${MIN_NAME_CHARACTERS} charactères`],
+        maxlength: [MAX_NAME_CHARACTERS, `Le nom doit avoir au maximum ${MAX_NAME_CHARACTERS} charactères`]
     })
     name: string;
 
     @Prop({
         required: true,
-        minlength: [MIN_DESCRIPTION_CHARACTERS, `Description must be at least ${MIN_DESCRIPTION_CHARACTERS} characters long`],
-        maxlength: [MAX_DESCRIPTION_CHARACTERS, `Description must be at most ${MAX_DESCRIPTION_CHARACTERS} characters long`]
+        minlength: [MIN_DESCRIPTION_CHARACTERS, `La description doit avoir au minimum ${MIN_DESCRIPTION_CHARACTERS} charactères`],
+        maxlength: [MAX_DESCRIPTION_CHARACTERS, `La description doit avoir au maximum ${MAX_DESCRIPTION_CHARACTERS} charactères`]
     })
     description: string;
 
@@ -53,3 +53,4 @@ export class GameInfoSchema {
     board: BoardTile[][];
 }
 export const gameInfoSchema = SchemaFactory.createForClass(GameInfoSchema);// We have a lint error if we respect the PascalCase convention
+
