@@ -7,7 +7,7 @@ export class PreviewImageService {
     getImagePath(id: string): string {
         const imagePath = join(process.cwd(), 'public', `${id}.png`);
         if (!fs.existsSync(imagePath)) {
-            throw new Error('Image does not exist');
+            throw new Error('L\'image n\'existe pas.');
         }
         return imagePath;
     }
@@ -17,7 +17,7 @@ export class PreviewImageService {
             const imagePath = this.getImagePath(id);
             fs.unlinkSync(imagePath);
         } catch (error) {
-            Logger.error(`Error while attempting to erase image: ${error}`);
+            Logger.error(`Erreur lors de la suppression d'image: ${error}`);
         }
     }
 }

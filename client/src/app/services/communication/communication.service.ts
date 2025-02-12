@@ -1,10 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { API_URL, API_URL_TEMP } from '@common/constants';
 import { GameInfo, GameInfoHttpResponse } from '@common/interfaces';
 import { catchError, Observable } from 'rxjs';
-
-// METTRE NOS TYPES DE RETOUR PARTOUT!!
 
 @Injectable({
     providedIn: 'root',
@@ -12,11 +10,11 @@ import { catchError, Observable } from 'rxjs';
 export class CommunicationService {
     private readonly http = inject(HttpClient);
 
-    uploadImage(file: File): Observable<void> {
+    uploadImage(file: File): Observable<HttpResponse<void>> {
         const formData = new FormData();
         formData.append('image', file);
 
-        return this.http.post<void>(`${API_URL_TEMP}/preview`, formData);
+        return this.http.post<HttpResponse<void>>(`${API_URL_TEMP}/preview`, formData);
     }
 
     saveGame(game: GameInfo): Observable<GameInfoHttpResponse> {
@@ -31,14 +29,6 @@ export class CommunicationService {
         return this.http.get<GameInfo[]>(`${API_URL}?visibilityParsing=${onlyVisibleBoards}`).pipe(
             catchError((error) => {
                 throw new Error(`Error fetching all games from the server: ${error}`);
-            }),
-        );
-    }
-
-    getGame(id: string): Observable<GameInfo> {
-        return this.http.get<GameInfo>(`${API_URL}/${id}`).pipe(
-            catchError((error) => {
-                throw new Error(`Error fetching game ${id} from the server: ${error}`);
             }),
         );
     }

@@ -24,19 +24,25 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     @Input() tileVisualSize: [string, string];
 
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
-    imageService = inject(ImageService);
-
     tileSubscription: Subscription;
 
-    isBeingDragged = false;
-    itemDescription = '';
-    itemTitle = '';
+    isBeingDragged: boolean;
+    itemDescription: string;
+    itemTitle: string;
     hoveredItemId: number | null = null;
     currentItem: ItemType;
 
-    imageStyle = '';
+    imageStyle: string;
     itemImage: string;
     tileImage: string;
+    private readonly imageService = inject(ImageService);
+
+    constructor() {
+        this.isBeingDragged = false;
+        this.itemDescription = '';
+        this.itemTitle = '';
+        this.imageStyle = '';
+    }
 
     @HostListener('document:mouseleave')
     onMouseLeaveDocument(): void {
@@ -57,15 +63,6 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         if (this.tileSubscription) this.tileSubscription.unsubscribe();
-    }
-
-    updateType(type: TileType): void {
-        this.tileImage = this.imageService.getTileImage(type);
-    }
-
-    updateItem(item: ItemType): void {
-        this.itemImage = this.imageService.getItemImage(item);
-        this.currentItem = item;
     }
 
     onMouseDown(event: MouseEvent): void {
@@ -120,12 +117,20 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         this.clickEvent.emit(this.generateClickEvent(ClickType.DRAGEND));
     }
 
-    generateClickEvent(clickType: ClickType): TileClickEvent {
+    private generateClickEvent(clickType: ClickType): TileClickEvent {
         const clickEvent: TileClickEvent = {
             coords: { x: this.x, y: this.y },
             button: BoardTileComponent.pressedMouseButton,
             type: clickType,
         };
         return clickEvent;
+    }
+
+    private updateItem(item: ItemType): void {
+        this.itemImage = this.imageService.getItemImage(item);
+        this.currentItem = item;
+    }
+    private updateType(type: TileType): void {
+        this.tileImage = this.imageService.getTileImage(type);
     }
 }

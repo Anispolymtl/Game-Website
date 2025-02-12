@@ -26,33 +26,38 @@ import { MAX_LENGTH_NAME, MIN_LENGTH_NAME } from '@common/constants';
 })
 export class CreationFormPageComponent implements OnInit {
     characterForm: FormGroup;
-    currentImg = 0;
-
-    images = [
-        { index: 0, link: 'assets/avatar1.png', visible: true, isTaken: false },
-        { index: 1, link: 'assets/avatar2.png', visible: false, isTaken: false },
-        { index: 2, link: 'assets/avatar3.png', visible: false, isTaken: false },
-        { index: 3, link: 'assets/avatar4.png', visible: false, isTaken: false },
-        { index: 4, link: 'assets/avatar5.png', visible: false, isTaken: false },
-        { index: 5, link: 'assets/avatar6.png', visible: false, isTaken: false },
-        { index: 6, link: 'assets/avatar7.png', visible: false, isTaken: false },
-        { index: 7, link: 'assets/avatar8.png', visible: false, isTaken: false },
-        { index: 8, link: 'assets/avatar9.png', visible: false, isTaken: false },
-        { index: 9, link: 'assets/avatar10.png', visible: false, isTaken: false },
-        { index: 10, link: 'assets/avatar11.png', visible: false, isTaken: false },
-        { index: 11, link: 'assets/avatar12.png', visible: false, isTaken: false },
-    ];
-
-    attributes = [
-        { name: 'vie', key: 'vie', description: "description de l'attribut vie" },
-        { name: 'rapidite', key: 'rapidite', description: "description de l'attribut rapidité" },
-        { name: 'attaque', key: 'attaque', description: "description de l'attribut attaque" },
-        { name: 'defense', key: 'defense', description: "description de l'attribut défense" },
-    ];
-
-    private router = inject(Router);
-    private fb = inject(FormBuilder);
+    currentImg: number;
+    images: { index: number; link: string; visible: boolean; isTaken: boolean }[];
+    attributes: { name: string; key: string; description: string }[];
+    private readonly router = inject(Router);
+    private fb: FormBuilder;
     private playerService = inject(PlayerService);
+
+    constructor() {
+        this.currentImg = 0;
+        this.images = [
+            { index: 0, link: 'assets/avatar1.png', visible: true, isTaken: false },
+            { index: 1, link: 'assets/avatar2.png', visible: false, isTaken: false },
+            { index: 2, link: 'assets/avatar3.png', visible: false, isTaken: false },
+            { index: 3, link: 'assets/avatar4.png', visible: false, isTaken: false },
+            { index: 4, link: 'assets/avatar5.png', visible: false, isTaken: false },
+            { index: 5, link: 'assets/avatar6.png', visible: false, isTaken: false },
+            { index: 6, link: 'assets/avatar7.png', visible: false, isTaken: false },
+            { index: 7, link: 'assets/avatar8.png', visible: false, isTaken: false },
+            { index: 8, link: 'assets/avatar9.png', visible: false, isTaken: false },
+            { index: 9, link: 'assets/avatar10.png', visible: false, isTaken: false },
+            { index: 10, link: 'assets/avatar11.png', visible: false, isTaken: false },
+            { index: 11, link: 'assets/avatar12.png', visible: false, isTaken: false },
+        ];
+
+        this.attributes = [
+            { name: 'vie', key: 'vie', description: "description de l'attribut vie" },
+            { name: 'rapidite', key: 'rapidite', description: "description de l'attribut rapidité" },
+            { name: 'attaque', key: 'attaque', description: "description de l'attribut attaque" },
+            { name: 'defense', key: 'defense', description: "description de l'attribut défense" },
+        ];
+        this.fb = inject(FormBuilder);
+    }
 
     get nameControl(): FormControl {
         return this.characterForm.get('name') as FormControl;

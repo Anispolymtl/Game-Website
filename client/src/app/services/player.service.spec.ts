@@ -17,9 +17,8 @@ describe('PlayerService', () => {
         const playerName = 'Test Player';
         const avatar = 'test-avatar.png';
         service.setPlayer(playerName, avatar);
-        const player = service.getPlayer();
-        expect(player.name).toBe(playerName);
-        expect(player.avatar).toBe(avatar);
+        expect(service.playerName).toBe(playerName);
+        expect(service.avatar).toBe(avatar);
     });
 
     it('should set and get attributes', () => {

@@ -1,3 +1,4 @@
+import { HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
 import { CommunicationService } from '@app/services/communication/communication.service';
@@ -75,7 +76,7 @@ export class BoardService {
         this.screenshotSubject.next();
     }
 
-    uploadImage(blob: Blob): Observable<void> {
+    uploadImage(blob: Blob): Observable<HttpResponse<void>> {
         const file = new File([blob], `${this.gameInfo._id}.png`, { type: 'image/jpeg' });
         return this.communicationService.uploadImage(file);
     }

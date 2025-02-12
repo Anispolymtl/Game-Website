@@ -2,6 +2,19 @@ import { ItemType } from '@common/constants';
 import { GameSize, Log, ValidityChecker } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BoardValidationLoggerService } from './board-validation-logger.service';
+import {
+    descriptionTitle,
+    doorPlacementTitle,
+    flagTitle,
+    itemOnStructureTitle,
+    nameTakenTitle,
+    nameTitle,
+    nonAccessibleTileTitle,
+    notEnoughStartingPos,
+    terrainPercentTitle,
+    tooManyItemsTitle,
+    tooManyTotalItemsTitle
+} from '@app-server/constants';
 
 describe('BoardValidationLoggerService', () => {
 	const GAME_WIDTH = 10;
@@ -52,7 +65,7 @@ describe('BoardValidationLoggerService', () => {
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
-		expect(logs).toEqual(expect.arrayContaining([{ title: service.nameTitle, errors: [] }]));
+		expect(logs).toEqual(expect.arrayContaining([{ title: nameTitle, errors: [] }]));
 	});
 
 	it('should log description errors', () => {
@@ -60,7 +73,7 @@ describe('BoardValidationLoggerService', () => {
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
-		expect(logs).toEqual(expect.arrayContaining([{ title: service.descriptionTitle, errors: [] }]));
+		expect(logs).toEqual(expect.arrayContaining([{ title: descriptionTitle, errors: [] }]));
 	});
 
 	it('should log terrain percentage errors', () => {
@@ -68,7 +81,7 @@ describe('BoardValidationLoggerService', () => {
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
-		expect(logs).toEqual(expect.arrayContaining([{ title: service.terrainPercentTitle, errors: [] }]));
+		expect(logs).toEqual(expect.arrayContaining([{ title: terrainPercentTitle, errors: [] }]));
 	});
 
 	it('should log tile accessibility errors', () => {
@@ -76,7 +89,7 @@ describe('BoardValidationLoggerService', () => {
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
-		expect(logs).toEqual(expect.arrayContaining([{ title: service.nonAccessibleTileTitle, errors: [] }]));
+		expect(logs).toEqual(expect.arrayContaining([{ title: nonAccessibleTileTitle, errors: [] }]));
 	});
 
 	it('should log door placement errors', () => {
@@ -87,7 +100,7 @@ describe('BoardValidationLoggerService', () => {
 		expect(logs).toEqual(
 			expect.arrayContaining([
 				{
-					title: service.doorPlacementTitle,
+					title: doorPlacementTitle,
 					// Here, the X and Y arent the same as in the checker because the logger provides x y values starting
 					// from 0 and also y values starting from the bottom and not the top of the board to be more user friendly
 					errors: ['x: 2, y: 9'],
@@ -104,8 +117,8 @@ describe('BoardValidationLoggerService', () => {
 		expect(logs).toEqual(
 			expect.arrayContaining([
 				{
-					title: service.notEnoughStartingPos,
-					errors: ['You are missing 2 starting positions'],
+					title: notEnoughStartingPos,
+					errors: ['Il vous manque 2 positions de départ.'],
 				},
 			]),
 		);
@@ -116,7 +129,7 @@ describe('BoardValidationLoggerService', () => {
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
-		expect(logs).toEqual(expect.arrayContaining([{ title: service.flagTitle, errors: [] }]));
+		expect(logs).toEqual(expect.arrayContaining([{ title: flagTitle, errors: [] }]));
 	});
 
 	it('should log total item errors', () => {
@@ -127,8 +140,8 @@ describe('BoardValidationLoggerService', () => {
 		expect(logs).toEqual(
 			expect.arrayContaining([
 				{
-					title: service.tooManyTotalItemsTitle,
-					errors: ['You must remove 5 items'],
+					title: tooManyTotalItemsTitle,
+					errors: ['Vous devez retirer 5 items'],
 				},
 			]),
 		);
@@ -139,7 +152,7 @@ describe('BoardValidationLoggerService', () => {
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
-		expect(logs).toEqual(expect.arrayContaining([{ title: service.nameTakenTitle, errors: [] }]));
+		expect(logs).toEqual(expect.arrayContaining([{ title: nameTakenTitle, errors: [] }]));
 	});
 
 	it('should log item on structures', () => {
@@ -147,7 +160,7 @@ describe('BoardValidationLoggerService', () => {
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
-		expect(logs).toEqual(expect.arrayContaining([{ title: service.itemOnStructureTitle, errors: [] }]));
+		expect(logs).toEqual(expect.arrayContaining([{ title: itemOnStructureTitle, errors: [] }]));
 	});
 
 	it('should log if too many specific gameplay items', () => {
@@ -158,7 +171,7 @@ describe('BoardValidationLoggerService', () => {
 		expect(logs).toEqual(
 			expect.arrayContaining([
 				{
-					title: service.tooManyItemsTitle,
+					title: tooManyItemsTitle,
 					errors: [`4 ${ItemType[ItemType.ATTR1]}`],
 				}
 			])
