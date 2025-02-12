@@ -25,8 +25,8 @@ export class SaveFormComponent implements OnInit {
     maxDescriptionCharacters: number;
 
     maxNameCharacters: number;
-    private readonly boardService = inject(BoardService);
     readonly adminPageService = inject(AdminPageService);
+    private readonly boardService = inject(BoardService);
 
     constructor() {
         this.isValid = true;
