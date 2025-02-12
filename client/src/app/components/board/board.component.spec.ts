@@ -6,6 +6,9 @@ import { PaintingToolService } from '@app/services/painting/painting-tool.servic
 import { BOARD_VISUAL_HEIGHT, BOARD_VISUAL_WIDTH } from '@common/constants';
 import { BoardComponent } from './board.component';
 import { BehaviorSubject } from 'rxjs';
+import html2canvas from 'html2canvas';
+import { ElementRef } from '@angular/core';
+
 describe('BoardComponent', () => {
     let component: BoardComponent;
     let fixture: ComponentFixture<BoardComponent>;
@@ -13,6 +16,7 @@ describe('BoardComponent', () => {
     let paintingToolService: jasmine.SpyObj<PaintingToolService>;
     let routerSpy: jasmine.SpyObj<Router>;
     let subject: BehaviorSubject<void>;
+
     beforeEach(async () => {
         boardService = jasmine.createSpyObj('BoardService', ['getScreenshotObservable', 'loadBoard', 'uploadImage'], { height: 10, width: 10 });
         paintingToolService = jasmine.createSpyObj('PaintingToolService', ['handleTileAction']);
@@ -20,6 +24,13 @@ describe('BoardComponent', () => {
 
         subject = new BehaviorSubject<void>(undefined);
         boardService.getScreenshotObservable.and.returnValue(subject.asObservable());
+
+        // Move these spies before component creation
+        spyOn(sessionStorage, 'getItem').and.returnValue(null);
+        Object.defineProperty(boardService, 'board', {
+            get: jasmine.createSpy().and.throwError('Test error'),
+        });
+
         await TestBed.configureTestingModule({
             imports: [BoardComponent],
             providers: [
@@ -31,12 +42,15 @@ describe('BoardComponent', () => {
 
         fixture = TestBed.createComponent(BoardComponent);
         component = fixture.componentInstance;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        spyOn<any>(component, 'screenShot');
-        spyOn(sessionStorage, 'getItem').and.returnValue(null);
-        Object.defineProperty(boardService, 'board', {
-            get: jasmine.createSpy().and.throwError('Test error'),
-        });
+        component.captureElement = { nativeElement: document.createElement('div') } as ElementRef;
+
+        spyOn(html2canvas, 'call' as never).and.returnValue(
+            Promise.resolve({
+                toBlob: (callback: (blob: Blob | null) => void) => {
+                    callback(new Blob([''], { type: 'image/png' }));
+                },
+            } as HTMLCanvasElement) as never,
+        );
 
         fixture.detectChanges();
     });
@@ -46,7 +60,14 @@ describe('BoardComponent', () => {
     });
 
     it('should initialize tile visual dimensions on init', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        spyOn<any>(component, 'screenShot');
+
         component.ngOnInit();
+        fixture.detectChanges();
+
+        subject.next(); // Emit to trigger screenShot()
+
         expect(component.tileVisualHeight).toBe(`${BOARD_VISUAL_HEIGHT} / ${boardService.height}`);
         expect(component.tileVisualWidth).toBe(`${BOARD_VISUAL_WIDTH} / ${boardService.width}`);
         expect(component['screenShot']).toHaveBeenCalled();
@@ -59,7 +80,8 @@ describe('BoardComponent', () => {
     });
 
     it('should navigate to /admin-page if game-info is not in sessionStorage', () => {
-        component.handlePreLoad();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        spyOn<any>(component, 'handlePreLoad');
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin-page']);
     });
 

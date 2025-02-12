@@ -13,7 +13,6 @@ describe('BoardTileComponent', () => {
 
     beforeEach(async () => {
         const imageServiceSpy = jasmine.createSpyObj('ImageService', ['getTileImage', 'getItemImage']);
-
         await TestBed.configureTestingModule({
             imports: [BoardTileComponent],
             providers: [{ provide: ImageService, useValue: imageServiceSpy }],
@@ -22,7 +21,6 @@ describe('BoardTileComponent', () => {
         fixture = TestBed.createComponent(BoardTileComponent);
         component = fixture.componentInstance;
         imageService = TestBed.inject(ImageService) as jasmine.SpyObj<ImageService>;
-
         component.tile$ = of({ type: TileType.BASE, item: ItemType.NONE });
         component.x = 0;
         component.y = 0;
@@ -105,6 +103,7 @@ describe('BoardTileComponent', () => {
         spyOn(event, 'preventDefault');
         component.onDragOver(event);
         expect(event.preventDefault).toHaveBeenCalled();
+        expect(component.isBeingDragged).toBeTrue();
     });
 
     it('should emit drop event on drop', () => {
@@ -114,6 +113,7 @@ describe('BoardTileComponent', () => {
         component.onDrop(event);
         expect(event.preventDefault).toHaveBeenCalled();
         expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DROP }));
+        expect(component.isBeingDragged).toBeFalse();
     });
 
     it('should emit drag event on drag start with dataTransfer', () => {
@@ -153,5 +153,26 @@ describe('BoardTileComponent', () => {
             button: BoardTileComponent.pressedMouseButton,
             type: ClickType.DOWN,
         });
+    });
+    it('should reset pressedMouseButton on document mouseleave', () => {
+        BoardTileComponent.pressedMouseButton = MouseButton.LEFT;
+        component.onMouseLeaveDocument();
+        expect(BoardTileComponent.pressedMouseButton as MouseButton).toBe(MouseButton.NONE);
+    });
+
+    it('should reset pressedMouseButton on document mouseup', () => {
+        BoardTileComponent.pressedMouseButton = MouseButton.LEFT;
+        component.onMouseUpDocument();
+        expect(BoardTileComponent.pressedMouseButton as MouseButton).toBe(MouseButton.NONE);
+    });
+
+    it('should clear hovered item and descriptions on mouse leave', () => {
+        component.hoveredItemId = ItemType.FLAG;
+        component.itemDescription = 'Test description';
+        component.itemTitle = 'Test title';
+        component.onMouseLeave();
+        expect(component.hoveredItemId).toBeNull();
+        expect(component.itemDescription).toBe('');
+        expect(component.itemTitle).toBe('');
     });
 });

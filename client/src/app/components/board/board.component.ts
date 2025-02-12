@@ -21,13 +21,13 @@ import { Subscription } from 'rxjs';
 export class BoardComponent implements OnInit, OnDestroy {
     @ViewChild('capture', { static: false }) captureElement: ElementRef;
 
-    boardVisualHeight = BOARD_VISUAL_HEIGHT;
-    boardVisualWidth = BOARD_VISUAL_WIDTH;
+    boardVisualHeight: string;
+    boardVisualWidth: string;
 
     tileVisualHeight: string;
     tileVisualWidth: string;
 
-    boardService = inject(BoardService);
+    readonly boardService = inject(BoardService);
 
     private screenshotSubscription: Subscription;
     private handlingService: TileInteractionService;
@@ -36,6 +36,8 @@ export class BoardComponent implements OnInit, OnDestroy {
         if (this.router.url.includes('/edit')) this.handlingService = inject(PaintingToolService);
 
         this.handlePreLoad();
+        this.boardVisualHeight = BOARD_VISUAL_HEIGHT;
+        this.boardVisualWidth = BOARD_VISUAL_WIDTH;
     }
 
     ngOnInit(): void {
@@ -54,7 +56,24 @@ export class BoardComponent implements OnInit, OnDestroy {
         return Array.from({ length: size });
     }
 
-    handlePreLoad(): void {
+    handleClick(clickEvent: TileClickEvent): void {
+        this.handlingService.handleTileAction(clickEvent);
+    }
+
+    preventDefault(event: MouseEvent): void {
+        event.preventDefault();
+    }
+
+    private screenShot(): void {
+        if (!this.captureElement) return;
+        html2canvas(this.captureElement.nativeElement).then((canvas: HTMLCanvasElement) => {
+            canvas.toBlob((blob: Blob | null) => {
+                if (!blob) return;
+                this.boardService.uploadImage(blob).subscribe(async () => this.router.navigate(['/admin-page']));
+            }, 'image/png');
+        });
+    }
+    private handlePreLoad(): void {
         try {
             void this.boardService.board;
         } catch {
@@ -66,23 +85,5 @@ export class BoardComponent implements OnInit, OnDestroy {
                 this.boardService.loadBoard(JSON.parse(gameInfo) as GameInfo);
             }
         }
-    }
-
-    handleClick(clickEvent: TileClickEvent): void {
-        this.handlingService.handleTileAction(clickEvent);
-    }
-
-    preventDefault(event: MouseEvent): void {
-        event.preventDefault();
-    }
-
-    screenShot(): void {
-        if (!this.captureElement) return;
-        html2canvas(this.captureElement.nativeElement).then((canvas: HTMLCanvasElement) => {
-            canvas.toBlob((blob: Blob | null) => {
-                if (!blob) return;
-                this.boardService.uploadImage(blob).subscribe(async () => this.router.navigate(['/admin-page']));
-            }, 'image/png');
-        });
     }
 }
