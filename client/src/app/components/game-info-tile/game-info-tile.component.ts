@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { AdminPageService } from '@app/services/admin-page/admin-page.service';
 import { BoardService } from '@app/services/board/board.service';
+import { CommunicationService } from '@app/services/communication/communication.service';
 import { ImageService } from '@app/services/image/image.service';
 import { ValidBoardSizes } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
@@ -21,11 +23,14 @@ export class GameInfoTileComponent implements OnInit {
     @Output() visibilityChanged = new EventEmitter<{ updatedGame: GameInfo }>();
     @Output() deletedGame = new EventEmitter<string>();
     @Output() gameSelected = new EventEmitter<GameInfo>();
+    @Output() gameSelectedInvalid = new EventEmitter<void>();
 
     imageUrl = signal('');
     router = inject(Router);
     boardService = inject(BoardService);
     imageService = inject(ImageService);
+    communicationService = inject(CommunicationService);
+    adminService = inject(AdminPageService);
 
     validBoardSizes = ValidBoardSizes;
     hoveredGameName: string | null = null;
@@ -36,7 +41,18 @@ export class GameInfoTileComponent implements OnInit {
     }
 
     onGameSelect(): void {
-        this.gameSelected.emit(this.game);
+        this.communicationService.getGame(this.game._id).subscribe({
+            next: (res) => {
+                if (res.visibility === true) this.gameSelected.emit(this.game);
+                else {
+                    this.gameSelectedInvalid.emit();
+                    alert("Le jeux que vous avez choisi n'est plus disponnible.");
+                }
+            },
+            error: (err) => {
+                alert(`Erreur: ${err}`);
+            },
+        });
     }
 
     onVisibilityChange(game: GameInfo): void {
@@ -48,7 +64,15 @@ export class GameInfoTileComponent implements OnInit {
     }
 
     onDeletedGame(id: string | undefined): void {
-        if (id) this.deletedGame.emit(id);
+        this.communicationService.getGame(id).subscribe({
+            next: () => {
+                this.deletedGame.emit(id);
+            },
+            error: () => {
+                alert('Le jeux que vous voulez supprimer a été supprimé par un autre utilisateur.');
+                this.adminService.loadGames();
+            },
+        });
     }
 
     onHover(gameName: string): void {

@@ -46,7 +46,7 @@ describe('SaveFormComponent', () => {
       <input name="description" value="Test Description">
     `;
         Object.defineProperty(mockEvent, 'target', { value: form });
-        boardService.saveGameInfo.and.returnValue(of({ id: 'test-id', logs: [] }));
+        boardService.saveGameInfo.and.returnValue(of({ id: 'test-id', logs: [], visibility: false }));
 
         component.saveBoard(mockEvent);
 

@@ -1,7 +1,6 @@
 import { HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of } from 'rxjs';
-
 import { Board } from '@app/classes/board';
 import { CommunicationService } from '@app/services/communication/communication.service';
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
@@ -93,7 +92,7 @@ describe('BoardService', () => {
             size: 'SMALL',
         };
         service['initializeConfig']();
-        mockCommunicationService.updateGame.and.returnValue(of({ id: '123', logs: [] }));
+        mockCommunicationService.updateGame.and.returnValue(of({ id: '123', logs: [], visibility: false }));
 
         service.saveGameInfo('New Name', 'New Desc').subscribe((response) => {
             expect(response.id).toBe('123');
@@ -114,7 +113,7 @@ describe('BoardService', () => {
             size: 'SMALL',
         };
         service['initializeConfig']();
-        mockCommunicationService.saveGame.and.returnValue(of({ id: '123', logs: [] }));
+        mockCommunicationService.saveGame.and.returnValue(of({ id: '123', logs: [], visibility: false }));
 
         service.saveGameInfo('New Name', 'New Desc').subscribe((response) => {
             expect(response.id).toBe('123');

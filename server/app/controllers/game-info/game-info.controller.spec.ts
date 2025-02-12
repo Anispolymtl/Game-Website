@@ -52,7 +52,7 @@ describe('GameInfoController', () => {
         });
 
         it('valid game should be created', async () => {
-            mockGameInfoService.addGameInfo.resolves({ id: '123', logs: [] });
+            mockGameInfoService.addGameInfo.resolves({ id: '123', logs: [], visibility: false });
 
             res.status = (code: HttpStatus) => {
                 expect(code).toBe(HttpStatus.CREATED);
@@ -68,7 +68,7 @@ describe('GameInfoController', () => {
         });
 
         it('invalid game should not be created', async () => {
-            mockGameInfoService.addGameInfo.resolves({ id: '123', logs: [{ title: 'Invalid', errors: [] }] });
+            mockGameInfoService.addGameInfo.resolves({ id: '123', logs: [{ title: 'Invalid', errors: [] }], visibility: false });
 
             res.status = (code: HttpStatus) => {
                 expect(code).toBe(HttpStatus.BAD_REQUEST);
@@ -106,7 +106,7 @@ describe('GameInfoController', () => {
         });
 
         it('valid game should be updated', async () => {
-            mockGameInfoService.updateGameInfo.resolves({ id: '123', logs: [] });
+            mockGameInfoService.updateGameInfo.resolves({ id: '123', logs: [], visibility: false });
 
             res.status = (code: HttpStatus) => {
                 expect(code).toBe(HttpStatus.OK);
@@ -122,7 +122,7 @@ describe('GameInfoController', () => {
         });
 
         it('invalid game should not be updated', async () => {
-            mockGameInfoService.updateGameInfo.resolves({ id: '123', logs: [{ title: 'Invalid', errors: [] }] });
+            mockGameInfoService.updateGameInfo.resolves({ id: '123', logs: [{ title: 'Invalid', errors: [] }], visibility: false });
 
             res.status = (code: HttpStatus) => {
                 expect(code).toBe(HttpStatus.BAD_REQUEST);
@@ -240,6 +240,44 @@ describe('GameInfoController', () => {
             };
 
             await controller.getAllGames('true', res);
+        });
+    });
+
+    describe('get-game-by-id', () => {
+        beforeEach(async () => {
+            res = {} as Response;
+        });
+
+        it('get by id should return game', async () => {
+            mockGameInfoService.getGameInfoById.resolves(gameInfo);
+
+            res.status = (code: HttpStatus) => {
+                expect(code).toBe(HttpStatus.OK);
+                return res;
+            };
+
+            res.send = (data) => {
+                expect(data).toBe(gameInfo);
+                return res;
+            };
+
+            await controller.getGameInfoById('123', res);
+        });
+
+        it('a interal error should return a server error', async () => {
+            mockGameInfoService.getGameInfoById.rejects(new Error('Server Error'));
+
+            res.status = (code: HttpStatus) => {
+                expect(code).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+                return res;
+            };
+
+            res.send = (data) => {
+                expect(data.message).toBe('Server Error');
+                return res;
+            };
+
+            await controller.getGameInfoById('', res);
         });
     });
 });

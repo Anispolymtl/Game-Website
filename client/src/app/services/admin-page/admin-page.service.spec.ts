@@ -48,6 +48,7 @@ describe('AdminPageService', () => {
     const mockGameInfoHttpResponse: GameInfoHttpResponse = {
         id: '3',
         logs: [],
+        visibility: false,
     };
 
     beforeEach(() => {

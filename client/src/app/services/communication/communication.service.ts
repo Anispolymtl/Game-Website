@@ -25,6 +25,10 @@ export class CommunicationService {
         return this.http.put<GameInfoHttpResponse>(API_URL, game);
     }
 
+    getGame(id: string | undefined): Observable<GameInfo> {
+        return this.http.get<GameInfo>(`${API_URL}/${id}`);
+    }
+
     getAllGames(onlyVisibleBoards: boolean): Observable<GameInfo[]> {
         return this.http.get<GameInfo[]>(`${API_URL}?visibilityParsing=${onlyVisibleBoards}`).pipe(
             catchError((error) => {
