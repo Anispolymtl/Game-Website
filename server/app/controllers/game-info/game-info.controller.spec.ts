@@ -3,6 +3,8 @@ import { GameInfoService } from '@app-server/services/game-info/game-info.servic
 import { GameMode } from '@common/constants';
 import { HttpStatus } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { plainToClass } from 'class-transformer';
+import { validate } from 'class-validator';
 import { Response } from 'express';
 import * as sinon from 'sinon';
 import { GameInfoController } from './game-info.controller';
@@ -37,6 +39,11 @@ describe('GameInfoController', () => {
         gameInfo = generateGameDto();
 
         controller = module.get<GameInfoController>(GameInfoController);
+    });
+
+    it('should validate a correct GameInfoDto', async () => {
+        const errors = await validate(plainToClass(GameInfoDto, gameInfo));
+        expect(errors.length).toBe(0);
     });
 
     describe('post-new-game', () => {
