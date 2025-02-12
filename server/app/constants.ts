@@ -1,4 +1,3 @@
-// Server-specific const
 export const minTerrainPercentage = 0.5;
 export const nameTakenTitle = 'Le nom du jeux est déja pris.';
 export const terrainPercentTitle = 'Plus de la moitié des tuiles doivent être des tuiles de terrain.';

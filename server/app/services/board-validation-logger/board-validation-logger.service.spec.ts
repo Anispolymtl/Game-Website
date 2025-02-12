@@ -101,8 +101,7 @@ describe('BoardValidationLoggerService', () => {
 			expect.arrayContaining([
 				{
 					title: doorPlacementTitle,
-					// Here, the X and Y arent the same as in the checker because the logger provides x y values starting
-					// from 0 and also y values starting from the bottom and not the top of the board to be more user friendly
+
 					errors: ['x: 2, y: 9'],
 				},
 			]),
