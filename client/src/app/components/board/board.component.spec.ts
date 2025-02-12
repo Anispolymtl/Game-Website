@@ -36,16 +36,14 @@ describe('BoardComponent', () => {
         fixture = TestBed.createComponent(BoardComponent);
         component = fixture.componentInstance;
 
-        // Mock the captureElement
         component.captureElement = { nativeElement: document.createElement('div') } as ElementRef;
 
-        // Mock html2canvas
         spyOn(html2canvas, 'call' as never).and.returnValue(
             Promise.resolve({
                 toBlob: (callback: (blob: Blob | null) => void) => {
                     callback(new Blob([''], { type: 'image/png' }));
                 },
-            } as HTMLCanvasElement) as never
+            } as HTMLCanvasElement) as never,
         );
 
         spyOn(sessionStorage, 'getItem').and.returnValue(null);
@@ -61,7 +59,13 @@ describe('BoardComponent', () => {
     });
 
     it('should initialize tile visual dimensions on init', () => {
+        spyOn<any>(component, 'screenShot');
+
         component.ngOnInit();
+        fixture.detectChanges();
+
+        subject.next(); // Emit to trigger screenShot()
+
         expect(component.tileVisualHeight).toBe(`${BOARD_VISUAL_HEIGHT} / ${boardService.height}`);
         expect(component.tileVisualWidth).toBe(`${BOARD_VISUAL_WIDTH} / ${boardService.width}`);
         expect(component['screenShot']).toHaveBeenCalled();
@@ -91,15 +95,4 @@ describe('BoardComponent', () => {
         component.preventDefault(event);
         expect(event.preventDefault).toHaveBeenCalled();
     });
-
-    // it('should call html2canvas and upload image when screenShot is called', async () => {
-    //     await component.screenShot();
-    //     expect(html2canvas).toHaveBeenCalledWith(component.captureElement.nativeElement);
-    //     expect(boardService.uploadImage).toHaveBeenCalled();
-    // });
-
-    // it('should navigate to /admin-page after uploading image', async () => {
-        
-    //     expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin-page']);
-    // });
 });
