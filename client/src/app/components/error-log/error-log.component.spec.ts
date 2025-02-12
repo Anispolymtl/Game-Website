@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ErrorLogComponent } from './error-log.component';
-import { Log } from '@common/interfaces';
 import { By } from '@angular/platform-browser';
+import { Log } from '@common/interfaces';
+import { ErrorLogComponent } from './error-log.component';
 
 describe('ErrorLogComponent', () => {
     let component: ErrorLogComponent;
@@ -31,7 +31,7 @@ describe('ErrorLogComponent', () => {
         component.log = mockLog;
         fixture.detectChanges();
 
-        const titleElement = fixture.debugElement.query(By.css('h2'));
+        const titleElement = fixture.debugElement.query(By.css('h3'));
         const errorElements = fixture.debugElement.queryAll(By.css('li'));
 
         expect(titleElement).not.toBeNull();
@@ -46,7 +46,7 @@ describe('ErrorLogComponent', () => {
         component.log = emptyLog;
         fixture.detectChanges();
 
-        const titleElement = fixture.debugElement.query(By.css('h2'));
+        const titleElement = fixture.debugElement.query(By.css('h3'));
         const errorElements = fixture.debugElement.queryAll(By.css('li'));
 
         expect(titleElement).not.toBeNull();

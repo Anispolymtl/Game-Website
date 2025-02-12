@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { BoardHelperService } from '@app/services/board-helper-service/board-helper.service';
-import { BoardService } from '@app/services/board-service/board.service';
+import { BoardHelperService } from '@app/services/board-helper/board-helper.service';
+import { BoardService } from '@app/services/board/board.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { ItemType, TERRAIN_TILES } from '@common/constants';
 import { Coords } from '@common/interfaces';
@@ -19,7 +19,7 @@ export class ItemService {
         this.itemStateService = inject(ItemStateService);
     }
 
-    updateTileItem(coords: Coords, item: ItemType) {
+    updateTileItem(coords: Coords, item: ItemType): void {
         if (!this.itemStateService.isItemAtCap(item) && TERRAIN_TILES.includes(this.boardService.getTileType(coords))) {
             const itemAtCoords = this.boardService.getTileItem(coords);
             this.itemStateService.updateItemsState(itemAtCoords, item);
@@ -27,7 +27,7 @@ export class ItemService {
         }
     }
 
-    moveItem(initCoords: Coords, finalCoords: Coords) {
+    moveItem(initCoords: Coords, finalCoords: Coords): void {
         const item = this.boardService.getTileItem(initCoords);
         if (this.helper.isItemMoveValid(finalCoords)) {
             this.updateTileItem(initCoords, ItemType.NONE);

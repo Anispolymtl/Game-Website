@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
-import { BoardHelperService } from '@app/services/board-helper-service/board-helper.service';
-import { BoardService } from '@app/services/board-service/board.service';
-import { ItemService } from '@app/services/item-service/item.service';
+import { BoardHelperService } from '@app/services/board-helper/board-helper.service';
+import { BoardService } from '@app/services/board/board.service';
+import { ItemService } from '@app/services/item/item.service';
 import { ClickType, ItemType, MouseButton, TERRAIN_TILES, TileType } from '@common/constants';
 import { Coords } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -33,7 +33,7 @@ export class PaintingToolService implements TileInteractionService {
         return this.tool$.asObservable();
     }
 
-    changeTool(type: TileType) {
+    changeTool(type: TileType): void {
         this.tool$.next(type);
     }
 
@@ -42,20 +42,20 @@ export class PaintingToolService implements TileInteractionService {
         else this.handleDrawing(clickEvent);
     }
 
-    returnItem(item: ItemType) {
+    returnItem(item: ItemType): void {
         if (this.initDragCoords && this.boardService.getTileItem(this.initDragCoords) === item) {
             this.itemService.updateTileItem(this.initDragCoords, ItemType.NONE);
             this.initDragCoords = null;
         }
     }
 
-    private handleObjectPlacement(clickEvent: TileClickEvent) {
+    private handleObjectPlacement(clickEvent: TileClickEvent): void {
         if (clickEvent.type === ClickType.DROP) this.handleItemDrop(clickEvent.coords);
         else if (clickEvent.type === ClickType.DRAG) this.initDragCoords = clickEvent.coords;
         else if (clickEvent.type === ClickType.DRAGEND) this.initDragCoords = null;
     }
 
-    private handleItemDrop(coords: Coords) {
+    private handleItemDrop(coords: Coords): void {
         if (!this.initDragCoords) {
             this.itemService.updateTileItem(coords, this.selectedItem);
         } else {
@@ -70,7 +70,7 @@ export class PaintingToolService implements TileInteractionService {
         else if (clickEvent.type === ClickType.UP) this.handleMouseUp();
     }
 
-    private updateTile(coords: Coords, tool: TileType) {
+    private updateTile(coords: Coords, tool: TileType): void {
         if (!this.helper.isToolAndTileDoor(coords, tool)) this.updateTileType(coords, tool);
     }
 
@@ -78,12 +78,12 @@ export class PaintingToolService implements TileInteractionService {
         return clicktype === ClickType.DROP || clicktype === ClickType.DRAG || clicktype === ClickType.DRAGEND;
     }
 
-    private handleMouseDown(clickEvent: TileClickEvent) {
+    private handleMouseDown(clickEvent: TileClickEvent): void {
         if (clickEvent.button === MouseButton.LEFT) this.handleLeftDown(clickEvent.coords);
         else if (clickEvent.button === MouseButton.RIGHT) this.handleRightDown(clickEvent.coords);
     }
 
-    private handleLeftDown(coords: Coords) {
+    private handleLeftDown(coords: Coords): void {
         if (this.helper.isToolAndTileDoor(coords, this.tool$.value)) {
             this.reverseDoorState(coords);
             this.isSwipeEnabled = false;
@@ -93,32 +93,32 @@ export class PaintingToolService implements TileInteractionService {
         }
     }
 
-    private handleRightDown(coords: Coords) {
+    private handleRightDown(coords: Coords): void {
         if (this.helper.hasTileObject(coords)) {
             this.itemService.updateTileItem(coords, ItemType.NONE);
             this.isSwipeEnabled = false;
         } else this.updateTile(coords, TileType.BASE);
     }
 
-    private handleSwipe(clickEvent: TileClickEvent) {
+    private handleSwipe(clickEvent: TileClickEvent): void {
         if (!this.isSwipeEnabled) return;
 
         if (clickEvent.button === MouseButton.LEFT) this.updateTile(clickEvent.coords, this.tool$.value);
         else if (clickEvent.button === MouseButton.RIGHT) this.updateTile(clickEvent.coords, TileType.BASE);
     }
 
-    private handleMouseUp() {
+    private handleMouseUp(): void {
         this.isSwipeEnabled = true;
     }
 
-    private updateTileType(coords: Coords, type: TileType) {
+    private updateTileType(coords: Coords, type: TileType): void {
         if (!TERRAIN_TILES.includes(type) && this.boardService.getTileItem(coords) !== ItemType.NONE) {
             this.itemService.updateTileItem(coords, ItemType.NONE);
         }
         this.boardService.updateTileType(coords, type);
     }
 
-    private reverseDoorState(coords: Coords) {
+    private reverseDoorState(coords: Coords): void {
         const tileType = this.boardService.getTileType(coords);
         const newDoorState = tileType === TileType.DOOR ? TileType.OPENED_DOOR : TileType.DOOR;
         this.updateTileType(coords, newDoorState);

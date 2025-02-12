@@ -55,13 +55,24 @@ export class Board {
         return items;
     }
 
-    updateTileType(coords: Coords, type: TileType) {
+    initializeBoard(size: readonly [x: number, y: number]): void {
+        const [x, y] = size;
+        if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y)) {
+            this._board = Array.from({ length: x }, () =>
+                Array.from({ length: y }, () => {
+                    return new BehaviorSubject<BoardTile>({ type: TileType.BASE, item: ItemType.NONE });
+                }),
+            );
+        } else alert('Taille de plateau invalide');
+    }
+
+    updateTileType(coords: Coords, type: TileType): void {
         const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
         tile.value.type = type;
         this._board[coords.y][coords.x].next(tile.value);
     }
 
-    updateTileItem(coords: Coords, item: ItemType) {
+    updateTileItem(coords: Coords, item: ItemType): void {
         const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
         tile.value.item = item;
         this._board[coords.y][coords.x].next(tile.value);

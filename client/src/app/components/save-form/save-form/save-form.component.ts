@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { HttpStatusCode } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ErrorLogComponent } from '@app/components/error-log/error-log.component';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
-import { BoardService } from '@app/services/board-service/board.service';
+import { BoardService } from '@app/services/board/board.service';
 import { MAX_DESCRIPTION_CHARACTERS, MAX_NAME_CHARACTERS } from '@common/constants';
 import { Log } from '@common/interfaces';
 
@@ -14,7 +14,7 @@ import { Log } from '@common/interfaces';
     templateUrl: './save-form.component.html',
     styleUrl: './save-form.component.scss',
 })
-export class SaveFormComponent {
+export class SaveFormComponent implements OnInit {
     boardService = inject(BoardService);
     adminPageService = inject(AdminPageService);
 
@@ -29,12 +29,12 @@ export class SaveFormComponent {
 
     maxNameCharacters = MAX_NAME_CHARACTERS;
 
-    constructor() {
+    ngOnInit(): void {
         this.name = this.boardService.name;
         this.description = this.boardService.description;
     }
 
-    saveBoard(event: SubmitEvent) {
+    saveBoard(event: SubmitEvent): void {
         event.preventDefault();
         if (!this.adminPageService.isSaving) {
             this.adminPageService.isSaving = true;
@@ -49,7 +49,7 @@ export class SaveFormComponent {
                 next: (res) => {
                     this.boardService.setGameId(res.id);
                     this.boardService.screenshotBoard();
-                    // naviguate in boardcomponent- screenshot();
+                    // navigate in boardcomponent- screenshot();
                 },
                 error: (error) => {
                     if (error.status === HttpStatusCode.BadRequest) this.logs = error.error.logs as Log[];
@@ -59,7 +59,7 @@ export class SaveFormComponent {
         }
     }
 
-    resetBoard() {
+    resetBoard(): void {
         // if (!this.isResetting) {
         // this.isResetting = true;
         this.boardService.resetBoard();

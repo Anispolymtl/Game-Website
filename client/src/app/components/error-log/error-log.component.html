@@ -1,5 +1,5 @@
 @if (log) {
-    <h2>{{ log.title }}</h2>
+    <h3 class="title">{{ log.title }}</h3>
     @if (log.errors.length) {
         <ul class="error-list">
             @for (error of log.errors; track $index) {

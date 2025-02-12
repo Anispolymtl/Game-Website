@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Output, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BoardService } from '@app/services/board-service/board.service';
+import { BoardService } from '@app/services/board/board.service';
 import { BoardSizeKey, GameMode } from '@common/constants';
 
 @Component({
@@ -22,7 +22,9 @@ export class NewGamePopupComponent {
     size: BoardSizeKey = 'SMALL';
     selectedMode: GameMode = GameMode.CTF;
 
-    handleModeSelection(event: Event) {
+    private readonly cdr = inject(ChangeDetectorRef);
+
+    handleModeSelection(event: Event): void {
         const inputMode = event.target as HTMLSelectElement;
         if (inputMode.value === 'CTF') {
             this.selectedMode = GameMode.CTF;
@@ -31,13 +33,13 @@ export class NewGamePopupComponent {
         }
     }
 
-    handleCancel() {
+    handleCancel(): void {
         this.cancelled.emit({
             isCanceled: true,
         });
     }
 
-    handleSizeSelection(event: Event) {
+    handleSizeSelection(event: Event): void {
         const selectedSize = event.target as HTMLSelectElement;
 
         switch (selectedSize.value) {
@@ -62,9 +64,11 @@ export class NewGamePopupComponent {
             default:
                 break;
         }
+
+        this.cdr.detectChanges();
     }
 
-    async onSubmit(event: Event) {
+    async onSubmit(event: Event): Promise<void> {
         event.preventDefault();
 
         this.boardService.loadEmptyBoard(this.size, this.selectedMode);

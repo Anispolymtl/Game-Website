@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { AdminPageTileComponent } from '@app/components/admin-page-tile/admin-page-tile.component';
+import { GameInfoTileComponent } from '@app/components/game-info-tile/game-info-tile.component';
 import { NewGamePopupComponent } from '@app/components/new-game-popup/new-game-popup.component';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
 import { GameInfo } from '@common/interfaces';
@@ -8,7 +8,7 @@ import { Subscription } from 'rxjs';
 @Component({
     selector: 'app-admin-page',
     standalone: true,
-    imports: [AdminPageTileComponent, NewGamePopupComponent],
+    imports: [NewGamePopupComponent, GameInfoTileComponent],
     templateUrl: './admin-page.component.html',
     styleUrl: './admin-page.component.scss',
 })
@@ -21,31 +21,31 @@ export class AdminPageComponent implements OnInit, OnDestroy {
     private readonly adminPageService = inject(AdminPageService);
     private readonly cdr = inject(ChangeDetectorRef);
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.adminPageService.loadGames();
         this.subscription = this.adminPageService.games$.subscribe((games) => (this.games = games));
         this.adminPageService.isSaving = false;
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         this.subscription.unsubscribe();
     }
 
-    handleVisibilityChange(event: { updatedGame: GameInfo }) {
+    handleVisibilityChange(event: { updatedGame: GameInfo }): void {
         const { updatedGame } = event;
         this.adminPageService.updateGame(updatedGame);
     }
 
-    handleDeleteGame(id: string) {
+    handleDeleteGame(id: string): void {
         this.adminPageService.deleteGame(id);
     }
 
-    handleNewGame() {
+    handleNewGame(): void {
         this.showNewGamePopup = true;
         this.cdr.detectChanges();
     }
 
-    cancelNewGame(event: { isCanceled: boolean }) {
+    cancelNewGame(event: { isCanceled: boolean }): void {
         this.showNewGamePopup = !event.isCanceled;
         this.cdr.detectChanges();
         this.adminPageService.loadGames();

@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, inject, Input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
-import { ImageService } from '@app/services/image-service/image.service';
+import { ImageService } from '@app/services/image/image.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
-import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
+import { PaintingToolService } from '@app/services/painting/painting-tool.service';
 import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType } from '@common/constants';
 import { Subscription } from 'rxjs';
 
@@ -36,18 +36,18 @@ export class ItemTileComponent implements OnInit, OnDestroy {
     image: string;
     count = signal(0);
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.image = this.imageService.getItemImage(this.type);
         this.setCapSubscription();
         this.setCountSubscription();
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         if (this.capSubscription) this.capSubscription.unsubscribe();
         if (this.countSubscription) this.countSubscription.unsubscribe();
     }
 
-    onDragStart(event: DragEvent) {
+    onDragStart(event: DragEvent): void {
         if (this.isInactive) {
             event.preventDefault();
             return;
@@ -61,38 +61,38 @@ export class ItemTileComponent implements OnInit, OnDestroy {
         this.isBeingDragged = true;
     }
 
-    onDragEnd() {
+    onDragEnd(): void {
         this.paintingService.selectedItem = ItemType.NONE;
         this.isBeingDragged = false;
     }
 
-    onDragOver(event: DragEvent) {
+    onDragOver(event: DragEvent): void {
         event.preventDefault();
     }
 
-    onDrop(event: DragEvent) {
+    onDrop(event: DragEvent): void {
         event.preventDefault();
         this.paintingService.returnItem(this.type);
         this.isBeingDragged = false;
     }
 
-    onHover(item: number) {
+    onHover(item: number): void {
         this.hoveredItemId = item;
         this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.type];
         this.itemTitle = ITEM_TYPE_TITLE[this.type];
     }
 
-    onLeave() {
+    onLeave(): void {
         this.hoveredItemId = null;
         this.itemDescription = '';
         this.itemTitle = '';
     }
 
-    setCapSubscription() {
+    setCapSubscription(): void {
         this.itemStateService.getItemObservable(this.type).subscribe((isCapped) => (this.isInactive = isCapped));
     }
 
-    setCountSubscription() {
+    setCountSubscription(): void {
         const countObservable = this.itemStateService.getItemCountObservable(this.type);
 
         if (countObservable) {

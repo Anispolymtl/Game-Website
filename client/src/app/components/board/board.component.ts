@@ -4,9 +4,10 @@ import { Router } from '@angular/router';
 import { BoardTileComponent } from '@app/components/board-tile/board-tile.component';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
-import { BoardService } from '@app/services/board-service/board.service';
-import { PaintingToolService } from '@app/services/painting-service/painting-tool.service';
+import { BoardService } from '@app/services/board/board.service';
+import { PaintingToolService } from '@app/services/painting/painting-tool.service';
 import { BOARD_VISUAL_HEIGHT, BOARD_VISUAL_WIDTH } from '@common/constants';
+import { GameInfo } from '@common/interfaces';
 import html2canvas from 'html2canvas';
 import { Subscription } from 'rxjs';
 
@@ -33,9 +34,11 @@ export class BoardComponent implements OnInit, OnDestroy {
 
     constructor(@Inject(Router) private router: Router) {
         if (this.router.url.includes('/edit')) this.handlingService = inject(PaintingToolService);
+
+        this.handlePreLoad();
     }
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.tileVisualHeight = `${BOARD_VISUAL_HEIGHT} / ${this.boardService.height}`;
         this.tileVisualWidth = `${BOARD_VISUAL_WIDTH} / ${this.boardService.width}`;
         this.screenshotSubscription = this.boardService.getScreenshotObservable().subscribe(() => {
@@ -43,7 +46,7 @@ export class BoardComponent implements OnInit, OnDestroy {
         });
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         if (this.screenshotSubscription) this.screenshotSubscription.unsubscribe();
     }
 
@@ -51,15 +54,29 @@ export class BoardComponent implements OnInit, OnDestroy {
         return Array.from({ length: size });
     }
 
-    handleClick(clickEvent: TileClickEvent) {
+    handlePreLoad(): void {
+        try {
+            void this.boardService.board;
+        } catch {
+            const gameInfo = sessionStorage.getItem('game-info');
+
+            if (!gameInfo) {
+                this.router.navigate(['/admin-page']);
+            } else {
+                this.boardService.loadBoard(JSON.parse(gameInfo) as GameInfo);
+            }
+        }
+    }
+
+    handleClick(clickEvent: TileClickEvent): void {
         this.handlingService.handleTileAction(clickEvent);
     }
 
-    preventDefault(event: MouseEvent) {
+    preventDefault(event: MouseEvent): void {
         event.preventDefault();
     }
 
-    screenShot() {
+    screenShot(): void {
         if (!this.captureElement) return;
         html2canvas(this.captureElement.nativeElement).then((canvas: HTMLCanvasElement) => {
             canvas.toBlob((blob: Blob | null) => {
