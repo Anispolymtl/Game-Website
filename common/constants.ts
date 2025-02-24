@@ -15,10 +15,11 @@ export const MIN_NAME_CHARACTERS = 4;
 export const MAX_LENGTH_NAME = 14;
 export const MIN_LENGTH_NAME = 1;
 
-export const SERVER_URL = 'http://localhost:3000';
-export const API_URL = 'http://localhost:3000/api/game-info';
-export const API_IMAGE_URL = 'http://localhost:3000/api/public';
-export const API_URL_TEMP = 'http://localhost:3000/api/upload';
+export const SERVER_URL = 'http://ec2-99-79-59-173.ca-central-1.compute.amazonaws.com:3000';
+
+export const API_URL = `${SERVER_URL}/api/game-info`;
+export const API_IMAGE_URL = `${SERVER_URL}/api/public`;
+export const API_URL_TEMP = `${SERVER_URL}/api/upload`;
 
 export enum ClickType {
     UP = 0,
