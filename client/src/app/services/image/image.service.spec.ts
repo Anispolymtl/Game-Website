@@ -26,7 +26,7 @@ describe('ImageService', () => {
     describe('getTileImage', () => {
         it('should return the correct image path for a given tile type', () => {
             const tileTpe = TileType.WATER;
-            const expectedPath = `/assets/tiles/${tileTpe}.webp`;
+            const expectedPath = `./assets/tiles/${tileTpe}.webp`;
             expect(service.getTileImage(tileTpe)).toBe(expectedPath);
         });
     });
@@ -34,7 +34,7 @@ describe('ImageService', () => {
     describe('getItemImage', () => {
         it('should return the correct image path for a given item type', () => {
             const tileItem = ItemType.ATTR1;
-            const expectedPath = `/assets/items/${tileItem}.webp`;
+            const expectedPath = `./assets/items/${tileItem}.webp`;
             expect(service.getItemImage(tileItem)).toBe(expectedPath);
         });
 
