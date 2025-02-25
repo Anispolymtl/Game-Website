@@ -9,8 +9,14 @@ import { InitialAttributesComponent } from '@app/components/initial-attributes/i
 import { InputNameComponent } from '@app/components/input-name/input-name.component';
 import { ErrorAvatarPopupService } from '@app/services/error-avatar-popup/error-avatar-popup.service';
 import { PlayerService } from '@app/services/player.service';
-import { DEFAULT_ATTAQUE_VALUE, DEFAULT_DEFENSE_VALUE, DEFAULT_RAPIDITE_VALUE, DEFAULT_VIE_VALUE, MAX_LENGTH_NAME, MIN_LENGTH_NAME } from '@common/constants';
-
+import {
+    DEFAULT_ATTAQUE_VALUE,
+    DEFAULT_DEFENSE_VALUE,
+    DEFAULT_RAPIDITE_VALUE,
+    DEFAULT_VIE_VALUE,
+    MAX_LENGTH_NAME,
+    MIN_LENGTH_NAME,
+} from '@common/constants';
 
 @Component({
     selector: 'app-creation-form-page',
@@ -83,7 +89,6 @@ export class CreationFormPageComponent implements OnInit {
         });
         this.setImageAvatar();
         this.resetAttributes();
-
     }
 
     resetAttributes(): void {
