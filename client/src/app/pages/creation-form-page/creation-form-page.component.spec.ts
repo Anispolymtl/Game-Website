@@ -1,14 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
-import { CreationFormPageComponent } from './creation-form-page.component';
-import { PlayerService } from '@app/services/player.service';
 import { FormBuilder } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ErrorAvatarPopupService } from '@app/services/error-avatar-popup/error-avatar-popup.service';
+import { PlayerService } from '@app/services/player.service';
+import { CreationFormPageComponent } from './creation-form-page.component';
 
 describe('CreationFormPageComponent', () => {
     let component: CreationFormPageComponent;
     let fixture: ComponentFixture<CreationFormPageComponent>;
     let playerService: jasmine.SpyObj<PlayerService>;
     let routerSpy: jasmine.SpyObj<Router>;
+    let errorAvatarPopupService: jasmine.SpyObj<ErrorAvatarPopupService>;
     const VALUE_ATTR = 4;
     const BONUS_ATTR = 6;
 
@@ -21,13 +23,15 @@ describe('CreationFormPageComponent', () => {
             attaque: VALUE_ATTR,
             defense: VALUE_ATTR,
         });
+        errorAvatarPopupService = jasmine.createSpyObj('ErrorAvatarPopupService', ['showError']);
 
         await TestBed.configureTestingModule({
             imports: [CreationFormPageComponent],
             providers: [
-                { provide: ActivatedRoute, useValue: { queryParams: { playerName: 'Test Player', avatar: 'test-avatar.png' } } },
                 { provide: PlayerService, useValue: playerService },
+                { provide: ActivatedRoute, useValue: { queryParams: { playerName: 'Test Player', avatar: 'test-avatar.png' } } },
                 { provide: Router, useValue: routerSpy },
+                { provide: ErrorAvatarPopupService, useValue: errorAvatarPopupService },
                 FormBuilder,
             ],
         }).compileComponents();
@@ -108,5 +112,70 @@ describe('CreationFormPageComponent', () => {
         expect(playerService.setPlayer).toHaveBeenCalledWith('Player1', 'avatar1.png');
         expect(playerService.setAttributes).toHaveBeenCalled();
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/wait'], { queryParams: { playerName: 'Player1', avatar: 'avatar1.png' } });
+    });
+
+    it('should show error message if form is invalid', () => {
+        component.characterForm.patchValue({
+            name: '',
+            avatar: '',
+            selectedBonusAttribute: '',
+            selectedDiceAttribute: '',
+        });
+        component.onConfirm();
+        expect(errorAvatarPopupService.showError).toHaveBeenCalledWith(
+            'Veuillez remplir tous les champs requis :\n Nom du personnage\n Avatar\n Attribut bonus\n Dé'
+        );
+    });
+
+    it('should show error message if name is missing', () => {
+        component.characterForm.patchValue({
+            name: '',
+            avatar: 'avatar1.png',
+            selectedBonusAttribute: 'vie',
+            selectedDiceAttribute: 'attaque',
+        });
+        component.onConfirm();
+        expect(errorAvatarPopupService.showError).toHaveBeenCalledWith(
+            'Veuillez remplir tous les champs requis :\n Nom du personnage\n'
+        );
+    });
+
+    it('should show error message if avatar is missing', () => {
+        component.characterForm.patchValue({
+            name: 'Player1',
+            avatar: '',
+            selectedBonusAttribute: 'vie',
+            selectedDiceAttribute: 'attaque',
+        });
+        component.onConfirm();
+        expect(errorAvatarPopupService.showError).toHaveBeenCalledWith(
+            'Veuillez remplir tous les champs requis :\n Avatar\n'
+        );
+    });
+
+    it('should show error message if selectedBonusAttribute is missing', () => {
+        component.characterForm.patchValue({
+            name: 'Player1',
+            avatar: 'avatar1.png',
+            selectedBonusAttribute: '',
+            selectedDiceAttribute: 'attaque',
+        });
+        component.onConfirm();
+        expect(errorAvatarPopupService.showError).toHaveBeenCalledWith(
+            'Veuillez remplir tous les champs requis :\n Attribut bonus\n'
+        );
+    });
+
+    it('should show error message if selectedDiceAttribute is missing', () => {
+        component.characterForm.patchValue({
+            name: 'Player1',
+            avatar: 'avatar1.png',
+            selectedBonusAttribute: 'vie',
+            selectedDiceAttribute: '',
+        });
+        component.onConfirm();
+        expect(errorAvatarPopupService.showError).toHaveBeenCalledWith(
+            'Veuillez remplir tous les champs requis :\n Dé'
+        );
     });
 });

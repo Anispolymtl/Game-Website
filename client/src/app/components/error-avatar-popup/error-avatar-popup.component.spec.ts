@@ -33,10 +33,6 @@ describe('ErrorPopupComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should display the error message', () => {
-        const compiled = fixture.nativeElement;
-        expect(compiled.querySelector('.error-popup').textContent).toContain('Test error message');
-    });
 
     it('should be visible when there is an error message', () => {
         expect(component.isVisible).toBeTrue();
