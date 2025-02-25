@@ -21,4 +21,18 @@ describe('InputNameComponent', () => {
     it('should create', () => {
         expect(component).toBeTruthy();
     });
+
+    it('should prevent space character input', () => {
+        const event = new KeyboardEvent('keydown', { key: ' ' });
+        spyOn(event, 'preventDefault');
+        component.preventSpace(event);
+        expect(event.preventDefault).toHaveBeenCalled();
+    });
+
+    it('should allow non-space character input', () => {
+        const event = new KeyboardEvent('keydown', { key: 'a' });
+        spyOn(event, 'preventDefault');
+        component.preventSpace(event);
+        expect(event.preventDefault).not.toHaveBeenCalled();
+    });
 });
