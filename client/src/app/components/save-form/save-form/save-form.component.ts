@@ -25,10 +25,12 @@ export class SaveFormComponent implements OnInit {
     maxDescriptionCharacters: number;
 
     maxNameCharacters: number;
-    readonly adminPageService = inject(AdminPageService);
-    private readonly boardService = inject(BoardService);
+    readonly adminPageService: AdminPageService;
+    private readonly boardService: BoardService;
 
     constructor() {
+        this.adminPageService = inject(AdminPageService);
+
         this.isValid = true;
         this.logs = [];
         this.maxDescriptionCharacters = MAX_DESCRIPTION_CHARACTERS;
@@ -65,7 +67,7 @@ export class SaveFormComponent implements OnInit {
     }
 
     resetBoard(): void {
-        if (!this.isResetting) {
+        if (!this.isResetting && !this.adminPageService.isSaving) {
             this.isResetting = true;
             this.boardService.resetBoard();
             this.logs = [];
