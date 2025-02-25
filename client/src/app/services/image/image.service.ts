@@ -6,11 +6,11 @@ import { ItemType, SERVER_URL, TileType } from '@common/constants';
 })
 export class ImageService {
     getTileImage(type: TileType): string {
-        return `/assets/tiles/${type}.webp`;
+        return `/assets/tiles/${type}.png`;
     }
 
     getItemImage(item: ItemType): string {
-        return item !== ItemType.NONE ? `/assets/items/${item}.webp` : '';
+        return item !== ItemType.NONE ? `/assets/items/${item}.png` : '';
     }
 
     getGamePreviewImage(id: string | undefined): string {

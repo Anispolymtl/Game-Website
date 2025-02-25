@@ -30,6 +30,7 @@ export class SaveFormComponent implements OnInit {
 
     constructor() {
         this.adminPageService = inject(AdminPageService);
+        this.boardService = inject(BoardService);
 
         this.isValid = true;
         this.logs = [];
