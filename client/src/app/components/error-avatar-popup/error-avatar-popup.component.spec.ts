@@ -33,7 +33,6 @@ describe('ErrorPopupComponent', () => {
         expect(component).toBeTruthy();
     });
 
-
     it('should be visible when there is an error message', () => {
         expect(component.isVisible).toBeTrue();
     });

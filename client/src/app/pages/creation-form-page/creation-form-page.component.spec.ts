@@ -123,7 +123,7 @@ describe('CreationFormPageComponent', () => {
         });
         component.onConfirm();
         expect(errorAvatarPopupService.showError).toHaveBeenCalledWith(
-            'Veuillez remplir tous les champs requis :\n Nom du personnage\n Avatar\n Attribut bonus\n Dé'
+            'Veuillez remplir tous les champs requis :\n Nom du personnage\n Avatar\n Attribut bonus\n Dé',
         );
     });
 
@@ -135,9 +135,7 @@ describe('CreationFormPageComponent', () => {
             selectedDiceAttribute: 'attaque',
         });
         component.onConfirm();
-        expect(errorAvatarPopupService.showError).toHaveBeenCalledWith(
-            'Veuillez remplir tous les champs requis :\n Nom du personnage\n'
-        );
+        expect(errorAvatarPopupService.showError).toHaveBeenCalledWith('Veuillez remplir tous les champs requis :\n Nom du personnage\n');
     });
 
     it('should show error message if avatar is missing', () => {
@@ -148,9 +146,7 @@ describe('CreationFormPageComponent', () => {
             selectedDiceAttribute: 'attaque',
         });
         component.onConfirm();
-        expect(errorAvatarPopupService.showError).toHaveBeenCalledWith(
-            'Veuillez remplir tous les champs requis :\n Avatar\n'
-        );
+        expect(errorAvatarPopupService.showError).toHaveBeenCalledWith('Veuillez remplir tous les champs requis :\n Avatar\n');
     });
 
     it('should show error message if selectedBonusAttribute is missing', () => {
@@ -161,9 +157,7 @@ describe('CreationFormPageComponent', () => {
             selectedDiceAttribute: 'attaque',
         });
         component.onConfirm();
-        expect(errorAvatarPopupService.showError).toHaveBeenCalledWith(
-            'Veuillez remplir tous les champs requis :\n Attribut bonus\n'
-        );
+        expect(errorAvatarPopupService.showError).toHaveBeenCalledWith('Veuillez remplir tous les champs requis :\n Attribut bonus\n');
     });
 
     it('should show error message if selectedDiceAttribute is missing', () => {
@@ -174,8 +168,6 @@ describe('CreationFormPageComponent', () => {
             selectedDiceAttribute: '',
         });
         component.onConfirm();
-        expect(errorAvatarPopupService.showError).toHaveBeenCalledWith(
-            'Veuillez remplir tous les champs requis :\n Dé'
-        );
+        expect(errorAvatarPopupService.showError).toHaveBeenCalledWith('Veuillez remplir tous les champs requis :\n Dé');
     });
 });
