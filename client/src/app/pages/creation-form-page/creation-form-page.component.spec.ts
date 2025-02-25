@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ErrorAvatarPopupService } from '@app/services/error-avatar-popup/error-avatar-popup.service';
 import { PlayerService } from '@app/services/player.service';
 import { CreationFormPageComponent } from './creation-form-page.component';
+import { BehaviorSubject } from 'rxjs';
 
 describe('CreationFormPageComponent', () => {
     let component: CreationFormPageComponent;
@@ -13,20 +14,24 @@ describe('CreationFormPageComponent', () => {
     let errorAvatarPopupService: jasmine.SpyObj<ErrorAvatarPopupService>;
     const VALUE_ATTR = 4;
     const BONUS_ATTR = 6;
+    let errorMessageSubject: BehaviorSubject<string>;
 
     beforeEach(async () => {
         playerService = jasmine.createSpyObj('PlayerService', ['setPlayer', 'setAttributes', 'getAttributes']);
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+        errorMessageSubject = new BehaviorSubject<string>('Test error message');
+        errorAvatarPopupService = jasmine.createSpyObj('ErrorAvatarPopupService', ['showError', 'clearError'], {
+            errorMessage$: errorMessageSubject.asObservable(),
+        });
         playerService.getAttributes.and.returnValue({
             vie: VALUE_ATTR,
             rapidite: VALUE_ATTR,
             attaque: VALUE_ATTR,
             defense: VALUE_ATTR,
         });
-        errorAvatarPopupService = jasmine.createSpyObj('ErrorAvatarPopupService', ['showError']);
 
         await TestBed.configureTestingModule({
-            imports: [CreationFormPageComponent],
+            imports: [CreationFormPageComponent], // Import the standalone component
             providers: [
                 { provide: PlayerService, useValue: playerService },
                 { provide: ActivatedRoute, useValue: { queryParams: { playerName: 'Test Player', avatar: 'test-avatar.png' } } },

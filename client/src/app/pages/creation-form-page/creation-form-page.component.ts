@@ -20,6 +20,7 @@ import {
 
 @Component({
     selector: 'app-creation-form-page',
+    standalone: true,
     imports: [
         RouterLink,
         ReactiveFormsModule,
