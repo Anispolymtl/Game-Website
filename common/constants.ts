@@ -20,6 +20,13 @@ export const API_URL = 'http://localhost:3000/api/game-info';
 export const API_IMAGE_URL = 'http://localhost:3000/api/public';
 export const API_URL_TEMP = 'http://localhost:3000/api/upload';
 
+export const CLOSE_POPOP_DELAY = 5000;
+
+export const DEFAULT_ATTAQUE_VALUE = 4;
+export const DEFAULT_DEFENSE_VALUE = 4;
+export const DEFAULT_RAPIDITE_VALUE = 4;
+export const DEFAULT_VIE_VALUE = 4;
+
 export enum ClickType {
     UP = 0,
     DOWN = 1,
