@@ -31,7 +31,7 @@ describe('CreationFormPageComponent', () => {
         });
 
         await TestBed.configureTestingModule({
-            imports: [CreationFormPageComponent], 
+            imports: [CreationFormPageComponent],
             providers: [
                 { provide: PlayerService, useValue: playerService },
                 { provide: ActivatedRoute, useValue: { queryParams: { playerName: 'Test Player', avatar: 'test-avatar.png' } } },
