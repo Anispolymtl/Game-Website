@@ -1,8 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { EditingPageComponent } from './editing-page.component';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { Component } from '@angular/core';
+
+@Component({
+    selector: 'app-save-form',
+    standalone: true,
+    template: '',
+})
+class MockSaveFormComponent {}
 
 describe('EditingPageComponent', () => {
     let component: EditingPageComponent;
@@ -10,7 +17,7 @@ describe('EditingPageComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [EditingPageComponent],
+            imports: [EditingPageComponent, MockSaveFormComponent],
             providers: [provideHttpClient(), provideHttpClientTesting()],
         }).compileComponents();
 
