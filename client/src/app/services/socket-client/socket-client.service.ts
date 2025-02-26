@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { SERVER_URL } from '@common/constants';
+import { SocketEvent } from '@common/socket-events';
 import { io, Socket } from 'socket.io-client';
 
 @Injectable({
@@ -17,7 +18,7 @@ export class SocketClientService {
     }
 
     joinRoom(accessCode: string): void {
-        this.emit("join-room", accessCode, (id: string) => {
+        this.emit(SocketEvent.joinRoom, accessCode, (id: string) => {
             console.log(id);
         });
     }
