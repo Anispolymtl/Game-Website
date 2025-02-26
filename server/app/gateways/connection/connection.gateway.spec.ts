@@ -1,15 +1,15 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConnexionGateway } from './connection.gateway';
+import { ConnectionGateway } from './connection.gateway';
 
-describe('ConnexionGateway', () => {
-    let gateway: ConnexionGateway;
+describe('ConnectionGateway', () => {
+    let gateway: ConnectionGateway;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
-            providers: [ConnexionGateway],
+            providers: [ConnectionGateway],
         }).compile();
 
-        gateway = module.get<ConnexionGateway>(ConnexionGateway);
+        gateway = module.get<ConnectionGateway>(ConnectionGateway);
     });
 
     it('should be defined', () => {

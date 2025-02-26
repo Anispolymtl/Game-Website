@@ -17,8 +17,8 @@ export class SocketClientService {
         this.socket = io(SERVER_URL, { transports: ['websocket'] });
     }
 
-    joinRoom(accessCode: string): void {
-        this.emit(SocketEvent.joinRoom, accessCode, (id: string) => {
+    joinRoom(accessCode: string | null): void {
+        this.emit(SocketEvent.joinRoom, accessCode, (id: string | null) => {
             console.log(id);
         });
     }

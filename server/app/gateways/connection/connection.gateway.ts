@@ -9,15 +9,19 @@ import { Socket } from 'socket.io';
 export class ConnectionGateway implements OnGatewayConnection {
     @WebSocketServer() private server: Server;
 
-    constructor(private readonly logger: Logger, private readonly ConnectionService: ConnectionService) {}
+    constructor(private readonly logger: Logger, private readonly connectionService: ConnectionService) {}
 
     @SubscribeMessage(SocketEvent.joinRoom)
-    joinRoom(socket: Socket, accessCode: string) {
-        socket.join(accessCode);
-
+    joinRoom(socket: Socket, accessCode: string | null, callback: Function): void {
+        try {
+            const code = this.connectionService.joinRoom(socket, accessCode);
+            callback(code);
+        } catch (error) {
+            callback(error.message);
+        }
     }
 
-    handleConnection(socket: Socket) {
+    handleConnection(socket: Socket): void {
         this.logger.log(`Socket joined: ${socket.id}`);
     }
 }
