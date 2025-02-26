@@ -16,11 +16,7 @@ describe('EditingPageComponent', () => {
 
         await TestBed.configureTestingModule({
             imports: [EditingPageComponent],
-            providers: [
-                { provide: BoardService, useValue: boardService },
-                provideHttpClient(),
-                provideHttpClientTesting(),
-            ],
+            providers: [{ provide: BoardService, useValue: boardService }, provideHttpClient(), provideHttpClientTesting()],
         }).compileComponents();
 
         fixture = TestBed.createComponent(EditingPageComponent);
