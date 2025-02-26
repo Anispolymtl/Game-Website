@@ -8,11 +8,15 @@ import { io, Socket } from 'socket.io-client';
 export class SocketClientService {
     private socket: Socket;
 
-    connect(accessCode: string | null = null): void {
+    constructor() {
+        this.connect();
+    }
+
+    connect(): void {
         this.socket = io(SERVER_URL, { transports: ['websocket'] });
     }
 
-    disconnet(): void {
+    disconnect(): void {
         this.socket.disconnect();
     }
 

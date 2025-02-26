@@ -49,6 +49,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
     handleConnection(socket: Socket) {
         this.logger.log(`Connexion par l'utilisateur avec id : ${socket.id}`);
         socket.emit(ChatEvents.Hello, 'Hello World!');
+        socket.handshake.query.accessCode;
+        socket.disconnect();
     }
 
     handleDisconnect(socket: Socket) {

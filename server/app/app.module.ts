@@ -6,6 +6,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { GameInfoController } from './controllers/game-info/game-info.controller';
 import { UploadController } from './controllers/upload/upload.controller';
+import { ConnexionGateway } from './gateways/connection/connection.gateway';
 import { gameInfoSchema, GameInfoSchema } from './model/database/game-info.schema';
 import { BoardValidationLoggerService } from './services/board-validation-logger/board-validation-logger.service';
 import { BoardValidationService } from './services/board-validation/board-validation.service';
@@ -29,7 +30,7 @@ import { PreviewImageService } from './services/preview-image/preview-image.serv
         })
     ],
     controllers: [GameInfoController, UploadController, UploadController],
-    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService],
+    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService, ConnexionGateway],
     exports: [GameInfoService],
 })
 export class AppModule {}
