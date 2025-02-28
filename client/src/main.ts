@@ -11,6 +11,8 @@ import { GameCreationPageComponent } from '@app/pages/game-creation-page/game-cr
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { WaitPageComponent } from '@app/pages/wait-page/wait-page.component';
 import { environment } from './environments/environment';
+import { SERVER_URL } from '@common/constants';
+import { io, Socket } from 'socket.io-client';
 
 if (environment.production) {
     enableProdMode();
@@ -29,5 +31,13 @@ const routes: Routes = [
 ];
 
 bootstrapApplication(AppComponent, {
-    providers: [provideHttpClient(), provideRouter(routes, withHashLocation()), provideAnimations()],
+    providers: [
+        provideHttpClient(),
+        provideRouter(routes, withHashLocation()),
+        provideAnimations(),
+        {
+            provide: Socket,
+            useFactory: () => io(SERVER_URL, { transports: ['websocket'] })
+        }
+    ],
 });

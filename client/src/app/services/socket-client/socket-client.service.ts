@@ -4,34 +4,43 @@ import { SocketEvent } from '@common/socket-events';
 import { io, Socket } from 'socket.io-client';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class SocketClientService {
+    private isConnected: boolean;
     private socket: Socket;
 
     constructor() {
-        this.connect();
-    }
-
-    connect(): void {
-        this.socket = io(SERVER_URL, { transports: ['websocket'] });
+        this.isConnected = false;
     }
 
     joinRoom(accessCode: string | null): void {
         this.emit(SocketEvent.joinRoom, accessCode, (id: string | null) => {
-            console.log(id);
+            // console.log(id);
         });
+    }
+    connect(): void {
+        if (!this.isConnected) {
+            this.socket = io(SERVER_URL, { transports: ['websocket'] });
+            this.isConnected = true;
+        }
     }
 
     disconnect(): void {
-        this.socket.disconnect();
+        if (this.isConnected) {
+            this.socket.disconnect();
+        }
     }
 
     on<T>(event: string, action: (data?: T) => void): void {
-        this.socket.on(event, action);
+        if (this.isConnected) {
+            this.socket.on(event, action);
+        }
     }
 
     emit<T>(event: string, data?: T, callback?: Function): void {
-        this.socket.emit(event, ...([data, callback].filter(x => x)));
+        if (this.isConnected) {
+            this.socket.emit(event, ...[data, callback].filter((x) => x));
+        }
     }
 }
