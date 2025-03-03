@@ -15,6 +15,9 @@ export const MIN_NAME_CHARACTERS = 4;
 export const MAX_LENGTH_NAME = 14;
 export const MIN_LENGTH_NAME = 1;
 
+export const MAX_ROOM_CHARACTERS = 4;
+export const MAX_ROOM_NUMBER = 9999;
+
 export const SERVER_URL = 'http://localhost:3000';
 export const API_URL = 'http://localhost:3000/api/game-info';
 export const API_IMAGE_URL = 'http://localhost:3000/api/public';

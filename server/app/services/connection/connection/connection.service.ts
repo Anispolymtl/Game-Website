@@ -1,3 +1,4 @@
+import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER } from '@common/constants';
 import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
 
@@ -23,7 +24,7 @@ export class ConnectionService {
     private generateAccessCode(): string {
         let code: string;
         do {
-            code = Math.ceil(Math.random() * 9999).toString().padStart(4, '0');
+            code = Math.ceil(Math.random() * MAX_ROOM_NUMBER).toString().padStart(MAX_ROOM_CHARACTERS, '0');
         } while (this.activeRooms.includes(code));
         return code;
     }
