@@ -7,39 +7,33 @@ import { io, Socket } from 'socket.io-client';
     providedIn: 'root',
 })
 export class SocketClientService {
-    private isConnected: boolean;
-    private socket: Socket;
-
-    constructor() {
-        this.isConnected = false;
-    }
-
+    constructor(private socket: Socket) {}
     joinRoom(accessCode: string | null): void {
         this.emit(SocketEvent.joinRoom, accessCode, (id: string | null) => {
+            // commented for testing purposes
             // console.log(id);
         });
     }
     connect(): void {
-        if (!this.isConnected) {
+        if (this.socket && this.socket.connected) {
             this.socket = io(SERVER_URL, { transports: ['websocket'] });
-            this.isConnected = true;
         }
     }
 
     disconnect(): void {
-        if (this.isConnected) {
+        if (this.socket.active && this.socket.connected) {
             this.socket.disconnect();
         }
     }
 
     on<T>(event: string, action: (data?: T) => void): void {
-        if (this.isConnected) {
+        if (this.socket.active && this.socket.connected) {
             this.socket.on(event, action);
         }
     }
 
     emit<T>(event: string, data?: T, callback?: Function): void {
-        if (this.isConnected) {
+        if (this.socket && this.socket.connected) {
             this.socket.emit(event, ...[data, callback].filter((x) => x));
         }
     }
