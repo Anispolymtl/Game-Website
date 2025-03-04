@@ -12,7 +12,7 @@ export class ConnectionGateway implements OnGatewayConnection {
     constructor(private readonly logger: Logger, private readonly connectionService: ConnectionService) {}
 
     @SubscribeMessage(SocketEvent.joinRoom)
-    joinRoom(socket: Socket, accessCode: string | null, callback: Function): void {
+    joinRoom(socket: Socket, accessCode: string | null, callback: (response?: string) => void): void {
         try {
             const code = this.connectionService.joinRoom(socket, accessCode);
             callback(code);

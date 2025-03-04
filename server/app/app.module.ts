@@ -31,6 +31,8 @@ import { PreviewImageService } from './services/preview-image/preview-image.serv
         })
     ],
     controllers: [GameInfoController, UploadController, UploadController],
+    // cannot reduce the length of providers
+    // eslint-disable-next-line max-len
     providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService, ConnectionGateway, ConnectionService],
     exports: [GameInfoService],
 })
