@@ -18,4 +18,8 @@ export class MainPageComponent {
     navigateToGamePage(): void {
         this.router.navigate(['/game-creation']);
     }
+
+    naviguateToJoinPage(): void {
+        this.router.navigate(['/game']);
+    }
 }

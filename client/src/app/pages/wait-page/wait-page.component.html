@@ -6,7 +6,7 @@
 
     <h3>Liste des joueurs</h3>
     <ul class="player-list">
-        @for (player of players; track player) {
+        @for (player of players$ | async; track player) {
         <li [class.organizer]="player.isOrganizer">
             <img [src]="player.avatar" alt="{{ player.name }}" class="avatar" />
             <span>{{ player.name }}</span>
@@ -17,7 +17,7 @@
     <div class="chat-container">
         <h3>Clavardage</h3>
         <div class="chat-messages" #chatMessages>
-            @for (message of messages; track message) {
+            @for (message of messages$ | async; track message) {
             <div class="chat-message">
                 <span class="chat-time">[{{ message.time }}]</span>
                 <span class="chat-user">{{ message.user }}:</span>
@@ -30,8 +30,9 @@
             <button (click)="sendMessage()">Envoyer</button>
         </div>
     </div>
-
-    @if (isOrganizer) {
+    
+    <!-- to be modified this should only be seen by the admin since he is the only one that can add bots to the game -->
+    @if (true ) { 
     <button class="add-virtual-player-button" (click)="addVirtualPlayer()">Ajouter un joueur virtuel</button>
     }
 </div>
