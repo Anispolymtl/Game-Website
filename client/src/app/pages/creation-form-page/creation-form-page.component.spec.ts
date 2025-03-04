@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
-import { CreationFormPageComponent } from './creation-form-page.component';
-import { PlayerService } from '@app/services/player.service';
 import { FormBuilder } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { PlayerService } from '@app/services/player/player.service';
+import { CreationFormPageComponent } from './creation-form-page.component';
 
 describe('CreationFormPageComponent', () => {
     let component: CreationFormPageComponent;

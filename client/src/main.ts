@@ -11,6 +11,7 @@ import { GameCreationPageComponent } from '@app/pages/game-creation-page/game-cr
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { WaitPageComponent } from '@app/pages/wait-page/wait-page.component';
 import { environment } from './environments/environment';
+import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 
 if (environment.production) {
     enableProdMode();
@@ -25,6 +26,7 @@ const routes: Routes = [
     { path: 'wait', component: WaitPageComponent },
     { path: 'edit/:id', component: EditingPageComponent },
     { path: 'edit', component: EditingPageComponent },
+    { path: 'game', component: GamePageComponent },
     { path: '**', redirectTo: '/home' },
 ];
 

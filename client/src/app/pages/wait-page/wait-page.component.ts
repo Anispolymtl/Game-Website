@@ -2,9 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { Player } from '@common/interfaces';
-const RANDOM_CODE1 = 1000;
-const RANDOM_CODE2 = 9000;
+import { WaitRoomService } from '@app/services/waitRoomService/wait-room-service.service';
 
 @Component({
     selector: 'app-wait-page',
@@ -13,78 +11,51 @@ const RANDOM_CODE2 = 9000;
     styleUrls: ['./wait-page.component.scss'],
 })
 export class WaitPageComponent implements OnInit {
-    accessCode: string;
-    players: Player[];
-    isOrganizer: boolean;
-    messages: { user: string; text: string; time: string }[];
-    newMessage: string;
-    playerName: string;
-    avatar: string;
+    players$ = this.roomService.getPlayers();
+    messages$ = this.roomService.getMessages();
+    newMessage: string = ''; // input dans le html qui est rempli par le
+    accessCode: string = '';
+    private playerName: string = '';
+    private avatar: string = '';
 
-    constructor(private route: ActivatedRoute) {
-        this.players = [];
-        this.isOrganizer = true;
-        this.messages = [];
-        this.newMessage = '';
-        this.playerName = '';
-        this.avatar = '';
-    }
-
+    constructor(
+        private route: ActivatedRoute,
+        private roomService: WaitRoomService,
+    ) {}
+    // constructor ( private route : ActivatedRoute,private socket : SocketService, private roomService : WaitRoomService ){}
     ngOnInit(): void {
         this.route.queryParams.subscribe((params) => {
             this.playerName = params['playerName'];
             this.avatar = params['avatar'];
         });
-        this.loadAccessCode();
-        this.addOrganizer();
+        this.roomService.addPlayer(this.playerName, this.avatar, true);
+        this.accessCode = this.roomService.getAccessCode(); // temporaire sera genere par le socket
     }
 
-    addVirtualPlayer(): void {
-        const newPlayer = {
-            id: this.players.length + 1,
-            name: `Joueur Virtuel ${this.players.length}`,
-            avatar: `https://picsum.photos/300/200?random=${this.players.length + 1}`,
-            isOrganizer: false,
-        };
-        this.players.push(newPlayer);
-    }
-
+    // la fonction devra etre adapter pour passer le format du mesage a travers le socket du socketService :
+    // je ne sias pas qui devra contenir une instance du socket service , estce ce composant ou son service.
     sendMessage(): void {
         const gmtDate = new Date();
         const hours = String(gmtDate.getUTCHours()).padStart(2, '0');
         const minutes = String(gmtDate.getUTCMinutes()).padStart(2, '0');
         const seconds = String(gmtDate.getUTCSeconds()).padStart(2, '0');
         const utcTime = `${hours}:${minutes}:${seconds}`;
-
         if (this.newMessage.trim()) {
             const message = {
                 user: this.playerName,
                 text: this.newMessage.trim(),
                 time: utcTime,
             };
-            this.messages.push(message);
+            this.roomService.addMessage(message);
             this.newMessage = '';
             this.scrollToBottom();
         }
     }
 
-    private saveAccessCode(): void {
-        localStorage.setItem('accessCode', this.accessCode);
+    addVirtualPlayer(): void {
+        this.roomService.addVirtualPlayer();
     }
 
-    private generateAccessCode(): void {
-        this.accessCode = Math.floor(RANDOM_CODE1 + Math.random() * RANDOM_CODE2).toString();
-        this.saveAccessCode();
-    }
-
-    private addOrganizer(): void {
-        this.players.push({
-            id: 1,
-            name: this.playerName,
-            avatar: this.avatar,
-            isOrganizer: true,
-        });
-    }
     private scrollToBottom(): void {
         setTimeout(() => {
             const chatMessages = document.querySelector('.chat-messages');
@@ -92,14 +63,5 @@ export class WaitPageComponent implements OnInit {
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }
         }, 0);
-    }
-
-    private loadAccessCode(): void {
-        const storedAccessCode = localStorage.getItem('accessCode');
-        if (storedAccessCode) {
-            this.accessCode = storedAccessCode;
-        } else {
-            this.generateAccessCode();
-        }
     }
 }
