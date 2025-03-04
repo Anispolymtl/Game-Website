@@ -20,6 +20,13 @@ export const API_URL = 'http://localhost:3000/api/game-info';
 export const API_IMAGE_URL = 'http://localhost:3000/api/public';
 export const API_URL_TEMP = 'http://localhost:3000/api/upload';
 
+export const SECONDS_PER_MINUTE = 60;
+export const TIMER_30_SECONDS = 30;
+export const POLLRATE_INTERVAL_1_SECOND = 1000;
+
+
+
+
 export enum ClickType {
     UP = 0,
     DOWN = 1,
@@ -75,7 +82,7 @@ export enum ItemType {
 }
 
 export const ITEM_TYPE_DESCRIPTIONS: Record<ItemType, string> = {
-    0: 'Aucun item: Aucun effet.',
+    0: 'Vous ne posséder pas d\'item dans cet inventaire pour le moment.',
     1: 'Donne +2 de dégâts et +1 de vitesse.',
     2: 'Donne +4 de dégat et -1 de vitesse.',
     3: 'Donne +3 de dégat et +1 de vitesse. Donne un débuff de -1 de vitesse à l\'adversaire.',
