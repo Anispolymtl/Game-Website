@@ -20,6 +20,9 @@ export class WaitPageComponent implements OnInit {
     newMessage: string;
     playerName: string;
     avatar: string;
+    isRoomLocked: boolean;
+    minPlayers: number;
+    maxPlayers: number;
 
     constructor(private route: ActivatedRoute) {
         this.players = [];
@@ -28,6 +31,9 @@ export class WaitPageComponent implements OnInit {
         this.newMessage = '';
         this.playerName = '';
         this.avatar = '';
+        this.isRoomLocked = false;
+        this.minPlayers = 2; // MIN PLAYERS
+        this.maxPlayers = 10; // MAX PLAYERS
     }
 
     ngOnInit(): void {
@@ -39,7 +45,24 @@ export class WaitPageComponent implements OnInit {
         this.addOrganizer();
     }
 
+    lockRoom(): void{
+        if(this.players.length >= this.minPlayers){
+            this.isRoomLocked = true;
+        }
+    }
+
+    unlockRoom(): void{
+        if(this.players.length < this.maxPlayers){
+            this.isRoomLocked = false;
+        }
+    }
+
+    startGame(): void{
+        console.log('starting the game!')
+    }
+
     addVirtualPlayer(): void {
+        if(this.isRoomLocked) return
         const newPlayer = {
             id: this.players.length + 1,
             name: `Joueur Virtuel ${this.players.length}`,
@@ -47,6 +70,7 @@ export class WaitPageComponent implements OnInit {
             isOrganizer: false,
         };
         this.players.push(newPlayer);
+        if(this.players.length >= this.maxPlayers) this.lockRoom();
     }
 
     sendMessage(): void {
