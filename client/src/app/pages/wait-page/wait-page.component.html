@@ -2,7 +2,7 @@
     <h2>Lobby</h2>
     <p>Access code : </p>
     <p><strong>{{ accessCode }}</strong></p>
-    
+
     <div class="containers">
         <div class="player-container">
             <div class="player-header">
@@ -15,9 +15,13 @@
             </div>
         <ul class="player-list">
             @for (player of players; track player) {
-            <li [class.organizer]="player.isOrganizer">
+                <li [class.organizer]="player.isOrganizer">
+            <div class="player-info">
                 <img [src]="player.avatar" alt="{{ player.name }}" class="avatar" />
                 <span>{{ player.name }}</span>
+            </div>
+                @if(isOrganizer && !player.isOrganizer){
+                <span><button class="remove-player-button" (click)="removePlayer(player.id)">X</button></span>}
             </li>
             }
         </ul>

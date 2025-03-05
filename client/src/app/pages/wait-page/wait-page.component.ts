@@ -23,6 +23,7 @@ export class WaitPageComponent implements OnInit {
     isRoomLocked: boolean;
     minPlayers: number;
     maxPlayers: number;
+    id: number;
 
     constructor(private route: ActivatedRoute) {
         this.players = [];
@@ -34,6 +35,7 @@ export class WaitPageComponent implements OnInit {
         this.isRoomLocked = false;
         this.minPlayers = 2; // MIN PLAYERS
         this.maxPlayers = 10; // MAX PLAYERS
+        this.id = 1;
     }
 
     ngOnInit(): void {
@@ -60,13 +62,17 @@ export class WaitPageComponent implements OnInit {
     startGame(): void{
         console.log('starting the game!')
     }
+    removePlayer(playerId: number): void{
+        console.log('player %d removed', playerId)
+        this.players = this.players.filter(player => player.id !== playerId)
+    }
 
     addVirtualPlayer(): void {
         if(this.isRoomLocked) return
         const newPlayer = {
-            id: this.players.length + 1,
-            name: `Joueur Virtuel ${this.players.length}`,
-            avatar: `https://picsum.photos/300/200?random=${this.players.length + 1}`,
+            id: this.id += 1,
+            name: `Joueur Virtuel ${this.id}`,
+            avatar: `https://picsum.photos/300/200?random=${this.players.length + 2}`,
             isOrganizer: false,
         };
         this.players.push(newPlayer);
