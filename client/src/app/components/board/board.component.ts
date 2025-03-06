@@ -79,6 +79,7 @@ export class BoardComponent implements OnInit, OnDestroy {
             );
         });
     }
+
     private handlePreLoad(): void {
         try {
             void this.boardService.board;

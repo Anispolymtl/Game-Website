@@ -1,4 +1,4 @@
-import { Component, inject, Input } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ItemTileComponent } from '@app/components/item-tile/item-tile.component';
 import { BoardService } from '@app/services/board/board.service';
 import { GameMode, ItemType } from '@common/constants';
@@ -10,7 +10,7 @@ import { GameMode, ItemType } from '@common/constants';
     styleUrl: './items-container.component.scss',
 })
 export class ItemsContainerComponent {
-    @Input() boardService = inject(BoardService);
+    boardService = inject(BoardService);
 
     isCtf: boolean;
     itemType = ItemType;
