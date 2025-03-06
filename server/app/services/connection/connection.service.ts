@@ -60,6 +60,10 @@ export class ConnectionService {
         this.io.to(roomCode).emit('updatePlayerList', updatedList);
     }
 
+    handleAvatarSelected(socket: Socket, avatar: string, roomCode: string): void {
+       this.playerService.selectAvatar(socket, avatar, roomCode) ? this.io.to(roomCode).emit('updatedAvatarList', ) : this.io.to(roomCode).emit('');
+    }
+
     lockGame(): void {
         // Emit game locked event to all clients
         this.io.emit('gameLocked');

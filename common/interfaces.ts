@@ -80,8 +80,8 @@ export interface PlayerAttributes {
     maxHealth: number;
     movement: number;
     action: number;
-    d4: 'Attack' | 'Defense';
-    d6: 'Attack' | 'Defense';
+    d4: 'Attack' | 'Defense' | '';
+    d6: 'Attack' | 'Defense' | '';
 }
 
 export interface JoinRoomResponse {

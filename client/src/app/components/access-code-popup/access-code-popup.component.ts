@@ -28,7 +28,7 @@ export class AccessCodePopupComponent {
 
       this.socketClientService.on('roomUpdated', (data: any) => {
         if (data && data.action === 'joined') {
-          this.router.navigate([`/wait/${this.accessCode}`]);
+          this.router.navigate(['/creation-form']);
         }
       });
 

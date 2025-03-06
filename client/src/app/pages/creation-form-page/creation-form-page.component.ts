@@ -29,11 +29,8 @@ export class CreationFormPageComponent implements OnInit {
     currentImg: number;
     images: { index: number; link: string; visible: boolean; isTaken: boolean }[];
     attributes: { name: string; key: string; description: string }[];
-    private readonly router = inject(Router);
-    private fb: FormBuilder;
-    private playerService = inject(PlayerService);
 
-    constructor() {
+    constructor(private fb: FormBuilder, private router: Router,private playerService: PlayerService) {
         this.currentImg = 0;
         this.images = [
             { index: 0, link: 'assets/avatar1.png', visible: true, isTaken: false },
@@ -56,7 +53,6 @@ export class CreationFormPageComponent implements OnInit {
             { name: 'attaque', key: 'attaque', description: "description de l'attribut attaque" },
             { name: 'defense', key: 'defense', description: "description de l'attribut défense" },
         ];
-        this.fb = inject(FormBuilder);
     }
 
     get nameControl(): FormControl {
@@ -90,6 +86,7 @@ export class CreationFormPageComponent implements OnInit {
             this.currentImg = this.images.length - 1;
         }
         this.images[this.currentImg].visible = true;
+        
         this.setImageAvatar(this.currentImg);
     }
 
