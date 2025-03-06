@@ -52,4 +52,10 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         this.logger.log(`Socket disconnected: ${socket.id}`);
         this.server.emit('roomUpdated', { action: 'left', playerId: socket.id });
     }
+
+    @SubscribeMessage('generateAccessCode')
+    handleGenerateAccessCode(socket: Socket, callback: (response: { accessCode: string }) => void): void {
+        const accessCode = this.connectionService.generateAccessCode();
+        callback({ accessCode });
+    }
 }

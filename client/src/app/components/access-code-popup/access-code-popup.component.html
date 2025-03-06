@@ -1,0 +1,9 @@
+<div class="popup">
+    <div class="popup-content">
+        <h2>Entrez le code d'accès</h2>
+        <input type="text" placeholder="Code d'accès" [(ngModel)]="accessCode" />
+        <button (click)="joinGame()">Joindre</button>
+        <button (click)="closePopup()">Fermer</button>
+        <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
+    </div>
+</div>

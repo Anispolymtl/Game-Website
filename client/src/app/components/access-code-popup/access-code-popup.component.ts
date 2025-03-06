@@ -1,0 +1,49 @@
+import { Component, EventEmitter, Output } from '@angular/core';
+//import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+//import { WaitRoomService } from '@app/services/waitRoomService/wait-room-service.service';
+
+@Component({
+  selector: 'app-access-code-popup',
+  templateUrl: './access-code-popup.component.html',
+  styleUrls: ['./access-code-popup.component.scss'],
+  standalone: true,
+  imports: [CommonModule, FormsModule]
+})
+export class AccessCodePopupComponent  {
+  @Output() close = new EventEmitter<void>();
+
+  accessCode: string = '';
+  errorMessage: string = '';
+
+  constructor(
+    private socketClientService: SocketClientService,
+  ) {}
+
+  // ngOnInit(): void {
+  //   this.accessCode = thixs.waitRoomService.getAccessCode();
+  // }
+
+  joinGame(): void {
+    if (this.accessCode.length !== 4 || !/^[0-9]{4}$/.test(this.accessCode)) {
+      this.errorMessage = 'Le code d\'accès doit être un nombre à 4 chiffres.';
+      return;
+    }
+    
+    this.socketClientService.joinRoom(this.accessCode);
+    
+    // this.socketClientService.onRoomUpdate((data: any) => {
+    //   if (data.action === 'joined') {
+    //     this.router.navigate([`/game/${this.accessCode}`]);
+    //   } else {
+    //     this.errorMessage = 'Code invalide ou partie verrouillée.';
+    //   }
+    // });
+  }
+
+  closePopup(): void {
+    this.close.emit();
+  }
+}
