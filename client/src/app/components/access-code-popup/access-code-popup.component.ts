@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Output } from '@angular/core';
-//import { Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
@@ -14,12 +14,14 @@ import { SocketClientService } from '@app/services/socket-client/socket-client.s
 })
 export class AccessCodePopupComponent  {
   @Output() close = new EventEmitter<void>();
+  
 
   accessCode: string = '';
   errorMessage: string = '';
 
   constructor(
     private socketClientService: SocketClientService,
+    private router: Router
   ) {}
 
   // ngOnInit(): void {
@@ -32,15 +34,17 @@ export class AccessCodePopupComponent  {
       return;
     }
     
+    console.log('Calling joinRoom event with accessCode:', this.accessCode);
     this.socketClientService.joinRoom(this.accessCode);
-    
-    // this.socketClientService.onRoomUpdate((data: any) => {
-    //   if (data.action === 'joined') {
-    //     this.router.navigate([`/game/${this.accessCode}`]);
-    //   } else {
-    //     this.errorMessage = 'Code invalide ou partie verrouillée.';
-    //   }
-    // });
+
+    this.socketClientService.on('roomUpdated', (data: any) => {
+      console.log('Room updated event received:', data);
+      if (data && data.action === 'joined') {
+        this.closePopup();
+        this.router.navigate([`/wait/${this.accessCode}`]);
+      }
+    });
+
   }
 
   closePopup(): void {

@@ -20,6 +20,6 @@ export class MainPageComponent {
     }
 
     naviguateToJoinPage(): void {
-        this.router.navigate(['/game']);
+        this.router.navigate(['/join']);
     }
 }

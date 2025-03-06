@@ -83,3 +83,9 @@ export interface PlayerAttributes {
     d6: 'Attack' | 'Defense';
 }
 
+export interface JoinRoomResponse {
+    success: boolean;
+    roomCode: string;
+    error: string;
+}
+

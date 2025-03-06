@@ -1,7 +1,8 @@
 import { ConnectionService } from '@app-server/services/connection/connection/connection.service';
+import { JoinRoomResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Logger } from '@nestjs/common';
-import { OnGatewayConnection, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import { OnGatewayConnection, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer, ConnectedSocket, MessageBody} from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway({ cors: true })
@@ -12,15 +13,22 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     constructor(private readonly logger: Logger, private readonly connectionService: ConnectionService) {}
 
     @SubscribeMessage(SocketEvent.joinRoom)
-    async joinRoom(socket: Socket, accessCode: string | null, callback: (response?: string) => void): Promise<void> {
+    async joinRoom(@ConnectedSocket() socket: Socket, @MessageBody() accessCode: string | null, callback: (response: any) => void): Promise<JoinRoomResponse> {
         try {
-            const code = await this.connectionService.joinRoom(socket, accessCode);
-            socket.join(code);
-            const playerList = this.connectionService.getPlayerList(code);
-            this.server.to(code).emit('roomUpdated', { action: 'joined', playerId: socket.id, playerList });
-            callback(code);
+            console.log('Received joinRoom event with parameters:');
+            console.log('  - accessCode:', accessCode);
+            console.log('  - callback type:', typeof callback);
+
+            const roomCode = await this.connectionService.joinRoom(socket, accessCode);
+
+            socket.join(roomCode);
+            const playerList = this.connectionService.getPlayerList(roomCode);
+
+            this.server.to(roomCode).emit('roomUpdated', { action: 'joined', playerId: socket.id, playerList });
+
+            return { success: true, roomCode: roomCode, error: '' };
         } catch (error) {
-            callback(error.message);
+            return ({ success: false, roomCode: '', error: error.message });
         }
     }
 
@@ -44,18 +52,18 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         this.server.to(roomCode).emit('updatePlayerList', playerList);
     }
 
-    handleConnection(socket: Socket): void {
-        this.logger.log(`Socket joined: ${socket.id}`);
+    handleConnection(client: Socket): void {
+        this.logger.log(`Client joined: ${client.id}`);
     }
 
-    handleDisconnect(socket: Socket): void {
-        this.logger.log(`Socket disconnected: ${socket.id}`);
-        this.server.emit('roomUpdated', { action: 'left', playerId: socket.id });
+    handleDisconnect(client: Socket): void {
+        this.logger.log(`Client disconnected: ${client.id}`);
+        this.server.emit('roomUpdated', { action: 'left', playerId: client.id });
     }
 
-    @SubscribeMessage('generateAccessCode')
-    handleGenerateAccessCode(socket: Socket, callback: (response: { accessCode: string }) => void): void {
-        const accessCode = this.connectionService.generateAccessCode();
-        callback({ accessCode });
-    }
+    // @SubscribeMessage('generateAccessCode')
+    // handleGenerateAccessCode(socket: Socket, callback: (response: { accessCode: string }) => void): void {
+    //     const accessCode = this.connectionService.generateAccessCode();
+    //     callback({ accessCode });
+    // }
 }

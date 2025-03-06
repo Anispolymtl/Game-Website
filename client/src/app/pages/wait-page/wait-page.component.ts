@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+//import { ActivatedRoute } from '@angular/router';
 import { WaitRoomService } from '@app/services/waitRoomService/wait-room-service.service';
 
 @Component({
@@ -16,20 +16,20 @@ export class WaitPageComponent implements OnInit {
     newMessage: string = ''; // input dans le html qui est rempli par le
     accessCode: string = '';
     private playerName: string = '';
-    private avatar: string = '';
+    //private avatar: string = '';
 
     constructor(
-        private route: ActivatedRoute,
+       // private route: ActivatedRoute,
         private roomService: WaitRoomService,
     ) {}
-    // constructor ( private route : ActivatedRoute,private socket : SocketService, private roomService : WaitRoomService ){}
+
     ngOnInit(): void {
-        this.route.queryParams.subscribe((params) => {
-            this.playerName = params['playerName'];
-            this.avatar = params['avatar'];
-        });
-        this.roomService.addPlayer(this.playerName, this.avatar, true);
-        this.accessCode = this.roomService.getAccessCode(); // temporaire sera genere par le socket
+        // this.route.queryParams.subscribe((params) => {
+        //     this.playerName = params['playerName'];
+        //     this.avatar = params['avatar'];
+        // });
+        // this.roomService.addPlayer(this.playerName, this.avatar, true);
+        // this.accessCode = this.roomService.getAccessCode(); // temporaire sera genere par le socket
     }
 
     // la fonction devra etre adapter pour passer le format du mesage a travers le socket du socketService :

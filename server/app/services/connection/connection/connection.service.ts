@@ -9,18 +9,24 @@ export class ConnectionService {
     private io: Socket; // Add this line
 
     constructor() {
-        this.activeRooms = [];
+        this.activeRooms = ["1234", "5678"];
         this.players = [];
     }
 
-    joinRoom(socket: Socket, accessCode: string | null): string {
-        if (!accessCode) {
-            accessCode = this.generateAccessCode();
-        } else if (!this.isAccessCodeValid(accessCode)) {
+    async joinRoom(socket: Socket, accessCode: string | null): Promise<string> {
+        console.log('Received joinRoom event with parameters:');
+        console.log('  - accessCode:', accessCode);
+
+        if (accessCode && !this.isAccessCodeValid(accessCode)) {
             throw Error('Invalid code given');
         }
 
+        console.log('After validation:', accessCode);
+
+        accessCode = accessCode ?? this.generateAccessCode();
         socket.join(accessCode);
+        this.activeRooms.push(accessCode);
+
         return accessCode;
     }
 
