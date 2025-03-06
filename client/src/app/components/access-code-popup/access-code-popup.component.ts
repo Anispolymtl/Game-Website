@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Output } from '@angular/core';
-import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 //import { WaitRoomService } from '@app/services/waitRoomService/wait-room-service.service';
 
@@ -12,9 +12,9 @@ import { SocketClientService } from '@app/services/socket-client/socket-client.s
   standalone: true,
   imports: [CommonModule, FormsModule]
 })
-export class AccessCodePopupComponent  {
+export class AccessCodePopupComponent {
   @Output() close = new EventEmitter<void>();
-  
+
 
   accessCode: string = '';
   errorMessage: string = '';
@@ -29,11 +29,13 @@ export class AccessCodePopupComponent  {
   // }
 
   joinGame(): void {
-    if (this.accessCode.length !== 4 || !/^[0-9]{4}$/.test(this.accessCode)) {
+
+    const accessCodePattern = /^[0-9]{4}$/;
+    if (!accessCodePattern.test(this.accessCode)) {
       this.errorMessage = 'Le code d\'accès doit être un nombre à 4 chiffres.';
       return;
     }
-    
+
     console.log('Calling joinRoom event with accessCode:', this.accessCode);
     this.socketClientService.joinRoom(this.accessCode);
 
@@ -42,6 +44,8 @@ export class AccessCodePopupComponent  {
       if (data && data.action === 'joined') {
         this.closePopup();
         this.router.navigate([`/wait/${this.accessCode}`]);
+      } else {
+        this.errorMessage = 'Le code d\'accès n\'est pas correct.';
       }
     });
 
@@ -49,5 +53,6 @@ export class AccessCodePopupComponent  {
 
   closePopup(): void {
     this.close.emit();
+    this.router.navigate(['/creation-form']);
   }
 }
