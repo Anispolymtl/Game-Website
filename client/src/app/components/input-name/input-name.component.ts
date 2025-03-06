@@ -15,4 +15,10 @@ export class InputNameComponent {
     constructor() {
         this.nameLength = MAX_LENGTH_NAME;
     }
+
+    preventSpace(event: KeyboardEvent): void {
+        if (event.key === ' ') {
+            event.preventDefault();
+        }
+    }
 }
