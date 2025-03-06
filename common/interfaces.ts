@@ -22,6 +22,12 @@ export interface BoardTile {
     item: ItemType,
 }
 
+export interface Message {
+    user: string,
+    text: string,
+    time: string,
+}
+
 export interface ValidityChecker {
     isNameTaken: boolean,
     nameLength: number,
@@ -56,5 +62,24 @@ export interface Player {
     id: number;
     name: string;
     avatar: string;
+    score: number;
     isOrganizer: boolean;
+    isVirtual: boolean;
+    isReady: boolean;
+    isPlaying: boolean;
+    isWinner: boolean;
+    attributes: PlayerAttributes;
 }
+
+export interface PlayerAttributes {
+    attack: number;
+    defense: number;
+    speed: number;
+    health: number;
+    maxHealth: number;
+    movement: number;
+    action: number;
+    d4: 'Attack' | 'Defense';
+    d6: 'Attack' | 'Defense';
+}
+

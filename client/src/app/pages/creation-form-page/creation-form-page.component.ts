@@ -6,7 +6,7 @@ import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avat
 import { ChooseBonusComponent } from '@app/components/choose-bonus/choose-bonus.component';
 import { InitialAttributesComponent } from '@app/components/initial-attributes/initial-attributes.component';
 import { InputNameComponent } from '@app/components/input-name/input-name.component';
-import { PlayerService } from '@app/services/player.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { MAX_LENGTH_NAME, MIN_LENGTH_NAME } from '@common/constants';
 
 @Component({
