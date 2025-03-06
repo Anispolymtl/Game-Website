@@ -18,10 +18,13 @@ export class AdminPageComponent implements OnInit, OnDestroy {
 
     private subscription: Subscription;
 
-    private readonly adminPageService = inject(AdminPageService);
-    private readonly cdr = inject(ChangeDetectorRef);
+    private readonly adminPageService: AdminPageService;
+    private readonly cdr: ChangeDetectorRef;
 
     constructor() {
+        this.adminPageService = inject(AdminPageService);
+        this.cdr = inject(ChangeDetectorRef);
+
         this.showNewGamePopup = false;
     }
 

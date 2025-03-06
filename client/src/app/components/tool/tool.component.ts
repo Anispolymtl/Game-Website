@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit, WritableSignal, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, WritableSignal, inject, signal } from '@angular/core';
 import { ImageService } from '@app/services/image/image.service';
 import { PaintingToolService } from '@app/services/painting/painting-tool.service';
 import { TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE, TileType } from '@common/constants';
@@ -26,12 +26,18 @@ export class ToolComponent implements OnInit, OnDestroy {
     typeName: WritableSignal<string>;
     backgroundColor: string;
     heldBoxShadow: string;
-    hoveredToolName: string | null = null;
+    hoveredToolName: string | null;
 
-    private readonly imageService = inject(ImageService);
-    private readonly paintService = inject(PaintingToolService);
+    private readonly imageService: ImageService;
+    private readonly paintService: PaintingToolService;
+    private readonly cdr: ChangeDetectorRef;
 
     constructor() {
+        this.imageService = inject(ImageService);
+        this.paintService = inject(PaintingToolService);
+        this.cdr = inject(ChangeDetectorRef);
+
+        this.hoveredToolName = null;
         this.defaultBoxShadow = '0px 8px 20px rgba(0, 0, 0, 0.3)';
         this.heldBoxShadow = this.defaultBoxShadow;
     }
@@ -43,6 +49,7 @@ export class ToolComponent implements OnInit, OnDestroy {
         this.toolSubscription = this.paintService.getToolObservable.subscribe((val) => {
             if (val === this.type) this.backgroundColor = '#583c48';
             else this.backgroundColor = '#6c706c';
+            this.cdr.detectChanges();
         });
     }
 
