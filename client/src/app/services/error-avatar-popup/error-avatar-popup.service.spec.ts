@@ -1,5 +1,5 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { CLOSE_POPOP_DELAY } from '@common/constants';
+import { CLOSE_POPUP_DELAY } from '@common/constants';
 import { ErrorAvatarPopupService } from './error-avatar-popup.service';
 
 describe('ErrorPopupService', () => {
@@ -33,7 +33,7 @@ describe('ErrorPopupService', () => {
     it('should automatically clear the error message after the delay', fakeAsync(() => {
         const testMessage = 'Test error message';
         service.showError(testMessage);
-        tick(CLOSE_POPOP_DELAY);
+        tick(CLOSE_POPUP_DELAY);
         service.errorMessage$.subscribe((message) => {
             expect(message).toBe('');
         });

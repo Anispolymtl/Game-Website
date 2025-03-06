@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CLOSE_POPOP_DELAY } from '@common/constants';
+import { CLOSE_POPUP_DELAY } from '@common/constants';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
@@ -13,7 +13,7 @@ export class ErrorAvatarPopupService {
         this.errorMessageSubject.next(message);
         setTimeout(() => {
             this.clearError();
-        }, CLOSE_POPOP_DELAY);
+        }, CLOSE_POPUP_DELAY);
     }
 
     clearError(): void {
