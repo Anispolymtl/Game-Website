@@ -71,6 +71,18 @@ export class BoardService {
         this.gameInfo._id = id;
     }
 
+    updateAvatar(coords: Coords, avatar: number): void {
+        this.currentBoard.updateTileAvatar(coords, avatar);
+    }
+
+    moveAvatar(start: Coords, end: Coords): void {
+        const avatar = this.currentBoard.getTileAvatar(start);
+        if (avatar) {
+            this.currentBoard.updateTileAvatar(end, avatar);
+            this.currentBoard.removeTileAvatar(start);
+        }
+    }
+
     screenshotBoard(): void {
         this.screenshotSubject.next();
     }

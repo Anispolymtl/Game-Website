@@ -46,6 +46,18 @@ export class Board {
         return items;
     }
 
+    getTileType(coords: Coords): TileType {
+        return this._board[coords.y][coords.x].value.type;
+    }
+
+    getTileItem(coords: Coords): ItemType {
+        return this._board[coords.y][coords.x].value.item;
+    }
+
+    getTileAvatar(coords: Coords): number | undefined {
+        return this._board[coords.y][coords.x].value.avatar;
+    }
+
     updateTileType(coords: Coords, type: TileType): void {
         const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
         tile.value.type = type;
@@ -58,16 +70,20 @@ export class Board {
         this._board[coords.y][coords.x].next(tile.value);
     }
 
+    updateTileAvatar(coords: Coords, avatar: number): void {
+        const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
+        tile.value.avatar = avatar;
+        this._board[coords.y][coords.x].next(tile.value);
+    }
+
+    removeTileAvatar(coords: Coords): void {
+        const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
+        delete tile.value.avatar;
+        this._board[coords.y][coords.x].next(tile.value);
+    }
+
     getObservable(coords: Coords): Observable<BoardTile> {
         return this._board[coords.y][coords.x].asObservable();
-    }
-
-    getTileType(coords: Coords): TileType {
-        return this._board[coords.y][coords.x].value.type;
-    }
-
-    getTileItem(coords: Coords): ItemType {
-        return this._board[coords.y][coords.x].value.item;
     }
 
     private initializeBoard(size: readonly [x: number, y: number]): void {
