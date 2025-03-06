@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { GameInfoTileComponent } from '@app/components/game-info-tile/game-info-tile.component';
 import { CommunicationService } from '@app/services/communication/communication.service';
@@ -31,18 +31,15 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
 
     onGameSelect(game: GameInfo): void {
         this.selectedGame = game;
-    }
-
-    onGameSelectInvalid() {
-        this.loadGames();
-    }
-
-    createGame(): void {
         if (this.selectedGame) {
             this.router.navigate(['/creation-form'], { queryParams: { gameId: this.selectedGame._id } });
         } else {
             alert('Veuillez sélectionner un jeu avant de créer une partie.');
         }
+    }
+
+    onGameSelectInvalid() {
+        this.loadGames();
     }
 
     private loadGames(): void {

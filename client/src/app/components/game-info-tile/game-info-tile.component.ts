@@ -92,4 +92,9 @@ export class GameInfoTileComponent implements OnInit {
         const size = ValidBoardSizes[this.game.size];
         return `${size[0]} x ${size[1]}`;
     }
+
+    getDateAsString(): string {
+        const date = new Date(this.game.modifDate).toLocaleString();
+        return `\n ${date}`;
+    }
 }
