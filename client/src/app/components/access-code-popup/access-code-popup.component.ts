@@ -46,7 +46,7 @@ export class AccessCodePopupComponent {
           console.log('Room updated event received:', data);
           if (data && data.action === 'joined') {
             this.closePopup();
-            this.router.navigate([`/wait/${this.accessCode}`]);
+            this.router.navigate([`/creation-form/${this.accessCode}`]);
           } else {
             this.errorMessage = 'Le code d\'accès n\'est pas correct.';
           }
@@ -59,6 +59,6 @@ export class AccessCodePopupComponent {
 
   closePopup(): void {
     this.close.emit();
-    this.router.navigate(['/creation-form']);
+    this.router.navigate(['/home']);
   }
 }

@@ -1,6 +1,3 @@
-
-
-
 <div class="popup-overlay">
     <div class="popup-container">
         <div class="popup-content">
@@ -8,7 +5,7 @@
             <input type="text" class="access-code-input" placeholder="Code d'accès" [(ngModel)]="accessCode" />
             <div class="submit-button">
                 <button class="custom-button" (click)="joinGame()">Joindre</button>
-                <button class="custom-button" (click)="closePopup()">Revenir à la sélection de personnage</button>
+                <button class="custom-button" (click)="closePopup()">Accueil</button>
             </div>
             @if (errorMessage) {
                 <div class="error">{{ errorMessage }}</div>
