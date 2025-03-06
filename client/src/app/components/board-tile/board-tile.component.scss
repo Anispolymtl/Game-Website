@@ -2,17 +2,26 @@
     position: relative;
     display: flex;
     background-size: cover;
-    // border: solid 0.1em black;
+    border: solid 0.1em black;
     align-items: center;
     justify-content: center;
     image-rendering: pixelated;
 }
 
-.content img {
-    height: 80%;
-    width: 80%;
+.avatar, .item {
+    position: absolute;
     object-fit: contain;
     image-rendering: pixelated;
+}
+
+.avatar {
+    height: 95%;
+    width: 95%;
+}
+
+.item {
+    height: 70%;
+    width: 70%;
 }
 
 .hidden {

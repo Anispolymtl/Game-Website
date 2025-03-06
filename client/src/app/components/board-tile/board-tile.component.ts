@@ -34,12 +34,14 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     imageStyle: string;
     itemImage: string;
     tileImage: string;
+    avatarImage: string;
     private readonly imageService: ImageService;
     private readonly clickEventService: ClickEventService;
 
     constructor() {
         this.itemImage = '';
         this.tileImage = '';
+        this.avatarImage = '';
 
         this.hoveredItemId = null;
         this.isBeingDragged = false;
@@ -55,6 +57,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         this.tileSubscription = this.tile$.subscribe((updatedTile) => {
             this.updateType(updatedTile.type);
             this.updateItem(updatedTile.item);
+            this.updateAvatar(updatedTile.avatar);
         });
     }
 
@@ -74,6 +77,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         if (this.clickEventService.pressedMouseButton !== MouseButton.NONE) {
             this.clickEvent.emit(this.clickEventService.generateClickEvent(ClickType.SWIPE, { x: this.x, y: this.y }));
         }
+
         this.hoveredItemId = this.currentItem;
         this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.currentItem];
         this.itemTitle = ITEM_TYPE_TITLE[this.currentItem];
@@ -118,7 +122,17 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         this.itemImage = this.imageService.getItemImage(item);
         this.currentItem = item;
     }
+
     private updateType(type: TileType): void {
         this.tileImage = this.imageService.getTileImage(type);
+    }
+
+    private updateAvatar(avatar: number | undefined): void {
+        if (!avatar) {
+            this.avatarImage = '';
+            return;
+        }
+
+        this.avatarImage = this.imageService.getAvatarImage(avatar);
     }
 }

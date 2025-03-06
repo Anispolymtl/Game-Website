@@ -12,8 +12,12 @@
     (dragover)="onDragOver($event)"
     (drop)="onDrop($event)"
 >
+    @if (avatarImage) {
+        <img class="avatar" [src]="avatarImage" draggable="false" />
+    }
+
     @if (itemImage) {
-    <img #itemImageElem [ngClass]="imageStyle" draggable="true" (dragstart)="onDragStart($event)" (dragend)="onDragEnd()" [src]="itemImage" />
+    <img class="item" #itemImageElem [ngClass]="imageStyle" draggable="true" (dragstart)="onDragStart($event)" (dragend)="onDragEnd()" [src]="itemImage" />
         @if (hoveredItemId === currentItem && !isBeingDragged) {
             <div class="description-popup">
                 <p class="item-title">{{ itemTitle }}</p>

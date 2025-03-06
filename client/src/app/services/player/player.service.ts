@@ -14,7 +14,7 @@ export class PlayerService {
         {
             id: 1,
             name: 'Joueur Organisateur',
-            avatar: './assets/avatar1.png',
+            avatar: 3,
             score: 2,
             isOrganizer: true,
             isVirtual: false,
@@ -26,7 +26,7 @@ export class PlayerService {
         {
             id: 2,
             name: 'Joueur 2',
-            avatar: './assets/avatar2.png',
+            avatar: 2,
             score: 0,
             isOrganizer: false,
             isVirtual: false,
@@ -38,7 +38,7 @@ export class PlayerService {
         {
             id: 2,
             name: 'Joueur 3',
-            avatar: './assets/avatar3.png',
+            avatar: 1,
             score: 1,
             isOrganizer: false,
             isVirtual: false,
@@ -50,7 +50,7 @@ export class PlayerService {
         {
             id: 2,
             name: 'Joueur 4',
-            avatar: '',
+            avatar: 0,
             score: 0,
             isOrganizer: false,
             isVirtual: false,
@@ -62,7 +62,7 @@ export class PlayerService {
         {
             id: 2,
             name: 'Joueur 5',
-            avatar: '',
+            avatar: 0,
             score: 2,
             isOrganizer: false,
             isVirtual: false,
@@ -74,7 +74,7 @@ export class PlayerService {
         {
             id: 2,
             name: 'Joueur 6',
-            avatar: '',
+            avatar: 0,
             score: 0,
             isOrganizer: false,
             isVirtual: false,
