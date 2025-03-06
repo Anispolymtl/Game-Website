@@ -14,6 +14,8 @@ import { ConnectionService } from './services/connection/connection/connection.s
 import { GameInfoService } from './services/game-info/game-info.service';
 import { HelperService } from './services/helper/helper.service';
 import { PreviewImageService } from './services/preview-image/preview-image.service';
+import { GameplayGateway } from './gateways/gameplay/gameplay.gateway';
+import { GameplayService } from './services/gameplay/gameplay.service';
 
 @Module({
     imports: [
@@ -33,7 +35,7 @@ import { PreviewImageService } from './services/preview-image/preview-image.serv
     controllers: [GameInfoController, UploadController, UploadController],
     // cannot reduce the length of providers
     // eslint-disable-next-line max-len
-    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService, ConnectionGateway, ConnectionService],
+    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService, ConnectionGateway, ConnectionService, GameplayGateway, GameplayService],
     exports: [GameInfoService],
 })
 export class AppModule {}
