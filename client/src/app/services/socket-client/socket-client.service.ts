@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { io, Socket } from 'socket.io-client';
 import { SERVER_URL } from '@common/constants';
+import { io, Socket } from 'socket.io-client';
 
 @Injectable({
   providedIn: 'root',
@@ -40,9 +40,9 @@ export class SocketClientService {
     }
   }
 
-  private onRoomUpdate(callback: (data: any) => void): void {
-    this.on('roomUpdated', callback);
-  }
+  // private onRoomUpdate(callback: (data: any) => void): void {
+  //   this.on('roomUpdated', callback);
+  // }
 
   private isConnected(): boolean {
     return this.socket && this.socket.connected;

@@ -4,6 +4,8 @@
         <input type="text" placeholder="Code d'accès" [(ngModel)]="accessCode" />
         <button (click)="joinGame()">Joindre</button>
         <button (click)="closePopup()">Fermer</button>
-        <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
+        @if (errorMessage) {
+            <div class="error">{{ errorMessage }}</div>
+        }
     </div>
 </div>

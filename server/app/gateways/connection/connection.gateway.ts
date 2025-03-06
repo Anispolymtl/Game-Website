@@ -53,9 +53,9 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         this.server.emit('roomUpdated', { action: 'left', playerId: socket.id });
     }
 
-    @SubscribeMessage('generateAccessCode')
-    handleGenerateAccessCode(socket: Socket, callback: (response: { accessCode: string }) => void): void {
-        const accessCode = this.connectionService.generateAccessCode();
-        callback({ accessCode });
-    }
+    // @SubscribeMessage('generateAccessCode')
+    // handleGenerateAccessCode(socket: Socket, callback: (response: { accessCode: string }) => void): void {
+    //     const accessCode = this.connectionService.generateAccessCode();
+    //     callback({ accessCode });
+    // }
 }
