@@ -25,7 +25,7 @@ export class SocketClientService {
         return this.errorMessage;
     }
 
-    joinRoom(accessCode: string | null): void {
+    joinRoom(accessCode: string | null, callback: (response: JoinRoomResponse) => void): void {
         console.log('Emitting joinRoom event with accessCode:', accessCode);
 
         this.socket.emit(SocketEvent.joinRoom, accessCode, (response: JoinRoomResponse) => {
@@ -39,6 +39,7 @@ export class SocketClientService {
             } else {
                 this.errorMessage = 'No response from server';
             }
+            callback(response); // Call the callback with the response
         });
     }
 

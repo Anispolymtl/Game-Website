@@ -21,14 +21,17 @@ export class AccessCodePopupComponent {
 
   constructor(
     private socketClientService: SocketClientService,
-    private router: Router
+    private router: Router,
   ) {}
 
   // ngOnInit(): void {
   //   this.accessCode = thixs.waitRoomService.getAccessCode();
   // }
 
+
+
   joinGame(): void {
+    this.errorMessage = ''; // Réinitialiser le message d'erreur
 
     const accessCodePattern = /^[0-9]{4}$/;
     if (!accessCodePattern.test(this.accessCode)) {
@@ -37,18 +40,21 @@ export class AccessCodePopupComponent {
     }
 
     console.log('Calling joinRoom event with accessCode:', this.accessCode);
-    this.socketClientService.joinRoom(this.accessCode);
-
-    this.socketClientService.on('roomUpdated', (data: any) => {
-      console.log('Room updated event received:', data);
-      if (data && data.action === 'joined') {
-        this.closePopup();
-        this.router.navigate([`/wait/${this.accessCode}`]);
+    this.socketClientService.joinRoom(this.accessCode, (response: any) => {
+      if (response.success) {
+        this.socketClientService.on('roomUpdated', (data: any) => {
+          console.log('Room updated event received:', data);
+          if (data && data.action === 'joined') {
+            this.closePopup();
+            this.router.navigate([`/wait/${this.accessCode}`]);
+          } else {
+            this.errorMessage = 'Le code d\'accès n\'est pas correct.';
+          }
+        });
       } else {
         this.errorMessage = 'Le code d\'accès n\'est pas correct.';
       }
     });
-
   }
 
   closePopup(): void {
