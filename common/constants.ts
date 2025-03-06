@@ -27,9 +27,6 @@ export const SECONDS_PER_MINUTE = 60;
 export const TIMER_30_SECONDS = 30;
 export const POLLRATE_INTERVAL_1_SECOND = 1000;
 
-
-
-
 export enum ClickType {
     UP = 0,
     DOWN = 1,
@@ -51,6 +48,11 @@ export enum TileType {
     OPENED_DOOR = 3,
     WALL = 4,
     DOOR = 5,
+}
+
+export enum DOptions {
+    ATTACK = 0,
+    DEFENSE = 1,
 }
 
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
@@ -110,7 +112,6 @@ export const ITEM_TYPE_TITLE: Record<ItemType, string> = {
     9: 'Flag',
 }
 
-
 export const GAMEPLAY_ITEMS = [
     ItemType.ATTR1,
     ItemType.ATTR2,
@@ -120,7 +121,6 @@ export const GAMEPLAY_ITEMS = [
     ItemType.FONC2,
     ItemType.RAND,
 ];
-
 
 export const TERRAIN_TILES = [
     TileType.BASE,

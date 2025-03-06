@@ -37,7 +37,7 @@ export class Board {
             if (this._size[0] === board2Load[0].length && this._size[1] === board2Load.length) {
                 board2Load.forEach((row, y) => {
                     row.forEach((cell, x) => {
-                        this._board[y][x].next({ type: cell.type, item: cell.item, avatar: 1 });
+                        this._board[y][x].next({ type: cell.type, item: cell.item });
                         if (cell.item !== ItemType.NONE) items.push(cell.item);
                     });
                 });
