@@ -2,9 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ErrorAvatarPopupService } from '@app/services/error-avatar-popup/error-avatar-popup.service';
-import { PlayerService } from '@app/services/player.service';
-import { CreationFormPageComponent } from './creation-form-page.component';
+import { PlayerService } from '@app/services/player/player.service';
 import { BehaviorSubject } from 'rxjs';
+import { CreationFormPageComponent } from './creation-form-page.component';
 
 describe('CreationFormPageComponent', () => {
     let component: CreationFormPageComponent;
