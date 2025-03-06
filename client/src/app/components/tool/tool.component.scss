@@ -17,10 +17,11 @@
 .tool img {
     position:relative;
     border: 0.2em solid black;
-    max-width: 4em;
-    max-height: 4em;
+    width: 4em;
+    height: 4em;
     margin: 1em 1em 0em 1em;
     padding: 0px;
+    image-rendering: pixelated;
 }
 
 .description-popup {

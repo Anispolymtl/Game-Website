@@ -14,7 +14,6 @@ import { Observable, Subject } from 'rxjs';
 export class BoardService {
     gameInfo: GameInfo;
     sizeConfig: GameSize;
-
     private currentBoard: Board;
 
     private initialGameInfo: GameInfo;
