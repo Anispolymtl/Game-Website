@@ -19,10 +19,15 @@ export class NewGamePopupComponent {
     size: BoardSizeKey;
     selectedMode: GameMode;
 
-    private readonly router = inject(Router);
-    private readonly boardService = inject(BoardService);
-    private readonly cdr = inject(ChangeDetectorRef);
+    private readonly router: Router;
+    private readonly boardService: BoardService;
+    private readonly cdr: ChangeDetectorRef;
+
     constructor() {
+        this.router = inject(Router);
+        this.boardService = inject(BoardService);
+        this.cdr = inject(ChangeDetectorRef);
+        
         this.size = 'SMALL';
         this.selectedMode = GameMode.CTF;
         this.displaySizeText = '';

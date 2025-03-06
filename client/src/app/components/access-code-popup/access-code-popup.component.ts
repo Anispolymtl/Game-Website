@@ -3,7 +3,6 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-//import { WaitRoomService } from '@app/services/waitRoomService/wait-room-service.service';
 
 @Component({
   selector: 'app-access-code-popup',
@@ -13,52 +12,49 @@ import { SocketClientService } from '@app/services/socket-client/socket-client.s
   imports: [CommonModule, FormsModule]
 })
 export class AccessCodePopupComponent {
-  @Output() close = new EventEmitter<void>();
+  @Output() cancelled = new EventEmitter<{ isCanceled: boolean }>();
 
+  accessCode: string;
+  errorMessage: string;
 
-  accessCode: string = '';
-  errorMessage: string = '';
+  constructor(private socketClientService: SocketClientService, private router: Router) {
+    this.accessCode = '';
+    this.errorMessage = '';
+  }
 
-  constructor(
-    private socketClientService: SocketClientService,
-    private router: Router,
-  ) {}
+  async joinGame(): Promise<void> {
+    try {
+      this.errorMessage = '';
 
-  // ngOnInit(): void {
-  //   this.accessCode = thixs.waitRoomService.getAccessCode();
-  // }
+      this.socketClientService.on('roomUpdated', (data: any) => {
+        if (data && data.action === 'joined') {
+          this.router.navigate([`/wait/${this.accessCode}`]);
+        }
+      });
 
-
-
-  joinGame(): void {
-    this.errorMessage = ''; // Réinitialiser le message d'erreur
-
-    const accessCodePattern = /^[0-9]{4}$/;
-    if (!accessCodePattern.test(this.accessCode)) {
-      this.errorMessage = 'Le code d\'accès doit être un nombre à 4 chiffres.';
-      return;
-    }
-
-    console.log('Calling joinRoom event with accessCode:', this.accessCode);
-    this.socketClientService.joinRoom(this.accessCode, (response: any) => {
-      if (response.success) {
-        this.socketClientService.on('roomUpdated', (data: any) => {
-          console.log('Room updated event received:', data);
-          if (data && data.action === 'joined') {
-            this.closePopup();
-            this.router.navigate([`/creation-form/${this.accessCode}`]);
-          } else {
-            this.errorMessage = 'Le code d\'accès n\'est pas correct.';
-          }
-        });
-      } else {
-        this.errorMessage = 'Le code d\'accès n\'est pas correct.';
+      if (this.accessCode.length !== 4 || !/^[0-9]{4}$/.test(this.accessCode)) {
+        this.errorMessage = 'Le code d\'accès doit être un nombre à 4 chiffres.';
+        return;
       }
-    });
+  
+      console.log('Calling joinRoom event with accessCode:', this.accessCode);
+      await this.socketClientService.joinRoom(this.accessCode);
+  
+      if ((this.errorMessage = this.socketClientService.getErrorMessage)) return;
+
+    } catch (error) {
+      if (error instanceof Error) {
+        this.errorMessage = error.message;
+      } else {
+        this.errorMessage = String(error);
+      }
+    }
   }
 
   closePopup(): void {
-    this.close.emit();
-    this.router.navigate(['/home']);
+    this.cancelled.emit({
+      isCanceled: true,
+    });
   }
+
 }

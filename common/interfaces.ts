@@ -59,10 +59,11 @@ export interface GameInfoHttpResponse {
 }
 
 export interface Player {
-    id: number;
+    id?: string;
     name: string;
     avatar: string;
     score: number;
+    roomId?: string;
     isOrganizer: boolean;
     isVirtual: boolean;
     isReady: boolean;
@@ -88,4 +89,5 @@ export interface JoinRoomResponse {
     roomCode: string;
     error: string;
 }
+
 

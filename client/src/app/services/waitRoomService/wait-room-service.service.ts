@@ -17,7 +17,7 @@ export class WaitRoomService {
 
     addVirtualPlayer(): void {
         const newPlayer: Player = {
-            id: this.players.value.length + 1,
+            id: '',
             name: `Joueur Virtuel ${this.players.value.length}`,
             avatar: `https://picsum.photos/300/200?random=${this.players.value.length + 1}`,
             score: 2,
@@ -31,6 +31,10 @@ export class WaitRoomService {
         this.addPlayer(newPlayer);
     }
 
+    set setAccessCode(accessCode: string) {
+      this.accessCode = accessCode;
+    }
+
     getPlayers(): Observable<Player[]> {
         return this.players.asObservable();
     }
@@ -40,8 +44,7 @@ export class WaitRoomService {
     }
 
     addPlayer(player: Player): void {
-        const newPlayer: Player = { ...player, id: this.players.value.length + 1 };
-        this.players.next([...this.players.value, newPlayer]);
+        this.players.next([...this.players.value, player]);
     }
 
     getAccessCode(): string {

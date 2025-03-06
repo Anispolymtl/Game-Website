@@ -1,8 +1,9 @@
-import { ConnectionService } from '@app-server/services/connection/connection/connection.service';
-import { JoinRoomResponse } from '@common/interfaces';
+import { ConnectionService } from '@app-server/services/connection/connection.service';
+import { PlayerService } from '@app-server/services/player/player.service';
+import { JoinRoomResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Logger } from '@nestjs/common';
-import { OnGatewayConnection, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer, ConnectedSocket, MessageBody} from '@nestjs/websockets';
+import { ConnectedSocket, MessageBody, OnGatewayConnection, OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway({ cors: true })
@@ -10,27 +11,65 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     @WebSocketServer() private server: Server;
     private rooms: { [key: string]: string[] } = {};
 
-    constructor(private readonly logger: Logger, private readonly connectionService: ConnectionService) {}
+    constructor(private readonly logger: Logger, private readonly connectionService: ConnectionService, private readonly playerService: PlayerService) {}
 
     @SubscribeMessage(SocketEvent.joinRoom)
-    async joinRoom(@ConnectedSocket() socket: Socket, @MessageBody() accessCode: string | null, callback: (response: any) => void): Promise<JoinRoomResponse> {
+    async joinRoom(@ConnectedSocket() socket: Socket, @MessageBody() accessCode: string | null): Promise<JoinRoomResponse> {
         try {
             console.log('Received joinRoom event with parameters:');
             console.log('  - accessCode:', accessCode);
+
+            let playerList: Player[] = [];
+            const validRoom = await this.connectionService.isAccessCodeValid(accessCode);
+
+            console.log('Is Room Valid: ', validRoom);
+
+            if(validRoom) {
+                socket.join(accessCode);
+                console.log('joined room');
+                playerList = await this.playerService.getPlayerList(accessCode);
+                console.log('Got playerlist');
+                this.server.to(accessCode).emit(SocketEvent.updatedRoom, { action: 'joined', playerId: socket.id, playerList });
+                console.log('Emmited the update');
+
+                return { success: true, roomCode: accessCode, error: '' };
+            } else {
+                return { success: false, roomCode: '', error: 'La salle que vous essayer de joindre n\'existe pas. Veuillez réessayer.' };
+            }
+        } catch (error) {
+            return { success: false, roomCode: '', error: error.message };
+        }
+    }
+
+    @SubscribeMessage(SocketEvent.createRoom)
+    async createRoom(@ConnectedSocket() socket: Socket, callback: (response: any) => void): Promise<JoinRoomResponse> {
+        try {
+            console.log('Received createRoom event with parameters:');
+            console.log('  - client Id:', socket);
             console.log('  - callback type:', typeof callback);
 
-            const roomCode = await this.connectionService.joinRoom(socket, accessCode);
-
+            const roomCode = await this.connectionService.createRoom();
             socket.join(roomCode);
-            const playerList = this.connectionService.getPlayerList(roomCode);
 
-            this.server.to(roomCode).emit('roomUpdated', { action: 'joined', playerId: socket.id, playerList });
+            this.server.to(roomCode).emit(SocketEvent.createRoom, { action: 'created', playerId: socket.id });
 
             return { success: true, roomCode: roomCode, error: '' };
         } catch (error) {
-            return ({ success: false, roomCode: '', error: error.message });
+            return { success: false, roomCode: '', error: error.message };
         }
     }
+
+    // @SubscribeMessage(SocketEvent.addPlayer)
+    // async addPlayer(@ConnectedSocket() socket: Socket, @MessageBody() payload: { player: Player, accessCode: string }, callback: (response: any) => void): Promise<Player> {
+    //     try {
+    //         //const isValidPlayer = this.connectionService.validatePlayer(payload.player, payload.accessCode);
+    //         return ;
+    //     } catch (error) {
+
+    //     }
+    // }
+
+
 
     @SubscribeMessage(SocketEvent.leaveRoom)
     leaveRoom(socket: Socket, accessCode: string, callback: (response?: string) => void): void {
@@ -46,9 +85,9 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
 
     @SubscribeMessage(SocketEvent.avatarSelected)
     handleAvatarSelected(socket: Socket, avatar: string): void {
-        this.connectionService.handleAvatarSelected(socket, avatar);
+        this.playerService.handleAvatarSelected(socket, avatar);
         const roomCode = this.connectionService.getRoomCode(socket);
-        const playerList = this.connectionService.getPlayerList(roomCode);
+        const playerList = this.playerService.getPlayerList(roomCode);
         this.server.to(roomCode).emit('updatePlayerList', playerList);
     }
 

@@ -11,10 +11,11 @@ export class SocketClientService {
     private socket: Socket;
     private roomCode: string;
     private errorMessage: string;
-    //private response: JoinRoomResponse;
 
     constructor() {
         this.connect();
+        this.errorMessage = '';
+        this.roomCode = '';
     }
 
     get getRoomCode(): string {
@@ -25,35 +26,32 @@ export class SocketClientService {
         return this.errorMessage;
     }
 
-    joinRoom(accessCode: string | null, callback: (response: JoinRoomResponse) => void): void {
+    async joinRoom(accessCode: string | null): Promise<void> {
         console.log('Emitting joinRoom event with accessCode:', accessCode);
 
-        this.socket.emit(SocketEvent.joinRoom, accessCode, (response: JoinRoomResponse) => {
-            console.log(response);
-            if (response && response.success) {
-                this.roomCode = response.roomCode;
-                console.log('Response room code:', response.roomCode);
-            } else if (response) {
-                this.errorMessage = response.error;
-                console.log('Error:', response.error);
-            } else {
-                this.errorMessage = 'No response from server';
-            }
-            callback(response); // Call the callback with the response
-        });
-    }
+        return new Promise<void>((resolve, reject) => {
+            const timeout = setTimeout(() => {
+                reject(new Error('Server connection timeout - no response received'));
+            }, 5000);
 
-    getRoomResponse(response: JoinRoomResponse) {
-        console.log(response);
-        if (response && response.success) {
-            this.roomCode = response.roomCode;
-            console.log(response.roomCode);
-        } else if (response) {
-            this.errorMessage = response.error;
-            console.error(response.error);
-        } else {
-            console.error('No response from server');
-        }
+            try {
+                this.socket.emit(SocketEvent.joinRoom, accessCode, (response: JoinRoomResponse) => {
+                    clearTimeout(timeout);
+                    console.log('Callback function', response);
+                    if (response && response.success) {
+                        this.errorMessage = response.error;
+                        this.roomCode = response.roomCode;
+                        resolve();
+                    } else {
+                        this.roomCode = response.roomCode;
+                        reject(new Error(response.error));
+                    }
+                });
+            } catch (error) {
+                clearTimeout(timeout);
+                reject(new Error('Failed to connect to server'));
+            }
+        })
     }
 
     connect(): void {
