@@ -27,6 +27,10 @@ export const DEFAULT_DEFENSE_VALUE = 4;
 export const DEFAULT_RAPIDITE_VALUE = 4;
 export const DEFAULT_VIE_VALUE = 4;
 
+export const SECONDS_PER_MINUTE = 60;
+export const TIMER_30_SECONDS = 30;
+export const POLLRATE_INTERVAL_1_SECOND = 1000;
+
 export enum ClickType {
     UP = 0,
     DOWN = 1,
