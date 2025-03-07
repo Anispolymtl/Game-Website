@@ -1,8 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { WaitRoomService } from '@app/services/waitRoomService/wait-room-service.service';
+// import { WaitRoomService } from '@app/services/waitRoomService/wait-room-service.service';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { Player } from '@common/interfaces'
+import { SocketEvent } from '@common/socket-events';
+const RANDOM_CODE1 = 1000;
+const RANDOM_CODE2 = 9000;
 
 @Component({
     selector: 'app-wait-page',
@@ -22,6 +27,7 @@ export class WaitPageComponent implements OnInit {
     minPlayers: number;
     maxPlayers: number;
     id: number;
+    private readonly socketService: SocketClientService;
 
     constructor(private route: ActivatedRoute) {
         this.players = [];
@@ -34,12 +40,14 @@ export class WaitPageComponent implements OnInit {
         this.minPlayers = 2; // MIN PLAYERS
         this.maxPlayers = 10; // MAX PLAYERS
         this.id = 1;
+        this.socketService = inject(SocketClientService);
+        this.configureSockets();
     }
 
-    constructor(
-        private route: ActivatedRoute,
-        private roomService: WaitRoomService,
-    ) {}
+    // constructor(
+    //     private route: ActivatedRoute,
+    //     private roomService: WaitRoomService,
+    // ) {}
     // constructor ( private route : ActivatedRoute,private socket : SocketService, private roomService : WaitRoomService ){}
     ngOnInit(): void {
         this.route.queryParams.subscribe((params) => {
@@ -50,24 +58,29 @@ export class WaitPageComponent implements OnInit {
         this.addOrganizer();
     }
 
-    lockRoom(): void{
+    configureSockets(): void {
+        this.socketService.on(SocketEvent.updatePlayers, (playerList: Player[] | undefined) => { this.players = playerList ? playerList : this.players });
+    }
+
+    lockRoom(): void {
         if(this.players.length >= this.minPlayers){
             this.isRoomLocked = true;
         }
     }
 
-    unlockRoom(): void{
+    unlockRoom(): void {
         if(this.players.length < this.maxPlayers){
             this.isRoomLocked = false;
         }
     }
 
-    startGame(): void{
+    startGame(): void {
         console.log('starting the game!')
     }
-    removePlayer(playerId: number): void{
+    removePlayer(playerId: number): void {
         console.log('player %d removed', playerId)
         this.players = this.players.filter(player => player.id !== playerId)
+        // this.socketService.emit()
     }
 
     addVirtualPlayer(): void {
@@ -77,6 +90,20 @@ export class WaitPageComponent implements OnInit {
             name: `Joueur Virtuel ${this.id}`,
             avatar: `https://picsum.photos/300/200?random=${this.players.length + 2}`,
             isOrganizer: false,
+            isReady: false, //revoir attributs de joueur virtuel
+            isPlaying: false,
+            isWinner: false,
+            attributes: {   attack: 4,
+                defense: 4,
+                speed: 4,
+                health: 4,
+                maxHealth: 4,
+                movement: 4,
+                action: 4,
+                d4: 'Attack' as 'Attack',
+                d6: 'Defense' as 'Defense'},
+            score: 0,
+            isVirtual: true
         };
         this.players.push(newPlayer);
         if(this.players.length >= this.maxPlayers) this.lockRoom();
@@ -96,15 +123,48 @@ export class WaitPageComponent implements OnInit {
                 text: this.newMessage.trim(),
                 time: utcTime,
             };
-            this.roomService.addMessage(message);
+            // this.roomService.addMessage(message);
+            this.messages.push(message);
             this.newMessage = '';
             this.scrollToBottom();
         }
     }
 
-    addVirtualPlayer(): void {
-        this.roomService.addVirtualPlayer();
+    private saveAccessCode(): void {
+        localStorage.setItem('accessCode', this.accessCode);
     }
+
+    private generateAccessCode(): void {
+        this.accessCode = Math.floor(RANDOM_CODE1 + Math.random() * RANDOM_CODE2).toString();
+        this.saveAccessCode();
+    }
+
+    private addOrganizer(): void {
+        this.players.push({
+            id: 1,
+            name: this.playerName,
+            avatar: this.avatar,
+            isOrganizer: true,
+            isReady: false, //revoir attributs de joueur organisateur
+            isPlaying: false,
+            isWinner: false,
+            attributes: {   attack: 4,
+                defense: 4,
+                speed: 4,
+                health: 4,
+                maxHealth: 4,
+                movement: 4,
+                action: 4,
+                d4: 'Attack' as 'Attack',
+                d6: 'Defense' as 'Defense'},
+            score: 0,
+            isVirtual: true
+        });
+    }
+
+    // addVirtualPlayer(): void {
+    //     this.roomService.addVirtualPlayer();
+    // }
 
     private scrollToBottom(): void {
         setTimeout(() => {
@@ -114,4 +174,13 @@ export class WaitPageComponent implements OnInit {
             }
         }, 0);
     }
+    private loadAccessCode(): void {
+        const storedAccessCode = localStorage.getItem('accessCode');
+        if (storedAccessCode) {
+            this.accessCode = storedAccessCode;
+        } else {
+            this.generateAccessCode();
+        }
+    }
+
 }
