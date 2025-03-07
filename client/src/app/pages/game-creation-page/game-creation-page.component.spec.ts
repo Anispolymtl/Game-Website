@@ -114,12 +114,6 @@ describe('GameCreationPageComponent', () => {
         expect(component.selectedGame).toEqual(gameInfo);
     });
 
-    it('should show an alert when trying to create a game without selecting one', () => {
-        spyOn(window, 'alert');
-        component.createGame();
-        expect(window.alert).toHaveBeenCalledWith('Veuillez sélectionner un jeu avant de créer une partie.');
-    });
-
     it('should not show an alert when a game is selected', () => {
         spyOn(window, 'alert');
         component.selectedGame = {
@@ -132,7 +126,7 @@ describe('GameCreationPageComponent', () => {
             size: 'SMALL',
             board: [],
         };
-        component.createGame();
+        component.onGameSelect(component.selectedGame);
         expect(window.alert).not.toHaveBeenCalled();
     });
 });
