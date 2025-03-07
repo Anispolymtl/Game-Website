@@ -32,7 +32,7 @@ export const DEFAULT_DEFENSE_VALUE = 4;
 export const DEFAULT_RAPIDITE_VALUE = 4;
 export const DEFAULT_VIE_VALUE = 4;
 
-export const CLOSE_POPUP_DELAY = 5000;
+export const CLOSE_POPUP_DELAY = 6000;
 
 export enum ClickType {
     UP = 0,
