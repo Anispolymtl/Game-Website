@@ -60,7 +60,7 @@ export interface GameInfoHttpResponse {
 }
 
 export interface Player {
-    id: number;
+    id: string;
     name: string;
     avatar: number;
     score: number;
@@ -82,4 +82,9 @@ export interface PlayerAttributes {
     action: number;
     d4: DOptions.ATTACK | DOptions.DEFENSE;
     d6: DOptions.ATTACK | DOptions.DEFENSE;
+}
+
+export interface PlayerMoves {
+    id: string,
+    moves: Coords[],
 }

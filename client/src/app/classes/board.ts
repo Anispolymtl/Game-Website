@@ -13,7 +13,7 @@ export class Board {
 
     get board(): BoardTile[][] {
         return this._board.map((row) => row.map((cell) => {
-            let newCell = cell.value;
+            let newCell: BoardTile = JSON.parse(JSON.stringify(cell.value));
             delete newCell.avatar;
             return newCell;
         }));

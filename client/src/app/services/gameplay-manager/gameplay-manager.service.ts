@@ -56,6 +56,12 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
+    // private obtainValidMoves() {
+    //     this.socketService.emit(SocketEvent.obtainValidMoves, undefined, (validCoords: Coords[]) => {
+
+    //     });
+    // }
+
     private handleMouseDown(clickEvent: TileClickEvent): void {
         if (clickEvent.button === MouseButton.LEFT && this.isTurn) {
             this.socketService.emit(SocketEvent.movePlayer, clickEvent.coords);
