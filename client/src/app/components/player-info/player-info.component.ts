@@ -13,6 +13,6 @@ export class PlayerInfoComponent implements OnInit {
     player: Player;
 
     ngOnInit() {
-        this.player = this.playerService.player;
+        this.player = this.playerService.getPlayer;
     }
 }

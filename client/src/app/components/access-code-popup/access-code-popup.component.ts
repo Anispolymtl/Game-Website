@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 
 @Component({
@@ -17,7 +18,7 @@ export class AccessCodePopupComponent {
   accessCode: string;
   errorMessage: string;
 
-  constructor(private socketClientService: SocketClientService, private router: Router) {
+  constructor(private socketClientService: SocketClientService, private router: Router, private playerService: PlayerService) {
     this.accessCode = '';
     this.errorMessage = '';
   }
@@ -28,7 +29,10 @@ export class AccessCodePopupComponent {
 
       this.socketClientService.on('roomUpdated', (data: any) => {
         if (data && data.action === 'joined') {
+          this.playerService.setPlayerId(data.playerId);
+          this.playerService.setPlayerList(data.playerList);
           this.router.navigate(['/creation-form']);
+          return;
         }
       });
 

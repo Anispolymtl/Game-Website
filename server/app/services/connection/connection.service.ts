@@ -22,14 +22,16 @@ export class ConnectionService {
 
 
     // doit ajouter logique de si la room est vide, retirer de activeRooms.
-    leaveRoom(socket: Socket, accessCode: string): void {
+    async leaveRoom(socket: Socket, accessCode: string): Promise<void> {
         if (!this.isAccessCodeValid(accessCode)) {
             throw Error('Invalid code given');
         }
 
         socket.leave(accessCode);
-        // Remove player from the room
-        this.playerService.removePlayer(socket);
+        const remainingPlayers = await this.playerService.removePlayer(socket);
+        if(remainingPlayers === 0) {
+            this.activeRooms.filter(room => room !== accessCode);
+        }
         this.updatePlayerList(accessCode);
     }
 
@@ -55,7 +57,6 @@ export class ConnectionService {
     }
 
     async updatePlayerList(roomCode: string): Promise<void> {
-        // Emit the updated player list to all clients
         const updatedList = await this.playerService.getPlayerList(roomCode);
         this.io.to(roomCode).emit('updatePlayerList', updatedList);
     }

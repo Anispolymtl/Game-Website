@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avatar.component';
@@ -17,6 +17,7 @@ import {
     MAX_LENGTH_NAME,
     MIN_LENGTH_NAME,
 } from '@common/constants';
+import { Player } from '@common/interfaces';
 
 @Component({
     selector: 'app-creation-form-page',
@@ -38,21 +39,18 @@ import {
 export class CreationFormPageComponent implements OnInit {
     characterForm: FormGroup;
     currentImg: number;
-    images: { index: number; link: string; visible: boolean; isTaken: boolean }[];
+    images: { index: number; link: string; visible: boolean; isTaken: boolean } [];
     attributes: { name: string; key: string; description: string }[];
-    private readonly router = inject(Router);
-    private fb: FormBuilder;
-    private playerService = inject(PlayerService);
-    private errorAvatarPopupService = inject(ErrorAvatarPopupService);
+    currentPlayer: Player;
 
-    constructor(private fb: FormBuilder, private router: Router,private playerService: PlayerService) {
+    constructor(private fb: FormBuilder, private router: Router, private playerService: PlayerService, private errorAvatarPopupService: ErrorAvatarPopupService) {
         this.currentImg = 0;
         this.images = [
-            { index: 0, link: 'assets/avatar1.png', visible: true, isTaken: false },
+            { index: 0, link: 'assets/avatar1.png', visible: true, isTaken: true },
             { index: 1, link: 'assets/avatar2.png', visible: false, isTaken: false },
             { index: 2, link: 'assets/avatar3.png', visible: false, isTaken: false },
             { index: 3, link: 'assets/avatar4.png', visible: false, isTaken: false },
-            { index: 4, link: 'assets/avatar5.png', visible: false, isTaken: false },
+            { index: 4, link: 'assets/avatar5.png', visible: false, isTaken: true },
             { index: 5, link: 'assets/avatar6.png', visible: false, isTaken: false },
             { index: 6, link: 'assets/avatar7.png', visible: false, isTaken: false },
             { index: 7, link: 'assets/avatar8.png', visible: false, isTaken: false },
@@ -87,8 +85,10 @@ export class CreationFormPageComponent implements OnInit {
             selectedDiceAttribute: ['', Validators.required],
             selectedD4: [''],
         });
+        
         this.setImageAvatar();
         this.resetAttributes();
+
     }
 
     resetAttributes(): void {
@@ -114,14 +114,15 @@ export class CreationFormPageComponent implements OnInit {
             this.currentImg = this.images.length - 1;
         }
         this.images[this.currentImg].visible = true;
-        
         this.setImageAvatar(this.currentImg);
     }
+
+
 
     onChange(): void {
         const selectedAttribute = this.characterForm.get('selectedBonusAttribute')?.value;
         this.characterForm.patchValue({ [selectedAttribute === 'vie' ? 'rapidite' : 'vie']: 4 });
-        this.changeAttributeValue(selectedAttribute, 2);
+        this.changeAttributeValue(selectedAttribute);
     }
 
     applyDice(): void {
@@ -160,12 +161,12 @@ export class CreationFormPageComponent implements OnInit {
         }
     }
 
-    private changeAttributeValue(attribute: string, value: number): void {
+    private changeAttributeValue(attribute: string): void {
         if (attribute) {
-            const currentValue = this.characterForm.value[attribute];
-            this.characterForm.patchValue({
-                [attribute]: currentValue + value,
-            });
+                this.characterForm.patchValue({
+                    [attribute]: 6,
+                });
+            
         }
     }
 

@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { SERVER_URL } from '@common/constants';
-import { JoinRoomResponse } from '@common/interfaces';
+import { JoinRoomResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
+import { BehaviorSubject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 
 @Injectable({
@@ -11,11 +12,17 @@ export class SocketClientService {
     private socket: Socket;
     private roomCode: string;
     private errorMessage: string;
+    private playerListSubject = new BehaviorSubject<Player[]>([]);
+  
+    public playerList$ = this.playerListSubject.asObservable();
 
     constructor() {
         this.connect();
         this.errorMessage = '';
         this.roomCode = '';
+        this.socket.on('players-updated', (players) => {
+            this.playerListSubject.next(players);
+        });
     }
 
     get getRoomCode(): string {
@@ -24,6 +31,10 @@ export class SocketClientService {
 
     get getErrorMessage(): string {
         return this.errorMessage;
+    }
+
+    get getClientId(): string {
+        return this.socket.id as string;
     }
 
     async joinRoom(accessCode: string | null): Promise<void> {
@@ -53,6 +64,10 @@ export class SocketClientService {
             }
         })
     }
+
+    // async getPlayerList(accessCode: string): Promise<Player[]> {
+
+    // }
 
     connect(): void {
         if (!this.isConnected()) {

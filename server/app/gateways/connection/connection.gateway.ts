@@ -1,4 +1,4 @@
-import { emptyPlayer } from '@app-server/constants';
+import { emptyPlayer } from '@common/constants';
 import { ConnectionService } from '@app-server/services/connection/connection.service';
 import { PlayerService } from '@app-server/services/player/player.service';
 import { JoinRoomResponse, Player } from '@common/interfaces';
@@ -23,19 +23,23 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
             let playerList: Player[] = [];
 
             const validRoom = await this.connectionService.isAccessCodeValid(accessCode);
-            console.log('Is Room Valid: ', validRoom);
             if(!validRoom) return { success: false, roomCode: '', error: `La salle ${accessCode} que vous essayer de joindre n\'existe pas. Veuillez réessayer.` };
 
             const roomFull = await this.playerService.isRoomFull(accessCode);
-            console.log('Is Room Full: ', roomFull);
             if(roomFull) return { success: false, roomCode: '', error: `La salle ${accessCode} que vous essayer de joindre est pleine. Veuillez réessayer ou choisir une autre salle.`};
 
+            const alreadyInRoom = await this.playerService.isAlreadyInRoom(accessCode, socket);
+
             socket.join(accessCode);
-            await this.playerService.addNewPlayer(socket,emptyPlayer,accessCode);
+
+            if(!alreadyInRoom){
+                await this.playerService.addNewPlayer(socket,emptyPlayer,accessCode);
+            }
+
             playerList = await this.playerService.getPlayerList(accessCode);
             this.server.to(accessCode).emit(SocketEvent.updatedRoom, { action: 'joined', playerId: socket.id, playerList });
 
-            console.log(playerList);
+            console.log(accessCode, playerList);
 
             return { success: true, roomCode: accessCode, error: '' };
 

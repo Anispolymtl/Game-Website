@@ -1,4 +1,4 @@
-import { GameSize } from "@common/interfaces";
+import { GameSize, Player} from "@common/interfaces";
 
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
@@ -156,3 +156,17 @@ export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
     MEDIUM: { size: [15, 15], maxItems: 4, maxPlayers: 4 },
     LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6 },
 } as const;
+
+export const emptyPlayer: Player = {
+    id: '',
+    name: '',
+    avatar: '',
+    score: 0,
+    roomId: '',
+    isOrganizer: false,
+    isVirtual: false,
+    isReady: false,
+    isPlaying: false,
+    isWinner: false,
+    attributes: { health: 4, attack: 4, defense: 4, speed: 4, maxHealth: 8, movement: 5, action: 4, d4: '', d6: '' }
+}

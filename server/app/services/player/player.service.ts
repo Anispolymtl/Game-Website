@@ -18,15 +18,22 @@ export class PlayerService {
     async isRoomFull(accessCode: string): Promise<boolean> {
         const currentRoomPlayers = Array.from(this.players.values()).filter(player => player.roomId === accessCode);
         console.log(currentRoomPlayers.length);
-        if (currentRoomPlayers.length > 5) {
-            return true;
-        } else {
-            return false;
-        }
+
+        return currentRoomPlayers.length > 5;
     }
 
-    async removePlayer(socket: Socket): Promise<void>  {
+    async isAlreadyInRoom(accessCode: string, socket: Socket): Promise<boolean> {
+        const currentRoomPlayers = Array.from(this.players.values()).filter(player => player.roomId === accessCode);
+        currentRoomPlayers.filter(player => player.id === socket.id);
+
+        return currentRoomPlayers.length > 0;
+    }
+
+    async removePlayer(socket: Socket): Promise<number>  {
        this.players.delete(socket.id);
+
+       return Array.from(this.players.values()).length;
+      
     }
 
     async replacePlayer(player: Player): Promise<void> {
@@ -64,6 +71,6 @@ export class PlayerService {
             }
         } 
     }
-    
+
 
 }

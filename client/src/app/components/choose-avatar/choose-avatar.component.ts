@@ -8,5 +8,5 @@ import { CommonModule } from '@angular/common';
     styleUrl: './choose-avatar.component.scss',
 })
 export class ChooseAvatarComponent {
-    @Input() images: { link: string; visible: boolean; index: number }[] = [];
+    @Input() images: { link: string; visible: boolean; index: number; isTaken: boolean }[] = [];
 }
