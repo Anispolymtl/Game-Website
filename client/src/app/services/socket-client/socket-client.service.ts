@@ -11,6 +11,8 @@ export class SocketClientService {
 
     constructor() {
         this.connect();
+
+        this.on('test', (a) => console.log('test1'));
     }
 
     joinRoom(accessCode: string | null): void {
@@ -29,13 +31,13 @@ export class SocketClientService {
         }
     }
 
-    on<T>(event: string, action: (data?: T) => void): void {
-        if (this.isConnected()) {
+    on<T>(event: string, action: (data: T) => void): void {
+        if (this.socket) {
             this.socket.on(event, action);
         }
     }
 
-    emit<T>(event: string, data?: T, callback?: (response?: string) => void): void {
+    emit<T>(event: string, data?: T, callback?: Function): void {
         if (this.isConnected()) {
             this.socket.emit(event, ...[data, callback].filter((x) => x));
         }

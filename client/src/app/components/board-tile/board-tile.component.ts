@@ -54,7 +54,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        this.tileSubscription = this.tile$.subscribe((updatedTile) => {
+        this.tileSubscription = this.tile$.subscribe((updatedTile: BoardTile) => {
             this.updateType(updatedTile.type);
             this.updateItem(updatedTile.item);
             this.updateAvatar(updatedTile.avatar);

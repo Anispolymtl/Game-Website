@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { BoardContainerComponent } from '@app/components/board-container/board-container.component';
 import { PlayerChatComponent } from '@app/components/player-chat/player-chat.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
@@ -6,6 +6,7 @@ import { PlayerInventoryComponent } from '@app/components/player-inventory/playe
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.component';
 import { BoardService } from '@app/services/board/board.service';
+import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
 import { GameMode, ItemType, TileType } from '@common/constants';
 import { BoardTile, GameInfo } from '@common/interfaces';
 
@@ -15,12 +16,13 @@ import { BoardTile, GameInfo } from '@common/interfaces';
     templateUrl: './game-page.component.html',
     styleUrl: './game-page.component.scss',
 })
-export class GamePageComponent {
+export class GamePageComponent implements OnInit {
     boardService = inject(BoardService);
+    gameplayService = inject(GameplayManagerService)
 
     constructor() {
         const board: BoardTile[][] = Array.from({ length: 10 }, () =>
-            Array.from({ length: 10 }, () => ({ type: TileType.BASE, item: ItemType.NONE }))
+            Array.from({ length: 10 }, () => ({ type: TileType.BASE, item: ItemType.NONE } as BoardTile))
         );
 
         const testBoard: GameInfo = {
@@ -34,5 +36,9 @@ export class GamePageComponent {
         };
 
         this.boardService.loadBoard(testBoard);
+    }
+
+    ngOnInit() {
+        this.boardService.updateAvatar({ x: 4, y: 4 }, 1);
     }
 }

@@ -37,8 +37,10 @@ export class Board {
             if (this._size[0] === board2Load[0].length && this._size[1] === board2Load.length) {
                 board2Load.forEach((row, y) => {
                     row.forEach((cell, x) => {
-                        this._board[y][x].next({ type: cell.type, item: cell.item });
-                        if (cell.item !== ItemType.NONE) items.push(cell.item);
+                        this._board[y][x].next({ type: cell.type, item: cell.item, avatar: cell.avatar } as BoardTile);
+                        if (cell.item !== ItemType.NONE) {
+                            items.push(cell.item);
+                        }
                     });
                 });
             }
@@ -60,26 +62,23 @@ export class Board {
 
     updateTileType(coords: Coords, type: TileType): void {
         const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
-        tile.value.type = type;
-        this._board[coords.y][coords.x].next(tile.value);
+        tile.next({ ...tile.value, type });
     }
 
     updateTileItem(coords: Coords, item: ItemType): void {
         const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
-        tile.value.item = item;
-        this._board[coords.y][coords.x].next(tile.value);
+        tile.next({ ...tile.value, item });
     }
 
     updateTileAvatar(coords: Coords, avatar: number): void {
         const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
-        tile.value.avatar = avatar;
-        this._board[coords.y][coords.x].next(tile.value);
+        tile.next({ ...tile.value, avatar });
     }
 
     removeTileAvatar(coords: Coords): void {
         const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
         delete tile.value.avatar;
-        this._board[coords.y][coords.x].next(tile.value);
+        tile.next(tile.value);
     }
 
     getObservable(coords: Coords): Observable<BoardTile> {
@@ -91,7 +90,7 @@ export class Board {
         if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y)) {
             this._board = Array.from({ length: x }, () =>
                 Array.from({ length: y }, () => {
-                    return new BehaviorSubject<BoardTile>({ type: TileType.BASE, item: ItemType.NONE });
+                    return new BehaviorSubject<BoardTile>({ type: TileType.BASE, item: ItemType.NONE } as BoardTile);
                 }),
             );
         } else {
