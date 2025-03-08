@@ -77,16 +77,18 @@ export class WaitPageComponent implements OnInit {
     startGame(): void {
         console.log('starting the game!')
     }
-    removePlayer(playerId: number): void {
+    removePlayer(playerId: string | undefined): void {
         console.log('player %d removed', playerId)
         this.players = this.players.filter(player => player.id !== playerId)
-        // this.socketService.emit()
+        this.socketService.emit(SocketEvent.leaveRoom, 4, (response) => {
+        console.log(response); // response is the message if there is one
+    });
+    
     }
 
     addVirtualPlayer(): void {
         if(this.isRoomLocked) return
         const newPlayer = {
-            id: this.id += 1,
             name: `Joueur Virtuel ${this.id}`,
             avatar: `https://picsum.photos/300/200?random=${this.players.length + 2}`,
             isOrganizer: false,
@@ -141,7 +143,7 @@ export class WaitPageComponent implements OnInit {
 
     private addOrganizer(): void {
         this.players.push({
-            id: 1,
+            // id: 1, get id from organizer
             name: this.playerName,
             avatar: this.avatar,
             isOrganizer: true,
