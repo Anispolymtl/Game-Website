@@ -139,10 +139,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         this.avatarImage = this.imageService.getAvatarImage(avatar);
     }
 
-    private updateIsHighlighted(isHighlighted: boolean | undefined): void {
-        if (isHighlighted) {
-            this.isHighlighted = true;
-            return;
-        }
+    private updateIsHighlighted(isHighlighted: boolean): void {
+        this.isHighlighted = isHighlighted;
     }
 }
