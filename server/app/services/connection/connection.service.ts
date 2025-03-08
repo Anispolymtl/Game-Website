@@ -1,25 +1,37 @@
 import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER } from '@common/constants';
+import { JoinRoomResponse } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import { Socket, Server } from 'socket.io';
+import { Socket } from 'socket.io';
 import { PlayerService } from '../player/player.service';
 
 @Injectable()
 export class ConnectionService {
     private activeRooms: string[];
-    private io: Socket;
 
     constructor(private readonly playerService: PlayerService) {
         this.activeRooms = ["1234", "5678"];
-       
-    }
-   
-    async createRoom(): Promise<string> {
-        const newRoomCode = this.generateAccessCode();
-        this.activeRooms.push(newRoomCode);
 
-        return newRoomCode;
     }
 
+    joinRoom(socket: Socket, accessCode: string | null): JoinRoomResponse {
+        let newRoom = false;
+
+        if (!accessCode) {
+            accessCode = this.generateAccessCode();
+            newRoom = true;
+        } else if (!this.isAccessCodeValid(accessCode)) {
+            return { success: false, roomCode: '', error: `La salle ${accessCode} que vous essayer de joindre n\'existe pas. Veuillez réessayer.` };
+        } else if (this.playerService.isRoomFull(accessCode)) {
+            return { success: false, roomCode: '', error: `La salle ${accessCode} que vous essayer de joindre est pleine. Veuillez réessayer ou choisir une autre salle.` };
+        }
+
+        socket.join(accessCode);
+
+        if (newRoom) {
+            this.activeRooms.push(accessCode);
+        }
+        return { success: true, roomCode: accessCode, error: '' };
+    }
 
     // doit ajouter logique de si la room est vide, retirer de activeRooms.
     async leaveRoom(socket: Socket, accessCode: string): Promise<void> {
@@ -29,10 +41,10 @@ export class ConnectionService {
 
         socket.leave(accessCode);
         const remainingPlayers = await this.playerService.removePlayer(socket);
-        if(remainingPlayers === 0) {
+        if (remainingPlayers === 0) {
             this.activeRooms.filter(room => room !== accessCode);
         }
-        this.updatePlayerList(accessCode);
+        //this.updatePlayerList(accessCode);
     }
 
     getRoomCode(socket: Socket): string | null {
@@ -52,21 +64,17 @@ export class ConnectionService {
         return code;
     }
 
-    async isAccessCodeValid(accessCode: string): Promise<boolean> {
+    private isAccessCodeValid(accessCode: string): boolean {
         return /^[0-9]{4}$/.test(accessCode) && this.activeRooms.includes(accessCode);
     }
 
-    async updatePlayerList(roomCode: string): Promise<void> {
-        const updatedList = await this.playerService.getPlayerList(roomCode);
-        this.io.to(roomCode).emit('updatePlayerList', updatedList);
-    }
-
-    handleAvatarSelected(socket: Socket, avatar: string, roomCode: string): void {
-       this.playerService.selectAvatar(socket, avatar, roomCode) ? this.io.to(roomCode).emit('updatedAvatarList', ) : this.io.to(roomCode).emit('');
-    }
+    // async updatePlayerList(roomCode: string): Promise<void> {
+    //     const updatedList = await this.playerService.getPlayerList(roomCode);
+    //    // this.io.to(roomCode).emit(SocketEvent.updatedPlayers, updatedList);
+    // }
 
     lockGame(): void {
         // Emit game locked event to all clients
-        this.io.emit('gameLocked');
+        //this.io.emit('gameLocked');
     }
 }

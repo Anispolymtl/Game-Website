@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SERVER_URL } from '@common/constants';
-import { JoinRoomResponse, Player } from '@common/interfaces';
+import { JoinRoomResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
-import { BehaviorSubject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 
 @Injectable({
@@ -10,37 +9,19 @@ import { io, Socket } from 'socket.io-client';
 })
 export class SocketClientService {
     private socket: Socket;
-    private roomCode: string;
-    private errorMessage: string;
-    private playerListSubject = new BehaviorSubject<Player[]>([]);
-  
-    public playerList$ = this.playerListSubject.asObservable();
 
     constructor() {
         this.connect();
-        this.errorMessage = '';
-        this.roomCode = '';
-        this.socket.on('players-updated', (players) => {
-            this.playerListSubject.next(players);
-        });
-    }
-
-    get getRoomCode(): string {
-        return this.roomCode;
-    }
-
-    get getErrorMessage(): string {
-        return this.errorMessage;
     }
 
     get getClientId(): string {
         return this.socket.id as string;
     }
 
-    async joinRoom(accessCode: string | null): Promise<void> {
+    async joinRoom(accessCode: string | null): Promise<JoinRoomResponse> {
         console.log('Emitting joinRoom event with accessCode:', accessCode);
 
-        return new Promise<void>((resolve, reject) => {
+        return new Promise<JoinRoomResponse>((resolve, reject) => {
             const timeout = setTimeout(() => {
                 reject(new Error('Server connection timeout - no response received'));
             }, 5000);
@@ -48,13 +29,10 @@ export class SocketClientService {
             try {
                 this.socket.emit(SocketEvent.joinRoom, accessCode, (response: JoinRoomResponse) => {
                     clearTimeout(timeout);
-                    console.log('Callback function', response);
+                    //console.log('Callback function', response);
                     if (response && response.success) {
-                        this.errorMessage = response.error;
-                        this.roomCode = response.roomCode;
-                        resolve();
+                        resolve(response);
                     } else {
-                        this.roomCode = response.roomCode;
                         reject(new Error(response.error));
                     }
                 });
@@ -64,10 +42,6 @@ export class SocketClientService {
             }
         })
     }
-
-    // async getPlayerList(accessCode: string): Promise<Player[]> {
-
-    // }
 
     connect(): void {
         if (!this.isConnected()) {
@@ -82,7 +56,7 @@ export class SocketClientService {
     }
 
     on<T>(event: string, action: (data?: T) => void): void {
-        if (this.isConnected()) {
+        if (this.socket) {
             this.socket.on(event, action);
         }
     }
@@ -99,5 +73,11 @@ export class SocketClientService {
 
     private isConnected(): boolean {
         return this.socket && this.socket.connected;
+    }
+
+    off<T>(event: string, action: (data?: T) => void): void {
+        if (this.socket) {
+            this.socket.off(event, action);
+        }
     }
 }

@@ -90,4 +90,10 @@ export interface JoinRoomResponse {
     error: string;
 }
 
-
+export interface AvatarImage {
+    index: number, 
+    link: string,
+    visible: boolean,
+    isTaken: boolean,
+    ownerId: string
+}

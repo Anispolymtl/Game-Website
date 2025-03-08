@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { AvatarImage, Player } from '@common/interfaces';
 
 @Component({
     selector: 'app-choose-avatar',
@@ -8,5 +9,6 @@ import { CommonModule } from '@angular/common';
     styleUrl: './choose-avatar.component.scss',
 })
 export class ChooseAvatarComponent {
-    @Input() images: { link: string; visible: boolean; index: number; isTaken: boolean }[] = [];
+    @Input() images: AvatarImage[] = [];
+    @Input() currentPlayer: Player;
 }

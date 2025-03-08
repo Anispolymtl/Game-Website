@@ -1,6 +1,6 @@
-import { emptyPlayer } from '@common/constants';
 import { ConnectionService } from '@app-server/services/connection/connection.service';
 import { PlayerService } from '@app-server/services/player/player.service';
+import { emptyPlayer } from '@common/constants';
 import { JoinRoomResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Logger } from '@nestjs/common';
@@ -15,54 +15,32 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     constructor(private readonly logger: Logger, private readonly connectionService: ConnectionService, private readonly playerService: PlayerService) {}
 
     @SubscribeMessage(SocketEvent.joinRoom)
-    async joinRoom(@ConnectedSocket() socket: Socket, @MessageBody() accessCode: string | null): Promise<JoinRoomResponse> {
+    async joinRoom(@ConnectedSocket() socket: Socket, @MessageBody() accessCode: string | null, callback: Function): Promise<JoinRoomResponse> {
         try {
             console.log('Received joinRoom event with parameters:');
             console.log('  - accessCode:', accessCode);
+            console.log(' - socket id:', socket.id);
+            console.log('callback', typeof callback);
 
             let playerList: Player[] = [];
 
-            const validRoom = await this.connectionService.isAccessCodeValid(accessCode);
-            if(!validRoom) return { success: false, roomCode: '', error: `La salle ${accessCode} que vous essayer de joindre n\'existe pas. Veuillez réessayer.` };
+            const response = this.connectionService.joinRoom(socket, accessCode);
 
-            const roomFull = await this.playerService.isRoomFull(accessCode);
-            if(roomFull) return { success: false, roomCode: '', error: `La salle ${accessCode} que vous essayer de joindre est pleine. Veuillez réessayer ou choisir une autre salle.`};
+            if (response.success) {
+                this.playerService.addNewPlayer(socket, emptyPlayer, accessCode);
+                socket.emit(SocketEvent.updateCurrentPlayer, { action: 'newPlayerAdded', playerId: socket.id, roomId: accessCode });
 
-            const alreadyInRoom = await this.playerService.isAlreadyInRoom(accessCode, socket);
-
-            socket.join(accessCode);
-
-            if(!alreadyInRoom){
-                await this.playerService.addNewPlayer(socket,emptyPlayer,accessCode);
+                playerList = this.playerService.getPlayerList(accessCode);
+                //pour update le playerservice client
+                this.server.to(accessCode).emit(SocketEvent.updatedPlayers, playerList);
+                this.server.to(accessCode).emit(SocketEvent.roomUpdated, { action: 'joined', playerId: socket.id, playerList });
             }
 
-            playerList = await this.playerService.getPlayerList(accessCode);
-            this.server.to(accessCode).emit(SocketEvent.updatedRoom, { action: 'joined', playerId: socket.id, playerList });
+            // console.log('Current list for room: ', accessCode, playerList);
 
-            console.log(accessCode, playerList);
-
-            return { success: true, roomCode: accessCode, error: '' };
-
+            return response;
         } catch (error) {
-            return { success: false, roomCode: '', error: error.message };
-        }
-    }
-
-    @SubscribeMessage(SocketEvent.createRoom)
-    async createRoom(@ConnectedSocket() socket: Socket, callback: (response: any) => void): Promise<JoinRoomResponse> {
-        try {
-            console.log('Received createRoom event with parameters:');
-            console.log('  - client Id:', socket);
-            console.log('  - callback type:', typeof callback);
-
-            const roomCode = await this.connectionService.createRoom();
-            socket.join(roomCode);
-
-            this.server.to(roomCode).emit(SocketEvent.createRoom, { action: 'created', playerId: socket.id });
-
-            return { success: true, roomCode: roomCode, error: '' };
-        } catch (error) {
-            return { success: false, roomCode: '', error: error.message };
+            return { success: false, roomCode: accessCode, error: error.message };
         }
     }
 
@@ -83,7 +61,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         try {
             this.connectionService.leaveRoom(socket, accessCode);
             socket.leave(accessCode);
-            this.server.to(accessCode).emit('roomUpdated', { action: 'left', playerId: socket.id });
+            this.server.to(accessCode).emit(SocketEvent.roomUpdated, { action: 'left', playerId: socket.id });
             callback('Successfully left the room.');
         } catch (error) {
             callback(error.message);
@@ -91,11 +69,14 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     }
 
     @SubscribeMessage(SocketEvent.avatarSelected)
-    handleAvatarSelected(socket: Socket, avatar: string): void {
-       /// this.playerService.handleAvatarSelected(socket, avatar);
-        const roomCode = this.connectionService.getRoomCode(socket);
-        const playerList = this.playerService.getPlayerList(roomCode);
-        this.server.to(roomCode).emit('updatePlayerList', playerList);
+    async handleAvatarSelected(socket: Socket, player: Player): Promise<void> {
+        console.log('Received Avatar Change', socket.id);
+
+        await this.playerService.handleAvatarSelected(socket, player);
+        // console.log("Calling getplayerlist with ", player.roomId);
+        const updatedList = this.playerService.getPlayerList(player.roomId);
+        console.log("New updated list after avatar change:", updatedList);
+        this.server.to(player.roomId).emit(SocketEvent.updatedPlayers, updatedList);
     }
 
     handleConnection(client: Socket): void {
@@ -103,7 +84,10 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     }
 
     handleDisconnect(client: Socket): void {
+        console.log(`Client disconnected: ${client.id}`);
+
         this.logger.log(`Client disconnected: ${client.id}`);
+        this.playerService.removePlayer(client);
         this.server.emit('roomUpdated', { action: 'left', playerId: client.id });
     }
 
