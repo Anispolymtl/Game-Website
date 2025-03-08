@@ -8,6 +8,7 @@ export interface PlayerCoords {
 
 export interface RoomInfo {
     board: BoardTile[][],
+    // players: Player[],
     boardSize: BoardSizeKey,
     validMoves?: Record<string, ValidMove>,
 }

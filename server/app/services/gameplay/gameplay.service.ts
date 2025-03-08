@@ -9,10 +9,10 @@ import { HelperService } from '../helper/helper.service';
 @Injectable()
 export class GameplayService {
     private playerCoords: Map<Player, PlayerCoords>;
-    private roomBoards: Record<string, RoomInfo>;
+    private roomInfos: Record<string, RoomInfo>;
 
     constructor(private readonly helper: HelperService) {
-        this.roomBoards = {};
+        this.roomInfos = {};
     }
 
     // validateMove(start: Coords, end: Coords, code: string): Coords[] {
@@ -20,32 +20,31 @@ export class GameplayService {
     // }
 
     setPlayer(): void {
-        this.roomBoards['0000'] = {
+        this.roomInfos['0000'] = {
             board: Array.from({ length: 10 }, () =>
                 Array.from({ length: 10 }, () => ({ type: TileType.BASE, item: ItemType.NONE }))
             ), boardSize: 'SMALL'
         };
 
-        this.roomBoards['0000'].board[4][4].avatar = 1;
+        this.roomInfos['0000'].board[4][4].avatar = 1;
 
         this.processValidMoves({ x: 4, y: 4 }, 2, '0000');
-        console.log(this.roomBoards['0000'].validMoves);
+        console.log(this.roomInfos['0000'].validMoves);
     }
 
     processValidMoves(start: Coords, speed: number, code: string): void {
         const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
 
-        const roomInfo: RoomInfo = this.roomBoards[code];
+        const roomInfo: RoomInfo = this.roomInfos[code];
         roomInfo.validMoves = {} as Record<string, ValidMove>;
-        const startKey = this.helper.toString(start);
 
         pq.add({ coords: start, cost: 0 });
 
-        this.moveDjikstra(startKey, pq, speed, roomInfo);
+        this.moveDjikstra(pq, speed, roomInfo);
     }
 
     // Check if okay that its long
-    private moveDjikstra(startKey: string, pq: FastPriorityQueue<ValidMove>, speed: number, roomInfo: RoomInfo): void {
+    private moveDjikstra(pq: FastPriorityQueue<ValidMove>, speed: number, roomInfo: RoomInfo): void {
         while (!pq.isEmpty()) {
             const current = pq.poll();
             const key = this.helper.toString(current.coords);
@@ -54,7 +53,7 @@ export class GameplayService {
                 continue;
             }
 
-            if (startKey != key) {
+            if (current.previous !== undefined) {
                 roomInfo.validMoves[key] = { ...current };
             }
 

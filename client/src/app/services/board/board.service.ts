@@ -1,6 +1,7 @@
 import { HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
+import { VisualBoardTile } from '@app/interfaces/interfaces';
 import { CommunicationService } from '@app/services/communication/communication.service';
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
@@ -133,7 +134,7 @@ export class BoardService {
         this.currentBoard.updateTileType(coords, type);
     }
 
-    getTileObservable(coords: Coords): Observable<BoardTile> {
+    getTileObservable(coords: Coords): Observable<VisualBoardTile> {
         return this.currentBoard.getObservable(coords);
     }
 

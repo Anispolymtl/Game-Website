@@ -1,4 +1,4 @@
-import { ConnectionService } from '@app-server/services/connection/connection/connection.service';
+import { ConnectionService } from '@app-server/services/connection/connection.service';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SinonStubbedInstance, createStubInstance } from 'sinon';

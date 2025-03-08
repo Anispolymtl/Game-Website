@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { VisualBoardTile } from '@app/interfaces/interfaces';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ClickEventService } from '@app/services/click-event/click-event.service';
 import { ImageService } from '@app/services/image/image.service';
 import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TileType } from '@common/constants';
-import { BoardTile } from '@common/interfaces';
 import { Observable, Subscription } from 'rxjs';
 
 @Component({
@@ -17,7 +17,7 @@ import { Observable, Subscription } from 'rxjs';
 export class BoardTileComponent implements OnInit, OnDestroy {
     @ViewChild('itemImageElem', { static: false }) itemImageElem!: ElementRef<HTMLImageElement>;
 
-    @Input() tile$: Observable<BoardTile>;
+    @Input() tile$: Observable<VisualBoardTile>;
     @Input() x: number;
     @Input() y: number;
     @Input() tileVisualSize: [string, string];
@@ -54,10 +54,10 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        this.tileSubscription = this.tile$.subscribe((updatedTile: BoardTile) => {
-            this.updateType(updatedTile.type);
-            this.updateItem(updatedTile.item);
-            this.updateAvatar(updatedTile.avatar);
+        this.tileSubscription = this.tile$.subscribe((updatedTile: VisualBoardTile) => {
+            this.updateType(updatedTile.boardTile.type);
+            this.updateItem(updatedTile.boardTile.item);
+            this.updateAvatar(updatedTile.boardTile.avatar);
         });
     }
 

@@ -7,15 +7,15 @@ import { join } from 'path';
 import { GameInfoController } from './controllers/game-info/game-info.controller';
 import { UploadController } from './controllers/upload/upload.controller';
 import { ConnectionGateway } from './gateways/connection/connection.gateway';
+import { GameplayGateway } from './gateways/gameplay/gameplay.gateway';
 import { gameInfoSchema, GameInfoSchema } from './model/database/game-info.schema';
 import { BoardValidationLoggerService } from './services/board-validation-logger/board-validation-logger.service';
 import { BoardValidationService } from './services/board-validation/board-validation.service';
-import { ConnectionService } from './services/connection/connection/connection.service';
+import { ConnectionService } from './services/connection/connection.service';
 import { GameInfoService } from './services/game-info/game-info.service';
+import { GameplayService } from './services/gameplay/gameplay.service';
 import { HelperService } from './services/helper/helper.service';
 import { PreviewImageService } from './services/preview-image/preview-image.service';
-import { GameplayGateway } from './gateways/gameplay/gameplay.gateway';
-import { GameplayService } from './services/gameplay/gameplay.service';
 
 @Module({
     imports: [
