@@ -118,8 +118,8 @@ export class BoardService {
         this.postConfig(items);
     }
 
-    loadEmptyBoard(size: BoardSizeKey, gamemode: GameMode): void {
-        this.gameInfo = this.genericTypeGenerator.getGenericGameInfo(size, gamemode);
+    loadEmptyBoard(size: BoardSizeKey, gameMode: GameMode): void {
+        this.gameInfo = this.genericTypeGenerator.getGenericGameInfo(size, gameMode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
         this.postConfig();
@@ -133,6 +133,10 @@ export class BoardService {
         this.currentBoard.updateTileType(coords, type);
     }
 
+    updateIsHighlighted(coords: Coords, isHighlighted: boolean): void {
+        this.currentBoard.updateTileIsHighlighted(coords, isHighlighted);
+    }
+
     getTileObservable(coords: Coords): Observable<BoardTile> {
         return this.currentBoard.getObservable(coords);
     }
@@ -143,6 +147,10 @@ export class BoardService {
 
     getTileItem(coords: Coords): ItemType {
         return this.currentBoard.getTileItem(coords);
+    }
+
+    getIsHighlighted(coords: Coords): boolean | undefined {
+        return this.currentBoard.getTileIsHighlighted(coords);
     }
 
     private initializeConfig(): void {

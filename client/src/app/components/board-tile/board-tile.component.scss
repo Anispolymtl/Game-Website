@@ -8,7 +8,8 @@
     image-rendering: pixelated;
 }
 
-.avatar, .item {
+.avatar,
+.item {
     position: absolute;
     object-fit: contain;
     image-rendering: pixelated;
@@ -58,9 +59,16 @@
 .item-title {
     display: block;
     margin: 2px;
-    font-style:italic;
+    font-style: italic;
     font-size: normal;
     text-decoration: underline;
     text-align: center;
     color: red;
+}
+
+.highlighted {
+    filter: hue-rotate(120deg);
+    &:hover {
+        filter: hue-rotate(120deg) brightness(2);
+    }
 }

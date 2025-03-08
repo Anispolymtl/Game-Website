@@ -12,11 +12,14 @@ export class Board {
     }
 
     get board(): BoardTile[][] {
-        return this._board.map((row) => row.map((cell) => {
-            let newCell: BoardTile = JSON.parse(JSON.stringify(cell.value));
-            delete newCell.avatar;
-            return newCell;
-        }));
+        return this._board.map((row) =>
+            row.map((cell) => {
+                const newCell: BoardTile = JSON.parse(JSON.stringify(cell.value));
+                delete newCell.avatar;
+                delete newCell.isHighlighted;
+                return newCell;
+            }),
+        );
     }
 
     get size(): [number, number] {
@@ -37,7 +40,12 @@ export class Board {
             if (this._size[0] === board2Load[0].length && this._size[1] === board2Load.length) {
                 board2Load.forEach((row, y) => {
                     row.forEach((cell, x) => {
-                        this._board[y][x].next({ type: cell.type, item: cell.item, avatar: cell.avatar } as BoardTile);
+                        this._board[y][x].next({
+                            type: cell.type,
+                            item: cell.item,
+                            avatar: cell.avatar,
+                            isHighlighted: cell.isHighlighted,
+                        } as BoardTile);
                         if (cell.item !== ItemType.NONE) {
                             items.push(cell.item);
                         }
@@ -60,6 +68,10 @@ export class Board {
         return this._board[coords.y][coords.x].value.avatar;
     }
 
+    getTileIsHighlighted(coords: Coords): boolean | undefined {
+        return this._board[coords.y][coords.x].value.isHighlighted;
+    }
+
     updateTileType(coords: Coords, type: TileType): void {
         const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
         tile.next({ ...tile.value, type });
@@ -73,6 +85,11 @@ export class Board {
     updateTileAvatar(coords: Coords, avatar: number): void {
         const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
         tile.next({ ...tile.value, avatar });
+    }
+
+    updateTileIsHighlighted(coords: Coords, isHighlighted: boolean): void {
+        const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
+        tile.next({ ...tile.value, isHighlighted });
     }
 
     removeTileAvatar(coords: Coords): void {
