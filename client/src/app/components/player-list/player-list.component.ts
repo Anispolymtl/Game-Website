@@ -15,7 +15,7 @@ export class PlayerListComponent implements OnInit {
     playerService = inject(PlayerService);
     gameSize: [number, number];
 
-    playerList: Player[] = this.playerService.playersList;
+    playerList: Player[] = this.playerService.getPlayerList;
 
     ngOnInit() {
         this.gameSize = this.boardService.size;

@@ -1,4 +1,4 @@
-import { GameSize } from "@common/interfaces";
+import { GameSize, Player} from "@common/interfaces";
 
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
@@ -12,7 +12,7 @@ export const MIN_DESCRIPTION_CHARACTERS = 10;
 export const MAX_NAME_CHARACTERS = 30;
 export const MIN_NAME_CHARACTERS = 4;
 
-export const MAX_LENGTH_NAME = 14;
+export const MAX_LENGTH_NAME = 25;
 export const MIN_LENGTH_NAME = 1;
 
 export const MAX_ROOM_CHARACTERS = 4;
@@ -27,8 +27,12 @@ export const SECONDS_PER_MINUTE = 60;
 export const TIMER_30_SECONDS = 30;
 export const POLLRATE_INTERVAL_1_SECOND = 1000;
 
+export const DEFAULT_ATTAQUE_VALUE = 4;
+export const DEFAULT_DEFENSE_VALUE = 4;
+export const DEFAULT_RAPIDITE_VALUE = 4;
+export const DEFAULT_VIE_VALUE = 4;
 
-
+export const CLOSE_POPUP_DELAY = 6000;
 
 export enum ClickType {
     UP = 0,
@@ -152,3 +156,17 @@ export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
     MEDIUM: { size: [15, 15], maxItems: 4, maxPlayers: 4 },
     LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6 },
 } as const;
+
+export const emptyPlayer: Player = {
+    id: '',
+    name: '',
+    avatar: '',
+    score: 0,
+    roomId: '',
+    isOrganizer: false,
+    isVirtual: false,
+    isReady: false,
+    isPlaying: false,
+    isWinner: false,
+    attributes: { health: 4, attack: 4, defense: 4, speed: 4, maxHealth: 8, movement: 5, action: 4, d4: '', d6: '' }
+}

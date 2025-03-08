@@ -59,10 +59,11 @@ export interface GameInfoHttpResponse {
 }
 
 export interface Player {
-    id: number;
+    id?: string;
     name: string;
     avatar: string;
     score: number;
+    roomId?: string;
     isOrganizer: boolean;
     isVirtual: boolean;
     isReady: boolean;
@@ -79,7 +80,20 @@ export interface PlayerAttributes {
     maxHealth: number;
     movement: number;
     action: number;
-    d4: 'Attack' | 'Defense';
-    d6: 'Attack' | 'Defense';
+    d4: 'Attack' | 'Defense' | '';
+    d6: 'Attack' | 'Defense' | '';
 }
 
+export interface JoinRoomResponse {
+    success: boolean;
+    roomCode: string;
+    error: string;
+}
+
+export interface AvatarImage {
+    index: number, 
+    link: string,
+    visible: boolean,
+    isTaken: boolean,
+    ownerId: string
+}

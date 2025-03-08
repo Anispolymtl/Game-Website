@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common'; // Import CommonModule
 import { BoardContainerComponent } from '@app/components/board-container/board-container.component';
 import { PlayerChatComponent } from '@app/components/player-chat/player-chat.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
@@ -8,15 +9,34 @@ import { BoardService } from '@app/services/board/board.service';
 import { GameMode } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
 import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.component';
+import { AccessCodePopupComponent } from '@app/components/access-code-popup/access-code-popup.component'; // Import AccessCodePopupComponent
 
 @Component({
     selector: 'app-game-page',
-    imports: [BoardContainerComponent, PlayerInfoComponent, PlayerInventoryComponent, PlayerListComponent, PlayerChatComponent, PlayerTimerComponent],
+    imports: [
+        CommonModule, // Ajoutez CommonModule aux imports
+        BoardContainerComponent,
+        PlayerInfoComponent,
+        PlayerInventoryComponent,
+        PlayerListComponent,
+        PlayerChatComponent,
+        PlayerTimerComponent,
+        AccessCodePopupComponent, // Ajoutez AccessCodePopupComponent aux imports
+    ],
     templateUrl: './game-page.component.html',
-    styleUrl: './game-page.component.scss',
+    styleUrls: ['./game-page.component.scss'],
 })
 export class GamePageComponent {
     boardService = inject(BoardService);
+    isAccessCodePopupVisible: boolean = true; // Affichez le popup par défaut
+
+    showAccessCodePopup(): void {
+        this.isAccessCodePopupVisible = true;
+    }
+
+    hideAccessCodePopup(): void {
+        this.isAccessCodePopupVisible = false;
+    }
 
     testBoard: GameInfo = {
         name: 'Worked!!!!!!!!!!!!!!!!!',
