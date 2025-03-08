@@ -18,11 +18,11 @@ import { BoardTile, GameInfo } from '@common/interfaces';
 })
 export class GamePageComponent implements OnInit {
     boardService = inject(BoardService);
-    gameplayService = inject(GameplayManagerService)
+    gameplayService = inject(GameplayManagerService);
 
     constructor() {
         const board: BoardTile[][] = Array.from({ length: 10 }, () =>
-            Array.from({ length: 10 }, () => ({ type: TileType.BASE, item: ItemType.NONE } as BoardTile))
+            Array.from({ length: 10 }, () => ({ type: TileType.BASE, item: ItemType.NONE }) as BoardTile),
         );
 
         const testBoard: GameInfo = {
@@ -40,5 +40,10 @@ export class GamePageComponent implements OnInit {
 
     ngOnInit() {
         this.boardService.updateAvatar({ x: 4, y: 4 }, 1);
+        this.boardService.updateIsHighlighted({ x: 5, y: 4 }, true);
+        this.boardService.updateIsHighlighted({ x: 5, y: 3 }, true);
+        this.boardService.updateIsHighlighted({ x: 5, y: 5 }, true);
+        this.boardService.updateIsHighlighted({ x: 4, y: 5 }, true);
+        this.boardService.updateIsHighlighted({ x: 6, y: 4 }, true);
     }
 }

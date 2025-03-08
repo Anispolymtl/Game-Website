@@ -21,6 +21,7 @@ export interface BoardTile {
     type: TileType,
     item: ItemType,
     avatar?: number,
+    isHighlighted?: boolean,
 }
 
 export interface Message {

@@ -14,7 +14,7 @@ export class Board {
 
     get board(): BoardTile[][] {
         return this._board.map((row) => row.map((cell) => {
-            let newCell: BoardTile = JSON.parse(JSON.stringify(cell.value.boardTile));
+            const newCell: BoardTile = JSON.parse(JSON.stringify(cell.value.boardTile));
             delete newCell.avatar;
             return newCell;
         }));
@@ -62,6 +62,10 @@ export class Board {
         return this._board[coords.y][coords.x].value.boardTile.avatar;
     }
 
+    getTileIsHighlighted(coords: Coords): boolean | undefined {
+        return this._board[coords.y][coords.x].value.isHighlighted;
+    }
+
     updateTileType(coords: Coords, type: TileType): void {
         const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
         tile.next({
@@ -83,6 +87,15 @@ export class Board {
         tile.next({
             ...tile.value,
             boardTile: { ...tile.value.boardTile, avatar }
+        });
+    }
+
+    updateTileIsHighlighted(coords: Coords, isHighlighted: boolean): void {
+        const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
+        tile.next({
+            ...tile.value,
+            boardTile: { ...tile.value.boardTile },
+            isHighlighted,
         });
     }
 

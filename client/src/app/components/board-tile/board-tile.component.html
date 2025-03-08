@@ -5,6 +5,7 @@
         width: 'calc(' + tileVisualSize[0] + ')',
         height: 'calc(' + tileVisualSize[1] + ')'
     }"
+    [ngClass]="{ 'highlighted': isHighlighted }"
     (mousedown)="onMouseDown($event)"
     (mouseenter)="onMouseEnter()"
     (mouseup)="onMouseUp()"
