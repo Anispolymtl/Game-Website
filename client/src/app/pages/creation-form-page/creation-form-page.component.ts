@@ -173,7 +173,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
                 errorMessage += ' Nom du personnage\n';
             }
             if (!this.characterForm.get('avatar')?.value) {
-                errorMessage += ' Avatar\n';
+                errorMessage += ' Avatar non disponible\n';
             }
             if (!this.characterForm.get('selectedBonusAttribute')?.value) {
                 errorMessage += ' Attribut bonus\n';
