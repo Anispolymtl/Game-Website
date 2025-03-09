@@ -33,7 +33,28 @@ export class WaitRoomService {
     }
 
     addPlayer(name: string, avatar: string, isOrganizer: boolean = false): void {
-        const newPlayer: Player = { id: this.players.value.length + 1, name, avatar, isOrganizer };
+        const newPlayer: Player = {
+            id: this.players.value.length + 1,
+            name,
+            avatar,
+            score: 0,
+            isOrganizer,
+            isVirtual: !isOrganizer,
+            isReady: false,
+            isPlaying: false,
+            isWinner: false,
+            attributes: {
+                attack: 0,
+                defense: 0,
+                speed: 0,
+                health: 0,
+                maxHealth: 0,
+                movement: 0,
+                action: 0,
+                d4: 'Attack',
+                d6: 'Defense',
+            },
+        };
         this.players.next([...this.players.value, newPlayer]);
     }
     getAccessCode(): string {
