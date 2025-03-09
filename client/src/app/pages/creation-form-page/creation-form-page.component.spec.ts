@@ -1,20 +1,29 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
+import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { PlayerService } from '@app/services/player/player.service';
 import { CreationFormPageComponent } from './creation-form-page.component';
+import { Log } from '@common/interfaces';
+import { of } from 'rxjs';
 
 describe('CreationFormPageComponent', () => {
     let component: CreationFormPageComponent;
     let fixture: ComponentFixture<CreationFormPageComponent>;
     let playerService: jasmine.SpyObj<PlayerService>;
     let routerSpy: jasmine.SpyObj<Router>;
+    let errorPopupService: jasmine.SpyObj<ErrorPopupService>;
     const VALUE_ATTR = 4;
     const BONUS_ATTR = 6;
 
     beforeEach(async () => {
         playerService = jasmine.createSpyObj('PlayerService', ['setPlayer', 'setAttributes', 'getAttributes']);
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+        errorPopupService = jasmine.createSpyObj('ErrorPopupService', ['showError', 'clearError'], {
+            errorLog$: of({ title: '', errors: [] }),
+        });
+
         playerService.getAttributes.and.returnValue({
             vie: VALUE_ATTR,
             rapidite: VALUE_ATTR,
@@ -23,11 +32,12 @@ describe('CreationFormPageComponent', () => {
         });
 
         await TestBed.configureTestingModule({
-            imports: [CreationFormPageComponent],
+            imports: [CreationFormPageComponent, ErrorPopupComponent],
             providers: [
-                { provide: ActivatedRoute, useValue: { queryParams: { playerName: 'Test Player', avatar: 'test-avatar.png' } } },
                 { provide: PlayerService, useValue: playerService },
+                { provide: ActivatedRoute, useValue: { queryParams: { playerName: 'Test Player', avatar: 'test-avatar.png' } } },
                 { provide: Router, useValue: routerSpy },
+                { provide: ErrorPopupService, useValue: errorPopupService },
                 FormBuilder,
             ],
         }).compileComponents();
@@ -108,5 +118,22 @@ describe('CreationFormPageComponent', () => {
         expect(playerService.setPlayer).toHaveBeenCalledWith('Player1', 'avatar1.png');
         expect(playerService.setAttributes).toHaveBeenCalled();
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/wait'], { queryParams: { playerName: 'Player1', avatar: 'avatar1.png' } });
+    });
+
+    it('should show error when form is invalid', () => {
+        component.characterForm.patchValue({
+            name: '',
+            avatar: '',
+            selectedBonusAttribute: '',
+            selectedDiceAttribute: '',
+        });
+        fixture.detectChanges();
+
+        component.onConfirm();
+        const expectedErrorLog: Log = {
+            title: 'Veuillez remplir tous les champs requis :',
+            errors: ['Nom du personnage', 'Avatar', 'Attribut bonus', 'Dé'],
+        };
+        expect(errorPopupService.showError).toHaveBeenCalledWith(expectedErrorLog);
     });
 });

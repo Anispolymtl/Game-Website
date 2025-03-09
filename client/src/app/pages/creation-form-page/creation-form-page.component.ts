@@ -4,13 +4,24 @@ import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, 
 import { Router, RouterLink } from '@angular/router';
 import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avatar.component';
 import { ChooseBonusComponent } from '@app/components/choose-bonus/choose-bonus.component';
+import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { InitialAttributesComponent } from '@app/components/initial-attributes/initial-attributes.component';
 import { InputNameComponent } from '@app/components/input-name/input-name.component';
+import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { MAX_LENGTH_NAME, MIN_LENGTH_NAME } from '@common/constants';
+import { Log } from '@common/interfaces';
+import {
+    DEFAULT_ATTAQUE_VALUE,
+    DEFAULT_DEFENSE_VALUE,
+    DEFAULT_RAPIDITE_VALUE,
+    DEFAULT_VIE_VALUE,
+    MAX_LENGTH_NAME,
+    MIN_LENGTH_NAME,
+} from '@common/constants';
 
 @Component({
     selector: 'app-creation-form-page',
+    standalone: true,
     imports: [
         RouterLink,
         ReactiveFormsModule,
@@ -20,6 +31,7 @@ import { MAX_LENGTH_NAME, MIN_LENGTH_NAME } from '@common/constants';
         ChooseAvatarComponent,
         InitialAttributesComponent,
         ChooseBonusComponent,
+        ErrorPopupComponent,
     ],
     templateUrl: './creation-form-page.component.html',
     styleUrls: ['./creation-form-page.component.scss'],
@@ -32,6 +44,7 @@ export class CreationFormPageComponent implements OnInit {
     private readonly router = inject(Router);
     private fb: FormBuilder;
     private playerService = inject(PlayerService);
+    private errorPopupService = inject(ErrorPopupService);
 
     constructor() {
         this.currentImg = 0;
@@ -77,6 +90,19 @@ export class CreationFormPageComponent implements OnInit {
             selectedD4: [''],
         });
         this.setImageAvatar();
+        this.resetAttributes();
+    }
+
+    resetAttributes(): void {
+        this.characterForm.patchValue({
+            vie: DEFAULT_VIE_VALUE,
+            rapidite: DEFAULT_RAPIDITE_VALUE,
+            attaque: DEFAULT_ATTAQUE_VALUE,
+            defense: DEFAULT_DEFENSE_VALUE,
+            selectedBonusAttribute: '',
+            selectedDiceAttribute: '',
+            selectedD4: '',
+        });
     }
 
     changeImg(index: number): void {
@@ -117,6 +143,25 @@ export class CreationFormPageComponent implements OnInit {
             this.playerService.setPlayer(playerName, avatar);
             this.playerService.setAttributes(attributes);
             this.router.navigate(['/wait'], { queryParams: { playerName, avatar } });
+        } else {
+            const errors: string[] = [];
+            if (!this.characterForm.get('name')?.value) {
+                errors.push('Nom du personnage');
+            }
+            if (!this.characterForm.get('avatar')?.value) {
+                errors.push('Avatar');
+            }
+            if (!this.characterForm.get('selectedBonusAttribute')?.value) {
+                errors.push('Attribut bonus');
+            }
+            if (!this.characterForm.get('selectedDiceAttribute')?.value) {
+                errors.push('Dé');
+            }
+            const errorLog: Log = {
+                title: 'Veuillez remplir tous les champs requis :',
+                errors,
+            };
+            this.errorPopupService.showError(errorLog);
         }
     }
 
