@@ -32,6 +32,28 @@ export class GameplayService {
         this.roomInfos['0000'].players[id].coords = { init: { x: 4, y: 4 }, current: { x: 4, y: 4 } };
     }
 
+    movePlayer(socketId: string, roomId: string, coords: Coords): Coords[] {
+        const roomInfo = this.roomInfos[roomId];
+        const isValid = Object.values(roomInfo.validMoves)
+            .some((move) => move.coords.x === coords.x && move.coords.y === coords.y);
+        const path: Coords[] = [];
+
+        if (isValid) {
+            const playerCoords = this.roomInfos[roomId].players[socketId].coords;
+            delete this.roomInfos[roomId].board[playerCoords.current.y][playerCoords.current.x].playerId;
+            // console.log(coords.current);
+            // console.log(roomInfo.validMoves);
+            path.push(...this.helper.reconstructPath(coords, roomInfo.validMoves));
+            // console.log(path);
+            // console.log(path[path.length - 1]);
+            playerCoords.current = { ...path[path.length - 1] };
+            // console.log(coords.current);
+            this.roomInfos[roomId].board[playerCoords.current.y][playerCoords.current.x].playerId = socketId;
+        }
+
+        return path;
+    }
+
     processValidMoves(id: string, speed: number, code: string): void {
         const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
 

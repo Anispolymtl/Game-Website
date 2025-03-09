@@ -82,8 +82,8 @@ export interface PlayerAttributes {
     d6: DOptions.ATTACK | DOptions.DEFENSE;
 }
 
-export interface PlayerMoves {
-    id: string,
+export interface AvatarMoves {
+    avatar: number,
     moves: Coords[],
 }
 

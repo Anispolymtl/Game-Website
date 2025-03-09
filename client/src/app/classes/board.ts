@@ -113,7 +113,7 @@ export class Board {
         const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
         const visualBoardTile = { ...tile.value, boardTile: { ...tile.value.boardTile } };
         delete visualBoardTile.avatar;
-        tile.next({ ...tile.value });
+        tile.next({ ...visualBoardTile });
     }
 
     getObservable(coords: Coords): Observable<VisualBoardTile> {

@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { ClickType, DOptions, MouseButton } from '@common/constants';
-import { Coords, Player, PlayerMoves, ValidMove } from '@common/interfaces';
+import { AvatarMoves, Coords, Player, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
 import { BoardService } from '../board/board.service';
@@ -18,17 +18,21 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly helper: GameplayHelperService;
     private isTurn: boolean;
     private player: Player;
+    private isMoving: boolean;
 
     private playerCoords: Record<string, Coords>;
 
-    // private validMovesArray: ValidMove[];
+    private validMovesArray: Coords[];
     // private validMoves: Record<string, ValidMove>;
 
     constructor() {
         this.socketService = inject(SocketClientService);
         this.boardService = inject(BoardService);
         this.helper = inject(GameplayHelperService);
+
         this.playerCoords = {} as Record<string, Coords>;
+        this.validMovesArray = [];
+        this.isMoving = false;
 
         this.player = {
             name: 'Joueur Organisateur',
@@ -54,7 +58,7 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     configureSockets() {
-        this.socketService.on(SocketEvent.movePlayer, (playerMoves: PlayerMoves) => this.moveSequence(playerMoves));
+        this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
         this.socketService.on(SocketEvent.sendValidMoves, (validMoves: Record<string, ValidMove>) => this.updateValidMoves(validMoves));
     }
 
@@ -65,24 +69,42 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {
-        if (clickEvent.button === MouseButton.LEFT && this.isTurn) {
-            this.socketService.emit(SocketEvent.movePlayer, clickEvent.coords);
+        if (clickEvent.button === MouseButton.LEFT && this.isTurn && !this.isMoving) {
+            this.requestMove(clickEvent.coords);
         }
     }
 
-    private moveSequence(playerMoves: PlayerMoves) {
-        from(playerMoves.moves).pipe(
+    private requestMove(coords: Coords) {
+        if (this.validMovesArray.some((move) => move.x === coords.x && move.y === coords.y)) {
+            this.socketService.emit(SocketEvent.movePlayer, coords, (isValid: boolean) => {
+                if (isValid) {
+                    this.validMovesArray.forEach((coords: Coords) => this.boardService.updateIsHighlighted(coords, false));
+                    this.validMovesArray = [];
+                }
+            });
+        }
+    }
+
+    private moveSequence(avatarMoves: AvatarMoves) {
+        this.isMoving = true;
+        from(avatarMoves.moves).pipe(
             concatMap(move => of(move).pipe(
                 delay(150),
-            ))
-        ).subscribe((move: Coords) => {
-            this.boardService.moveAvatar(this.playerCoords[playerMoves.id], move);
-            this.playerCoords[playerMoves.id] = move;
-        })
+            )),
+        ).subscribe({
+            next: (move: Coords) => {
+                this.boardService.moveAvatar(this.playerCoords[avatarMoves.avatar], move);
+                this.playerCoords[avatarMoves.avatar] = move;
+            },
+            complete: () => this.isMoving = false
+        });
     }
 
     private updateValidMoves(validMoves: Record<string, ValidMove>) {
         this.helper.getValidMovesArray(validMoves)
-            .forEach((coords: Coords) => this.boardService.updateIsHighlighted(coords, true));
+            .forEach((coords: Coords) => {
+                this.boardService.updateIsHighlighted(coords, true);
+                this.validMovesArray.push(coords);
+            });
     }
 }
