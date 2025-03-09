@@ -17,14 +17,14 @@ export class WaitRoomService {
         this.loadAccessCode();
     }
 
-    addVirtualPlayer(): void {
-        const newPlayer = {
-            id: this.players.value.length + 1,
-            name: `Joueur Virtuel ${this.players.value.length}`,
-            avatar: `https://picsum.photos/300/200?random=${this.players.value.length + 1}`,
-        };
-        this.addPlayer(newPlayer.name, newPlayer.avatar, false);
-    }
+    // addVirtualPlayer(): void {
+    //     const newPlayer = {
+    //         id: this.players.value.length + 1,
+    //         name: `Joueur Virtuel ${this.players.value.length}`,
+    //         avatar: `https://picsum.photos/300/200?random=${this.players.value.length + 1}`,
+    //     };
+    //     this.addPlayer(newPlayer.name, newPlayer.avatar, false);
+    // }
     getPlayers(): Observable<Player[]> {
         return this.players.asObservable();
     }
@@ -32,31 +32,11 @@ export class WaitRoomService {
         return this.messages.asObservable();
     }
 
-    addPlayer(name: string, avatar: string, isOrganizer: boolean = false): void {
-        const newPlayer: Player = {
-            id: this.players.value.length + 1,
-            name,
-            avatar,
-            score: 0,
-            isOrganizer,
-            isVirtual: !isOrganizer,
-            isReady: false,
-            isPlaying: false,
-            isWinner: false,
-            attributes: {
-                attack: 0,
-                defense: 0,
-                speed: 0,
-                health: 0,
-                maxHealth: 0,
-                movement: 0,
-                action: 0,
-                d4: 'Attack',
-                d6: 'Defense',
-            },
-        };
-        this.players.next([...this.players.value, newPlayer]);
-    }
+    // addPlayer(name: string, avatar: string, isOrganizer: boolean = false): void {
+    //     const newPlayer: Player = { id: this.players.value.length + 1, name, avatar, isOrganizer, isReady: false, isVirtual: false, isPlaying: false, isWinner: false, score: 0 };
+    //     this.players.next([...this.players.value, newPlayer]);
+    // }
+
     getAccessCode(): string {
         return this.accessCode;
     }

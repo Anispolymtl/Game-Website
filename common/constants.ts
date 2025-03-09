@@ -57,6 +57,11 @@ export enum TileType {
     DOOR = 5,
 }
 
+export enum DOptions {
+    ATTACK = 0,
+    DEFENSE = 1,
+}
+
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
     0: 'Les joueurs se déplacent normalement sur cette tuile.',
     1: 'Les joueurs se déplace plus lentement sur cette tuile.',
@@ -114,7 +119,6 @@ export const ITEM_TYPE_TITLE: Record<ItemType, string> = {
     9: 'Flag',
 }
 
-
 export const GAMEPLAY_ITEMS = [
     ItemType.ATTR1,
     ItemType.ATTR2,
@@ -124,7 +128,6 @@ export const GAMEPLAY_ITEMS = [
     ItemType.FONC2,
     ItemType.RAND,
 ];
-
 
 export const TERRAIN_TILES = [
     TileType.BASE,

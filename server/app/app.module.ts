@@ -7,11 +7,13 @@ import { join } from 'path';
 import { GameInfoController } from './controllers/game-info/game-info.controller';
 import { UploadController } from './controllers/upload/upload.controller';
 import { ConnectionGateway } from './gateways/connection/connection.gateway';
+import { GameplayGateway } from './gateways/gameplay/gameplay.gateway';
 import { gameInfoSchema, GameInfoSchema } from './model/database/game-info.schema';
 import { BoardValidationLoggerService } from './services/board-validation-logger/board-validation-logger.service';
 import { BoardValidationService } from './services/board-validation/board-validation.service';
-import { ConnectionService } from './services/connection/connection/connection.service';
+import { ConnectionService } from './services/connection/connection.service';
 import { GameInfoService } from './services/game-info/game-info.service';
+import { GameplayService } from './services/gameplay/gameplay.service';
 import { HelperService } from './services/helper/helper.service';
 import { PreviewImageService } from './services/preview-image/preview-image.service';
 
@@ -33,7 +35,7 @@ import { PreviewImageService } from './services/preview-image/preview-image.serv
     controllers: [GameInfoController, UploadController, UploadController],
     // cannot reduce the length of providers
     // eslint-disable-next-line max-len
-    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService, ConnectionGateway, ConnectionService],
+    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService, ConnectionGateway, ConnectionService, GameplayGateway, GameplayService],
     exports: [GameInfoService],
 })
 export class AppModule {}

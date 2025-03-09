@@ -16,7 +16,7 @@ export class WaitPageComponent implements OnInit {
     newMessage: string = ''; // input dans le html qui est rempli par le
     accessCode: string = '';
     private playerName: string = '';
-    private avatar: string = '';
+    // private avatar: string = '';
 
     constructor(
         private route: ActivatedRoute,
@@ -26,9 +26,9 @@ export class WaitPageComponent implements OnInit {
     ngOnInit(): void {
         this.route.queryParams.subscribe((params) => {
             this.playerName = params['playerName'];
-            this.avatar = params['avatar'];
+            // this.avatar = params['avatar'];
         });
-        this.roomService.addPlayer(this.playerName, this.avatar, true);
+        // this.roomService.addPlayer(this.playerName, this.avatar, true);
         this.accessCode = this.roomService.getAccessCode(); // temporaire sera genere par le socket
     }
 
@@ -52,9 +52,9 @@ export class WaitPageComponent implements OnInit {
         }
     }
 
-    addVirtualPlayer(): void {
-        this.roomService.addVirtualPlayer();
-    }
+    // addVirtualPlayer(): void {
+    //     this.roomService.addVirtualPlayer();
+    // }
 
     private scrollToBottom(): void {
         setTimeout(() => {

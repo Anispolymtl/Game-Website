@@ -1,4 +1,4 @@
-import { BoardSizeKey, GameMode, ItemType, TileType } from "./constants";
+import { BoardSizeKey, DOptions, GameMode, ItemType, TileType } from "./constants";
 
 export interface GameSize {
     readonly size: readonly [number, number],
@@ -59,9 +59,8 @@ export interface GameInfoHttpResponse {
 }
 
 export interface Player {
-    id: number;
     name: string;
-    avatar: string;
+    avatar: number;
     score: number;
     isOrganizer: boolean;
     isVirtual: boolean;
@@ -79,7 +78,17 @@ export interface PlayerAttributes {
     maxHealth: number;
     movement: number;
     action: number;
-    d4: 'Attack' | 'Defense';
-    d6: 'Attack' | 'Defense';
+    d4: DOptions.ATTACK | DOptions.DEFENSE;
+    d6: DOptions.ATTACK | DOptions.DEFENSE;
 }
 
+export interface AvatarMoves {
+    avatar: number,
+    moves: Coords[],
+}
+
+export interface ValidMove {
+    coords: Coords,
+    cost: number,
+    previous?: Coords,
+}

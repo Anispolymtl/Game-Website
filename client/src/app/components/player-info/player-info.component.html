@@ -12,7 +12,7 @@
             <p>Vitesse: {{ player.attributes.speed }}</p>
         </div>
         <div class="dice-container">
-            @if(player.attributes.d4 === 'Attack') {
+            @if(player.attributes.d4 === dOptions.ATTACK) {
                 <p>Dé 4 faces: Attaque </p>
                 <p>Dé 6 faces: Défense </p>
             } @else {

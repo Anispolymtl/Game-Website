@@ -29,13 +29,15 @@ export class SocketClientService {
         }
     }
 
-    on<T>(event: string, action: (data?: T) => void): void {
-        if (this.isConnected()) {
+    on<T>(event: string, action: (data: T) => void): void {
+        if (this.socket) {
             this.socket.on(event, action);
         }
     }
 
-    emit<T>(event: string, data?: T, callback?: (response?: string) => void): void {
+    // Disabling as it is the same type used in the class notes
+    // eslint-disable-next-line @typescript-eslint/ban-types
+    emit<T>(event: string, data?: T, callback?: Function): void {
         if (this.isConnected()) {
             this.socket.emit(event, ...[data, callback].filter((x) => x));
         }

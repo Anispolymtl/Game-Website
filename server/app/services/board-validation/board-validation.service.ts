@@ -1,3 +1,4 @@
+import { directions } from '@app-server/constants/constants';
 import { BoardTileDto } from '@app-server/model/dto/board-tile.dto';
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { BoardValidationLoggerService } from '@app-server/services/board-validation-logger/board-validation-logger.service';
@@ -17,13 +18,6 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class BoardValidationService {
-    readonly directions = {
-        down: { x: 0, y: -1 },
-        right: { x: 1, y: 0 },
-        up: { x: 0, y: 1 },
-        left: { x: -1, y: 0 },
-    };
-
     private doorCount: number;
 
     private gameInfo: GameInfoDto;
@@ -127,9 +121,9 @@ export class BoardValidationService {
 
     private isValidDoorPlacement(coords: Coords) {
         this.doorCount++;
-        let isValid = this.isValidDoorTileGroup(coords, this.directions.up, this.directions.down);
-        isValid = isValid && this.isValidDoorTileGroup(coords, this.directions.right, this.directions.left);
-        return isValid && !this.isValidDoorTileGroup(coords, this.directions.up, this.directions.right);
+        let isValid = this.isValidDoorTileGroup(coords, directions.up, directions.down);
+        isValid = isValid && this.isValidDoorTileGroup(coords, directions.right, directions.left);
+        return isValid && !this.isValidDoorTileGroup(coords, directions.up, directions.right);
     }
 
     private isValidDoorTileGroup(coords: Coords, direction1: Coords, direction2: Coords) {
@@ -154,7 +148,7 @@ export class BoardValidationService {
     private dfs(coords: Coords) {
         this.tileSet.add(this.getBoardTileDto(coords));
 
-        for (const direction of Object.values(this.directions)) {
+        for (const direction of Object.values(directions)) {
             const newCoords = this.getNewCoords(coords, direction);
             if (newCoords && this.isTileDfs(newCoords)) {
                 this.dfs({ x: newCoords.x, y: newCoords.y });
@@ -171,12 +165,7 @@ export class BoardValidationService {
         const newX = coords.x + direction.x;
         const newY = coords.y + direction.y;
 
-        return this.isValidCoord({ x: newX, y: newY }) ? { x: newX, y: newY } : null;
-    }
-
-    private isValidCoord(coords: Coords) {
-        const size = ValidBoardSizes[this.gameInfo.size];
-        return coords.x >= 0 && coords.x < size[0] && coords.y >= 0 && coords.y < size[0];
+        return this.helper.isValidCoord({ x: newX, y: newY }, this.gameInfo.size) ? { x: newX, y: newY } : null;
     }
 
     private validateTileAccessibility() {

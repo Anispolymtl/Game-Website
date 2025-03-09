@@ -1,6 +1,7 @@
 import { HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
+import { VisualBoardTile } from '@app/interfaces/interfaces';
 import { CommunicationService } from '@app/services/communication/communication.service';
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
@@ -71,6 +72,18 @@ export class BoardService {
         this.gameInfo._id = id;
     }
 
+    updateAvatar(coords: Coords, avatar: number): void {
+        this.currentBoard.updateTileAvatar(coords, avatar);
+    }
+
+    moveAvatar(start: Coords, end: Coords): void {
+        const avatar = this.currentBoard.getTileAvatar(start);
+        if (avatar) {
+            this.currentBoard.updateTileAvatar(end, avatar);
+            this.currentBoard.removeTileAvatar(start);
+        }
+    }
+
     screenshotBoard(): void {
         this.screenshotSubject.next();
     }
@@ -106,8 +119,8 @@ export class BoardService {
         this.postConfig(items);
     }
 
-    loadEmptyBoard(size: BoardSizeKey, gamemode: GameMode): void {
-        this.gameInfo = this.genericTypeGenerator.getGenericGameInfo(size, gamemode);
+    loadEmptyBoard(size: BoardSizeKey, gameMode: GameMode): void {
+        this.gameInfo = this.genericTypeGenerator.getGenericGameInfo(size, gameMode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
         this.postConfig();
@@ -121,7 +134,15 @@ export class BoardService {
         this.currentBoard.updateTileType(coords, type);
     }
 
-    getTileObservable(coords: Coords): Observable<BoardTile> {
+    updateIsHighlighted(coords: Coords, isHighlighted: boolean): void {
+        this.currentBoard.updateTileIsHighlighted(coords, isHighlighted);
+    }
+
+    updateIsPath(coords: Coords, isPath: boolean): void {
+        this.currentBoard.updateTileIsPath(coords, isPath);
+    }
+
+    getTileObservable(coords: Coords): Observable<VisualBoardTile> {
         return this.currentBoard.getObservable(coords);
     }
 
@@ -131,6 +152,14 @@ export class BoardService {
 
     getTileItem(coords: Coords): ItemType {
         return this.currentBoard.getTileItem(coords);
+    }
+
+    getIsHighlighted(coords: Coords): boolean {
+        return this.currentBoard.getTileIsHighlighted(coords);
+    }
+
+    getIsPath(coords: Coords): boolean {
+        return this.currentBoard.getTileIsPath(coords);
     }
 
     private initializeConfig(): void {
