@@ -170,3 +170,25 @@ export const emptyPlayer: Player = {
     isWinner: false,
     attributes: { health: 4, attack: 4, defense: 4, speed: 4, maxHealth: 8, movement: 5, action: 4, d4: '', d6: '' }
 }
+
+export const initialImages = [
+    { index: 0, link: 'assets/avatar1.png', visible: true, isTaken: false, ownerId: '' },
+    { index: 1, link: 'assets/avatar2.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 2, link: 'assets/avatar3.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 3, link: 'assets/avatar4.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 4, link: 'assets/avatar5.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 5, link: 'assets/avatar6.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 6, link: 'assets/avatar7.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 7, link: 'assets/avatar8.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 8, link: 'assets/avatar9.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 9, link: 'assets/avatar10.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 10, link: 'assets/avatar11.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 11, link: 'assets/avatar12.png', visible: false, isTaken: false, ownerId: '' },
+];
+
+export const initialAttributes = [
+    { name: 'vie', key: 'vie', description: "description de l'attribut vie" },
+    { name: 'rapidite', key: 'rapidite', description: "description de l'attribut rapidité" },
+    { name: 'attaque', key: 'attaque', description: "description de l'attribut attaque" },
+    { name: 'defense', key: 'defense', description: "description de l'attribut défense" },
+];

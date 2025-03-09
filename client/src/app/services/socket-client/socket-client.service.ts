@@ -19,7 +19,7 @@ export class SocketClientService {
     }
 
     async joinRoom(accessCode: string | null): Promise<JoinRoomResponse> {
-        console.log('Emitting joinRoom event with accessCode:', accessCode);
+        //console.log('Emitting joinRoom event with accessCode:', accessCode);
 
         return new Promise<JoinRoomResponse>((resolve, reject) => {
             const timeout = setTimeout(() => {
@@ -29,7 +29,6 @@ export class SocketClientService {
             try {
                 this.socket.emit(SocketEvent.joinRoom, accessCode, (response: JoinRoomResponse) => {
                     clearTimeout(timeout);
-                    //console.log('Callback function', response);
                     if (response && response.success) {
                         resolve(response);
                     } else {

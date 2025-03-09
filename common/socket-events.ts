@@ -6,6 +6,7 @@ export enum SocketEvent {
     roomUpdated = 'roomUpdated',
     newRoomCreated = 'newRoomCreated',
     addPlayer = 'addPlayer',
-    updatedPlayers = 'players-updated',
-    updateCurrentPlayer = 'currentPlayerUpdate'
+    updatePlayersList = 'updatedPlayersList',
+    updateCurrentPlayer = 'currentPlayerUpdate',
+    validateCurrentPlayer = 'validateCurrentPlayer',
 }

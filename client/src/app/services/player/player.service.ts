@@ -21,14 +21,13 @@ export class PlayerService {
     constructor(private socketService: SocketClientService) {
         this.currentPlayer = emptyPlayer;
 
-        this.socketService.on<Player[]>(SocketEvent.updatedPlayers, (players) => {
-            console.log('Receiving new player[]', players);
+        this.socketService.on<Player[]>(SocketEvent.updatePlayersList, (players) => {
+            //console.log('Receiving new player[]', players);
             if (players) {
-                console.log('List to be updated');
+                //console.log('List to be updated');
                 this.playersList = players;
-                console.log('List updated');
+               // console.log('List updated');
                 this.playerListSubject.next(players);
-                
             }
         });
     }
@@ -40,6 +39,10 @@ export class PlayerService {
 
     get getPlayer(): Player {
         return this.currentPlayer;
+    }
+
+    getAttributes(): { vie: number; rapidite: number; attaque: number; defense: number } {
+        return { vie: this.currentPlayer.attributes.health, rapidite: this.currentPlayer.attributes.speed, attaque: this.currentPlayer.attributes.attack, defense: this.currentPlayer.attributes.defense }
     }
 
     setCurrentPlayer(playerId: string, accessCode: string): void {
@@ -54,16 +57,16 @@ export class PlayerService {
         //console.log('Playerservice list:', this.playersList);
     }
 
-    fetchPlayersList(): Player[] {
-        this.socketService.emit('QWOLo');
-        return this.playersList;
+    updateAvatar(player: Player): void {
+        //console.log('Player Service avatar call', player);
+        this.socketService.emit(SocketEvent.avatarSelected, player);
     }
 
     checkAvatarAvailability(images: AvatarImage[]): AvatarImage[] {
         const currentPlayersList = [...this.playersList];
         const takenAvatars = currentPlayersList.filter(player => player.avatar).map(player => player.avatar);
 
-        console.log("CheckAvatarAvailability: ", takenAvatars);
+        //console.log("CheckAvatarAvailability: ", takenAvatars);
 
         return images.map(image => {
             const isTaken = takenAvatars.some(takenAvatar => {
@@ -78,28 +81,8 @@ export class PlayerService {
         });
     }
 
-    updateAvatar(player: Player): void {
-        //console.log('Player Service avatar call', player);
-        this.socketService.emit(SocketEvent.avatarSelected, player);
+    validatePlayer(player: Player): void {
+        this.socketService.emit(SocketEvent.validateCurrentPlayer, player);
     }
 
-    updatePlayer(player: Player): void {
-
-    }
-
-    setPlayer(name: string, avatar: string): void {
-
-    }
-
-    // setPlayer(name: string, avatar: string): void {
-    //   //socketservice.emit('setPlayer', {name, avatar});
-    // }
-
-    setAttributes(attributes: { vie: number; rapidite: number; attaque: number; defense: number }): void {
-        //this.attributes = attributes;
-    }
-
-    getAttributes(): { vie: number; rapidite: number; attaque: number; defense: number } {
-        return { vie: this.currentPlayer.attributes.health, rapidite: this.currentPlayer.attributes.speed, attaque: this.currentPlayer.attributes.attack, defense: this.currentPlayer.attributes.defense }
-    }
 }

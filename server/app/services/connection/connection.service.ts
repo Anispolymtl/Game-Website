@@ -10,18 +10,19 @@ export class ConnectionService {
 
     constructor(private readonly playerService: PlayerService) {
         this.activeRooms = ["1234", "5678"];
-
     }
 
     joinRoom(socket: Socket, accessCode: string | null): JoinRoomResponse {
         let newRoom = false;
-
+        //console.log('joinRoom', socket.id, accessCode);
         if (!accessCode) {
             accessCode = this.generateAccessCode();
             newRoom = true;
         } else if (!this.isAccessCodeValid(accessCode)) {
+            //console.log('isAccessCodeValid =  false');
             return { success: false, roomCode: '', error: `La salle ${accessCode} que vous essayer de joindre n\'existe pas. Veuillez réessayer.` };
         } else if (this.playerService.isRoomFull(accessCode)) {
+            //console.log('IsRoomFull =  true');
             return { success: false, roomCode: '', error: `La salle ${accessCode} que vous essayer de joindre est pleine. Veuillez réessayer ou choisir une autre salle.` };
         }
 
@@ -34,17 +35,17 @@ export class ConnectionService {
     }
 
     // doit ajouter logique de si la room est vide, retirer de activeRooms.
-    async leaveRoom(socket: Socket, accessCode: string): Promise<void> {
+    leaveRoom(socket: Socket, accessCode: string): void {
         if (!this.isAccessCodeValid(accessCode)) {
             throw Error('Invalid code given');
         }
 
         socket.leave(accessCode);
-        const remainingPlayers = await this.playerService.removePlayer(socket);
-        if (remainingPlayers === 0) {
-            this.activeRooms.filter(room => room !== accessCode);
+
+        if (this.playerService.removePlayer(socket)) {
+            const updatedActiveRooms = this.activeRooms.filter(room => room !== accessCode);
+            this.activeRooms == updatedActiveRooms;
         }
-        //this.updatePlayerList(accessCode);
     }
 
     getRoomCode(socket: Socket): string | null {

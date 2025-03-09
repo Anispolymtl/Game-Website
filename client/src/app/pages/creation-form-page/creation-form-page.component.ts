@@ -9,15 +9,19 @@ import { InitialAttributesComponent } from '@app/components/initial-attributes/i
 import { InputNameComponent } from '@app/components/input-name/input-name.component';
 import { ErrorAvatarPopupService } from '@app/services/error-avatar-popup/error-avatar-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import {
     DEFAULT_ATTAQUE_VALUE,
     DEFAULT_DEFENSE_VALUE,
     DEFAULT_RAPIDITE_VALUE,
     DEFAULT_VIE_VALUE,
+    initialAttributes,
+    initialImages,
     MAX_LENGTH_NAME,
     MIN_LENGTH_NAME,
 } from '@common/constants';
 import { AvatarImage, Player } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -43,32 +47,20 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     images: AvatarImage[];
     attributes: { name: string; key: string; description: string }[];
     currentPlayer: Player;
+    isValidated: boolean;
 
     private playerListSubscription: Subscription;
 
-    constructor(private fb: FormBuilder, private router: Router, private playerService: PlayerService, private errorAvatarPopupService: ErrorAvatarPopupService) {
+    constructor(private fb: FormBuilder,
+        private router: Router,
+        private playerService: PlayerService,
+        private errorAvatarPopupService: ErrorAvatarPopupService,
+        private socketService: SocketClientService) {
+        this.isValidated = false;
         this.currentImg = 0;
-        this.images = [
-            { index: 0, link: 'assets/avatar1.png', visible: true, isTaken: false, ownerId: '' },
-            { index: 1, link: 'assets/avatar2.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 2, link: 'assets/avatar3.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 3, link: 'assets/avatar4.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 4, link: 'assets/avatar5.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 5, link: 'assets/avatar6.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 6, link: 'assets/avatar7.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 7, link: 'assets/avatar8.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 8, link: 'assets/avatar9.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 9, link: 'assets/avatar10.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 10, link: 'assets/avatar11.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 11, link: 'assets/avatar12.png', visible: false, isTaken: false, ownerId: '' },
-        ];
-
-        this.attributes = [
-            { name: 'vie', key: 'vie', description: "description de l'attribut vie" },
-            { name: 'rapidite', key: 'rapidite', description: "description de l'attribut rapidité" },
-            { name: 'attaque', key: 'attaque', description: "description de l'attribut attaque" },
-            { name: 'defense', key: 'defense', description: "description de l'attribut défense" },
-        ];
+        this.images = initialImages;
+        this.attributes = initialAttributes;
+        this.socketService.on(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
     }
 
     get nameControl(): FormControl {
@@ -83,9 +75,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         }
 
         this.currentPlayer = this.playerService.getPlayer;
-        // console.log('Creation current player Oninit: ', this.currentPlayer);
-
         const attributes = this.playerService.getAttributes();
+
         this.characterForm = this.fb.group({
             name: ['', [Validators.required, Validators.maxLength(MAX_LENGTH_NAME), Validators.minLength(MIN_LENGTH_NAME)]],
             avatar: ['', Validators.required],
@@ -97,6 +88,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             selectedDiceAttribute: ['', Validators.required],
             selectedD4: [''],
         });
+
         this.resetAttributes();
         this.setImageAvatar();
     }
@@ -105,6 +97,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         if (this.playerListSubscription) {
             this.playerListSubscription.unsubscribe();
         }
+        this.socketService.off(SocketEvent.validateCurrentPlayer, this.validatePlayerListener)
     }
 
     resetAttributes(): void {
@@ -140,7 +133,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     updateAvatarsAvailability(): void {
         this.images = this.playerService.checkAvatarAvailability(this.images);
-        console.log('After Checking: ', this.images);
+        // console.log('After Checking: ', this.images);
     }
 
     onChange(): void {
@@ -156,17 +149,9 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     onConfirm(): void {
         if (this.characterForm.valid) {
-            const playerName = this.characterForm.get('name')?.value;
-            const avatar = this.characterForm.get('avatar')?.value;
-            const attributes = {
-                vie: this.characterForm.get('vie')?.value,
-                rapidite: this.characterForm.get('rapidite')?.value,
-                attaque: this.characterForm.get('attaque')?.value,
-                defense: this.characterForm.get('defense')?.value,
-            };
-            this.playerService.setPlayer(playerName, avatar);
-            this.playerService.setAttributes(attributes);
-            this.router.navigate(['/wait'], { queryParams: { playerName, avatar } });
+            this.setCurrentPlayerAttributes();
+            // console.log('Current player attributes set', this.currentPlayer);
+            this.playerService.validatePlayer(this.currentPlayer);
         } else {
             let errorMessage = 'Veuillez remplir tous les champs requis :\n';
             if (!this.characterForm.get('name')?.value) {
@@ -190,8 +175,41 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             this.characterForm.patchValue({
                 [attribute]: 6,
             });
-
         }
+    }
+
+    private validatePlayerListener = (data: any) => {
+        if (data && data.action === 'playerValidated') {
+            if(data && data.response.success) {
+                this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
+            } else if (data && data.response.error) {
+                this.errorAvatarPopupService.showError(data.response.error);
+            }
+        }
+    };
+
+    private setCurrentPlayerAttributes() {
+        const playerName = this.characterForm.get('name')?.value;
+        const avatar = this.characterForm.get('avatar')?.value;
+        const attributes = {
+            vie: this.characterForm.get('vie')?.value,
+            rapidite: this.characterForm.get('rapidite')?.value,
+            attaque: this.characterForm.get('attaque')?.value,
+            defense: this.characterForm.get('defense')?.value,
+        };
+        const dice6 = this.characterForm.get('selectedDiceAttribute')?.value === 'attaque' ? 'Attack' : 'Defense';
+        const dice4 = (dice6 === 'Attack') ? 'Defense' : 'Attack';
+        this.currentPlayer.name = playerName;
+        this.currentPlayer.avatar = avatar;
+        this.currentPlayer.attributes = {
+            ...this.currentPlayer.attributes,
+            health: attributes.vie,
+            speed: attributes.rapidite,
+            attack: attributes.attaque,
+            defense: attributes.defense,
+            d6: dice6,
+            d4: dice4,
+        };
     }
 
     private setImageAvatar(index: number = 0): void {
@@ -202,14 +220,14 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             this.currentPlayer.avatar = this.images[this.currentImg].link;
             this.images[this.currentImg].isTaken = true;
 
-           // console.log('Changing avatar', this.currentPlayer.id, this.currentPlayer.avatar);
+            // console.log('Changing avatar', this.currentPlayer.id, this.currentPlayer.avatar);
             this.playerService.updateAvatar(this.currentPlayer);
             //console.log('Avatar Changed' , this.images);
         } else if (this.images[this.currentImg].ownerId !== this.currentPlayer.id && this.images[this.currentImg].isTaken === true) {
-           // console.log('Avatar already taken by another player:', this.images[index].link);
+            // console.log('Avatar already taken by another player:', this.images[index].link);
             this.characterForm.patchValue({ avatar: '' });
             this.currentPlayer.avatar = '';
-           // console.log('Annuling avatar', this.currentPlayer.id, this.currentPlayer.avatar);
+            // console.log('Annuling avatar', this.currentPlayer.id, this.currentPlayer.avatar);
             this.playerService.updateAvatar(this.currentPlayer);
         } else {
             console.log('ERROR: SETIMAGE ERROR');

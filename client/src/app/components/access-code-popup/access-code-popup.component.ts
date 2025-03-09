@@ -28,8 +28,8 @@ export class AccessCodePopupComponent implements OnDestroy {
     try {
       this.errorMessage = '';
 
-      this.socketClientService.on('roomUpdated', this.roomUpdateListener);
-
+      // Must be 2 different event otherwise the setCurrentPlayer runs every time the room is updated, which we dont want.
+      this.socketClientService.on(SocketEvent.roomUpdated, this.roomUpdateListener);
       this.socketClientService.on(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
 
       if (this.accessCode.length !== 4 || !/^[0-9]{4}$/.test(this.accessCode)) {
@@ -52,8 +52,8 @@ export class AccessCodePopupComponent implements OnDestroy {
   }
 
   ngOnDestroy() {
-    this.socketClientService.on('roomUpdated', this.roomUpdateListener);
-    this.socketClientService.on(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
+    this.socketClientService.off(SocketEvent.roomUpdated, this.roomUpdateListener);
+    this.socketClientService.off(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
   }
 
   private roomUpdateListener = (data: any) => {
