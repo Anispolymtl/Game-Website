@@ -1,16 +1,16 @@
 import { inject, Injectable } from '@angular/core';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
+import { BoardService } from '@app/services/board/board.service';
+import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ClickType, DOptions, MouseButton } from '@common/constants';
 import { AvatarMoves, Coords, Player, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
-import { BoardService } from '../board/board.service';
-import { GameplayHelperService } from '../gameplay-helper/gameplay-helper.service';
-import { SocketClientService } from '../socket-client/socket-client.service';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class GameplayManagerService implements TileInteractionService {
     private readonly socketService: SocketClientService;
@@ -43,7 +43,17 @@ export class GameplayManagerService implements TileInteractionService {
             isReady: true,
             isPlaying: true,
             isWinner: false,
-            attributes: { health: 4, attack: 6, defense: 5, speed: 15, maxHealth: 8, movement: 15, action: 4, d4: DOptions.ATTACK, d6: DOptions.DEFENSE },
+            attributes: {
+                health: 4,
+                attack: 6,
+                defense: 5,
+                speed: 15,
+                maxHealth: 8,
+                movement: 15,
+                action: 4,
+                d4: DOptions.ATTACK,
+                d6: DOptions.DEFENSE,
+            },
         };
 
         this.playerCoords[this.player.avatar] = { x: 4, y: 4 };
@@ -51,9 +61,9 @@ export class GameplayManagerService implements TileInteractionService {
         this.isTurn = true;
 
         // TEMP
-        setTimeout(() => this.socketService.emit('set-player', this.player), 3000);
+        const TEMP_WAIT_TIME_MS = 3000;
+        setTimeout(() => this.socketService.emit('set-player', this.player), TEMP_WAIT_TIME_MS);
 
-        console.log('emitted set player with ' + this.player);
         this.configureSockets();
     }
 
@@ -78,7 +88,7 @@ export class GameplayManagerService implements TileInteractionService {
         if (this.validMovesArray.some((move) => move.x === coords.x && move.y === coords.y)) {
             this.socketService.emit(SocketEvent.movePlayer, coords, (isValid: boolean) => {
                 if (isValid) {
-                    this.validMovesArray.forEach((coords: Coords) => this.boardService.updateIsHighlighted(coords, false));
+                    this.validMovesArray.forEach((move: Coords) => this.boardService.updateIsHighlighted(move, false));
                     this.validMovesArray = [];
                 }
             });
@@ -87,24 +97,22 @@ export class GameplayManagerService implements TileInteractionService {
 
     private moveSequence(avatarMoves: AvatarMoves) {
         this.isMoving = true;
-        from(avatarMoves.moves).pipe(
-            concatMap(move => of(move).pipe(
-                delay(150),
-            )),
-        ).subscribe({
-            next: (move: Coords) => {
-                this.boardService.moveAvatar(this.playerCoords[avatarMoves.avatar], move);
-                this.playerCoords[avatarMoves.avatar] = move;
-            },
-            complete: () => this.isMoving = false
-        });
+        const MOVEMENT_DELAY_MS = 150;
+        from(avatarMoves.moves)
+            .pipe(concatMap((move) => of(move).pipe(delay(MOVEMENT_DELAY_MS))))
+            .subscribe({
+                next: (move: Coords) => {
+                    this.boardService.moveAvatar(this.playerCoords[avatarMoves.avatar], move);
+                    this.playerCoords[avatarMoves.avatar] = move;
+                },
+                complete: () => (this.isMoving = false),
+            });
     }
 
     private updateValidMoves(validMoves: Record<string, ValidMove>) {
-        this.helper.getValidMovesArray(validMoves)
-            .forEach((coords: Coords) => {
-                this.boardService.updateIsHighlighted(coords, true);
-                this.validMovesArray.push(coords);
-            });
+        this.helper.getValidMovesArray(validMoves).forEach((coords: Coords) => {
+            this.boardService.updateIsHighlighted(coords, true);
+            this.validMovesArray.push(coords);
+        });
     }
 }

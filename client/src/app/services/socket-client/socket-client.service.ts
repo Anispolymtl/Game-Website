@@ -11,8 +11,6 @@ export class SocketClientService {
 
     constructor() {
         this.connect();
-
-        this.on('test', (a) => console.log('test1'));
     }
 
     joinRoom(accessCode: string | null): void {
@@ -37,6 +35,8 @@ export class SocketClientService {
         }
     }
 
+    // Disabling as it is the same type used in the class notes
+    // eslint-disable-next-line @typescript-eslint/ban-types
     emit<T>(event: string, data?: T, callback?: Function): void {
         if (this.isConnected()) {
             this.socket.emit(event, ...[data, callback].filter((x) => x));

@@ -4,11 +4,11 @@ import { BoardValidationService } from '@app-server/services/board-validation/bo
 import { GameInfoService } from '@app-server/services/game-info/game-info.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { PreviewImageService } from '@app-server/services/preview-image/preview-image.service';
-import { ItemType, TileType } from '@common/constants';
-import { getModelToken, MongooseModule } from '@nestjs/mongoose';
+import { ItemType } from '@common/constants';
+import { MongooseModule } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { connect, Connection, Model } from 'mongoose';
+import { connect, Connection } from 'mongoose';
 
 import * as fs from 'fs';
 import * as path from 'path';
@@ -33,36 +33,36 @@ const mockPreviewService = {
     }),
 };
 
-function createBoardNormal() {
-    const board = [];
-    const cols = 10;
-    const rows = 10;
-    board.push([
-        { type: TileType.BASE, item: ItemType.NONE }, { type: TileType.BASE, item: ItemType.NONE },
-        { type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.START },
-        { type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.START },
-        { type: TileType.BASE, item: ItemType.NONE }, { type: TileType.BASE, item: ItemType.NONE },
-        { type: TileType.BASE, item: ItemType.NONE }, { type: TileType.BASE, item: ItemType.NONE },
-    ]);
-    for (let i = 1; i < cols; i++) {
-        const row = [];
-        for (let j = 0; j < rows; j++) {
-            row.push({ type: TileType.BASE, item: ItemType.NONE });
-        }
-        board.push(row);
-    }
+// function createBoardNormal() {
+//     const board = [];
+//     const cols = 10;
+//     const rows = 10;
+//     board.push([
+//         { type: TileType.BASE, item: ItemType.NONE }, { type: TileType.BASE, item: ItemType.NONE },
+//         { type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.START },
+//         { type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.START },
+//         { type: TileType.BASE, item: ItemType.NONE }, { type: TileType.BASE, item: ItemType.NONE },
+//         { type: TileType.BASE, item: ItemType.NONE }, { type: TileType.BASE, item: ItemType.NONE },
+//     ]);
+//     for (let i = 1; i < cols; i++) {
+//         const row = [];
+//         for (let j = 0; j < rows; j++) {
+//             row.push({ type: TileType.BASE, item: ItemType.NONE });
+//         }
+//         board.push(row);
+//     }
 
-    return board;
-}
+//     return board;
+// }
 
 describe('GameInfoService (MongoDB in-memory)', () => {
     let service: GameInfoService;
     let mongod: MongoMemoryServer;
     let mongoConnection: Connection;
-    let gameInfoModel: Model<GameInfoSchema>;
+    // let gameInfoModel: Model<GameInfoSchema>;
     let testingModule: TestingModule;
     let uri: string;
-    const boardNormal = createBoardNormal();
+    // const boardNormal = createBoardNormal();
 
     beforeAll(async () => {
         mongod = await MongoMemoryServer.create();
@@ -82,7 +82,7 @@ describe('GameInfoService (MongoDB in-memory)', () => {
             ],
         }).compile();
         service = testingModule.get<GameInfoService>(GameInfoService);
-        gameInfoModel = testingModule.get<Model<GameInfoSchema>>(getModelToken(GameInfoSchema.name));
+        // gameInfoModel = testingModule.get<Model<GameInfoSchema>>(getModelToken(GameInfoSchema.name));
     });
 
     afterAll(async () => {

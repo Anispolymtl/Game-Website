@@ -12,7 +12,6 @@ export class GameplayGateway {
 
     @SubscribeMessage('set-player')
     setPlayer(socket: Socket, player: Player) {
-        console.log('set player');
         socket.join('0000');
         socket.data.currentRoom = '0000';
         this.gameplayService.setPlayer(player, socket.id);
@@ -26,11 +25,13 @@ export class GameplayGateway {
         const isValid = path.length !== 0;
 
         if (isValid) {
+            const MOVE_INTERVAL_MS = 150;
+
             this.server.to(roomId).emit(SocketEvent.movePlayer, {
                 avatar: this.gameplayService.roomInfos[roomId].players[socket.id].player.avatar,
                 moves: path,
             });
-            setTimeout(() => this.sendValidMoves(socket.id, roomId), path.length * 150);
+            setTimeout(() => this.sendValidMoves(socket.id, roomId), path.length * MOVE_INTERVAL_MS);
         }
 
         return isValid;

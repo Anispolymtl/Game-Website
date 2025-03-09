@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Coords, ValidMove } from '@common/interfaces';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class GameplayHelperService {
     getValidMovesArray(validMoves: Record<string, ValidMove>): Coords[] {

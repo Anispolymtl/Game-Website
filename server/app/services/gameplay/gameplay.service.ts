@@ -1,14 +1,15 @@
-import { directions, TileCost } from '@app-server/constants/constants';
-import { PlayerCoords, RoomInfo } from '@app-server/constants/interfaces';
+import { directions, TILE_COST } from '@app-server/constants/constants';
+import { RoomInfo } from '@app-server/constants/interfaces';
+import { HelperService } from '@app-server/services/helper/helper.service';
 import { ItemType, TileType } from '@common/constants';
 import { Coords, Player, ValidMove } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import TinyQueue from 'tinyqueue';
-import { HelperService } from '../helper/helper.service';
+// Getting naming convention error even if it is a class
+// eslint-disable-next-line @typescript-eslint/naming-convention
+import FastPriorityQueue from 'fastpriorityqueue';
 
 @Injectable()
 export class GameplayService {
-    private playerCoords: Map<Player, PlayerCoords>;
     roomInfos: Record<string, RoomInfo>;
 
     constructor(private readonly helper: HelperService) {
@@ -39,7 +40,8 @@ export class GameplayService {
         const path: Coords[] = [];
 
         if (validMove) {
-            this.roomInfos[roomId].players[socketId].player.attributes.movement = this.roomInfos[roomId].players[socketId].player.attributes.movement - validMove.cost
+            const movement = this.roomInfos[roomId].players[socketId].player.attributes.movement;
+            this.roomInfos[roomId].players[socketId].player.attributes.movement = movement - validMove.cost;
             const playerCoords = this.roomInfos[roomId].players[socketId].coords;
             delete this.roomInfos[roomId].board[playerCoords.current.y][playerCoords.current.x].playerId;
             path.push(...this.helper.reconstructPath(coords, roomInfo.validMoves));
@@ -51,21 +53,20 @@ export class GameplayService {
     }
 
     processValidMoves(id: string, speed: number, code: string): void {
-        const pq = new TinyQueue<ValidMove>([], (a, b) => a.cost - b.cost);
+        const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
 
         const roomInfo: RoomInfo = this.roomInfos[code];
         roomInfo.validMoves = {} as Record<string, ValidMove>;
 
-        pq.push({ coords: roomInfo.players[id].coords.current, cost: 0 });
+        pq.add({ coords: roomInfo.players[id].coords.current, cost: 0 });
 
         this.moveDjikstra(pq, speed, roomInfo);
-        console.log(roomInfo.validMoves);
     }
 
     // Check if okay that its long
-    private moveDjikstra(pq: TinyQueue<ValidMove>, speed: number, roomInfo: RoomInfo): void {
-        while (pq.length !== 0) {
-            const current = pq.pop();
+    private moveDjikstra(pq: FastPriorityQueue<ValidMove>, speed: number, roomInfo: RoomInfo): void {
+        while (!pq.isEmpty()) {
+            const current = pq.poll();
             const key = this.helper.toString(current.coords);
 
             if (roomInfo.validMoves[key] !== undefined && roomInfo.validMoves[key].cost <= current.cost) {
@@ -80,7 +81,7 @@ export class GameplayService {
                 const newMove = this.validateDjikstraDirection(current, direction, roomInfo);
 
                 if (newMove && newMove.cost <= speed) {
-                    pq.push(newMove);
+                    pq.add(newMove);
                 }
             }
         }
@@ -90,14 +91,14 @@ export class GameplayService {
         const newCoords = {
             x: current.coords.x + direction.x,
             y: current.coords.y + direction.y,
-        }
+        };
 
         if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) {
             return null;
         }
 
         const tile = roomInfo.board[newCoords.y][newCoords.x];
-        const newMoveCost = current.cost + TileCost[tile.type];
+        const newMoveCost = current.cost + TILE_COST[tile.type];
         const newKey = this.helper.toString(newCoords);
 
         let isValid = tile.playerId === undefined;
