@@ -12,7 +12,6 @@ export class PlayerService {
 
     private playerList: Player[] = [
         {
-            id: '1',
             name: 'Joueur Organisateur',
             avatar: 3,
             score: 2,
@@ -24,7 +23,6 @@ export class PlayerService {
             attributes: { health: 4, attack: 6, defense: 5, speed: 4, maxHealth: 8, movement: 5, action: 4, d4: DOptions.ATTACK, d6: DOptions.DEFENSE },
         },
         {
-            id: '2',
             name: 'Joueur 2',
             avatar: 2,
             score: 0,
@@ -36,7 +34,6 @@ export class PlayerService {
             attributes: { health: 5, attack: 4, defense: 6, speed: 5, maxHealth: 8, movement: 5, action: 4, d4: DOptions.ATTACK, d6: DOptions.DEFENSE },
         },
         {
-            id: '2',
             name: 'Joueur 3',
             avatar: 1,
             score: 1,
@@ -48,7 +45,6 @@ export class PlayerService {
             attributes: { health: 5, attack: 4, defense: 6, speed: 5, maxHealth: 8, movement: 5, action: 4, d4: DOptions.ATTACK, d6: DOptions.DEFENSE },
         },
         {
-            id: '2',
             name: 'Joueur 4',
             avatar: 0,
             score: 0,
@@ -60,7 +56,6 @@ export class PlayerService {
             attributes: { health: 5, attack: 4, defense: 6, speed: 5, maxHealth: 8, movement: 5, action: 4, d4: DOptions.ATTACK, d6: DOptions.DEFENSE },
         },
         {
-            id: '2',
             name: 'Joueur 5',
             avatar: 0,
             score: 2,
@@ -72,7 +67,6 @@ export class PlayerService {
             attributes: { health: 5, attack: 4, defense: 6, speed: 5, maxHealth: 8, movement: 5, action: 4, d4: DOptions.ATTACK, d6: DOptions.DEFENSE },
         },
         {
-            id: '2',
             name: 'Joueur 6',
             avatar: 0,
             score: 0,

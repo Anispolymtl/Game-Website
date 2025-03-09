@@ -25,6 +25,9 @@ export class GamePageComponent implements OnInit {
             Array.from({ length: 10 }, () => ({ type: TileType.BASE, item: ItemType.NONE }) as BoardTile),
         );
 
+        board[5][4].type = TileType.WALL;
+        board[3][4].type = TileType.WATER;
+
         const testBoard: GameInfo = {
             name: 'Worked!!!!!!!!!!!!!!!!!',
             description: 'A fun puzzle game where players place tiles to complete patterns.',

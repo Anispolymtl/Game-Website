@@ -1,7 +1,7 @@
 import { directions, TileCost } from '@app-server/constants/constants';
-import { PlayerCoords, RoomInfo, ValidMove } from '@app-server/constants/interfaces';
+import { PlayerCoords, RoomInfo } from '@app-server/constants/interfaces';
 import { ItemType, TileType } from '@common/constants';
-import { Coords, Player } from '@common/interfaces';
+import { Coords, Player, ValidMove } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import FastPriorityQueue from 'fastpriorityqueue';
 import { HelperService } from '../helper/helper.service';
@@ -9,38 +9,40 @@ import { HelperService } from '../helper/helper.service';
 @Injectable()
 export class GameplayService {
     private playerCoords: Map<Player, PlayerCoords>;
-    private roomInfos: Record<string, RoomInfo>;
+    roomInfos: Record<string, RoomInfo>;
 
     constructor(private readonly helper: HelperService) {
         this.roomInfos = {};
     }
 
-    // validateMove(start: Coords, end: Coords, code: string): Coords[] {
-
-    // }
-
-    setPlayer(): void {
+    setPlayer(player: Player, id: string): void {
         this.roomInfos['0000'] = {
             board: Array.from({ length: 10 }, () =>
                 Array.from({ length: 10 }, () => ({ type: TileType.BASE, item: ItemType.NONE }))
-            ), boardSize: 'SMALL'
+            ),
+            boardSize: 'SMALL',
+            players: {},
         };
 
-        this.roomInfos['0000'].board[4][4].avatar = 1;
+        this.roomInfos['0000'].board[4][4].playerId = id;
+        this.roomInfos['0000'].board[5][4].type = TileType.WALL;
+        this.roomInfos['0000'].board[3][4].type = TileType.WATER;
 
-        this.processValidMoves({ x: 4, y: 4 }, 2, '0000');
-        console.log(this.roomInfos['0000'].validMoves);
+        this.roomInfos['0000'].players[id] = { player };
+        this.roomInfos['0000'].players[id].coords = { init: { x: 4, y: 4 }, current: { x: 4, y: 4 } };
     }
 
-    processValidMoves(start: Coords, speed: number, code: string): void {
+    processValidMoves(id: string, speed: number, code: string): void {
         const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
 
         const roomInfo: RoomInfo = this.roomInfos[code];
         roomInfo.validMoves = {} as Record<string, ValidMove>;
 
-        pq.add({ coords: start, cost: 0 });
+
+        pq.add({ coords: roomInfo.players[id].coords.current, cost: 0 });
 
         this.moveDjikstra(pq, speed, roomInfo);
+        console.log(roomInfo.validMoves);
     }
 
     // Check if okay that its long
@@ -81,7 +83,7 @@ export class GameplayService {
         const newMoveCost = current.cost + TileCost[tile.type];
         const newKey = this.helper.toString(newCoords);
 
-        let isValid = tile.avatar === undefined;
+        let isValid = tile.playerId === undefined;
         isValid = isValid && (!roomInfo.validMoves[newKey] || newMoveCost < roomInfo.validMoves[newKey].cost);
 
         return isValid ? { coords: { ...newCoords }, cost: newMoveCost, previous: { ...current.coords } } : null;

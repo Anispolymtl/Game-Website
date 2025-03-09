@@ -1,9 +1,8 @@
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
-import { Coords, Player, PlayerMoves } from '@common/interfaces';
+import { Coords, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
-import { Server } from 'http';
-import { Socket } from 'socket.io';
+import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway()
 export class GameplayGateway {
@@ -13,20 +12,19 @@ export class GameplayGateway {
 
     @SubscribeMessage('set-player')
     setPlayer(socket: Socket, player: Player) {
-        console.log('test');
+        console.log('set player');
         socket.join('0000');
-        this.gameplayService.setPlayer();
-        socket.data.player = player;
+        this.gameplayService.setPlayer(player, socket.id);
+        this.sendValidMoves(socket.id, '0000');
     }
 
     @SubscribeMessage(SocketEvent.movePlayer)
     movePlayer(socket: Socket, coords: Coords) {
-        // this.gameplayService.validateMove(socket.data.player, coords,);
-        socket.emit(SocketEvent.movePlayer, { id: '1', moves: [{ x: 4, y: 5 }, { x: 5, y: 5 }, { x: 6, y: 5 }, { x: 7, y: 5 }, { x: 8, y: 5 }, { x: 8, y: 6 }, { x: 8, y: 7 }, { x: 8, y: 8 }] } as PlayerMoves);
-        // socket.join('0000');
-        // this.gameplayService.setPlayer();
+
     }
 
-    @SubscribeMessage(SocketEvent.obtainValidMoves)
-    obtainValidMoves(socket: Socket, coords: Coords, callback: Function) {}
+    sendValidMoves(socketId: string, roomId) {
+        this.gameplayService.processValidMoves(socketId, 3, roomId);
+        this.server.to(socketId).emit(SocketEvent.sendValidMoves, this.gameplayService.roomInfos[roomId].validMoves);
+    }
 }
