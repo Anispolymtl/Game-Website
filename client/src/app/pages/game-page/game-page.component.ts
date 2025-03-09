@@ -48,5 +48,6 @@ export class GamePageComponent implements OnInit {
         this.boardService.updateIsHighlighted({ x: 5, y: 5 }, true);
         this.boardService.updateIsHighlighted({ x: 4, y: 5 }, true);
         this.boardService.updateIsHighlighted({ x: 6, y: 4 }, true);
+        this.boardService.updateIsPath({ x: 6, y: 4 }, true);
     }
 }

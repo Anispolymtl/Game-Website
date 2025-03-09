@@ -72,3 +72,11 @@
         filter: hue-rotate(120deg) brightness(2);
     }
 }
+
+.path {
+    height: 25%;
+    width: 25%;
+    background-color: white;
+    border-radius: 50%;
+    display: inline-block;
+  }

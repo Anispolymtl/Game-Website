@@ -138,6 +138,10 @@ export class BoardService {
         this.currentBoard.updateTileIsHighlighted(coords, isHighlighted);
     }
 
+    updateIsPath(coords: Coords, isPath: boolean): void {
+        this.currentBoard.updateTileIsPath(coords, isPath);
+    }
+
     getTileObservable(coords: Coords): Observable<VisualBoardTile> {
         return this.currentBoard.getObservable(coords);
     }
@@ -150,8 +154,12 @@ export class BoardService {
         return this.currentBoard.getTileItem(coords);
     }
 
-    getIsHighlighted(coords: Coords): boolean | undefined {
+    getIsHighlighted(coords: Coords): boolean {
         return this.currentBoard.getTileIsHighlighted(coords);
+    }
+
+    getIsPath(coords: Coords): boolean {
+        return this.currentBoard.getTileIsPath(coords);
     }
 
     private initializeConfig(): void {

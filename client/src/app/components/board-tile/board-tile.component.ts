@@ -31,6 +31,8 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     hoveredItemId: number | null;
     currentItem: ItemType;
     isHighlighted: boolean;
+    isPath: boolean;
+    pathImage: string;
 
     imageStyle: string;
     itemImage: string;
@@ -43,7 +45,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         this.itemImage = '';
         this.tileImage = '';
         this.avatarImage = '';
-        this.isHighlighted = false;
+        this.pathImage = "url('../../../assets/tiles/path.png')";
 
         this.hoveredItemId = null;
         this.isBeingDragged = false;
@@ -61,6 +63,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
             this.updateItem(updatedTile.boardTile.item);
             this.updateAvatar(updatedTile.boardTile.avatar);
             this.updateIsHighlighted(updatedTile.isHighlighted);
+            this.updateIsPath(updatedTile.isPath);
         });
     }
 
@@ -141,5 +144,9 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     private updateIsHighlighted(isHighlighted: boolean): void {
         this.isHighlighted = isHighlighted;
+    }
+
+    private updateIsPath(isPath: boolean): void {
+        this.isPath = isPath;
     }
 }
