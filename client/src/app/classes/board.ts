@@ -13,11 +13,13 @@ export class Board {
     }
 
     get board(): BoardTile[][] {
-        return this._board.map((row) => row.map((cell) => {
-            const newCell: BoardTile = JSON.parse(JSON.stringify(cell.value.boardTile));
-            delete newCell.avatar;
-            return newCell;
-        }));
+        return this._board.map((row) =>
+            row.map((cell) => {
+                const newCell: BoardTile = JSON.parse(JSON.stringify(cell.value.boardTile));
+                delete newCell.avatar;
+                return newCell;
+            }),
+        );
     }
 
     get size(): [number, number] {
@@ -38,7 +40,7 @@ export class Board {
             if (this._size[0] === board2Load[0].length && this._size[1] === board2Load.length) {
                 board2Load.forEach((row, y) => {
                     row.forEach((cell, x) => {
-                        const tile: VisualBoardTile = { boardTile: { ...cell }, isHighlighted: false };
+                        const tile: VisualBoardTile = { boardTile: { ...cell }, isHighlighted: false, isPath: false };
                         this._board[y][x].next(tile);
                         if (cell.item !== ItemType.NONE) {
                             items.push(cell.item);
@@ -62,15 +64,19 @@ export class Board {
         return this._board[coords.y][coords.x].value.boardTile.avatar;
     }
 
-    getTileIsHighlighted(coords: Coords): boolean | undefined {
+    getTileIsHighlighted(coords: Coords): boolean {
         return this._board[coords.y][coords.x].value.isHighlighted;
+    }
+
+    getTileIsPath(coords: Coords): boolean {
+        return this._board[coords.y][coords.x].value.isPath;
     }
 
     updateTileType(coords: Coords, type: TileType): void {
         const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
         tile.next({
             ...tile.value,
-            boardTile: { ...tile.value.boardTile, type }
+            boardTile: { ...tile.value.boardTile, type },
         });
     }
 
@@ -78,7 +84,7 @@ export class Board {
         const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
         tile.next({
             ...tile.value,
-            boardTile: { ...tile.value.boardTile, item }
+            boardTile: { ...tile.value.boardTile, item },
         });
     }
 
@@ -86,7 +92,7 @@ export class Board {
         const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
         tile.next({
             ...tile.value,
-            boardTile: { ...tile.value.boardTile, avatar }
+            boardTile: { ...tile.value.boardTile, avatar },
         });
     }
 
@@ -99,9 +105,19 @@ export class Board {
         });
     }
 
+    updateTileIsPath(coords: Coords, isPath: boolean): void {
+        const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
+        tile.next({
+            ...tile.value,
+            boardTile: { ...tile.value.boardTile },
+            isPath,
+        });
+    }
+
     removeTileAvatar(coords: Coords): void {
         const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
-        const { avatar, ...boardTile } = tile.value.boardTile;
+        const boardTile = { ...tile.value.boardTile };
+        delete boardTile.avatar;
         tile.next({ ...tile.value, boardTile });
     }
 
@@ -114,7 +130,7 @@ export class Board {
         if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y)) {
             this._board = Array.from({ length: x }, () =>
                 Array.from({ length: y }, () => {
-                    const tile: VisualBoardTile = { boardTile: { type: TileType.BASE, item: ItemType.NONE }, isHighlighted: false };
+                    const tile: VisualBoardTile = { boardTile: { type: TileType.BASE, item: ItemType.NONE }, isHighlighted: false, isPath: false };
                     return new BehaviorSubject<VisualBoardTile>(tile);
                 }),
             );

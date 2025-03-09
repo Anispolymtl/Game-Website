@@ -20,8 +20,7 @@ export interface GameInfo {
 export interface BoardTile {
     type: TileType,
     item: ItemType,
-    avatar?: number,
-    isHighlighted?: boolean,
+    avatar?: number,   
 }
 
 export interface Message {
