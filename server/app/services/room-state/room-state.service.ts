@@ -1,6 +1,6 @@
-import { RoomInfo } from '@app-server/constants/interfaces';
+import { GameBoardTile, RoomInfo } from '@app-server/constants/interfaces';
 import { GameSizeConfig } from '@common/constants';
-import { GameInfo, Player } from '@common/interfaces';
+import { Coords, GameInfo, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -21,14 +21,22 @@ export class RoomStateService {
     }
 
     joinRoom(socketId: string, player: Player, roomId: string): void {
-        if (this.roomInfos[roomId] === undefined) {
+        if (this.getRoomInfo(roomId) === undefined) {
             throw Error('Room does not exist');
         }
 
-        if (this.roomInfos[roomId].maxPlayers >= Object.keys(this.roomInfos[roomId].players).length) {
+        if (this.getRoomInfo(roomId).maxPlayers >= Object.keys(this.roomInfos[roomId].players).length) {
             throw Error('Room is full');
         }
 
-        this.roomInfos[roomId].players[socketId] = { player };
+        this.getRoomInfo(roomId).players[socketId] = { player };
+    }
+
+    getRoomInfo(roomId: string): RoomInfo | undefined {
+        return this.roomInfos[roomId];
+    }
+
+    getBoardTile(roomId: string, coords: Coords): GameBoardTile {
+        return this.getRoomInfo(roomId).board[coords.y][coords.x];
     }
 }

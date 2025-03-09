@@ -1,3 +1,4 @@
+import { BoardTile } from '@common/interfaces';
 import { BoardSizeKey, ItemType, TileType } from '@common/constants';
 import { Coords, Player, ValidMove } from '@common/interfaces';
 
@@ -19,8 +20,6 @@ export interface RoomInfo {
     validMoves?: Record<string, ValidMove>,
 }
 
-export interface GameBoardTile {
-    type: TileType,
-    item: ItemType,
+export interface GameBoardTile extends BoardTile {
     playerId?: string,
 }
