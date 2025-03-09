@@ -1,4 +1,4 @@
-import { GameBoardTile, RoomInfo } from '@app-server/constants/interfaces';
+import { GameBoardTile, PlayerCoords, PlayerData, RoomInfo } from '@app-server/constants/interfaces';
 import { GameSizeConfig } from '@common/constants';
 import { Coords, GameInfo, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
@@ -38,5 +38,17 @@ export class RoomStateService {
 
     getBoardTile(roomId: string, coords: Coords): GameBoardTile {
         return this.getRoomInfo(roomId).board[coords.y][coords.x];
+    }
+
+    getPlayer(roomId: string, socketId: string): Player {
+        return this.getPlayerData(roomId, socketId).player;
+    }
+
+    getPlayerCoords(roomId: string, socketId: string): PlayerCoords {
+        return this.getPlayerData(roomId, socketId).coords;
+    }
+
+    private getPlayerData(roomId: string, socketId: string): PlayerData {
+        return this.getRoomInfo(roomId).players[socketId];
     }
 }
