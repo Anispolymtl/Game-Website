@@ -3,13 +3,15 @@ import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { GameInfoTileComponent } from '@app/components/game-info-tile/game-info-tile.component';
 import { CommunicationService } from '@app/services/communication/communication.service';
-import { GameInfo } from '@common/interfaces';
+import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
+import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
+import { GameInfo, Log } from '@common/interfaces';
 import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-game-creation-page',
     standalone: true,
-    imports: [RouterLink, CommonModule, GameInfoTileComponent],
+    imports: [RouterLink, CommonModule, GameInfoTileComponent, ErrorPopupComponent],
     templateUrl: './game-creation-page.component.html',
     styleUrls: ['./game-creation-page.component.scss'],
 })
@@ -19,14 +21,17 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
 
     private readonly commsService = inject(CommunicationService);
     private readonly router = inject(Router);
-    private subscription: Subscription;
+    private readonly errorPopupService = inject(ErrorPopupService);
+    private subscription: Subscription = new Subscription();
 
     ngOnInit(): void {
         this.loadGames();
     }
 
     ngOnDestroy(): void {
-        this.subscription.unsubscribe();
+        if (this.subscription) {
+            this.subscription.unsubscribe();
+        }
     }
 
     onGameSelect(game: GameInfo): void {
@@ -41,7 +46,11 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
         if (this.selectedGame) {
             this.router.navigate(['/creation-form'], { queryParams: { gameId: this.selectedGame._id } });
         } else {
-            alert('Veuillez sélectionner un jeu avant de créer une partie.');
+            const errorLog: Log = {
+                title: 'Erreur de création de partie',
+                errors: ['Veuillez sélectionner un jeu avant de créer une partie.'],
+            };
+            this.errorPopupService.showError(errorLog);
         }
     }
 
