@@ -1,6 +1,6 @@
 import { BoardTile } from '@app-server/model/database/board-tile.schema';
 import { BoardSizeKey, ItemType, ValidBoardSizes } from '@common/constants';
-import { Coords } from '@common/interfaces';
+import { Coords, ValidMove } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -28,5 +28,17 @@ export class HelperService {
     isValidCoord(coords: Coords, sizeKey: BoardSizeKey): boolean {
         const size = ValidBoardSizes[sizeKey];
         return coords.x >= 0 && coords.x < size[0] && coords.y >= 0 && coords.y < size[0];
+    }
+
+    reconstructPath(end: Coords, validMoves: Record<string, ValidMove>): Coords[] {
+        const path: Coords[] = [];
+        let validMove = validMoves[this.toString(end)];
+
+        while (validMove) {
+            path.push(validMove.coords);
+            validMove = validMoves[this.toString(validMove.previous)];
+        }
+
+        return path.reverse();
     }
 }

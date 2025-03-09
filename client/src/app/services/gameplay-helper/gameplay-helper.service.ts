@@ -5,7 +5,7 @@ import { Coords, ValidMove } from '@common/interfaces';
     providedIn: 'root'
 })
 export class GameplayHelperService {
-    getValidMovesArray(validMoves: Record<string, ValidMove>) {
+    getValidMovesArray(validMoves: Record<string, ValidMove>): Coords[] {
         return Object.values(validMoves).map((move) => move.coords);
     }
 
