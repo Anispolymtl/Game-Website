@@ -43,7 +43,7 @@ export class GameplayManagerService implements TileInteractionService {
             isReady: true,
             isPlaying: true,
             isWinner: false,
-            attributes: { health: 4, attack: 6, defense: 5, speed: 8, maxHealth: 8, movement: 5, action: 4, d4: DOptions.ATTACK, d6: DOptions.DEFENSE },
+            attributes: { health: 4, attack: 6, defense: 5, speed: 15, maxHealth: 8, movement: 15, action: 4, d4: DOptions.ATTACK, d6: DOptions.DEFENSE },
         };
 
         this.playerCoords[this.player.avatar] = { x: 4, y: 4 };

@@ -14,14 +14,15 @@ export class GameplayGateway {
     setPlayer(socket: Socket, player: Player) {
         console.log('set player');
         socket.join('0000');
+        socket.data.currentRoom = '0000';
         this.gameplayService.setPlayer(player, socket.id);
-        this.sendValidMoves(socket.id, '0000');
+        this.sendValidMoves(socket.id, socket.data.currentRoom);
     }
 
     @SubscribeMessage(SocketEvent.movePlayer)
     movePlayer(socket: Socket, coords: Coords) {
-        const roomId = '0000'; // socket.rooms[0];
-        const path = this.gameplayService.movePlayer(socket.id, roomId, coords);
+        const roomId = socket.data.currentRoom;
+        const path = this.gameplayService.movePlayer(socket.id, socket.data.currentRoom, coords);
         const isValid = path.length !== 0;
 
         if (isValid) {
@@ -36,7 +37,7 @@ export class GameplayGateway {
     }
 
     sendValidMoves(socketId: string, roomId) {
-        this.gameplayService.processValidMoves(socketId, 3, roomId);
+        this.gameplayService.processValidMoves(socketId, this.gameplayService.roomInfos[roomId].players[socketId].player.attributes.movement, roomId);
         this.server.to(socketId).emit(SocketEvent.sendValidMoves, this.gameplayService.roomInfos[roomId].validMoves);
     }
 }

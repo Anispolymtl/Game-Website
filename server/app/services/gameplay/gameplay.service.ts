@@ -3,7 +3,7 @@ import { PlayerCoords, RoomInfo } from '@app-server/constants/interfaces';
 import { ItemType, TileType } from '@common/constants';
 import { Coords, Player, ValidMove } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import FastPriorityQueue from 'fastpriorityqueue';
+import TinyQueue from 'tinyqueue';
 import { HelperService } from '../helper/helper.service';
 
 @Injectable()
@@ -34,20 +34,16 @@ export class GameplayService {
 
     movePlayer(socketId: string, roomId: string, coords: Coords): Coords[] {
         const roomInfo = this.roomInfos[roomId];
-        const isValid = Object.values(roomInfo.validMoves)
-            .some((move) => move.coords.x === coords.x && move.coords.y === coords.y);
+        const validMove = Object.values(roomInfo.validMoves)
+            .find((move) => move.coords.x === coords.x && move.coords.y === coords.y);
         const path: Coords[] = [];
 
-        if (isValid) {
+        if (validMove) {
+            this.roomInfos[roomId].players[socketId].player.attributes.movement = this.roomInfos[roomId].players[socketId].player.attributes.movement - validMove.cost
             const playerCoords = this.roomInfos[roomId].players[socketId].coords;
             delete this.roomInfos[roomId].board[playerCoords.current.y][playerCoords.current.x].playerId;
-            // console.log(coords.current);
-            // console.log(roomInfo.validMoves);
             path.push(...this.helper.reconstructPath(coords, roomInfo.validMoves));
-            // console.log(path);
-            // console.log(path[path.length - 1]);
             playerCoords.current = { ...path[path.length - 1] };
-            // console.log(coords.current);
             this.roomInfos[roomId].board[playerCoords.current.y][playerCoords.current.x].playerId = socketId;
         }
 
@@ -55,22 +51,21 @@ export class GameplayService {
     }
 
     processValidMoves(id: string, speed: number, code: string): void {
-        const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
+        const pq = new TinyQueue<ValidMove>([], (a, b) => a.cost - b.cost);
 
         const roomInfo: RoomInfo = this.roomInfos[code];
         roomInfo.validMoves = {} as Record<string, ValidMove>;
 
-
-        pq.add({ coords: roomInfo.players[id].coords.current, cost: 0 });
+        pq.push({ coords: roomInfo.players[id].coords.current, cost: 0 });
 
         this.moveDjikstra(pq, speed, roomInfo);
         console.log(roomInfo.validMoves);
     }
 
     // Check if okay that its long
-    private moveDjikstra(pq: FastPriorityQueue<ValidMove>, speed: number, roomInfo: RoomInfo): void {
-        while (!pq.isEmpty()) {
-            const current = pq.poll();
+    private moveDjikstra(pq: TinyQueue<ValidMove>, speed: number, roomInfo: RoomInfo): void {
+        while (pq.length !== 0) {
+            const current = pq.pop();
             const key = this.helper.toString(current.coords);
 
             if (roomInfo.validMoves[key] !== undefined && roomInfo.validMoves[key].cost <= current.cost) {
@@ -85,7 +80,7 @@ export class GameplayService {
                 const newMove = this.validateDjikstraDirection(current, direction, roomInfo);
 
                 if (newMove && newMove.cost <= speed) {
-                    pq.add(newMove);
+                    pq.push(newMove);
                 }
             }
         }
