@@ -67,7 +67,7 @@
 }
 
 .highlighted {
-    filter: hue-rotate(120deg);
+    filter: sepia(100%) hue-rotate(90deg) saturate(300%);
     &:hover {
         filter: hue-rotate(120deg) brightness(2);
     }
