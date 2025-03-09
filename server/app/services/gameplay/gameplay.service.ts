@@ -10,11 +10,6 @@ import FastPriorityQueue from 'fastpriorityqueue';
 
 @Injectable()
 export class GameplayService {
-    roomInfos: Record<string, RoomInfo>;
-
-    constructor(private readonly helper: HelperService) {
-        this.roomInfos = {};
-    }
 
     setPlayer(player: Player, id: string): void {
         this.roomInfos['0000'] = {
