@@ -13,13 +13,7 @@ export class Board {
     }
 
     get board(): BoardTile[][] {
-        return this._board.map((row) =>
-            row.map((cell) => {
-                const newCell: BoardTile = JSON.parse(JSON.stringify(cell.value.boardTile));
-                delete newCell.avatar;
-                return newCell;
-            }),
-        );
+        return JSON.parse(JSON.stringify(this._board));
     }
 
     get size(): [number, number] {
@@ -61,7 +55,7 @@ export class Board {
     }
 
     getTileAvatar(coords: Coords): number | undefined {
-        return this._board[coords.y][coords.x].value.boardTile.avatar;
+        return this._board[coords.y][coords.x].value.avatar;
     }
 
     getTileIsHighlighted(coords: Coords): boolean {
@@ -92,7 +86,8 @@ export class Board {
         const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
         tile.next({
             ...tile.value,
-            boardTile: { ...tile.value.boardTile, avatar },
+            boardTile: { ...tile.value.boardTile },
+            avatar,
         });
     }
 
@@ -116,9 +111,9 @@ export class Board {
 
     removeTileAvatar(coords: Coords): void {
         const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
-        const boardTile = { ...tile.value.boardTile };
-        delete boardTile.avatar;
-        tile.next({ ...tile.value, boardTile });
+        const visualBoardTile = { ...tile.value, boardTile: { ...tile.value.boardTile } };
+        delete visualBoardTile.avatar;
+        tile.next({ ...tile.value });
     }
 
     getObservable(coords: Coords): Observable<VisualBoardTile> {
