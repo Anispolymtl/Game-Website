@@ -1,20 +1,25 @@
-import { BoardSizeKey } from "@common/constants";
-import { BoardTile, Coords } from "@common/interfaces";
+import { BoardSizeKey, ItemType, TileType } from "@common/constants";
+import { Coords, Player, ValidMove } from "@common/interfaces";
 
 export interface PlayerCoords {
     init: Coords,
     current: Coords,
 }
 
+export interface PlayerData {
+    player: Player,
+    coords?: PlayerCoords,
+}
+
 export interface RoomInfo {
-    board: BoardTile[][],
-    // players: Player[],
+    board: GameBoardTile[][],
+    players: Record<string, PlayerData>,
     boardSize: BoardSizeKey,
     validMoves?: Record<string, ValidMove>,
 }
 
-export interface ValidMove {
-    coords: Coords,
-    cost: number,
-    previous?: Coords,
+export interface GameBoardTile {
+    type: TileType,
+    item: ItemType,
+    playerId?: string,
 }

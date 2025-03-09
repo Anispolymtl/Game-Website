@@ -21,7 +21,6 @@ export interface BoardTile {
     type: TileType,
     item: ItemType,
     avatar?: number,
-    isHighlighted?: boolean,
 }
 
 export interface Message {
@@ -61,7 +60,6 @@ export interface GameInfoHttpResponse {
 }
 
 export interface Player {
-    id: string;
     name: string;
     avatar: number;
     score: number;
@@ -88,4 +86,10 @@ export interface PlayerAttributes {
 export interface PlayerMoves {
     id: string,
     moves: Coords[],
+}
+
+export interface ValidMove {
+    coords: Coords,
+    cost: number,
+    previous?: Coords,
 }
