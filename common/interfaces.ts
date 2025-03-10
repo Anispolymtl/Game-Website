@@ -109,6 +109,7 @@ export interface RoomInfo {
     players: Player[];
     boardSize: BoardSizeKey;
     validMoves?: Record<string, ValidMove>;
+    isLocked: boolean;
 }
 
 export interface ValidMove {

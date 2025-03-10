@@ -15,12 +15,12 @@ export class PlayerService {
     private playerListSubject = new BehaviorSubject<Player[]>([]);
     public playerList$ = this.playerListSubject.asObservable();
 
-    private currentPlayerSubject = new BehaviorSubject<Player>(emptyPlayer);
-    public currentPlayer$ = this.currentPlayerSubject.asObservable();
+    // private currentPlayerSubject = new BehaviorSubject<Player>(emptyPlayer);
+    // public currentPlayer$ = this.currentPlayerSubject.asObservable();
 
     constructor(private socketService: SocketClientService) {
         this.currentPlayer = emptyPlayer;
-
+        this.playersList = [];
         this.socketService.on<Player[]>(SocketEvent.updatePlayersList, (players) => {
             //console.log('Receiving new player[]', players);
             if (players) {
@@ -45,9 +45,8 @@ export class PlayerService {
         return { vie: this.currentPlayer.attributes.health, rapidite: this.currentPlayer.attributes.speed, attaque: this.currentPlayer.attributes.attack, defense: this.currentPlayer.attributes.defense }
     }
 
-    setCurrentPlayer(playerId: string, accessCode: string): void {
-        this.currentPlayer.id = playerId;
-        this.currentPlayer.roomId = accessCode;
+    setCurrentPlayer(player: Player): void {
+        this.currentPlayer = player;
         //console.log('PlayerService currentplayerId:', this.currentPlayer.id);
     }
 
@@ -64,10 +63,12 @@ export class PlayerService {
 
     checkAvatarAvailability(images: AvatarImage[]): AvatarImage[] {
         const currentPlayersList = [...this.playersList];
+        if(!currentPlayersList) {
+            return [];
+        }
         const takenAvatars = currentPlayersList.filter(player => player.avatar).map(player => player.avatar);
 
         //console.log("CheckAvatarAvailability: ", takenAvatars);
-
         return images.map(image => {
             const isTaken = takenAvatars.some(takenAvatar => {
                 const match = takenAvatar === image.link;
@@ -83,6 +84,7 @@ export class PlayerService {
 
     validatePlayer(player: Player): void {
         this.socketService.emit(SocketEvent.validateCurrentPlayer, player);
+        console.log("ValidatePlayer:", player);
     }
 
 }

@@ -18,26 +18,25 @@ export class AccessCodePopupComponent implements OnDestroy {
 
   accessCode: string;
   errorMessage: string;
+  hasJoined: boolean;
 
   constructor(private socketClientService: SocketClientService, private router: Router, private playerService: PlayerService) {
     this.accessCode = '';
     this.errorMessage = '';
+    this.hasJoined = false;
+     // Must be 2 different event otherwise the setCurrentPlayer runs every time the room is updated, which we dont want.
+    this.socketClientService.on(SocketEvent.roomUpdated, this.roomUpdateListener);
+    this.socketClientService.on(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
   }
 
   async joinGame(): Promise<void> {
     try {
       this.errorMessage = '';
 
-      // Must be 2 different event otherwise the setCurrentPlayer runs every time the room is updated, which we dont want.
-      this.socketClientService.on(SocketEvent.roomUpdated, this.roomUpdateListener);
-      this.socketClientService.on(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
-
-      if (this.accessCode.length !== 4 || !/^[0-9]{4}$/.test(this.accessCode)) {
-        this.errorMessage = 'Le code d\'accès doit être un nombre à 4 chiffres.';
+      if(!this.isAccessCodeValid(this.accessCode)) {
         return;
-      }
+      };
 
-      // console.log('Calling joinRoom event with accessCode:', this.accessCode);
       const response = await this.socketClientService.joinRoom(this.accessCode);
 
       if ((this.errorMessage = response.error)) return;
@@ -66,11 +65,18 @@ export class AccessCodePopupComponent implements OnDestroy {
   };
 
   private playerUpdateListener = (data: any) => {
-    if (data && data.action === 'newPlayerAdded') {
-      this.playerService.setCurrentPlayer(data.playerId, this.accessCode);
+    if (data && data.action === 'currentPlayerUpdated') {
+      this.playerService.setCurrentPlayer(data.player);
     }
   };
 
+  isAccessCodeValid(accessCode: string): boolean {
+    if (accessCode.length !== 4 || !/^[0-9]{4}$/.test(accessCode)) {
+      this.errorMessage = 'Le code d\'accès doit être un nombre à 4 chiffres.';
+      return false;
+    }
+    return true;
+  }
 
   closePopup(): void {
     this.cancelled.emit({

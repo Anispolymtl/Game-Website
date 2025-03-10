@@ -12,26 +12,29 @@ export class ConnectionService {
         this.activeRooms = ["1234", "5678"];
     }
 
-    joinRoom(socket: Socket, accessCode: string | null): JoinRoomResponse {
+    joinRoom(socket: Socket, roomId: string | null): JoinRoomResponse {
         let newRoom = false;
         //console.log('joinRoom', socket.id, accessCode);
-        if (!accessCode) {
-            accessCode = this.generateAccessCode();
+        if (!roomId) {
+            roomId = this.generateAccessCode();
             newRoom = true;
-        } else if (!this.isAccessCodeValid(accessCode)) {
+        } else if (!this.isAccessCodeValid(roomId)) {
             //console.log('isAccessCodeValid =  false');
-            return { success: false, roomCode: '', error: `La salle ${accessCode} que vous essayer de joindre n\'existe pas. Veuillez réessayer.` };
-        } else if (this.playerService.isRoomFull(accessCode)) {
+            return { success: false, roomCode: '', error: `La salle ${roomId} que vous essayer de joindre n\'existe pas. Veuillez réessayer.` };
+        } else if (this.playerService.isRoomFull(roomId)) {
+            //this.playerService.toggleRoomLock(roomId);
             //console.log('IsRoomFull =  true');
-            return { success: false, roomCode: '', error: `La salle ${accessCode} que vous essayer de joindre est pleine. Veuillez réessayer ou choisir une autre salle.` };
-        }
+            return { success: false, roomCode: '', error: `La salle ${roomId} que vous essayer de joindre est pleine. Veuillez réessayer ou choisir une autre salle.` };
+        } //else if (this.playerService.isRoomLocked(roomId)) {
+           // return { success: false, roomCode: '', error: `La salle ${roomId} que vous essayer de joindre est barré. Veuillez choisir une autre salle.` };
+       // }
 
-        socket.join(accessCode);
+        socket.join(roomId);
 
         if (newRoom) {
-            this.activeRooms.push(accessCode);
+            this.activeRooms.push(roomId);
         }
-        return { success: true, roomCode: accessCode, error: '' };
+        return { success: true, roomCode: roomId, error: '' };
     }
 
     // doit ajouter logique de si la room est vide, retirer de activeRooms.

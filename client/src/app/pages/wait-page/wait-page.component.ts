@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { PlayerService } from '@app/services/player/player.service';
 //import { ActivatedRoute } from '@angular/router';
 import { WaitRoomService } from '@app/services/waitRoomService/wait-room-service.service';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-wait-page',
@@ -18,6 +19,7 @@ export class WaitPageComponent implements OnInit {
     accessCode: string = '';
     private playerName: string = '';
     //private avatar: string = '';
+    private playerListSubscription: Subscription;
 
     constructor(
         // private route: ActivatedRoute,
@@ -26,7 +28,11 @@ export class WaitPageComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
-        console.log('Wait room playerList', this.playerService.getPlayerList);
+        if (!this.playerListSubscription) {
+            this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
+                console.log('Wait room playerList', this.playerService.getPlayerList);
+            });
+        }
         // this.route.queryParams.subscribe((params) => {
         //     this.playerName = params['playerName'];
         //     this.avatar = params['avatar'];

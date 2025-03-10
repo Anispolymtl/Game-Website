@@ -60,7 +60,9 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.currentImg = 0;
         this.images = initialImages;
         this.attributes = initialAttributes;
+        this.currentPlayer = this.playerService.getPlayer;
         this.socketService.on(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
+        this.socketService.on(SocketEvent.roomLocked, this.roomLockedListener);
     }
 
     get nameControl(): FormControl {
@@ -68,15 +70,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        if (!this.playerListSubscription) {
-            this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
-                this.updateAvatarsAvailability();
-            });
-        }
-
-        this.currentPlayer = this.playerService.getPlayer;
         const attributes = this.playerService.getAttributes();
-
         this.characterForm = this.fb.group({
             name: ['', [Validators.required, Validators.maxLength(MAX_LENGTH_NAME), Validators.minLength(MIN_LENGTH_NAME)]],
             avatar: ['', Validators.required],
@@ -89,8 +83,17 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             selectedD4: [''],
         });
 
+        if (!this.playerListSubscription) {
+            this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
+                this.updateAvatarsAvailability();
+                if (this.currentPlayer.avatar === '' && this.images[this.currentImg].isTaken === false) {
+                    this.setImageAvatar();
+                }
+            });
+        }
         this.resetAttributes();
         this.setImageAvatar();
+        //console.log('CurrentPlayer: ', this.currentPlayer);
     }
 
     ngOnDestroy(): void {
@@ -180,13 +183,24 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     private validatePlayerListener = (data: any) => {
         if (data && data.action === 'playerValidated') {
-            if(data && data.response.success) {
+            if (data && data.response.success) {
                 this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
             } else if (data && data.response.error) {
+                //laisser le showError?
                 this.errorAvatarPopupService.showError(data.response.error);
+                setTimeout(() => {
+                    this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
+                }, 2000);
             }
         }
-    };
+    }
+
+    private roomLockedListener = (data: any) => {
+        if (data && data.action === 'roomLocked') {
+            this.errorAvatarPopupService.showError('Erreur: La partie est verouillé. ');
+            // ajouter un popup custom ou modifier errorPopup pour avoir un deuxieme format avec bouton qui te redirige vers home.
+        }
+    }
 
     private setCurrentPlayerAttributes() {
         const playerName = this.characterForm.get('name')?.value;
@@ -213,24 +227,21 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     private setImageAvatar(index: number = 0): void {
-        //this.updateAvatarsAvailability();
         if (this.images[this.currentImg].ownerId === '' && this.images[this.currentImg].isTaken === false && this.currentPlayer.id) {
-            this.images[this.currentImg].ownerId = this.currentPlayer.id
+            this.images[this.currentImg].ownerId = this.currentPlayer.id;
             this.characterForm.patchValue({ avatar: this.images[index].link });
             this.currentPlayer.avatar = this.images[this.currentImg].link;
             this.images[this.currentImg].isTaken = true;
 
-            // console.log('Changing avatar', this.currentPlayer.id, this.currentPlayer.avatar);
+            //console.log('Changing avatar', this.currentPlayer.id, this.currentPlayer.avatar);
             this.playerService.updateAvatar(this.currentPlayer);
-            //console.log('Avatar Changed' , this.images);
+            //console.log('Avatar Changed', this.images);
         } else if (this.images[this.currentImg].ownerId !== this.currentPlayer.id && this.images[this.currentImg].isTaken === true) {
             // console.log('Avatar already taken by another player:', this.images[index].link);
             this.characterForm.patchValue({ avatar: '' });
             this.currentPlayer.avatar = '';
             // console.log('Annuling avatar', this.currentPlayer.id, this.currentPlayer.avatar);
             this.playerService.updateAvatar(this.currentPlayer);
-        } else {
-            console.log('ERROR: SETIMAGE ERROR');
         }
     }
 }

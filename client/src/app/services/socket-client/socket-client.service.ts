@@ -60,23 +60,20 @@ export class SocketClientService {
         }
     }
 
+    off<T>(event: string, action: (data?: T) => void): void {
+        if (this.socket) {
+            this.socket.off(event, action);
+        }
+    }
+
     emit<T>(event: string, data?: T, callback?: (response?: string) => void): void {
         if (this.isConnected()) {
             this.socket.emit(event, ...[data, callback].filter((x) => x));
         }
     }
 
-    //   private onRoomUpdate(callback: (data: any) => void): void {
-    //     this.on('roomUpdated', callback);
-    //   }
-
     private isConnected(): boolean {
         return this.socket && this.socket.connected;
     }
 
-    off<T>(event: string, action: (data?: T) => void): void {
-        if (this.socket) {
-            this.socket.off(event, action);
-        }
-    }
 }
