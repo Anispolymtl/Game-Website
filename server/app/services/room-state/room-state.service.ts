@@ -1,6 +1,5 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
-import { IngameId } from '@app-server/constants/interfaces';
-import { GameInfo, Player } from '@common/interfaces';
+import { GameInfo, Player, PlayerAttributes } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { GameInfoService } from '../game-info/game-info.service';
 
@@ -17,8 +16,8 @@ export class RoomStateService {
         this.roomInfos[roomId] = new RoomInfo(gameInfo);
     }
 
-    joinRoom(id: IngameId, player: Player): void {
-        const roomInfo = this.getRoomInfo(id.room);
+    joinRoom(roomId: string, socketId: string, player: Player): void {
+        const roomInfo = this.getRoomInfo(roomId);
         if (roomInfo === undefined) {
             throw Error('Room does not exist');
         }
@@ -27,7 +26,15 @@ export class RoomStateService {
             throw Error('Room is full');
         }
 
-        roomInfo.setPlayer(id.player, player);
+        roomInfo.setPlayer(socketId, player);
+    }
+
+    getPlayer(socketId: string, roomId: string): Player {
+        return this.getRoomInfo(roomId).getPlayer(socketId);
+    }
+
+    getPlayerAttributes(socketId: string, roomId: string): PlayerAttributes {
+        return this.getRoomInfo(roomId).getPlayerAttributes(socketId);
     }
 
     getRoomInfo(roomId: string): RoomInfo | undefined {

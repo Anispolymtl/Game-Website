@@ -26,7 +26,7 @@ export class RoomInfo {
     }
 
     setPlayer(id: string, player: Player): void {
-
+        this.players[id] = { player };
     }
 
     getBoardTile(coords: Coords): GameBoardTile {

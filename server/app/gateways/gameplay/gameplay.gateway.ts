@@ -1,4 +1,5 @@
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
+import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { Coords, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
@@ -8,7 +9,7 @@ import { Server, Socket } from 'socket.io';
 export class GameplayGateway {
     @WebSocketServer() private server: Server;
 
-    constructor(private readonly gameplayService: GameplayService) {}
+    constructor(private readonly gameplayService: GameplayService, private readonly roomService: RoomStateService) {}
 
     @SubscribeMessage('set-player')
     setPlayer(socket: Socket, player: Player) {
@@ -28,7 +29,7 @@ export class GameplayGateway {
             const MOVE_INTERVAL_MS = 150;
 
             this.server.to(roomId).emit(SocketEvent.movePlayer, {
-                avatar: this.gameplayService.roomInfos[roomId].players[socket.id].player.avatar,
+                avatar: this.roomService.getPlayer(socket.id, roomId).avatar,
                 moves: path,
             });
             setTimeout(() => this.sendValidMoves(socket.id, roomId), path.length * MOVE_INTERVAL_MS);
@@ -38,7 +39,7 @@ export class GameplayGateway {
     }
 
     sendValidMoves(socketId: string, roomId) {
-        this.gameplayService.processValidMoves(socketId, this.gameplayService.roomInfos[roomId].players[socketId].player.attributes.movement, roomId);
-        this.server.to(socketId).emit(SocketEvent.sendValidMoves, this.gameplayService.roomInfos[roomId].validMoves);
+        this.gameplayService.processValidMoves(socketId, this.roomService.getPlayerAttributes(socketId, roomId).movement, roomId);
+        this.server.to(socketId).emit(SocketEvent.sendValidMoves, this.roomService.getRoomInfo(roomId).validMoves);
     }
 }

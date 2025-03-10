@@ -1,5 +1,4 @@
-import { BoardSizeKey } from '@common/constants';
-import { BoardTile, Coords, Player, ValidMove } from '@common/interfaces';
+import { BoardTile, Coords, Player } from '@common/interfaces';
 
 export interface PlayerCoords {
     init: Coords,
@@ -13,9 +12,4 @@ export interface PlayerData {
 
 export interface GameBoardTile extends BoardTile {
     playerId?: string,
-}
-
-export interface IngameId {
-    player: string,
-    room: string,
 }
