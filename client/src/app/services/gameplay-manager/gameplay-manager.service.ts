@@ -67,15 +67,15 @@ export class GameplayManagerService implements TileInteractionService {
         this.configureSockets();
     }
 
-    configureSockets() {
-        this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
-        this.socketService.on(SocketEvent.sendValidMoves, (validMoves: Record<string, ValidMove>) => this.updateValidMoves(validMoves));
-    }
-
     handleTileAction(clickEvent: TileClickEvent): void {
         if (clickEvent.type === ClickType.DOWN) {
             this.handleMouseDown(clickEvent);
         }
+    }
+
+    private configureSockets() {
+        this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
+        this.socketService.on(SocketEvent.sendValidMoves, (validMoves: Record<string, ValidMove>) => this.updateValidMoves(validMoves));
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {

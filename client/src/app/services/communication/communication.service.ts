@@ -25,7 +25,7 @@ export class CommunicationService {
         return this.http.put<GameInfoHttpResponse>(API_URL, game);
     }
 
-    getGame(id: string | undefined): Observable<GameInfo> {
+    getGame(id: string): Observable<GameInfo> {
         return this.http.get<GameInfo>(`${API_URL}/${id}`);
     }
 

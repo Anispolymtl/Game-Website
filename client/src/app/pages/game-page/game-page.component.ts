@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { BoardContainerComponent } from '@app/components/board-container/board-container.component';
 import { PlayerChatComponent } from '@app/components/player-chat/player-chat.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
@@ -6,9 +6,6 @@ import { PlayerInventoryComponent } from '@app/components/player-inventory/playe
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.component';
 import { BoardService } from '@app/services/board/board.service';
-import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
-import { GameMode, ItemType, TileType } from '@common/constants';
-import { BoardTile, GameInfo } from '@common/interfaces';
 
 @Component({
     selector: 'app-game-page',
@@ -17,37 +14,20 @@ import { BoardTile, GameInfo } from '@common/interfaces';
     styleUrl: './game-page.component.scss',
 })
 export class GamePageComponent implements OnInit {
-    boardService = inject(BoardService);
-    gameplayService = inject(GameplayManagerService);
+    private readonly boardService: BoardService;
 
-    constructor() {
-        const board: BoardTile[][] = Array.from({ length: 10 }, () =>
-            Array.from({ length: 10 }, () => ({ type: TileType.BASE, item: ItemType.NONE }) as BoardTile),
-        );
+    // TEMP FOR TESTS
+    // private readonly communicationService: CommunicationService;
 
-        board[5][4].type = TileType.WALL;
-        board[3][4].type = TileType.WATER;
+    // constructor() {
+    // this.boardService = inject(BoardService);
+    // this.communicationService = inject(CommunicationService);
+    // this.communicationService.getGame('67ce5c6fc16e69779823d0f9').subscribe((gameInfo: GameInfo) => {
+    //     this.boardService.loadBoard(gameInfo);
+    // });
+    // }
 
-        const testBoard: GameInfo = {
-            name: 'Worked!!!!!!!!!!!!!!!!!',
-            description: 'A fun puzzle game where players place tiles to complete patterns.',
-            gameMode: GameMode.NORMAL,
-            modifDate: new Date(),
-            visibility: false,
-            size: 'SMALL',
-            board,
-        };
-
-        this.boardService.loadBoard(testBoard);
-    }
-
-    ngOnInit() {
-        this.boardService.updateAvatar({ x: 4, y: 4 }, 1);
-        this.boardService.updateIsHighlighted({ x: 5, y: 4 }, true);
-        this.boardService.updateIsHighlighted({ x: 5, y: 3 }, true);
-        this.boardService.updateIsHighlighted({ x: 5, y: 5 }, true);
-        this.boardService.updateIsHighlighted({ x: 4, y: 3 }, true);
-        this.boardService.updateIsHighlighted({ x: 6, y: 4 }, true);
-        this.boardService.updateIsPath({ x: 6, y: 4 }, true);
-    }
+    // ngOnInit() {
+    //     this.boardService.updateAvatar({ x: 4, y: 4 }, 1);
+    // }
 }
