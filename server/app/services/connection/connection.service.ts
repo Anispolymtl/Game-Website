@@ -13,9 +13,8 @@ export class ConnectionService {
     }
 
     async createRoom(socket: Socket, gameInfoId: string) {
-        const gameInfo = await this.gameInfoService.getGameInfoById(gameInfoId);
         const accessCode = this.joinRoom(socket, null);
-        this.roomService.createRoom(gameInfo, accessCode);
+        this.roomService.createRoom(gameInfoId, accessCode);
     }
 
     joinRoom(socket: Socket, accessCode: string | null): string {
