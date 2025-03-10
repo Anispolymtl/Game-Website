@@ -35,13 +35,13 @@ export class GameplayService {
         const path: Coords[] = [];
 
         if (validMove) {
-            const movement = this.roomInfos[roomId].players[socketId].player.attributes.movement;
-            this.roomInfos[roomId].players[socketId].player.attributes.movement = movement - validMove.cost;
-            const playerCoords = this.roomInfos[roomId].players[socketId].coords;
-            delete this.roomInfos[roomId].board[playerCoords.current.y][playerCoords.current.x].playerId;
+            const movement = roomInfo.players[socketId].player.attributes.movement;
+            roomInfo.players[socketId].player.attributes.movement = movement - validMove.cost;
+            const playerCoords = roomInfo.players[socketId].coords;
+            delete roomInfo.board[playerCoords.current.y][playerCoords.current.x].playerId;
             path.push(...this.helper.reconstructPath(coords, roomInfo.validMoves));
             playerCoords.current = { ...path[path.length - 1] };
-            this.roomInfos[roomId].board[playerCoords.current.y][playerCoords.current.x].playerId = socketId;
+            roomInfo.board[playerCoords.current.y][playerCoords.current.x].playerId = socketId;
         }
 
         return path;

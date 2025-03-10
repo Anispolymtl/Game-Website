@@ -44,8 +44,16 @@ export class RoomStateService {
         return this.getPlayerData(roomId, socketId).player;
     }
 
+    getPlayerAttributes(roomId: string, socketId: string) {
+        return this.getPlayer(roomId, socketId).attributes;
+    }
+
     getPlayerCoords(roomId: string, socketId: string): PlayerCoords {
         return this.getPlayerData(roomId, socketId).coords;
+    }
+
+    isRoom(roomId: string): boolean {
+        return this.getRoomInfo(roomId) !== undefined;
     }
 
     private getPlayerData(roomId: string, socketId: string): PlayerData {
