@@ -1,15 +1,15 @@
 import { BoardTile, Coords, Player } from '@common/interfaces';
 
 export interface PlayerCoords {
-    init: Coords,
-    current: Coords,
+    init: Coords;
+    current: Coords;
 }
 
 export interface PlayerData {
-    player: Player,
-    coords?: PlayerCoords,
+    player: Player;
+    coords?: PlayerCoords;
 }
 
 export interface GameBoardTile extends BoardTile {
-    playerId?: string,
+    playerId?: string;
 }

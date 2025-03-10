@@ -27,7 +27,7 @@ export class GamePageComponent implements OnInit {
     // });
     // }
 
-    ngOnInit() {
-        this.boardService.updateAvatar({ x: 4, y: 4 }, 1);
-    }
+    // ngOnInit() {
+    //     this.boardService.updateAvatar({ x: 4, y: 4 }, 1);
+    // }
 }

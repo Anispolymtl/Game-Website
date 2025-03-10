@@ -11,12 +11,14 @@ export class GameplayGateway {
 
     constructor(private readonly gameplayService: GameplayService, private readonly roomService: RoomStateService) {}
 
+    // TEMP FOR TESTS
     @SubscribeMessage('set-player')
     setPlayer(socket: Socket, player: Player) {
         socket.join('0000');
         socket.data.currentRoom = '0000';
-        this.gameplayService.setPlayer(player, socket.id);
-        this.sendValidMoves(socket.id, socket.data.currentRoom);
+        socket.data.player = player;
+        // this.gameplayService.setPlayer(player, socket.id);
+        // this.sendValidMoves(socket.id, socket.data.currentRoom);
     }
 
     @SubscribeMessage(SocketEvent.movePlayer)

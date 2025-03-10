@@ -1,33 +1,36 @@
+import { RoomInfo } from '@app-server/classes/roomInfo';
 import { directions, TILE_COST } from '@app-server/constants/constants';
 import { HelperService } from '@app-server/services/helper/helper.service';
-import { Coords, Player, PlayerAttributes, ValidMove } from '@common/interfaces';
+import { RoomStateService } from '@app-server/services/room-state/room-state.service';
+import { Coords, ValidMove } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 // Getting naming convention error even if it is a class
 // eslint-disable-next-line @typescript-eslint/naming-convention
-import { RoomInfo } from '@app-server/classes/roomInfo';
 import FastPriorityQueue from 'fastpriorityqueue';
-import { RoomStateService } from '../room-state/room-state.service';
 
 @Injectable()
 export class GameplayService {
     constructor(private readonly roomService: RoomStateService, private readonly helper: HelperService) {}
 
-    setPlayer(player: Player, id: string): void {
-        // this.roomInfos['0000'] = {
-        //     board: Array.from({ length: 10 }, () =>
-        //         Array.from({ length: 10 }, () => ({ type: TileType.BASE, item: ItemType.NONE }))
-        //     ),
-        //     boardSize: 'SMALL',
-        //     players: {},
-        // };
+    // setPlayer(player: Player, id: string): void {
+    //     const board = Array.from({ length: 10 }, () =>
+    //         Array.from({ length: 10 }, () => ({ type: TileType.BASE, item: ItemType.NONE }))
+    //     );
 
-        // this.roomInfos['0000'].board[4][4].playerId = id;
-        // this.roomInfos['0000'].board[5][4].type = TileType.WALL;
-        // this.roomInfos['0000'].board[3][4].type = TileType.WATER;
+    //     this.roomService.createRoom()
+    //     this.roomInfos['0000'] = {
 
-        // this.roomInfos['0000'].players[id] = { player };
-        // this.roomInfos['0000'].players[id].coords = { init: { x: 4, y: 4 }, current: { x: 4, y: 4 } };
-    }
+    //         boardSize: 'SMALL',
+    //         players: {},
+    //     };
+
+    //     this.roomInfos['0000'].board[4][4].playerId = id;
+    //     this.roomInfos['0000'].board[5][4].type = TileType.WALL;
+    //     this.roomInfos['0000'].board[3][4].type = TileType.WATER;
+
+    //     this.roomInfos['0000'].players[id] = { player };
+    //     this.roomInfos['0000'].players[id].coords = { init: { x: 4, y: 4 }, current: { x: 4, y: 4 } };
+    // }
 
     movePlayer(roomId: string, socketId: string, coords: Coords): Coords[] {
         const roomInfo = this.roomService.getRoomInfo(roomId);
@@ -83,10 +86,6 @@ export class GameplayService {
                 }
             }
         }
-    }
-
-    private updateMovement(attribute: PlayerAttributes, cost: number) {
-
     }
 
     private validateDjikstraDirection(current: ValidMove, direction: Coords, roomInfo: RoomInfo): ValidMove | null {

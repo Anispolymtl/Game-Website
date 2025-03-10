@@ -1,7 +1,7 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
 import { GameInfo, Player, PlayerAttributes } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import { GameInfoService } from '../game-info/game-info.service';
+import { GameInfoService } from '@app-server/services/game-info/game-info.service';
 
 @Injectable()
 export class RoomStateService {

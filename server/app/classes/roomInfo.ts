@@ -1,6 +1,6 @@
-import { GameBoardTile, PlayerCoords, PlayerData } from "@app-server/constants/interfaces";
-import { BoardSizeKey, GameSizeConfig } from "@common/constants";
-import { Coords, GameInfo, Player, PlayerAttributes, ValidMove } from "@common/interfaces";
+import { GameBoardTile, PlayerCoords, PlayerData } from '@app-server/constants/interfaces';
+import { BoardSizeKey, GameSizeConfig } from '@common/constants';
+import { Coords, GameInfo, Player, PlayerAttributes, ValidMove } from '@common/interfaces';
 
 export class RoomInfo {
     maxPlayers: number;

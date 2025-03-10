@@ -1,14 +1,13 @@
+import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER } from '@common/constants';
 import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
-import { GameInfoService } from '../game-info/game-info.service';
-import { RoomStateService } from '../room-state/room-state.service';
 
 @Injectable()
 export class ConnectionService {
     private activeRooms: string[];
 
-    constructor(private readonly gameInfoService: GameInfoService, private readonly roomService: RoomStateService) {
+    constructor(private readonly roomService: RoomStateService) {
         this.activeRooms = [];
     }
 
