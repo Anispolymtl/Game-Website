@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { SERVER_URL } from '@common/constants';
+import { SERVER_TIMEOUT_DELAY, SERVER_URL } from '@common/constants';
 import { JoinRoomResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { io, Socket } from 'socket.io-client';
@@ -19,12 +19,12 @@ export class SocketClientService {
     }
 
     async joinRoom(accessCode: string | null): Promise<JoinRoomResponse> {
-        //console.log('Emitting joinRoom event with accessCode:', accessCode);
+        // console.log('Emitting joinRoom event with accessCode:', accessCode);
 
         return new Promise<JoinRoomResponse>((resolve, reject) => {
             const timeout = setTimeout(() => {
                 reject(new Error('Server connection timeout - no response received'));
-            }, 5000);
+            }, SERVER_TIMEOUT_DELAY);
 
             try {
                 this.socket.emit(SocketEvent.joinRoom, accessCode, (response: JoinRoomResponse) => {
@@ -39,7 +39,7 @@ export class SocketClientService {
                 clearTimeout(timeout);
                 reject(new Error('Failed to connect to server'));
             }
-        })
+        });
     }
 
     connect(): void {
@@ -77,5 +77,4 @@ export class SocketClientService {
     private isConnected(): boolean {
         return this.socket && this.socket.connected;
     }
-
 }

@@ -7,26 +7,25 @@ import { PlayerInventoryComponent } from '@app/components/player-inventory/playe
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.component';
 import { BoardService } from '@app/services/board/board.service';
-//import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
+// import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
 import { GameMode, ItemType, TileType } from '@common/constants';
 import { BoardTile, GameInfo } from '@common/interfaces';
 
 @Component({
     selector: 'app-game-page',
     imports: [
-        CommonModule, 
+        CommonModule,
         BoardContainerComponent,
         PlayerInfoComponent,
         PlayerInventoryComponent,
         PlayerListComponent,
         PlayerChatComponent,
-        PlayerTimerComponent, 
+        PlayerTimerComponent,
     ],
     templateUrl: './game-page.component.html',
     styleUrls: ['./game-page.component.scss'],
 })
 export class GamePageComponent implements OnInit {
-
     constructor(private boardService: BoardService) {
         const board: BoardTile[][] = Array.from({ length: 10 }, () =>
             Array.from({ length: 10 }, () => ({ type: TileType.BASE, item: ItemType.NONE }) as BoardTile),

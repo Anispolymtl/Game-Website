@@ -4,16 +4,20 @@ import { Message, Player } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root',
+    providedIn: 'root',
 })
 export class WaitRoomService {
-  private accessCode: string;
-  private players = new BehaviorSubject<Player[]>([]);
-  private messages = new BehaviorSubject<Message[]>([]);
+    private accessCode: string;
+    private players = new BehaviorSubject<Player[]>([]);
+    private messages = new BehaviorSubject<Message[]>([]);
 
-  constructor(private socketClientService: SocketClientService) {
-    this.loadAccessCode();
-  }
+    constructor(private socketClientService: SocketClientService) {
+        this.loadAccessCode();
+    }
+
+    set setAccessCode(accessCode: string) {
+        this.accessCode = accessCode;
+    }
 
     addVirtualPlayer(): void {
         const newPlayer: Player = {
@@ -27,12 +31,8 @@ export class WaitRoomService {
             isPlaying: true,
             isWinner: false,
             attributes: { health: 4, attack: 6, defense: 5, speed: 4, maxHealth: 8, movement: 5, action: 4, d4: 'Attack', d6: 'Defense' },
-        }
+        };
         this.addPlayer(newPlayer);
-    }
-
-    set setAccessCode(accessCode: string) {
-      this.accessCode = accessCode;
     }
 
     getPlayers(): Observable<Player[]> {
@@ -56,29 +56,27 @@ export class WaitRoomService {
         this.messages.next([...this.messages.value, message]);
     }
     // <---FIN
-    
+
     private saveAccessCode(): void {
         localStorage.setItem('accessCode', this.accessCode);
     }
-    
+
     private generateAccessCode(): void {
         this.socketClientService.emit('generateAccessCode', {}, (response?: string) => {
-          if (response) {
-            const parsedResponse = JSON.parse(response);
-            this.accessCode = parsedResponse.accessCode;
-            this.saveAccessCode();
-          }
+            if (response) {
+                const parsedResponse = JSON.parse(response);
+                this.accessCode = parsedResponse.accessCode;
+                this.saveAccessCode();
+            }
         });
-      }
-    
+    }
 
     private loadAccessCode(): void {
-    const storedAccessCode = localStorage.getItem('accessCode');
-    if (storedAccessCode) {
-        this.accessCode = storedAccessCode;
-    } else {
-        this.generateAccessCode();
+        const storedAccessCode = localStorage.getItem('accessCode');
+        if (storedAccessCode) {
+            this.accessCode = storedAccessCode;
+        } else {
+            this.generateAccessCode();
+        }
     }
-    }
-    
 }

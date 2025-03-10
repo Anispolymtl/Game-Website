@@ -19,6 +19,7 @@ import {
     initialImages,
     MAX_LENGTH_NAME,
     MIN_LENGTH_NAME,
+    NAME_TAKEN_DELAY,
 } from '@common/constants';
 import { AvatarImage, Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
@@ -51,11 +52,13 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     private playerListSubscription: Subscription;
 
-    constructor(private fb: FormBuilder,
+    constructor(
+        private fb: FormBuilder,
         private router: Router,
         private playerService: PlayerService,
         private errorPopupService: ErrorPopupService,
-        private socketService: SocketClientService) {
+        private socketService: SocketClientService,
+    ) {
         this.isValidated = false;
         this.currentImg = 0;
         this.images = initialImages;
@@ -93,14 +96,14 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         }
         this.resetAttributes();
         this.setImageAvatar();
-        //console.log('CurrentPlayer: ', this.currentPlayer);
+        // console.log('CurrentPlayer: ', this.currentPlayer);
     }
 
     ngOnDestroy(): void {
         if (this.playerListSubscription) {
             this.playerListSubscription.unsubscribe();
         }
-        this.socketService.off(SocketEvent.validateCurrentPlayer, this.validatePlayerListener)
+        this.socketService.off(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
     }
 
     resetAttributes(): void {
@@ -132,7 +135,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.images[this.currentImg].visible = true;
         this.setImageAvatar(this.currentImg);
     }
-
 
     updateAvatarsAvailability(): void {
         this.images = this.playerService.checkAvatarAvailability(this.images);
@@ -184,27 +186,29 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             });
         }
     }
-
+    // TO MODIFY WITH INTERFACE
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private validatePlayerListener = (data: any) => {
         if (data && data.action === 'playerValidated') {
             if (data && data.response.success) {
                 this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
             } else if (data && data.response.error) {
-                //laisser le showError?
-               // this.errorPopupService.showError(data.response.error);
+                // laisser le showError?
+                // this.errorPopupService.showError(data.response.error);
                 setTimeout(() => {
                     this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
-                }, 2000);
+                }, NAME_TAKEN_DELAY);
             }
         }
-    }
-
+    };
+    // TO MODIFY WITH INTERFACE
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private roomLockedListener = (data: any) => {
         if (data && data.action === 'roomLocked') {
-            //this.errorPopupService.showError('Erreur: La partie est verouillé. ');
+            // this.errorPopupService.showError('Erreur: La partie est verouillé. ');
             // ajouter un popup custom ou modifier errorPopup pour avoir un deuxieme format avec bouton qui te redirige vers home.
         }
-    }
+    };
 
     private setCurrentPlayerAttributes() {
         const playerName = this.characterForm.get('name')?.value;
@@ -216,7 +220,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             defense: this.characterForm.get('defense')?.value,
         };
         const dice6 = this.characterForm.get('selectedDiceAttribute')?.value === 'attaque' ? 'Attack' : 'Defense';
-        const dice4 = (dice6 === 'Attack') ? 'Defense' : 'Attack';
+        const dice4 = dice6 === 'Attack' ? 'Defense' : 'Attack';
         this.currentPlayer.name = playerName;
         this.currentPlayer.avatar = avatar;
         this.currentPlayer.attributes = {
@@ -237,9 +241,9 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             this.currentPlayer.avatar = this.images[this.currentImg].link;
             this.images[this.currentImg].isTaken = true;
 
-            //console.log('Changing avatar', this.currentPlayer.id, this.currentPlayer.avatar);
+            // console.log('Changing avatar', this.currentPlayer.id, this.currentPlayer.avatar);
             this.playerService.updateAvatar(this.currentPlayer);
-            //console.log('Avatar Changed', this.images);
+            // console.log('Avatar Changed', this.images);
         } else if (this.images[this.currentImg].ownerId !== this.currentPlayer.id && this.images[this.currentImg].isTaken === true) {
             // console.log('Avatar already taken by another player:', this.images[index].link);
             this.characterForm.patchValue({ avatar: '' });

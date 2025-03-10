@@ -9,15 +9,15 @@ import { AccessCodePopupComponent } from '@app/components/access-code-popup/acce
     imports: [AccessCodePopupComponent],
 })
 export class MainPageComponent {
+    showJoinGamePopup: boolean;
     readonly title: string = 'DUNGEONS OF MYSTERY';
     private readonly router: Router;
-    public showJoinGamePopup: boolean;
     private readonly cdr: ChangeDetectorRef;
 
     constructor() {
-       this.router = inject(Router);
-       this.showJoinGamePopup = false;
-       this.cdr = inject(ChangeDetectorRef);
+        this.router = inject(Router);
+        this.showJoinGamePopup = false;
+        this.cdr = inject(ChangeDetectorRef);
     }
 
     navigateToAdminPage(): void {
@@ -29,7 +29,7 @@ export class MainPageComponent {
     }
 
     naviguateToJoinPage(): void {
-       this.showJoinGamePopup = true;
+        this.showJoinGamePopup = true;
     }
 
     cancelJoinGame(event: { isCanceled: boolean }): void {

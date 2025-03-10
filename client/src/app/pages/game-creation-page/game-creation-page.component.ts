@@ -27,7 +27,8 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
         private readonly commsService: CommunicationService,
         private readonly socketService: SocketClientService,
         private readonly router: Router,
-        private readonly playerService: PlayerService) {
+        private readonly playerService: PlayerService,
+    ) {
         this.games = [];
         this.selectedGame = null;
         this.socketService.on(SocketEvent.roomUpdated, this.roomUpdateListener);
@@ -56,9 +57,10 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
         await this.socketService.joinRoom(null);
         // send the game info emit to set the board with selected-game
     }
-
+    // TO MODIFY WITH INTERFACE
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private roomUpdateListener = (data: any) => {
-        console.log('roomUpdateListener');
+        // console.log('roomUpdateListener');
         if (data && data.action === 'joined') {
             this.playerService.setPlayerList(data.playerList);
             if (this.router.url === '/game-creation') {
@@ -66,9 +68,10 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
             }
         }
     };
-
+    // TO MODIFY WITH INTERFACE
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private playerUpdateListener = (data: any) => {
-        console.log('PlayerUpdateListener');
+        // console.log('PlayerUpdateListener');
         if (data && data.action === 'currentPlayerUpdated') {
             this.playerService.setCurrentPlayer(data.player);
         }

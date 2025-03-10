@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PlayerService } from '@app/services/player/player.service';
-//import { ActivatedRoute } from '@angular/router';
+// import { ActivatedRoute } from '@angular/router';
 import { WaitRoomService } from '@app/services/waitRoomService/wait-room-service.service';
 import { Subscription } from 'rxjs';
 
@@ -18,7 +18,7 @@ export class WaitPageComponent implements OnInit {
     newMessage: string = ''; // input dans le html qui est rempli par le
     accessCode: string = '';
     private playerName: string = '';
-    //private avatar: string = '';
+    // private avatar: string = '';
     private playerListSubscription: Subscription;
 
     constructor(
@@ -30,7 +30,7 @@ export class WaitPageComponent implements OnInit {
     ngOnInit(): void {
         if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
-                console.log('Wait room playerList', this.playerService.getPlayerList);
+                // console.log('Wait room playerList', this.playerService.getPlayerList);
             });
         }
         // this.route.queryParams.subscribe((params) => {

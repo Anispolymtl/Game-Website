@@ -33,6 +33,10 @@ export const DEFAULT_SPEED_VALUE = 4;
 export const DEFAULT_LIFE_VALUE = 4;
 
 export const CLOSE_POPUP_DELAY = 6000;
+export const ACCESS_CODE_LENGTH = 4;
+export const NAME_TAKEN_DELAY = 2000;
+export const SERVER_TIMEOUT_DELAY = 5000;
+export const MAX_ROOM_PLAYERS = 6;
 
 export enum ClickType {
     UP = 0,
