@@ -1,4 +1,4 @@
-import { GameSize, Player} from "@common/interfaces";
+import { GameSize, Player } from "@common/interfaces";
 
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
@@ -27,10 +27,10 @@ export const SECONDS_PER_MINUTE = 60;
 export const TIMER_30_SECONDS = 30;
 export const POLLRATE_INTERVAL_1_SECOND = 1000;
 
-export const DEFAULT_ATTAQUE_VALUE = 4;
+export const DEFAULT_ATTACK_VALUE = 4;
 export const DEFAULT_DEFENSE_VALUE = 4;
-export const DEFAULT_RAPIDITE_VALUE = 4;
-export const DEFAULT_VIE_VALUE = 4;
+export const DEFAULT_SPEED_VALUE = 4;
+export const DEFAULT_LIFE_VALUE = 4;
 
 export const CLOSE_POPUP_DELAY = 6000;
 

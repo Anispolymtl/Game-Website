@@ -11,10 +11,10 @@ import { ErrorAvatarPopupService } from '@app/services/error-avatar-popup/error-
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import {
-    DEFAULT_ATTAQUE_VALUE,
+    DEFAULT_ATTACK_VALUE,
     DEFAULT_DEFENSE_VALUE,
-    DEFAULT_RAPIDITE_VALUE,
-    DEFAULT_VIE_VALUE,
+    DEFAULT_LIFE_VALUE,
+    DEFAULT_SPEED_VALUE,
     initialAttributes,
     initialImages,
     MAX_LENGTH_NAME,
@@ -105,9 +105,9 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     resetAttributes(): void {
         this.characterForm.patchValue({
-            vie: DEFAULT_VIE_VALUE,
-            rapidite: DEFAULT_RAPIDITE_VALUE,
-            attaque: DEFAULT_ATTAQUE_VALUE,
+            vie: DEFAULT_LIFE_VALUE,
+            rapidite: DEFAULT_SPEED_VALUE,
+            attaque: DEFAULT_ATTACK_VALUE,
             defense: DEFAULT_DEFENSE_VALUE,
             selectedBonusAttribute: '',
             selectedDiceAttribute: '',
