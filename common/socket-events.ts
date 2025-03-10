@@ -10,5 +10,6 @@ export enum SocketEvent {
     toggleRoomLock = 'togglingRoomLock',
     roomLocked = 'roomHasBeenLocked',
     roomUnlocked = 'roomHasBeenUnlocked',
-
+    movePlayer = 'move-player',
+    sendValidMoves = 'send-valid-moves',
 }

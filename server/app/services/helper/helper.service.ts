@@ -1,14 +1,15 @@
 import { BoardTile } from '@app-server/model/database/board-tile.schema';
-import { ItemType } from '@common/constants';
+import { BoardSizeKey, ItemType, ValidBoardSizes } from '@common/constants';
+import { Coords, ValidMove } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class HelperService {
-    isBoardEmpty(board: BoardTile[][]) {
+    isBoardEmpty(board: BoardTile[][]): boolean {
         return board.length === 1 && board[0].length === 0;
     }
 
-    getInitializedItemRecord<T>(initializeFunc: () => T) {
+    getInitializedItemRecord<T>(initializeFunc: () => T): Record<ItemType, T> {
         const newRecord = {} as Record<ItemType, T>;
 
         for (const itemType of Object.values(ItemType)) {
@@ -18,5 +19,26 @@ export class HelperService {
         }
 
         return newRecord;
+    }
+
+    toString(coords: Coords): string {
+        return `${coords.x}-${coords.y}`;
+    }
+
+    isValidCoord(coords: Coords, sizeKey: BoardSizeKey): boolean {
+        const size = ValidBoardSizes[sizeKey];
+        return coords.x >= 0 && coords.x < size[0] && coords.y >= 0 && coords.y < size[0];
+    }
+
+    reconstructPath(end: Coords, validMoves: Record<string, ValidMove>): Coords[] {
+        const path: Coords[] = [];
+        let validMove = validMoves[this.toString(end)];
+
+        while (validMove) {
+            path.push(validMove.coords);
+            validMove = validMoves[this.toString(validMove.previous)];
+        }
+
+        return path.reverse();
     }
 }

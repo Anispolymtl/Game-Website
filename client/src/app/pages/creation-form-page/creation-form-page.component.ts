@@ -4,10 +4,10 @@ import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, 
 import { Router, RouterLink } from '@angular/router';
 import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avatar.component';
 import { ChooseBonusComponent } from '@app/components/choose-bonus/choose-bonus.component';
-import { ErrorAvatarPopupComponent } from '@app/components/error-avatar-popup/error-avatar-popup.component';
+import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { InitialAttributesComponent } from '@app/components/initial-attributes/initial-attributes.component';
 import { InputNameComponent } from '@app/components/input-name/input-name.component';
-import { ErrorAvatarPopupService } from '@app/services/error-avatar-popup/error-avatar-popup.service';
+import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import {
@@ -20,7 +20,7 @@ import {
     MAX_LENGTH_NAME,
     MIN_LENGTH_NAME,
 } from '@common/constants';
-import { AvatarImage, Player } from '@common/interfaces';
+import { AvatarImage, Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Subscription } from 'rxjs';
 
@@ -36,7 +36,7 @@ import { Subscription } from 'rxjs';
         ChooseAvatarComponent,
         InitialAttributesComponent,
         ChooseBonusComponent,
-        ErrorAvatarPopupComponent,
+        ErrorPopupComponent,
     ],
     templateUrl: './creation-form-page.component.html',
     styleUrls: ['./creation-form-page.component.scss'],
@@ -54,7 +54,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     constructor(private fb: FormBuilder,
         private router: Router,
         private playerService: PlayerService,
-        private errorAvatarPopupService: ErrorAvatarPopupService,
+        private errorPopupService: ErrorPopupService,
         private socketService: SocketClientService) {
         this.isValidated = false;
         this.currentImg = 0;
@@ -156,20 +156,24 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             // console.log('Current player attributes set', this.currentPlayer);
             this.playerService.validatePlayer(this.currentPlayer);
         } else {
-            let errorMessage = 'Veuillez remplir tous les champs requis :\n';
+            const errors: string[] = [];
             if (!this.characterForm.get('name')?.value) {
-                errorMessage += ' Nom du personnage\n';
+                errors.push('Nom du personnage');
             }
             if (!this.characterForm.get('avatar')?.value) {
-                errorMessage += ' Avatar non disponible\n';
+                errors.push(' Avatar non disponible');
             }
             if (!this.characterForm.get('selectedBonusAttribute')?.value) {
-                errorMessage += ' Attribut bonus\n';
+                errors.push('Attribut bonus');
             }
             if (!this.characterForm.get('selectedDiceAttribute')?.value) {
-                errorMessage += ' Dé';
+                errors.push('Dé');
             }
-            this.errorAvatarPopupService.showError(errorMessage);
+            const errorLog: Log = {
+                title: 'Veuillez remplir tous les champs requis :',
+                errors,
+            };
+            this.errorPopupService.showError(errorLog);
         }
     }
 
@@ -187,7 +191,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
                 this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
             } else if (data && data.response.error) {
                 //laisser le showError?
-                this.errorAvatarPopupService.showError(data.response.error);
+               // this.errorPopupService.showError(data.response.error);
                 setTimeout(() => {
                     this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
                 }, 2000);
@@ -197,7 +201,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     private roomLockedListener = (data: any) => {
         if (data && data.action === 'roomLocked') {
-            this.errorAvatarPopupService.showError('Erreur: La partie est verouillé. ');
+            //this.errorPopupService.showError('Erreur: La partie est verouillé. ');
             // ajouter un popup custom ou modifier errorPopup pour avoir un deuxieme format avec bouton qui te redirige vers home.
         }
     }

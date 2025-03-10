@@ -57,6 +57,11 @@ export enum TileType {
     DOOR = 5,
 }
 
+export enum DOptions {
+    ATTACK = 0,
+    DEFENSE = 1,
+}
+
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
     0: 'Les joueurs se déplacent normalement sur cette tuile.',
     1: 'Les joueurs se déplace plus lentement sur cette tuile.',
@@ -114,7 +119,6 @@ export const ITEM_TYPE_TITLE: Record<ItemType, string> = {
     9: 'Flag',
 }
 
-
 export const GAMEPLAY_ITEMS = [
     ItemType.ATTR1,
     ItemType.ATTR2,
@@ -124,7 +128,6 @@ export const GAMEPLAY_ITEMS = [
     ItemType.FONC2,
     ItemType.RAND,
 ];
-
 
 export const TERRAIN_TILES = [
     TileType.BASE,
@@ -172,18 +175,18 @@ export const emptyPlayer: Player = {
 }
 
 export const initialImages = [
-    { index: 0, link: 'assets/avatar1.png', visible: true, isTaken: false, ownerId: '' },
-    { index: 1, link: 'assets/avatar2.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 2, link: 'assets/avatar3.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 3, link: 'assets/avatar4.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 4, link: 'assets/avatar5.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 5, link: 'assets/avatar6.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 6, link: 'assets/avatar7.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 7, link: 'assets/avatar8.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 8, link: 'assets/avatar9.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 9, link: 'assets/avatar10.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 10, link: 'assets/avatar11.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 11, link: 'assets/avatar12.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 0, link: 'assets/avatars/1.png', visible: true, isTaken: false, ownerId: '' },
+    { index: 1, link: 'assets/avatars/2.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 2, link: 'assets/avatars/3.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 3, link: 'assets/avatars/4.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 4, link: 'assets/avatars/5.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 5, link: 'assets/avatars/6.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 6, link: 'assets/avatars/7.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 7, link: 'assets/avatars/8.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 8, link: 'assets/avatars/9.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 9, link: 'assets/avatars/10.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 10, link: 'assets/avatars/11.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 11, link: 'assets/avatars/12.png', visible: false, isTaken: false, ownerId: '' },
 ];
 
 export const initialAttributes = [

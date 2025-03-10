@@ -16,14 +16,8 @@ describe('ConnectionGateway', () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 ConnectionGateway,
-                {
-                    provide: Logger,
-                    useValue: logger,
-                },
-                {
-                    provide: ConnectionService,
-                    useValue: connection,
-                }
+                { provide: Logger, useValue: logger },
+                { provide: ConnectionService, useValue: connection },
             ],
         }).compile();
 

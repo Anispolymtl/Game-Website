@@ -22,9 +22,9 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
 
             let playerList: Player[] = [];
 
-            console.log(' Calling connectionService.Joinroom');
+            //console.log(' Calling connectionService.Joinroom');
             const response = this.connectionService.joinRoom(socket, accessCode);
-            console.log(' Server response', response);
+            //console.log(' Server response', response);
 
             if (response.success) {
                 this.playerService.addNewPlayer(socket, emptyPlayer, response.roomCode);
@@ -32,7 +32,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
                 //console.log('Added New Player');
                 socket.emit(SocketEvent.updateCurrentPlayer, { action: 'currentPlayerUpdated', player: player });
                 playerList = this.playerService.getPlayerList(response.roomCode);
-                console.log(`New playerList in room ${response.roomCode}`, playerList);
+               // console.log(`New playerList in room ${response.roomCode}`, playerList);
                 //pour update le playerservice client
                 this.server.to(response.roomCode).emit(SocketEvent.updatePlayersList, playerList);
                 this.server.to(response.roomCode).emit(SocketEvent.roomUpdated, { action: 'joined', playerId: socket.id, playerList });

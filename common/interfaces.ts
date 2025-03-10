@@ -117,3 +117,8 @@ export interface ValidMove {
     cost: number;
     previous?: Coords;
 }
+
+export interface AvatarMoves {
+    avatar: number,
+    moves: Coords[],
+}

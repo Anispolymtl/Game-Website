@@ -9,7 +9,7 @@ export class ConnectionService {
     private activeRooms: string[];
 
     constructor(private readonly playerService: PlayerService) {
-        this.activeRooms = ["1234", "5678"];
+        this.activeRooms = ['1234'];
     }
 
     joinRoom(socket: Socket, roomId: string | null): JoinRoomResponse {
@@ -22,12 +22,12 @@ export class ConnectionService {
             //console.log('isAccessCodeValid =  false');
             return { success: false, roomCode: '', error: `La salle ${roomId} que vous essayer de joindre n\'existe pas. Veuillez réessayer.` };
         } else if (this.playerService.isRoomFull(roomId)) {
-            //this.playerService.toggleRoomLock(roomId);
+            this.playerService.toggleRoomLock(roomId);
             //console.log('IsRoomFull =  true');
             return { success: false, roomCode: '', error: `La salle ${roomId} que vous essayer de joindre est pleine. Veuillez réessayer ou choisir une autre salle.` };
-        } //else if (this.playerService.isRoomLocked(roomId)) {
-           // return { success: false, roomCode: '', error: `La salle ${roomId} que vous essayer de joindre est barré. Veuillez choisir une autre salle.` };
-       // }
+        } else if (this.playerService.isRoomLocked(roomId)) {
+            return { success: false, roomCode: '', error: `La salle ${roomId} que vous essayer de joindre est barré. Veuillez choisir une autre salle.` };
+        }
 
         socket.join(roomId);
 

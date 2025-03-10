@@ -61,9 +61,9 @@ export class WaitPageComponent implements OnInit {
         }
     }
 
-    addVirtualPlayer(): void {
-        this.roomService.addVirtualPlayer();
-    }
+    // addVirtualPlayer(): void {
+    //     this.roomService.addVirtualPlayer();
+    // }
 
     private scrollToBottom(): void {
         setTimeout(() => {
