@@ -19,13 +19,13 @@ export class GamePageComponent implements OnInit {
     // TEMP FOR TESTS
     // private readonly communicationService: CommunicationService;
 
-    constructor() {
-        // this.boardService = inject(BoardService);
-        // this.communicationService = inject(CommunicationService);
-        // this.communicationService.getGame('67ce5c6fc16e69779823d0f9').subscribe((gameInfo: GameInfo) => {
-        //     this.boardService.loadBoard(gameInfo);
-        // });
-    }
+    // constructor() {
+    // this.boardService = inject(BoardService);
+    // this.communicationService = inject(CommunicationService);
+    // this.communicationService.getGame('67ce5c6fc16e69779823d0f9').subscribe((gameInfo: GameInfo) => {
+    //     this.boardService.loadBoard(gameInfo);
+    // });
+    // }
 
     ngOnInit() {
         this.boardService.updateAvatar({ x: 4, y: 4 }, 1);

@@ -12,7 +12,7 @@ export class MainPageComponent {
     private readonly router: Router;
 
     constructor() {
-        this.router = inject(Router)
+        this.router = inject(Router);
     }
 
     navigateToAdminPage(): void {

@@ -13,9 +13,7 @@ export class Board {
     }
 
     get board(): BoardTile[][] {
-        return this._board.map((row) =>
-            row.map((cell) => ({ ...cell.value.boardTile })),
-        );
+        return this._board.map((row) => row.map((cell) => ({ ...cell.value.boardTile })));
     }
 
     get size(): [number, number] {

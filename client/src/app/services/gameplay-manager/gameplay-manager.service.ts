@@ -110,7 +110,6 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private updateValidMoves(validMoves: Record<string, ValidMove>) {
-        console.log(validMoves);
         this.helper.getValidMovesArray(validMoves).forEach((coords: Coords) => {
             this.boardService.updateIsHighlighted(coords, true);
             this.validMovesArray.push(coords);
