@@ -10,16 +10,16 @@ import { BoardTileComponent } from './board-tile.component';
 describe('BoardTileComponent', () => {
     let component: BoardTileComponent;
     let fixture: ComponentFixture<BoardTileComponent>;
-    let imageServiceSpy: jasmine.SpyObj<ImageService>;
-    let clickEventServiceSpy: jasmine.SpyObj<ClickEventService>;
+    let mockImageService: jasmine.SpyObj<ImageService>;
+    let mockClickEventService: jasmine.SpyObj<ClickEventService>;
     let mockClickEvent: TileClickEvent;
 
     const DRAG_IMAGE_OFFSET = 20;
 
     beforeEach(async () => {
-        imageServiceSpy = jasmine.createSpyObj('ImageService', ['getTileImage', 'getItemImage', 'getAvatarImage']);
-        clickEventServiceSpy = jasmine.createSpyObj('ClickEventService', ['generateClickEvent']);
-        clickEventServiceSpy.pressedMouseButton = MouseButton.NONE;
+        mockImageService = jasmine.createSpyObj('ImageService', ['getTileImage', 'getItemImage', 'getAvatarImage']);
+        mockClickEventService = jasmine.createSpyObj('ClickEventService', ['generateClickEvent']);
+        mockClickEventService.pressedMouseButton = MouseButton.NONE;
 
         mockClickEvent = {
             coords: { x: 1, y: 1 },
@@ -30,15 +30,15 @@ describe('BoardTileComponent', () => {
         await TestBed.configureTestingModule({
             imports: [BoardTileComponent],
             providers: [
-                { provide: ImageService, useValue: imageServiceSpy },
-                { provide: ClickEventService, useValue: clickEventServiceSpy },
+                { provide: ImageService, useValue: mockImageService },
+                { provide: ClickEventService, useValue: mockClickEventService },
             ],
         }).compileComponents();
 
         fixture = TestBed.createComponent(BoardTileComponent);
         component = fixture.componentInstance;
-        imageServiceSpy = TestBed.inject(ImageService) as jasmine.SpyObj<ImageService>;
-        clickEventServiceSpy = TestBed.inject(ClickEventService) as jasmine.SpyObj<ClickEventService>;
+        mockImageService = TestBed.inject(ImageService) as jasmine.SpyObj<ImageService>;
+        mockClickEventService = TestBed.inject(ClickEventService) as jasmine.SpyObj<ClickEventService>;
 
         component.tile$ = of({
             boardTile: { type: TileType.BASE, item: ItemType.NONE },
@@ -57,41 +57,41 @@ describe('BoardTileComponent', () => {
     });
 
     it('should update tile type and item on init', () => {
-        imageServiceSpy.getTileImage.and.returnValue('tileImage');
-        imageServiceSpy.getItemImage.and.returnValue('itemImage');
+        mockImageService.getTileImage.and.returnValue('tileImage');
+        mockImageService.getItemImage.and.returnValue('itemImage');
 
         component.ngOnInit();
 
-        expect(imageServiceSpy.getTileImage).toHaveBeenCalledWith(TileType.BASE);
-        expect(imageServiceSpy.getItemImage).toHaveBeenCalledWith(ItemType.NONE);
+        expect(mockImageService.getTileImage).toHaveBeenCalledWith(TileType.BASE);
+        expect(mockImageService.getItemImage).toHaveBeenCalledWith(ItemType.NONE);
         expect(component.tileImage).toBe('tileImage');
         expect(component.itemImage).toBe('itemImage');
     });
 
     it('should update tile type', () => {
-        imageServiceSpy.getTileImage.and.returnValue('tileImage');
+        mockImageService.getTileImage.and.returnValue('tileImage');
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn<any>(component, 'updateType').and.callThrough();
         component['updateType'](TileType.BASE);
-        expect(imageServiceSpy.getTileImage).toHaveBeenCalledWith(TileType.BASE);
+        expect(mockImageService.getTileImage).toHaveBeenCalledWith(TileType.BASE);
         expect(component.tileImage).toBe('tileImage');
     });
 
     it('should update item', () => {
-        imageServiceSpy.getItemImage.and.returnValue('itemImage');
+        mockImageService.getItemImage.and.returnValue('itemImage');
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn<any>(component, 'updateItem').and.callThrough();
         component['updateItem'](ItemType.NONE);
-        expect(imageServiceSpy.getItemImage).toHaveBeenCalledWith(ItemType.NONE);
+        expect(mockImageService.getItemImage).toHaveBeenCalledWith(ItemType.NONE);
         expect(component.itemImage).toBe('itemImage');
     });
 
     it('should update avatar', () => {
-        imageServiceSpy.getAvatarImage.and.returnValue('avatarImage');
+        mockImageService.getAvatarImage.and.returnValue('avatarImage');
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn<any>(component, 'updateAvatar').and.callThrough();
         component['updateAvatar'](1);
-        expect(imageServiceSpy.getAvatarImage).toHaveBeenCalledWith(1);
+        expect(mockImageService.getAvatarImage).toHaveBeenCalledWith(1);
         expect(component.avatarImage).toBe('avatarImage');
     });
 
@@ -117,7 +117,7 @@ describe('BoardTileComponent', () => {
     });
 
     it('should emit click event on mouse down', () => {
-        clickEventServiceSpy.generateClickEvent.and.returnValue(mockClickEvent);
+        mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
 
         spyOn(component.clickEvent, 'emit');
         const event = new MouseEvent('mousedown', { button: MouseButton.LEFT });
@@ -135,17 +135,17 @@ describe('BoardTileComponent', () => {
 
     it('should emit swipe event on mouse enter if mouse button is pressed', () => {
         mockClickEvent.type = ClickType.SWIPE;
-        clickEventServiceSpy.generateClickEvent.and.returnValue(mockClickEvent);
+        mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
 
         spyOn(component.clickEvent, 'emit');
-        clickEventServiceSpy.pressedMouseButton = MouseButton.LEFT;
+        mockClickEventService.pressedMouseButton = MouseButton.LEFT;
         component.onMouseEnter();
         expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.SWIPE }));
     });
 
     it('should not emit swipe event on mouse enter if no mouse button is pressed', () => {
         spyOn(component.clickEvent, 'emit');
-        clickEventServiceSpy.pressedMouseButton = MouseButton.NONE;
+        mockClickEventService.pressedMouseButton = MouseButton.NONE;
         component.onMouseEnter();
         expect(component.clickEvent.emit).not.toHaveBeenCalled();
     });
@@ -160,7 +160,7 @@ describe('BoardTileComponent', () => {
 
     it('should emit click event on mouse up', () => {
         mockClickEvent.type = ClickType.UP;
-        clickEventServiceSpy.generateClickEvent.and.returnValue(mockClickEvent);
+        mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
 
         spyOn(component.clickEvent, 'emit');
         component.onMouseUp();
@@ -177,7 +177,7 @@ describe('BoardTileComponent', () => {
 
     it('should emit drop event on drop', () => {
         mockClickEvent.type = ClickType.DROP;
-        clickEventServiceSpy.generateClickEvent.and.returnValue(mockClickEvent);
+        mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
 
         spyOn(component.clickEvent, 'emit');
         const event = new DragEvent('drop');
@@ -190,7 +190,7 @@ describe('BoardTileComponent', () => {
 
     it('should emit drag event on drag start with dataTransfer', () => {
         mockClickEvent.type = ClickType.DRAG;
-        clickEventServiceSpy.generateClickEvent.and.returnValue(mockClickEvent);
+        mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
         spyOn(component.clickEvent, 'emit');
         const event = new DragEvent('dragstart');
         component.itemImageElem = { nativeElement: document.createElement('img') } as ElementRef<HTMLImageElement>;
@@ -212,7 +212,7 @@ describe('BoardTileComponent', () => {
 
     it('should emit drag end event on drag end', () => {
         mockClickEvent.type = ClickType.DRAGEND;
-        clickEventServiceSpy.generateClickEvent.and.returnValue(mockClickEvent);
+        mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
         spyOn(component.clickEvent, 'emit');
         component.onDragEnd();
         expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DRAGEND }));

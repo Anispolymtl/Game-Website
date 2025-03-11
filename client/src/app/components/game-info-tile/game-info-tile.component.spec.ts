@@ -18,26 +18,15 @@ describe('GameInfoTileComponent', () => {
     let mockCommunicationService = jasmine.createSpyObj('CommunicationService', ['getGame']);
     let mockAdminService = jasmine.createSpyObj('AdminPageService', ['loadGames']);
 
-    const mockGame: GameInfo = {
-        _id: '0',
-        gameMode: GameMode.CTF,
-        modifDate: new Date(),
-        visibility: true,
-        name: 'blabla',
-        description: 'Description0',
-        size: 'SMALL',
-        board: [],
-    };
+    let mockGame: GameInfo;
 
     beforeEach(async () => {
-        // Create spy objects for all services
         mockBoardService = jasmine.createSpyObj('BoardService', ['loadBoard']);
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
         mockImageService = jasmine.createSpyObj('ImageService', ['getGamePreviewImage']);
         mockCommunicationService = jasmine.createSpyObj('CommunicationService', ['getGame']);
         mockAdminService = jasmine.createSpyObj('AdminPageService', ['loadGames']);
 
-        // Configure TestBed with all necessary providers
         await TestBed.configureTestingModule({
             imports: [GameInfoTileComponent],
             providers: [
@@ -49,11 +38,19 @@ describe('GameInfoTileComponent', () => {
             ],
         }).compileComponents();
 
-        // Set up default mock returns
         mockImageService.getGamePreviewImage.and.returnValue('mock-image-url');
         mockCommunicationService.getGame.and.returnValue(of(mockGame));
+        mockGame = {
+            _id: '0',
+            gameMode: GameMode.CTF,
+            modifDate: new Date(),
+            visibility: true,
+            name: 'blabla',
+            description: 'Description0',
+            size: 'SMALL',
+            board: [],
+        };
 
-        // Create component and detect changes
         fixture = TestBed.createComponent(GameInfoTileComponent);
         component = fixture.componentInstance;
         component.game = mockGame;
@@ -67,6 +64,18 @@ describe('GameInfoTileComponent', () => {
     it('should initialize with correct image URL', () => {
         expect(mockImageService.getGamePreviewImage).toHaveBeenCalledWith(mockGame._id);
         expect(component.imageUrl()).toBe('mock-image-url');
+    });
+
+    it('should not select invalid game', () => {
+        component.game._id = undefined;
+        component.onGameSelect();
+        expect(mockCommunicationService.getGame).not.toHaveBeenCalled();
+    });
+
+    it('should not attempt to delete game with undefined id', () => {
+        component.game._id = undefined;
+        component.onDeletedGame(undefined);
+        expect(mockCommunicationService.getGame).not.toHaveBeenCalled();
     });
 
     it('should handle visibility change correctly', () => {
