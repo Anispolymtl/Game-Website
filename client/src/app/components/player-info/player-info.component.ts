@@ -1,6 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
-import { DOptions } from '@common/constants';
+import { DiceOption } from '@common/constants';
 import { Player } from '@common/interfaces';
 
 @Component({
@@ -13,10 +13,10 @@ export class PlayerInfoComponent implements OnInit {
     playerService = inject(PlayerService);
     player: Player;
 
-    dOptions: typeof DOptions;
+    dOptions: typeof DiceOption;
 
     constructor() {
-        this.dOptions = DOptions;
+        this.dOptions = DiceOption;
     }
 
     ngOnInit() {

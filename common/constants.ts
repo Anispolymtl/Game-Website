@@ -27,16 +27,16 @@ export const SECONDS_PER_MINUTE = 60;
 export const TIMER_30_SECONDS = 30;
 export const POLLRATE_INTERVAL_1_SECOND = 1000;
 
-export const DEFAULT_ATTACK_VALUE = 4;
-export const DEFAULT_DEFENSE_VALUE = 4;
-export const DEFAULT_SPEED_VALUE = 4;
-export const DEFAULT_LIFE_VALUE = 4;
-
 export const CLOSE_POPUP_DELAY = 6000;
 export const ACCESS_CODE_LENGTH = 4;
 export const NAME_TAKEN_DELAY = 2000;
 export const SERVER_TIMEOUT_DELAY = 5000;
 export const MAX_ROOM_PLAYERS = 6;
+
+export const DEFAULT_ATTRIBUTE_VALUE = 4;
+export const BONUS_ATTRIBUTE_VALUE = 6;
+export const DEFAULT_IMAGE_INDEX = 0;
+
 
 export enum ClickType {
     UP = 0,
@@ -61,9 +61,10 @@ export enum TileType {
     DOOR = 5,
 }
 
-export enum DOptions {
-    ATTACK = 0,
-    DEFENSE = 1,
+export enum DiceOption {
+    NONE = 'None',
+    ATTACK = 'Attack',
+    DEFENSE = 'Defense',
 }
 
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
@@ -175,7 +176,7 @@ export const emptyPlayer: Player = {
     isReady: false,
     isPlaying: false,
     isWinner: false,
-    attributes: { health: 4, attack: 4, defense: 4, speed: 4, maxHealth: 8, movement: 5, action: 4, d4: '', d6: '' }
+    attributes: { health: 4, attack: 4, defense: 4, speed: 4, maxHealth: 8, movement: 5, action: 4, d4: DiceOption.NONE, d6: DiceOption.NONE }
 }
 
 export const initialImages = [

@@ -4,7 +4,7 @@ import { TileInteractionService } from '@app/interfaces/tile-interaction-service
 import { BoardService } from '@app/services/board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ClickType, MouseButton } from '@common/constants';
+import { ClickType, DiceOption, MouseButton } from '@common/constants';
 import { AvatarMoves, Coords, Player, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
@@ -51,8 +51,8 @@ export class GameplayManagerService implements TileInteractionService, OnDestroy
                 maxHealth: 8,
                 movement: 15,
                 action: 4,
-                d4: 'Attack',
-                d6: 'Defense',
+                d4: DiceOption.ATTACK,
+                d6: DiceOption.DEFENSE,
             },
         };
 

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { DiceOption } from '@common/constants';
 import { Message, Player } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -30,7 +31,17 @@ export class WaitRoomService {
             isReady: true,
             isPlaying: true,
             isWinner: false,
-            attributes: { health: 4, attack: 6, defense: 5, speed: 4, maxHealth: 8, movement: 5, action: 4, d4: 'Attack', d6: 'Defense' },
+            attributes: {
+                health: 4,
+                attack: 6,
+                defense: 5,
+                speed: 4,
+                maxHealth: 8,
+                movement: 5,
+                action: 4,
+                d4: DiceOption.ATTACK,
+                d6: DiceOption.DEFENSE,
+            },
         };
         this.addPlayer(newPlayer);
     }

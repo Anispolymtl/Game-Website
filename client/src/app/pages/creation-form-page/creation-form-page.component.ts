@@ -11,10 +11,10 @@ import { ErrorPopupService } from '@app/services/error-popup/error-popup.service
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import {
-    DEFAULT_ATTACK_VALUE,
-    DEFAULT_DEFENSE_VALUE,
-    DEFAULT_LIFE_VALUE,
-    DEFAULT_SPEED_VALUE,
+    BONUS_ATTRIBUTE_VALUE,
+    DEFAULT_ATTRIBUTE_VALUE,
+    DEFAULT_IMAGE_INDEX,
+    DiceOption,
     initialAttributes,
     initialImages,
     MAX_LENGTH_NAME,
@@ -60,7 +60,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         private socketService: SocketClientService,
     ) {
         this.isValidated = false;
-        this.currentImg = 0;
+        this.currentImg = DEFAULT_IMAGE_INDEX;
         this.images = initialImages;
         this.attributes = initialAttributes;
         this.currentPlayer = this.playerService.getPlayer;
@@ -108,10 +108,10 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     resetAttributes(): void {
         this.characterForm.patchValue({
-            vie: DEFAULT_LIFE_VALUE,
-            rapidite: DEFAULT_SPEED_VALUE,
-            attaque: DEFAULT_ATTACK_VALUE,
-            defense: DEFAULT_DEFENSE_VALUE,
+            vie: DEFAULT_ATTRIBUTE_VALUE,
+            rapidite: DEFAULT_ATTRIBUTE_VALUE,
+            attaque: DEFAULT_ATTRIBUTE_VALUE,
+            defense: DEFAULT_ATTRIBUTE_VALUE,
             selectedBonusAttribute: '',
             selectedDiceAttribute: '',
             selectedD4: '',
@@ -143,7 +143,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     onChange(): void {
         const selectedAttribute = this.characterForm.get('selectedBonusAttribute')?.value;
-        this.characterForm.patchValue({ [selectedAttribute === 'vie' ? 'rapidite' : 'vie']: 4 });
+        this.characterForm.patchValue({ [selectedAttribute === 'vie' ? 'rapidite' : 'vie']: DEFAULT_ATTRIBUTE_VALUE });
         this.changeAttributeValue(selectedAttribute);
     }
 
@@ -182,7 +182,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     private changeAttributeValue(attribute: string): void {
         if (attribute) {
             this.characterForm.patchValue({
-                [attribute]: 6,
+                [attribute]: BONUS_ATTRIBUTE_VALUE,
             });
         }
     }
@@ -219,8 +219,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             attaque: this.characterForm.get('attaque')?.value,
             defense: this.characterForm.get('defense')?.value,
         };
-        const dice6 = this.characterForm.get('selectedDiceAttribute')?.value === 'attaque' ? 'Attack' : 'Defense';
-        const dice4 = dice6 === 'Attack' ? 'Defense' : 'Attack';
+        const dice6 = this.characterForm.get('selectedDiceAttribute')?.value === 'attaque' ? DiceOption.ATTACK : DiceOption.DEFENSE;
+        const dice4 = dice6 === DiceOption.ATTACK ? DiceOption.DEFENSE : DiceOption.ATTACK;
         this.currentPlayer.name = playerName;
         this.currentPlayer.avatar = avatar;
         this.currentPlayer.attributes = {

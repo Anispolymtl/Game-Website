@@ -1,4 +1,4 @@
-import { BoardSizeKey, GameMode, ItemType, TileType } from "./constants";
+import { BoardSizeKey, DiceOption, GameMode, ItemType, TileType } from "./constants";
 
 export interface GameSize {
     readonly size: readonly [number, number];
@@ -80,8 +80,8 @@ export interface PlayerAttributes {
     maxHealth: number;
     movement: number;
     action: number;
-    d4: 'Attack' | 'Defense' | '';
-    d6: 'Attack' | 'Defense' | '';
+    d4: DiceOption;
+    d6: DiceOption;
 }
 
 export interface JoinRoomResponse {
