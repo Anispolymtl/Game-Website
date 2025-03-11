@@ -1,129 +1,94 @@
 import { Injectable } from '@angular/core';
-import { Player } from '@common/interfaces';
+import { emptyPlayer } from '@common/constants';
+import { AvatarImage, Player } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class PlayerService {
-    playerName: string;
-    avatar: string;
-    attributes: { vie: number; rapidite: number; attaque: number; defense: number };
+    playerList$: Observable<Player[]>;
+    private playerListSubject = new BehaviorSubject<Player[]>([]);
 
-    private playerList: Player[] = [
-        {
-            id: 1,
-            name: 'Joueur Organisateur',
-            avatar: './assets/avatar1.png',
-            score: 2,
-            isOrganizer: true,
-            isVirtual: false,
-            isReady: true,
-            isPlaying: true,
-            isWinner: false,
-            attributes: { health: 4, attack: 6, defense: 5, speed: 4, maxHealth: 8, movement: 5, action: 4, d4: 'Attack', d6: 'Defense' },
-        },
-        {
-            id: 2,
-            name: 'Joueur 2',
-            avatar: './assets/avatar2.png',
-            score: 0,
-            isOrganizer: false,
-            isVirtual: false,
-            isReady: true,
-            isPlaying: false,
-            isWinner: false,
-            attributes: { health: 5, attack: 4, defense: 6, speed: 5, maxHealth: 8, movement: 5, action: 4, d4: 'Attack', d6: 'Defense' },
-        },
-        {
-            id: 2,
-            name: 'Joueur 3',
-            avatar: './assets/avatar3.png',
-            score: 1,
-            isOrganizer: false,
-            isVirtual: false,
-            isReady: true,
-            isPlaying: false,
-            isWinner: false,
-            attributes: { health: 5, attack: 4, defense: 6, speed: 5, maxHealth: 8, movement: 5, action: 4, d4: 'Attack', d6: 'Defense' },
-        },
-        {
-            id: 2,
-            name: 'Joueur 4',
-            avatar: '',
-            score: 0,
-            isOrganizer: false,
-            isVirtual: false,
-            isReady: true,
-            isPlaying: false,
-            isWinner: false,
-            attributes: { health: 5, attack: 4, defense: 6, speed: 5, maxHealth: 8, movement: 5, action: 4, d4: 'Attack', d6: 'Defense' },
-        },
-        {
-            id: 2,
-            name: 'Joueur 5',
-            avatar: '',
-            score: 2,
-            isOrganizer: false,
-            isVirtual: false,
-            isReady: true,
-            isPlaying: false,
-            isWinner: false,
-            attributes: { health: 5, attack: 4, defense: 6, speed: 5, maxHealth: 8, movement: 5, action: 4, d4: 'Attack', d6: 'Defense' },
-        },
-        {
-            id: 2,
-            name: 'Joueur 6',
-            avatar: '',
-            score: 0,
-            isOrganizer: false,
-            isVirtual: false,
-            isReady: true,
-            isPlaying: false,
-            isWinner: false,
-            attributes: { health: 5, attack: 4, defense: 6, speed: 5, maxHealth: 8, movement: 5, action: 4, d4: 'Attack', d6: 'Defense' },
-        },
-    ];
+    private playersList: Player[];
+    private currentPlayer: Player;
 
-    private currentPlayer: Player = this.playerList[0];
+    // private currentPlayerSubject = new BehaviorSubject<Player>(emptyPlayer);
+    // public currentPlayer$ = this.currentPlayerSubject.asObservable();
 
-    constructor() {
-        this.playerName = '';
-        this.avatar = '';
-        this.attributes = {
-            vie: 4,
-            rapidite: 4,
-            attaque: 4,
-            defense: 4,
-        };
+    constructor(private socketService: SocketClientService) {
+        this.currentPlayer = emptyPlayer;
+        this.playersList = [];
+        this.playerList$ = this.playerListSubject.asObservable();
+        this.socketService.on<Player[]>(SocketEvent.updatePlayersList, (players) => {
+            // console.log('Receiving new player[]', players);
+            if (players) {
+                // console.log('List to be updated');
+                this.playersList = players;
+                // console.log('List updated');
+                this.playerListSubject.next(players);
+            }
+        });
     }
 
-    get playersList(): Player[] {
-        return this.playerList;
+    get getPlayerList(): Player[] {
+        return this.playersList;
     }
 
-    get player(): Player {
+    get getPlayer(): Player {
         return this.currentPlayer;
     }
 
-    getPlayers(): Player[] {
-        // socketService.emit('getPlayers');
-        return this.playerList;
-    }
-
-    setPlayer(name: string, avatar: string): void {
-        this.playerName = name;
-        this.avatar = avatar;
-    }
-
-    // setPlayer(name: string, avatar: string): void {
-    //   //socketservice.emit('setPlayer', {name, avatar});
-    // }
-
-    setAttributes(attributes: { vie: number; rapidite: number; attaque: number; defense: number }): void {
-        this.attributes = attributes;
-    }
-
     getAttributes(): { vie: number; rapidite: number; attaque: number; defense: number } {
-        return this.attributes;
+        return {
+            vie: this.currentPlayer.attributes.health,
+            rapidite: this.currentPlayer.attributes.speed,
+            attaque: this.currentPlayer.attributes.attack,
+            defense: this.currentPlayer.attributes.defense,
+        };
+    }
+
+    setCurrentPlayer(player: Player): void {
+        this.currentPlayer = player;
+        // console.log('PlayerService currentplayerId:', this.currentPlayer.id);
+    }
+
+    setPlayerList(players: Player[]): void {
+        this.playersList = players;
+        this.playerListSubject.next(players);
+        // console.log('Playerservice list:', this.playersList);
+    }
+
+    updateAvatar(player: Player): void {
+        // console.log('Player Service avatar call', player);
+        this.socketService.emit(SocketEvent.avatarSelected, player);
+    }
+
+    checkAvatarAvailability(images: AvatarImage[]): AvatarImage[] {
+        const currentPlayersList = [...this.playersList];
+        if (!currentPlayersList) {
+            return [];
+        }
+        const takenAvatars = currentPlayersList.filter((player) => player.avatar).map((player) => player.avatar);
+
+        // console.log("CheckAvatarAvailability: ", takenAvatars);
+        return images.map((image) => {
+            const isTaken = takenAvatars.some((takenAvatar) => {
+                const match = takenAvatar === image.link;
+                return match;
+            });
+
+            return {
+                ...image,
+                isTaken,
+            };
+        });
+    }
+
+    validatePlayer(player: Player): void {
+        this.socketService.emit(SocketEvent.validateCurrentPlayer, player);
+        // console.log('ValidatePlayer:', player);
     }
 }

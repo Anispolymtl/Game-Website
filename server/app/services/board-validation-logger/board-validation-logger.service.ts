@@ -12,7 +12,7 @@ import {
     terrainPercentTitle,
     tooManyItemsTitle,
     tooManyTotalItemsTitle
-} from '@app-server/constants';
+} from '@app-server/constants/titles';
 import {
     GAMEPLAY_ITEMS,
     ItemType,

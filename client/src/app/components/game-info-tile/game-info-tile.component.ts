@@ -41,6 +41,10 @@ export class GameInfoTileComponent implements OnInit {
     }
 
     onGameSelect(): void {
+        if (!this.game._id) {
+            return;
+        }
+
         this.communicationService.getGame(this.game._id).subscribe({
             next: (res) => {
                 if (res.visibility) this.gameSelected.emit(this.game);
@@ -64,6 +68,10 @@ export class GameInfoTileComponent implements OnInit {
     }
 
     onDeletedGame(id: string | undefined): void {
+        if (!id) {
+            return;
+        }
+
         this.communicationService.getGame(id).subscribe({
             next: () => {
                 this.deletedGame.emit(id);

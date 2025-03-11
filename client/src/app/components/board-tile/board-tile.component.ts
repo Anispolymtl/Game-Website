@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { VisualBoardTile } from '@app/interfaces/interfaces';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ClickEventService } from '@app/services/click-event/click-event.service';
 import { ImageService } from '@app/services/image/image.service';
 import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TileType } from '@common/constants';
-import { BoardTile } from '@common/interfaces';
 import { Observable, Subscription } from 'rxjs';
 
 @Component({
@@ -17,7 +17,7 @@ import { Observable, Subscription } from 'rxjs';
 export class BoardTileComponent implements OnInit, OnDestroy {
     @ViewChild('itemImageElem', { static: false }) itemImageElem!: ElementRef<HTMLImageElement>;
 
-    @Input() tile$: Observable<BoardTile>;
+    @Input() tile$: Observable<VisualBoardTile>;
     @Input() x: number;
     @Input() y: number;
     @Input() tileVisualSize: [string, string];
@@ -30,16 +30,20 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     itemTitle: string;
     hoveredItemId: number | null;
     currentItem: ItemType;
+    isHighlighted: boolean;
+    isPath: boolean;
 
     imageStyle: string;
     itemImage: string;
     tileImage: string;
+    avatarImage: string;
     private readonly imageService: ImageService;
     private readonly clickEventService: ClickEventService;
 
     constructor() {
         this.itemImage = '';
         this.tileImage = '';
+        this.avatarImage = '';
 
         this.hoveredItemId = null;
         this.isBeingDragged = false;
@@ -52,9 +56,12 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        this.tileSubscription = this.tile$.subscribe((updatedTile) => {
-            this.updateType(updatedTile.type);
-            this.updateItem(updatedTile.item);
+        this.tileSubscription = this.tile$.subscribe((updatedTile: VisualBoardTile) => {
+            this.updateType(updatedTile.boardTile.type);
+            this.updateItem(updatedTile.boardTile.item);
+            this.updateAvatar(updatedTile.avatar);
+            this.updateIsHighlighted(updatedTile.isHighlighted);
+            this.updateIsPath(updatedTile.isPath);
         });
     }
 
@@ -74,6 +81,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         if (this.clickEventService.pressedMouseButton !== MouseButton.NONE) {
             this.clickEvent.emit(this.clickEventService.generateClickEvent(ClickType.SWIPE, { x: this.x, y: this.y }));
         }
+
         this.hoveredItemId = this.currentItem;
         this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.currentItem];
         this.itemTitle = ITEM_TYPE_TITLE[this.currentItem];
@@ -118,7 +126,25 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         this.itemImage = this.imageService.getItemImage(item);
         this.currentItem = item;
     }
+
     private updateType(type: TileType): void {
         this.tileImage = this.imageService.getTileImage(type);
+    }
+
+    private updateAvatar(avatar: number | undefined): void {
+        if (!avatar) {
+            this.avatarImage = '';
+            return;
+        }
+
+        this.avatarImage = this.imageService.getAvatarImage(avatar);
+    }
+
+    private updateIsHighlighted(isHighlighted: boolean): void {
+        this.isHighlighted = isHighlighted;
+    }
+
+    private updateIsPath(isPath: boolean): void {
+        this.isPath = isPath;
     }
 }
