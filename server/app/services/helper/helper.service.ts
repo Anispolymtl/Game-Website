@@ -36,7 +36,8 @@ export class HelperService {
 
         while (validMove) {
             path.push(validMove.coords);
-            validMove = validMoves[this.toString(validMove.previous)];
+            if (validMove.previous) validMove = validMoves[this.toString(validMove.previous)];
+            else break;
         }
 
         return path.reverse();

@@ -37,10 +37,11 @@ export const CLOSE_POPUP_DELAY = 5000;
 export enum ClickType {
     UP = 0,
     DOWN = 1,
-    SWIPE = 2,
+    ENTER = 2,
     DRAG = 3,
     DROP = 4,
     DRAGEND = 5,
+    LEAVE = 6,
 }
 
 export enum GameMode {
