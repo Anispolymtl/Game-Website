@@ -1,10 +1,9 @@
-import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER } from '@common/constants';
 import { PlayerService } from '@app-server/services/player/player.service';
-import { ConnectionService } from './connection.service';
-import { JoinRoomResponse } from '@common/interfaces';
+import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER } from '@common/constants';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SinonStubbedInstance, createStubInstance } from 'sinon';
 import { Socket } from 'socket.io';
+import { ConnectionService } from './connection.service';
 
 describe('ConnectionService', () => {
     let service: ConnectionService;
@@ -13,10 +12,10 @@ describe('ConnectionService', () => {
 
     beforeEach(async () => {
         playerService = createStubInstance<PlayerService>(PlayerService);
-        
+
         const mockRooms = new Set<string>();
         mockRooms.add('test-socket-id');
-        
+
         mockSocket = {
             id: 'test-socket-id',
             rooms: mockRooms,
@@ -86,18 +85,18 @@ describe('ConnectionService', () => {
 
         it('should leave room successfully when player is removed', () => {
             playerService.removePlayer.returns(true);
-            
+
             service.leaveRoom(mockSocket as Socket, '1234');
-            
+
             expect(mockSocket.leave).toHaveBeenCalledWith('1234');
             expect(playerService.removePlayer.calledWith(mockSocket)).toBeTruthy();
         });
 
         it('should leave room successfully when player is not removed', () => {
             playerService.removePlayer.returns(false);
-            
+
             service.leaveRoom(mockSocket as Socket, '1234');
-            
+
             expect(mockSocket.leave).toHaveBeenCalledWith('1234');
             expect(playerService.removePlayer.calledWith(mockSocket)).toBeTruthy();
         });
@@ -108,7 +107,7 @@ describe('ConnectionService', () => {
             it('should generate unique access code', () => {
                 const generateAccessCode = (service as any).generateAccessCode.bind(service);
                 const code = generateAccessCode();
-                
+
                 expect(code).toMatch(/^\d{4}$/);
                 expect(parseInt(code)).toBeLessThanOrEqual(MAX_ROOM_NUMBER);
                 expect(parseInt(code)).toBeGreaterThan(0);
@@ -118,13 +117,13 @@ describe('ConnectionService', () => {
         describe('isAccessCodeValid', () => {
             it('should return true for valid access code', () => {
                 const isAccessCodeValid = (service as any).isAccessCodeValid.bind(service);
-                
+
                 expect(isAccessCodeValid('1234')).toBeTruthy();
             });
 
             it('should return false for invalid access code format', () => {
                 const isAccessCodeValid = (service as any).isAccessCodeValid.bind(service);
-                
+
                 expect(isAccessCodeValid('12345')).toBeFalsy();
                 expect(isAccessCodeValid('123')).toBeFalsy();
                 expect(isAccessCodeValid('abcd')).toBeFalsy();
@@ -132,7 +131,7 @@ describe('ConnectionService', () => {
 
             it('should return false for non-existing access code', () => {
                 const isAccessCodeValid = (service as any).isAccessCodeValid.bind(service);
-                
+
                 expect(isAccessCodeValid('5678')).toBeFalsy();
             });
         });
