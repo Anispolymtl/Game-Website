@@ -1,11 +1,12 @@
 import { inject, Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ClickType, DOptions, MouseButton } from '@common/constants';
-import { AvatarMoves, Coords, Player, ValidMove } from '@common/interfaces';
+import { AvatarMoves, Coords, GameStartResponse, Player, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
 
@@ -16,6 +17,7 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly socketService: SocketClientService;
     private readonly boardService: BoardService;
     private readonly helper: GameplayHelperService;
+    private readonly router: Router;
     private isTurn: boolean;
     private player: Player;
     private isMoving: boolean;
@@ -29,6 +31,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService = inject(SocketClientService);
         this.boardService = inject(BoardService);
         this.helper = inject(GameplayHelperService);
+        this.router = inject(Router);
 
         this.playerCoords = {} as Record<string, Coords>;
         this.validMovesArray = [];
@@ -79,6 +82,7 @@ export class GameplayManagerService implements TileInteractionService {
     private configureSockets() {
         this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
         this.socketService.on(SocketEvent.sendValidMoves, (validMoves: Record<string, ValidMove>) => this.updateValidMoves(validMoves));
+        this.socketService.on(SocketEvent.startGame, (game: GameStartResponse) => this.startGame(game));
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {
@@ -141,5 +145,11 @@ export class GameplayManagerService implements TileInteractionService {
         }
 
         return path;
+    }
+
+    private startGame(game: GameStartResponse) {
+        this.boardService.loadBoard(game.board, game.boardSize, game.gameMode);
+        game.avatarPos.forEach(([avatar, coords]) => this.boardService.updateAvatar(coords, avatar));
+        this.router.navigate(['/game']);
     }
 }

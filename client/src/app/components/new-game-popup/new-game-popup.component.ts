@@ -77,7 +77,7 @@ export class NewGamePopupComponent {
     async onSubmit(event: Event): Promise<void> {
         event.preventDefault();
 
-        this.boardService.loadEmptyBoard(this.size, this.selectedMode);
+        this.boardService.loadEmptyGameInfo(this.size, this.selectedMode);
 
         try {
             const result = await this.router.navigate(['/edit']);

@@ -92,7 +92,7 @@ export class GameInfoTileComponent implements OnInit {
     }
 
     navigateToBoard(game: GameInfo): void {
-        this.boardService.loadBoard(game);
+        this.boardService.loadGameInfo(game);
         this.router.navigate(['/edit']);
     }
 

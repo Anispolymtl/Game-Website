@@ -94,7 +94,7 @@ export class BoardComponent implements OnInit, OnDestroy {
             if (!gameInfo) {
                 this.router.navigate(['/admin-page']);
             } else {
-                this.boardService.loadBoard(JSON.parse(gameInfo) as GameInfo);
+                this.boardService.loadGameInfo(JSON.parse(gameInfo) as GameInfo);
             }
         }
     }
