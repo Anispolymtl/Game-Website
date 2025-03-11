@@ -63,15 +63,6 @@
     }
 }
 
-.custom-button {
-    transform: scale(0.7);
-    &:hover {
-        transform: scale(0.8);
-        cursor: pointer;
-        color: rgb(255, 115, 0);
-    }
-}
-
 .submit-button {
     display: flex;
     flex-direction: row;
