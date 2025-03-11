@@ -60,11 +60,9 @@ export class GameplayManagerService implements TileInteractionService {
             },
         };
 
-        this.playerCoords[this.player.avatar] = { x: 4, y: 4 };
-
         this.isTurn = true;
 
-        const TEMP_WAIT_TIME_MS = 3000;
+        const TEMP_WAIT_TIME_MS = 1000;
         setTimeout(() => this.socketService.emit('set-player', this.player), TEMP_WAIT_TIME_MS);
 
         this.configureSockets();

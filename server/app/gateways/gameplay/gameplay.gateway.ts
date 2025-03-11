@@ -13,19 +13,21 @@ export class GameplayGateway {
 
     // TEMP FOR TESTS
     @SubscribeMessage('set-player')
-    setPlayer(socket: Socket, player: Player) {
-        this.roomService.createRoom('67ce5c6fc16e69779823d0f9', '0000');
+    async setPlayer(socket: Socket, player: Player) {
+        console.log('set-player 1');
+        await this.roomService.createRoom('67d093b75645a057dae95957', '0000');
         this.roomService.joinRoom('0000', socket.id, player);
         socket.join('0000');
-        socket.data.currentRoom = '0000';
+        socket.data.roomId = '0000';
         socket.data.player = player;
+        console.log('set-player 2');
         // this.gameplayService.setPlayer(player, socket.id);
-        // this.sendValidMoves(socket.id, socket.data.currentRoom);
+        // this.sendValidMoves(socket.id, socket.data.roomId);
     }
 
     @SubscribeMessage(SocketEvent.movePlayer)
     movePlayer(socket: Socket, coords: Coords) {
-        const roomId = socket.data.currentRoom;
+        const roomId = socket.data.roomId;
         const path = this.gameplayService.movePlayer(socket.id, socket.data.currentRoom, coords);
         const isValid = path.length !== 0;
 
@@ -44,8 +46,11 @@ export class GameplayGateway {
 
     @SubscribeMessage(SocketEvent.startGame)
     startGame(socket: Socket) {
-        const roomId = socket.data.currentRoom;
-        this.gameplayService.startGame(roomId);
+        console.log('start-game 1');
+        const roomId = socket.data.roomId;
+        const gameData = this.gameplayService.startGame(roomId);
+        this.server.to(roomId).emit(SocketEvent.startGame, gameData);
+        console.log('start-game 2');
     }
 
     sendValidMoves(socketId: string, roomId) {

@@ -1,17 +1,19 @@
 import { GameBoardTile, PlayerCoords, PlayerData } from '@app-server/constants/interfaces';
-import { BoardSizeKey, GameSizeConfig } from '@common/constants';
+import { BoardSizeKey, GameMode, GameSizeConfig } from '@common/constants';
 import { Coords, GameInfo, Player, PlayerAttributes, ValidMove } from '@common/interfaces';
 
 export class RoomInfo {
     maxPlayers: number;
     boardSize: BoardSizeKey;
     currentTurn: number;
+    gameMode: GameMode;
     turnOrder: string[];
     validMoves?: Record<string, ValidMove>;
     players: Record<string, PlayerData>;
     board: GameBoardTile[][];
 
     constructor(gameInfo: GameInfo) {
+        this.gameMode = gameInfo.gameMode;
         this.board = gameInfo.board;
         this.boardSize = gameInfo.size;
         this.maxPlayers = GameSizeConfig[gameInfo.size].maxPlayers;

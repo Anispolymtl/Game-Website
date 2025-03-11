@@ -3,7 +3,7 @@ import { GameBoardTile } from '@app-server/constants/interfaces';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { BoardSizeKey, ItemType } from '@common/constants';
-import { Coords, Player, ValidMove } from '@common/interfaces';
+import { Coords, GameStartResponse, Player, ValidMove } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { CharacterMovementServiceService } from '../character-movement-service/character-movement-service.service';
 
@@ -21,13 +21,13 @@ export class GameplayService {
         roomInfo.players[playerId] = { player };
     }
 
-    startGame(roomId: string) {
+    startGame(roomId: string): GameStartResponse {
         const roomInfo = this.roomService.getRoomInfo(roomId);
-        const board = JSON.parse(JSON.stringify(roomInfo.board));
-
         this.findTurnOrder(roomInfo);
-        const avatarStartingPos = this.selectStartingPos(roomInfo);
-        return { board, avatarStartingPos };
+        const avatarPos = this.selectStartingPos(roomInfo);
+
+        const board = roomInfo.board.map(row => row.map(({ playerId, ...tile }) => tile));
+        return { board, avatarPos, boardSize: roomInfo.boardSize, gameMode: roomInfo.gameMode };
     }
 
     movePlayer(roomId: string, socketId: string, coords: Coords): Coords[] {

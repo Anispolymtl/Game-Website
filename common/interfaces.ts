@@ -92,3 +92,10 @@ export interface ValidMove {
     cost: number,
     previous?: Coords,
 }
+
+export interface GameStartResponse {
+    board: BoardTile[][],
+    avatarPos: [number, Coords][],
+    boardSize: BoardSizeKey,
+    gameMode: GameMode,
+}

@@ -13,10 +13,6 @@
     (dragover)="onDragOver($event)"
     (drop)="onDrop($event)"
 >
-    @if (avatarImage) {
-    <img class="avatar" [src]="avatarImage" draggable="false" />
-    } 
-    
     @if (itemImage) {
     <img
         class="item"
@@ -27,15 +23,15 @@
         (dragend)="onDragEnd()"
         [src]="itemImage"
     />
-    
+
     @if (hoveredItemId === currentItem && !isBeingDragged) {
     <div class="description-popup">
         <p class="item-title">{{ itemTitle }}</p>
         <p>{{ itemDescription }}</p>
     </div>
-    } } 
-    
-    @if (isPath) {
-        <span class="path"></span>
+    } } @if (avatarImage) {
+    <img class="avatar" [src]="avatarImage" draggable="false" />
+    } @if (isPath) {
+    <span class="path"></span>
     }
 </div>
