@@ -26,7 +26,7 @@ export class GameplayService {
         this.findTurnOrder(roomInfo);
         const avatarPos = this.selectStartingPos(roomInfo);
 
-        const board = roomInfo.board.map(row => row.map(({ playerId, ...tile }) => tile));
+        const board = roomInfo.board.map((row) => row.map(({ playerId, ...tile }) => tile));
         return { board, avatarPos, boardSize: roomInfo.boardSize, gameMode: roomInfo.gameMode };
     }
 
@@ -87,7 +87,7 @@ export class GameplayService {
                     startingPositions.push({ x, y });
                 }
             });
-        })
+        });
 
         return startingPositions;
     }
