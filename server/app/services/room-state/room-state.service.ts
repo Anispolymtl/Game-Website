@@ -1,7 +1,7 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
+import { GameInfoService } from '@app-server/services/game-info/game-info.service';
 import { GameInfo, Player, PlayerAttributes } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import { GameInfoService } from '@app-server/services/game-info/game-info.service';
 
 @Injectable()
 export class RoomStateService {
@@ -11,9 +11,10 @@ export class RoomStateService {
         this.roomInfos = {};
     }
 
-    async createRoom(gameInfoId: string, roomId: string): Promise<void> {
+    async createRoom(gameInfoId: string, roomId: string): Promise<RoomInfo> {
         const gameInfo: GameInfo = await this.gameInfoService.getGameInfoById(gameInfoId);
         this.roomInfos[roomId] = new RoomInfo(gameInfo);
+        return this.roomInfos[roomId];
     }
 
     joinRoom(roomId: string, socketId: string, player: Player): void {

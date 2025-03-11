@@ -1,43 +1,33 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
-import { directions, TILE_COST } from '@app-server/constants/constants';
 import { GameBoardTile } from '@app-server/constants/interfaces';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { BoardSizeKey, ItemType } from '@common/constants';
-import { Coords, ValidMove } from '@common/interfaces';
+import { Coords, Player, ValidMove } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-// Getting naming convention error even if it is a class
-// eslint-disable-next-line @typescript-eslint/naming-convention
-import FastPriorityQueue from 'fastpriorityqueue';
+import { CharacterMovementServiceService } from '../character-movement-service/character-movement-service.service';
 
 @Injectable()
 export class GameplayService {
-    constructor(private readonly roomService: RoomStateService, private readonly helper: HelperService) {}
+    constructor(
+        private readonly roomService: RoomStateService,
+        private readonly helper: HelperService,
+        private readonly movementService: CharacterMovementServiceService,
+    ) {}
 
-    // setPlayer(player: Player, id: string): void {
-    //     const board = Array.from({ length: 10 }, () =>
-    //         Array.from({ length: 10 }, () => ({ type: TileType.BASE, item: ItemType.NONE }))
-    //     );
+    async setPlayer(player: Player, playerId: string, gameInfoId: string, roomId: string): Promise<void> {
+        const roomInfo = await this.roomService.createRoom(gameInfoId, roomId);
 
-    //     this.roomService.createRoom()
-    //     this.roomInfos['0000'] = {
-
-    //         boardSize: 'SMALL',
-    //         players: {},
-    //     };
-
-    //     this.roomInfos['0000'].board[4][4].playerId = id;
-    //     this.roomInfos['0000'].board[5][4].type = TileType.WALL;
-    //     this.roomInfos['0000'].board[3][4].type = TileType.WATER;
-
-    //     this.roomInfos['0000'].players[id] = { player };
-    //     this.roomInfos['0000'].players[id].coords = { init: { x: 4, y: 4 }, current: { x: 4, y: 4 } };
-    // }
+        roomInfo.players[playerId] = { player };
+    }
 
     startGame(roomId: string) {
-        const roomInfo: RoomInfo = this.roomService.getRoomInfo(roomId);
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        const board = JSON.parse(JSON.stringify(roomInfo.board));
+
         this.findTurnOrder(roomInfo);
-        this.selectStartingPos(roomInfo);
+        const avatarStartingPos = this.selectStartingPos(roomInfo);
+        return { board, avatarStartingPos };
     }
 
     movePlayer(roomId: string, socketId: string, coords: Coords): Coords[] {
@@ -62,65 +52,16 @@ export class GameplayService {
     }
 
     processValidMoves(id: string, speed: number, roomId: string): void {
-        const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
-
-        const roomInfo = this.roomService.getRoomInfo(roomId);
-        roomInfo.validMoves = {} as Record<string, ValidMove>;
-
-        pq.add({ coords: roomInfo.getPlayerCoords(id).current, cost: 0 });
-
-        this.moveDjikstra(pq, speed, roomInfo);
+        this.movementService.processValidMoves(id, speed, roomId);
     }
 
-    // Check if okay that its long
-    private moveDjikstra(pq: FastPriorityQueue<ValidMove>, speed: number, roomInfo: RoomInfo): void {
-        while (!pq.isEmpty()) {
-            const current = pq.poll();
-            const key = this.helper.toString(current.coords);
-
-            if (roomInfo.validMoves[key] !== undefined && roomInfo.validMoves[key].cost <= current.cost) {
-                continue;
-            } else if (current.previous !== undefined) {
-                roomInfo.validMoves[key] = { ...current };
-            }
-
-            for (const direction of Object.values(directions)) {
-                const newMove = this.validateDjikstraDirection(current, direction, roomInfo);
-
-                if (newMove && newMove.cost <= speed) {
-                    pq.add(newMove);
-                }
-            }
-        }
-    }
-
-    private validateDjikstraDirection(current: ValidMove, direction: Coords, roomInfo: RoomInfo): ValidMove | null {
-        const newCoords = {
-            x: current.coords.x + direction.x,
-            y: current.coords.y + direction.y,
-        };
-
-        if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) {
-            return null;
-        }
-
-        const tile = roomInfo.getBoardTile(newCoords);
-        const newMoveCost = current.cost + TILE_COST[tile.type];
-        const newKey = this.helper.toString(newCoords);
-
-        let isValid = tile.playerId === undefined;
-        isValid = isValid && (!roomInfo.validMoves[newKey] || newMoveCost < roomInfo.validMoves[newKey].cost);
-
-        return isValid ? { coords: { ...newCoords }, cost: newMoveCost, previous: { ...current.coords } } : null;
-    }
-
-    private findTurnOrder(roomInfo: RoomInfo) {
+    private findTurnOrder(roomInfo: RoomInfo): void {
         roomInfo.turnOrder = Object.entries(roomInfo.players)
             .sort(([, p1], [, p2]) => p1.player.attributes.speed - p2.player.attributes.speed || Math.random() - 0.5)
             .map(([id]) => id);
     }
 
-    private selectStartingPos(roomInfo: RoomInfo) {
+    private selectStartingPos(roomInfo: RoomInfo): [number, Coords][] {
         const removeCount = roomInfo.maxPlayers - roomInfo.turnOrder.length;
         const startingPos = this.findStartingPos(roomInfo.board, roomInfo.boardSize);
 
@@ -133,6 +74,8 @@ export class GameplayService {
             roomInfo.getPlayerData(playerId).coords = { current: { ...pos }, init: { ...pos } };
             roomInfo.getBoardTile(pos).playerId = playerId;
         });
+
+        return roomInfo.turnOrder.map((id: string) => [roomInfo.getPlayer(id).avatar, roomInfo.getPlayerCoords(id).init]);
     }
 
     private findStartingPos(board: GameBoardTile[][], boardSize: BoardSizeKey): Coords[] {

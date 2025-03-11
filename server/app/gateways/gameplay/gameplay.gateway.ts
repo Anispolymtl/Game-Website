@@ -14,6 +14,8 @@ export class GameplayGateway {
     // TEMP FOR TESTS
     @SubscribeMessage('set-player')
     setPlayer(socket: Socket, player: Player) {
+        this.roomService.createRoom('67ce5c6fc16e69779823d0f9', '0000');
+        this.roomService.joinRoom('0000', socket.id, player);
         socket.join('0000');
         socket.data.currentRoom = '0000';
         socket.data.player = player;
@@ -38,6 +40,12 @@ export class GameplayGateway {
         }
 
         return isValid;
+    }
+
+    @SubscribeMessage(SocketEvent.startGame)
+    startGame(socket: Socket) {
+        const roomId = socket.data.currentRoom;
+        this.gameplayService.startGame(roomId);
     }
 
     sendValidMoves(socketId: string, roomId) {
