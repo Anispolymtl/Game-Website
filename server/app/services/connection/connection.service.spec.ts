@@ -105,23 +105,26 @@ describe('ConnectionService', () => {
     describe('private methods', () => {
         describe('generateAccessCode', () => {
             it('should generate unique access code', () => {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const generateAccessCode = (service as any).generateAccessCode.bind(service);
                 const code = generateAccessCode();
 
                 expect(code).toMatch(/^\d{4}$/);
-                expect(parseInt(code)).toBeLessThanOrEqual(MAX_ROOM_NUMBER);
-                expect(parseInt(code)).toBeGreaterThan(0);
+                expect(parseInt(code, 10)).toBeLessThanOrEqual(MAX_ROOM_NUMBER);
+                expect(parseInt(code, 10)).toBeGreaterThan(0);
             });
         });
 
         describe('isAccessCodeValid', () => {
             it('should return true for valid access code', () => {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const isAccessCodeValid = (service as any).isAccessCodeValid.bind(service);
 
                 expect(isAccessCodeValid('1234')).toBeTruthy();
             });
 
             it('should return false for invalid access code format', () => {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const isAccessCodeValid = (service as any).isAccessCodeValid.bind(service);
 
                 expect(isAccessCodeValid('12345')).toBeFalsy();
@@ -130,6 +133,7 @@ describe('ConnectionService', () => {
             });
 
             it('should return false for non-existing access code', () => {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const isAccessCodeValid = (service as any).isAccessCodeValid.bind(service);
 
                 expect(isAccessCodeValid('5678')).toBeFalsy();
