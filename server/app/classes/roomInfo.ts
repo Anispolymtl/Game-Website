@@ -46,7 +46,7 @@ export class RoomInfo {
         return this.getPlayer(playerId).attributes;
     }
 
-    private getPlayerData(playerId: string): PlayerData {
+    getPlayerData(playerId: string): PlayerData {
         return this.players[playerId];
     }
 }

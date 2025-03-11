@@ -3,7 +3,7 @@ import { directions, TILE_COST } from '@app-server/constants/constants';
 import { GameBoardTile } from '@app-server/constants/interfaces';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { BoardSizeKey, ItemType, ValidBoardSizes } from '@common/constants';
+import { BoardSizeKey, ItemType } from '@common/constants';
 import { Coords, ValidMove } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 // Getting naming convention error even if it is a class
@@ -80,9 +80,7 @@ export class GameplayService {
 
             if (roomInfo.validMoves[key] !== undefined && roomInfo.validMoves[key].cost <= current.cost) {
                 continue;
-            }
-
-            if (current.previous !== undefined) {
+            } else if (current.previous !== undefined) {
                 roomInfo.validMoves[key] = { ...current };
             }
 
@@ -123,13 +121,21 @@ export class GameplayService {
     }
 
     private selectStartingPos(roomInfo: RoomInfo) {
-        const playerCount = roomInfo.turnOrder.length;
+        const removeCount = roomInfo.maxPlayers - roomInfo.turnOrder.length;
+        const startingPos = this.findStartingPos(roomInfo.board, roomInfo.boardSize);
 
-        const startingPositions = this.findStartingPos(roomInfo.board, roomInfo.boardSize);
+        const shuffledStartingPos = this.helper.shuffleArray(startingPos);
+        const [posToRemove, remainingPos] = [shuffledStartingPos.slice(0, removeCount), shuffledStartingPos.slice(removeCount)];
+
+        posToRemove.forEach((pos: Coords) => roomInfo.getBoardTile(pos).item = ItemType.NONE);
+        roomInfo.turnOrder.forEach((playerId: string, i: number) => {
+            const pos = remainingPos[i];
+            roomInfo.getPlayerData(playerId).coords = { current: { ...pos }, init: { ...pos } };
+            roomInfo.getBoardTile(pos).playerId = playerId;
+        });
     }
 
     private findStartingPos(board: GameBoardTile[][], boardSize: BoardSizeKey): Coords[] {
-        const boardSizeArr = ValidBoardSizes[boardSize];
         const startingPositions: Coords[] = [];
 
         board.forEach((row, y) => {
