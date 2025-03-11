@@ -13,7 +13,7 @@
                     <label class="name-label">Choisir un avatar :</label>
                     <div class="avatar-grid">
                         <a class="prev" (click)="changeImg(-1)">&#10094;</a>
-                        <app-choose-avatar class="avatar-img" [images]="images"></app-choose-avatar>
+                        <app-choose-avatar class="avatar-img" [images]="images" [currentPlayer]="this.currentPlayer"></app-choose-avatar>
                         <a class="next" (click)="changeImg(1)">&#10095;</a>
                     </div>
                 </div>

@@ -1,27 +1,143 @@
 import { ConnectionService } from '@app-server/services/connection/connection.service';
+import { PlayerService } from '@app-server/services/player/player.service';
+import { emptyPlayer } from '@common/constants';
+import { JoinRoomResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Logger } from '@nestjs/common';
-import { OnGatewayConnection, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
-import { Server } from 'http';
-import { Socket } from 'socket.io';
+import {
+    ConnectedSocket,
+    MessageBody,
+    OnGatewayConnection,
+    OnGatewayDisconnect,
+    SubscribeMessage,
+    WebSocketGateway,
+    WebSocketServer
+} from '@nestjs/websockets';
+import { Server, Socket } from 'socket.io';
 
-@WebSocketGateway()
-export class ConnectionGateway implements OnGatewayConnection {
+@WebSocketGateway({ cors: true })
+export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @WebSocketServer() private server: Server;
 
-    constructor(private readonly logger: Logger, private readonly connectionService: ConnectionService) {}
+    constructor(
+        private readonly logger: Logger, 
+        private readonly connectionService: ConnectionService, 
+        private readonly playerService: PlayerService) {}
 
     @SubscribeMessage(SocketEvent.joinRoom)
-    joinRoom(socket: Socket, accessCode: string | null, callback: (response?: string) => void): void {
+    async joinRoom(@ConnectedSocket() socket: Socket, @MessageBody() accessCode: string | null): Promise<JoinRoomResponse> {
         try {
-            const code = this.connectionService.joinRoom(socket, accessCode);
-            callback(code);
+           // console.log('Received joinRoom event with parameters:');
+           // console.log('  - accessCode:', accessCode);
+           // console.log(' - socket id:', socket.id);
+
+            let playerList: Player[] = [];
+
+            // console.log(' Calling connectionService.Joinroom');
+            const response = this.connectionService.joinRoom(socket, accessCode);
+            // console.log(' Server response', response);
+
+            if (response.success) {
+                this.playerService.addNewPlayer(socket, emptyPlayer, response.roomCode);
+                const player: Player = this.playerService.getPlayer(socket.id, response.roomCode);
+                // console.log('Added New Player');
+                socket.emit(SocketEvent.updateCurrentPlayer, { action: 'currentPlayerUpdated', player });
+                playerList = this.playerService.getPlayerList(response.roomCode);
+                // console.log(`New playerList in room ${response.roomCode}`, playerList);
+                // pour update le playerservice client
+                this.server.to(response.roomCode).emit(SocketEvent.updatePlayersList, playerList);
+                this.server.to(response.roomCode).emit(SocketEvent.roomUpdated, { action: 'joined', playerId: socket.id, playerList });
+            }
+
+            // console.log('Current list for room: ', accessCode, playerList);
+
+            return response;
         } catch (error) {
-            callback(error.message);
+            return { success: false, roomCode: accessCode, error: error.message };
         }
     }
 
-    handleConnection(socket: Socket): void {
-        this.logger.log(`Socket joined: ${socket.id}`);
+    // @SubscribeMessage(SocketEvent.addPlayer)
+    // async addPlayer(@ConnectedSocket() socket: Socket, @MessageBody() payload: { player: Player, accessCode: string }, callback: (response: any) => void): Promise<Player> {
+    //     try {
+    //         //const isValidPlayer = this.connectionService.validatePlayer(payload.player, payload.accessCode);
+    //         return ;
+    //     } catch (error) {
+
+    //     }
+    // }
+
+
+    @SubscribeMessage(SocketEvent.leaveRoom)
+    leaveRoom(@ConnectedSocket() socket: Socket, @MessageBody() accessCode: string): void {
+        try {
+            this.connectionService.leaveRoom(socket, accessCode);
+            socket.leave(accessCode);
+            this.server.to(accessCode).emit(SocketEvent.roomUpdated, { action: 'left', playerId: socket.id });
+
+        } catch (error) {
+            throw new Error(error);
+        }
     }
+
+    @SubscribeMessage(SocketEvent.avatarSelected)
+    async handleAvatarSelected(@ConnectedSocket() socket: Socket, @MessageBody() player: Player): Promise<void> {
+        // console.log('Received Avatar Change', socket.id);
+        // console.log('Player: ', player);
+
+        await this.playerService.handleAvatarSelected(socket, player);
+
+        const updatedList = this.playerService.getPlayerList(player.roomId);
+        // console.log("New updated list after avatar change:", updatedList);
+        this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, updatedList);
+    }
+
+    @SubscribeMessage(SocketEvent.validateCurrentPlayer)
+    validateCurrentPlayer(@ConnectedSocket() socket: Socket, @MessageBody() player: Player): Player {
+        try {
+            const response = this.playerService.isNameTaken(player);
+
+            this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, this.playerService.getPlayerList(player.roomId));
+
+            socket.emit(SocketEvent.validateCurrentPlayer, { action: 'playerValidated', response });
+            return player;
+        } catch (error) {
+            throw new Error('Error Validating the player.');
+        }
+    }
+
+    @SubscribeMessage(SocketEvent.toggleRoomLock)
+    toggleRoomLock(@MessageBody() roomId: string): void {
+        try {
+            const isLocked = this.playerService.toggleRoomLock(roomId);
+
+            if (isLocked) {
+                this.server.to(roomId).emit(SocketEvent.roomLocked, { action: 'roomLocked' });
+            } else {
+                this.server.to(roomId).emit(SocketEvent.roomUnlocked, { action: 'roomUnlocked' });
+            }
+
+        } catch (error) {
+            throw new Error('Error while locking or unlocking the room.');
+        }
+    }
+
+    handleConnection(client: Socket): void {
+        this.logger.log(`Client joined: ${client.id}`);
+    }
+
+    handleDisconnect(client: Socket): void {
+       // console.log(`Client disconnected: ${client.id}`);
+
+        this.logger.log(`Client disconnected: ${client.id}`);
+        const removed = this.playerService.removePlayer(client);
+       // console.log('Client removed: ', removed);
+        if (removed) {
+            this.server.emit(SocketEvent.roomUpdated, { action: 'left', playerId: client.id });
+        } else {
+            this.server.emit('errorResponse', { action: 'Error', error: 'Error while disconnecting the player.' });
+        }
+    }
+
+
 }

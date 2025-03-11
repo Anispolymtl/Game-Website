@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { GameInfoTileComponent } from '@app/components/game-info-tile/game-info-tile.component';
 import { CommunicationService } from '@app/services/communication/communication.service';
-import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
-import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
-import { GameInfo, Log } from '@common/interfaces';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { GameInfo } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -19,19 +21,28 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     games: GameInfo[];
     selectedGame: GameInfo | null = null;
 
-    private readonly commsService = inject(CommunicationService);
-    private readonly router = inject(Router);
-    private readonly errorPopupService = inject(ErrorPopupService);
-    private subscription: Subscription = new Subscription();
+    private subscription: Subscription;
+
+    constructor(
+        private readonly commsService: CommunicationService,
+        private readonly socketService: SocketClientService,
+        private readonly router: Router,
+        private readonly playerService: PlayerService,
+    ) {
+        this.games = [];
+        this.selectedGame = null;
+        this.socketService.on(SocketEvent.roomUpdated, this.roomUpdateListener);
+        this.socketService.on(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
+    }
 
     ngOnInit(): void {
         this.loadGames();
     }
 
     ngOnDestroy(): void {
-        if (this.subscription) {
-            this.subscription.unsubscribe();
-        }
+        this.subscription.unsubscribe();
+        this.socketService.off(SocketEvent.roomUpdated, this.roomUpdateListener);
+        this.socketService.off(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
     }
 
     onGameSelect(game: GameInfo): void {
@@ -42,17 +53,29 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
         this.loadGames();
     }
 
-    createGame(): void {
-        if (this.selectedGame) {
-            this.router.navigate(['/creation-form'], { queryParams: { gameId: this.selectedGame._id } });
-        } else {
-            const errorLog: Log = {
-                title: 'Erreur de création de partie',
-                errors: ['Veuillez sélectionner un jeu avant de créer une partie.'],
-            };
-            this.errorPopupService.showError(errorLog);
-        }
+    async createGame(): Promise<void> {
+        await this.socketService.joinRoom(null);
+        // send the game info emit to set the board with selected-game
     }
+    // TO MODIFY WITH INTERFACE
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    private roomUpdateListener = (data: any) => {
+        // console.log('roomUpdateListener');
+        if (data && data.action === 'joined') {
+            this.playerService.setPlayerList(data.playerList);
+            if (this.router.url === '/game-creation') {
+                this.router.navigate(['/creation-form']);
+            }
+        }
+    };
+    // TO MODIFY WITH INTERFACE
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    private playerUpdateListener = (data: any) => {
+        // console.log('PlayerUpdateListener');
+        if (data && data.action === 'currentPlayerUpdated') {
+            this.playerService.setCurrentPlayer(data.player);
+        }
+    };
 
     private loadGames(): void {
         this.subscription = this.commsService.getAllGames(true).subscribe((serverGames) => {

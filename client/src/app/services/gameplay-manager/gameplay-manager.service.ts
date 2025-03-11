@@ -1,10 +1,10 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, OnDestroy } from '@angular/core';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ClickType, DOptions, MouseButton } from '@common/constants';
+import { ClickType, DiceOption, MouseButton } from '@common/constants';
 import { AvatarMoves, Coords, Player, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
@@ -12,7 +12,7 @@ import { concatMap, delay, from, of } from 'rxjs';
 @Injectable({
     providedIn: 'root',
 })
-export class GameplayManagerService implements TileInteractionService {
+export class GameplayManagerService implements TileInteractionService, OnDestroy {
     private readonly socketService: SocketClientService;
     private readonly boardService: BoardService;
     private readonly helper: GameplayHelperService;
@@ -36,7 +36,7 @@ export class GameplayManagerService implements TileInteractionService {
 
         this.player = {
             name: 'Joueur Organisateur',
-            avatar: 3,
+            avatar: 'assets',
             score: 2,
             isOrganizer: true,
             isVirtual: false,
@@ -51,8 +51,8 @@ export class GameplayManagerService implements TileInteractionService {
                 maxHealth: 8,
                 movement: 15,
                 action: 4,
-                d4: DOptions.ATTACK,
-                d6: DOptions.DEFENSE,
+                d4: DiceOption.ATTACK,
+                d6: DiceOption.DEFENSE,
             },
         };
 
@@ -67,6 +67,11 @@ export class GameplayManagerService implements TileInteractionService {
         this.configureSockets();
     }
 
+    ngOnDestroy(): void {
+        this.socketService.off(SocketEvent.movePlayer, this.moveSequenceListener);
+        this.socketService.off(SocketEvent.sendValidMoves, this.updateValidMovesListener);
+    }
+
     handleTileAction(clickEvent: TileClickEvent): void {
         if (clickEvent.type === ClickType.DOWN) {
             this.handleMouseDown(clickEvent);
@@ -74,8 +79,8 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private configureSockets() {
-        this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
-        this.socketService.on(SocketEvent.sendValidMoves, (validMoves: Record<string, ValidMove>) => this.updateValidMoves(validMoves));
+        this.socketService.on(SocketEvent.movePlayer, this.moveSequenceListener);
+        this.socketService.on(SocketEvent.sendValidMoves, this.updateValidMovesListener);
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {
@@ -95,24 +100,31 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
-    private moveSequence(avatarMoves: AvatarMoves) {
+    private moveSequenceListener = (avatarMoves?: AvatarMoves) => this.moveSequence(avatarMoves);
+    private updateValidMovesListener = (validMoves?: Record<string, ValidMove>) => this.updateValidMoves(validMoves);
+
+    private moveSequence(avatarMoves?: AvatarMoves) {
         this.isMoving = true;
         const MOVEMENT_DELAY_MS = 150;
-        from(avatarMoves.moves)
-            .pipe(concatMap((move) => of(move).pipe(delay(MOVEMENT_DELAY_MS))))
-            .subscribe({
-                next: (move: Coords) => {
-                    this.boardService.moveAvatar(this.playerCoords[avatarMoves.avatar], move);
-                    this.playerCoords[avatarMoves.avatar] = move;
-                },
-                complete: () => (this.isMoving = false),
-            });
+        if (avatarMoves) {
+            from(avatarMoves.moves)
+                .pipe(concatMap((move) => of(move).pipe(delay(MOVEMENT_DELAY_MS))))
+                .subscribe({
+                    next: (move: Coords) => {
+                        this.boardService.moveAvatar(this.playerCoords[avatarMoves.avatar], move);
+                        this.playerCoords[avatarMoves.avatar] = move;
+                    },
+                    complete: () => (this.isMoving = false),
+                });
+        }
     }
 
-    private updateValidMoves(validMoves: Record<string, ValidMove>) {
-        this.helper.getValidMovesArray(validMoves).forEach((coords: Coords) => {
-            this.boardService.updateIsHighlighted(coords, true);
-            this.validMovesArray.push(coords);
-        });
+    private updateValidMoves(validMoves?: Record<string, ValidMove>) {
+        if (validMoves) {
+            this.helper.getValidMovesArray(validMoves).forEach((coords: Coords) => {
+                this.boardService.updateIsHighlighted(coords, true);
+                this.validMovesArray.push(coords);
+            });
+        }
     }
 }

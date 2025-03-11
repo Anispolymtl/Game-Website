@@ -1,24 +1,31 @@
-import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
 import { BoardContainerComponent } from '@app/components/board-container/board-container.component';
 import { PlayerChatComponent } from '@app/components/player-chat/player-chat.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
 import { PlayerInventoryComponent } from '@app/components/player-inventory/player-inventory.component';
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.component';
-import { BoardService } from '@app/services/board/board.service';
+// import { BoardService } from '@app/services/board/board.service';
 
 @Component({
     selector: 'app-game-page',
-    imports: [BoardContainerComponent, PlayerInfoComponent, PlayerInventoryComponent, PlayerListComponent, PlayerChatComponent, PlayerTimerComponent],
+    imports: [
+        CommonModule,
+        BoardContainerComponent,
+        PlayerInfoComponent,
+        PlayerInventoryComponent,
+        PlayerListComponent,
+        PlayerChatComponent,
+        PlayerTimerComponent,
+    ],
     templateUrl: './game-page.component.html',
-    styleUrl: './game-page.component.scss',
+    styleUrls: ['./game-page.component.scss'],
 })
-export class GamePageComponent implements OnInit {
-    private readonly boardService: BoardService;
-
+export class GamePageComponent {
+    // private readonly boardService: BoardService;
     // TEMP FOR TESTS
     // private readonly communicationService: CommunicationService;
-
     // constructor() {
     // this.boardService = inject(BoardService);
     // this.communicationService = inject(CommunicationService);
@@ -26,7 +33,6 @@ export class GamePageComponent implements OnInit {
     //     this.boardService.loadBoard(gameInfo);
     // });
     // }
-
     // ngOnInit() {
     //     this.boardService.updateAvatar({ x: 4, y: 4 }, 1);
     // }
