@@ -5,10 +5,11 @@ import { Coords, GameInfo, Player, PlayerAttributes, ValidMove } from '@common/i
 export class RoomInfo {
     maxPlayers: number;
     boardSize: BoardSizeKey;
+    currentTurn: number;
+    turnOrder: string[];
     validMoves?: Record<string, ValidMove>;
-
-    private board: GameBoardTile[][];
-    private players: Record<string, PlayerData>;
+    players: Record<string, PlayerData>;
+    board: GameBoardTile[][];
 
     constructor(gameInfo: GameInfo) {
         this.board = gameInfo.board;

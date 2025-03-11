@@ -1,7 +1,9 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
 import { directions, TILE_COST } from '@app-server/constants/constants';
+import { GameBoardTile } from '@app-server/constants/interfaces';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
+import { BoardSizeKey, ItemType, ValidBoardSizes } from '@common/constants';
 import { Coords, ValidMove } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 // Getting naming convention error even if it is a class
@@ -31,6 +33,12 @@ export class GameplayService {
     //     this.roomInfos['0000'].players[id] = { player };
     //     this.roomInfos['0000'].players[id].coords = { init: { x: 4, y: 4 }, current: { x: 4, y: 4 } };
     // }
+
+    startGame(roomId: string) {
+        const roomInfo: RoomInfo = this.roomService.getRoomInfo(roomId);
+        this.findTurnOrder(roomInfo);
+        this.selectStartingPos(roomInfo);
+    }
 
     movePlayer(roomId: string, socketId: string, coords: Coords): Coords[] {
         const roomInfo = this.roomService.getRoomInfo(roomId);
@@ -106,5 +114,32 @@ export class GameplayService {
         isValid = isValid && (!roomInfo.validMoves[newKey] || newMoveCost < roomInfo.validMoves[newKey].cost);
 
         return isValid ? { coords: { ...newCoords }, cost: newMoveCost, previous: { ...current.coords } } : null;
+    }
+
+    private findTurnOrder(roomInfo: RoomInfo) {
+        roomInfo.turnOrder = Object.entries(roomInfo.players)
+            .sort(([, p1], [, p2]) => p1.player.attributes.speed - p2.player.attributes.speed || Math.random() - 0.5)
+            .map(([id]) => id);
+    }
+
+    private selectStartingPos(roomInfo: RoomInfo) {
+        const playerCount = roomInfo.turnOrder.length;
+
+        const startingPositions = this.findStartingPos(roomInfo.board, roomInfo.boardSize);
+    }
+
+    private findStartingPos(board: GameBoardTile[][], boardSize: BoardSizeKey): Coords[] {
+        const boardSizeArr = ValidBoardSizes[boardSize];
+        const startingPositions: Coords[] = [];
+
+        board.forEach((row, y) => {
+            row.forEach((cell, x) => {
+                if (cell.item === ItemType.START) {
+                    startingPositions.push({ x, y });
+                }
+            });
+        })
+
+        return startingPositions;
     }
 }
