@@ -1,3 +1,4 @@
+import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER } from '@common/constants';
 import { JoinRoomResponse } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
@@ -10,6 +11,11 @@ export class ConnectionService {
 
     constructor(private readonly playerService: PlayerService) {
         this.activeRooms = ['1234'];
+    }
+
+    async createRoom(socket: Socket, gameInfoId: string) {
+        const accessCode = this.joinRoom(socket, null);
+        this.roomService.createRoom(gameInfoId, accessCode);
     }
 
     joinRoom(socket: Socket, roomId: string | null): JoinRoomResponse {

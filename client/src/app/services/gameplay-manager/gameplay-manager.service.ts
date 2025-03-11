@@ -83,6 +83,11 @@ export class GameplayManagerService implements TileInteractionService, OnDestroy
         }
     }
 
+    private configureSockets() {
+        this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
+        this.socketService.on(SocketEvent.sendValidMoves, (validMoves: Record<string, ValidMove>) => this.updateValidMoves(validMoves));
+    }
+
     private handleMouseDown(clickEvent: TileClickEvent): void {
         if (clickEvent.button === MouseButton.LEFT && this.isTurn && !this.isMoving) {
             this.requestMove(clickEvent.coords);
