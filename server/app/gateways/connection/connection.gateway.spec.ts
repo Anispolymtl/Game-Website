@@ -1,12 +1,12 @@
 import { ConnectionService } from '@app-server/services/connection/connection.service';
 import { PlayerService } from '@app-server/services/player/player.service';
+import { emptyPlayer } from '@common/constants';
+import { JoinRoomResponse, Player } from '@common/interfaces';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SinonStubbedInstance, createStubInstance } from 'sinon';
 import { Server, Socket } from 'socket.io';
 import { ConnectionGateway } from './connection.gateway';
-import { emptyPlayer } from '@common/constants';
-import { JoinRoomResponse, Player } from '@common/interfaces';
 
 describe('ConnectionGateway', () => {
     let gateway: ConnectionGateway;
@@ -20,13 +20,13 @@ describe('ConnectionGateway', () => {
         logger = createStubInstance(Logger);
         connectionService = createStubInstance<ConnectionService>(ConnectionService);
         playerService = createStubInstance<PlayerService>(PlayerService);
-        
+
         mockSocket = {
             id: 'test-socket-id',
             emit: jest.fn(),
             leave: jest.fn()
         };
-        
+
         mockServer = {
             to: jest.fn().mockReturnValue({
                 emit: jest.fn()
@@ -56,16 +56,16 @@ describe('ConnectionGateway', () => {
             const accessCode = 'test-room';
             const successResponse: JoinRoomResponse = {
                 success: true,
-                roomCode: accessCode,
+                roomId: accessCode,
                 error: ''
             };
             const testPlayer = { ...emptyPlayer, id: 'test-socket-id' };
-            
+
             connectionService.joinRoom.returns(successResponse);
             playerService.getPlayer.returns(testPlayer);
-            
+
             const result = await gateway.joinRoom(mockSocket as Socket, accessCode);
-            
+
             expect(result).toEqual(successResponse);
             expect(connectionService.joinRoom.calledOnce).toBeTruthy();
             expect(playerService.addNewPlayer.calledOnce).toBeTruthy();
@@ -75,14 +75,14 @@ describe('ConnectionGateway', () => {
             const accessCode = 'test-room';
             const failureResponse: JoinRoomResponse = {
                 success: false,
-                roomCode: accessCode,
+                roomId: accessCode,
                 error: 'Failed to join room'
             };
-            
+
             connectionService.joinRoom.returns(failureResponse);
-            
+
             const result = await gateway.joinRoom(mockSocket as Socket, accessCode);
-            
+
             expect(result).toEqual(failureResponse);
             expect(connectionService.joinRoom.calledOnce).toBeTruthy();
             expect(playerService.addNewPlayer.called).toBeFalsy();
@@ -92,9 +92,9 @@ describe('ConnectionGateway', () => {
             const accessCode = 'test-room';
             const errorMessage = 'Test error';
             connectionService.joinRoom.throws(new Error(errorMessage));
-            
+
             const result = await gateway.joinRoom(mockSocket as Socket, accessCode);
-            
+
             expect(result).toEqual({
                 success: false,
                 roomCode: accessCode,
@@ -106,7 +106,7 @@ describe('ConnectionGateway', () => {
     describe('leaveRoom', () => {
         it('should call connectionService.leaveRoom with correct parameters', () => {
             const accessCode = 'test-room';
-            
+
             gateway.leaveRoom(mockSocket as Socket, accessCode);
 
             expect(connectionService.leaveRoom.calledWith(mockSocket, accessCode)).toBeTruthy();
@@ -116,7 +116,7 @@ describe('ConnectionGateway', () => {
         it('should throw error when connectionService.leaveRoom throws', () => {
             const accessCode = 'test-room';
             connectionService.leaveRoom.throws(new Error('Test error'));
-            
+
             expect(() => gateway.leaveRoom(mockSocket as Socket, accessCode)).toThrow();
         });
     });
@@ -128,9 +128,9 @@ describe('ConnectionGateway', () => {
                 id: 'test-player-id',
                 roomId: 'test-room'
             };
-            
+
             await gateway.handleAvatarSelected(mockSocket as Socket, player);
-            
+
             expect(playerService.handleAvatarSelected.calledWith(mockSocket, player)).toBeTruthy();
             expect(playerService.getPlayerList.calledWith(player.roomId)).toBeTruthy();
         });
@@ -143,10 +143,10 @@ describe('ConnectionGateway', () => {
                 id: 'test-player-id',
                 roomId: 'test-room'
             };
-            playerService.isNameTaken.returns({ success: true, roomCode: player.roomId, error: '' });
-            
+            playerService.isNameTaken.returns({ success: true, roomId: player.roomId, error: '' });
+
             const result = gateway.validateCurrentPlayer(mockSocket as Socket, player);
-            
+
             expect(result).toEqual(player);
             expect(playerService.isNameTaken.calledWith(player)).toBeTruthy();
         });
@@ -158,7 +158,7 @@ describe('ConnectionGateway', () => {
                 roomId: 'test-room'
             };
             playerService.isNameTaken.throws(new Error());
-            
+
             expect(() => gateway.validateCurrentPlayer(mockSocket as Socket, player)).toThrow('Error Validating the player.');
         });
     });
@@ -167,16 +167,16 @@ describe('ConnectionGateway', () => {
         it('should call playerService.toggleRoomLock with correct roomId', () => {
             const roomId = 'test-room';
             playerService.toggleRoomLock.returns(true);
-            
+
             gateway.toggleRoomLock(roomId);
-            
+
             expect(playerService.toggleRoomLock.calledWith(roomId)).toBeTruthy();
         });
 
         it('should throw error when playerService.toggleRoomLock throws', () => {
             const roomId = 'test-room';
             playerService.toggleRoomLock.throws(new Error());
-            
+
             expect(() => gateway.toggleRoomLock(roomId)).toThrow('Error while locking or unlocking the room.');
         });
     });
@@ -184,7 +184,7 @@ describe('ConnectionGateway', () => {
     describe('handleConnection', () => {
         it('should log client connection', () => {
             gateway.handleConnection(mockSocket as Socket);
-            
+
             expect(logger.log.calledWith(`Client joined: ${mockSocket.id}`)).toBeTruthy();
         });
     });
@@ -192,9 +192,9 @@ describe('ConnectionGateway', () => {
     describe('handleDisconnect', () => {
         it('should call playerService.removePlayer with correct socket', () => {
             playerService.removePlayer.returns(true);
-            
+
             gateway.handleDisconnect(mockSocket as Socket);
-            
+
             expect(logger.log.calledWith(`Client disconnected: ${mockSocket.id}`)).toBeTruthy();
             expect(playerService.removePlayer.calledWith(mockSocket)).toBeTruthy();
         });

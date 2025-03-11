@@ -47,10 +47,11 @@ export class GameInfoTileComponent implements OnInit {
 
         this.communicationService.getGame(this.game._id).subscribe({
             next: (res) => {
-                if (res.visibility) this.gameSelected.emit(this.game);
+                if (res.visibility) {
+                    this.gameSelected.emit(this.game);
+                }
                 else {
                     this.gameSelectedInvalid.emit();
-                    alert("Le jeux que vous avez choisi n'est plus disponnible.");
                 }
             },
             error: (err) => {

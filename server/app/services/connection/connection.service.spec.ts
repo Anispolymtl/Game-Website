@@ -41,9 +41,9 @@ describe('ConnectionService', () => {
         it('should generate a new room code when roomId is null', () => {
             const response = service.joinRoom(mockSocket as Socket, null);
             expect(response.success).toBeTruthy();
-            expect(response.roomCode).toBeDefined();
-            expect(response.roomCode.length).toBe(MAX_ROOM_CHARACTERS);
-            expect(mockSocket.join).toHaveBeenCalledWith(response.roomCode);
+            expect(response.roomId).toBeDefined();
+            expect(response.roomId.length).toBe(MAX_ROOM_CHARACTERS);
+            expect(mockSocket.join).toHaveBeenCalledWith(response.roomId);
         });
 
         it('should return error when room code is invalid', () => {
@@ -73,7 +73,7 @@ describe('ConnectionService', () => {
             playerService.isRoomLocked.returns(false);
             const response = service.joinRoom(mockSocket as Socket, '1234');
             expect(response.success).toBeTruthy();
-            expect(response.roomCode).toBe('1234');
+            expect(response.roomId).toBe('1234');
             expect(mockSocket.join).toHaveBeenCalledWith('1234');
         });
     });

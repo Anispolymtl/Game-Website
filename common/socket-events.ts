@@ -1,6 +1,5 @@
 export enum SocketEvent {
     joinRoom = 'join-room',
-    updatePlayers = 'update-players',
     leaveRoom = 'leave-room',
     avatarSelected = 'avatar-selected',
     gameCreated = 'gameCreated',
@@ -13,4 +12,7 @@ export enum SocketEvent {
     roomUnlocked = 'roomHasBeenUnlocked',
     movePlayer = 'move-player',
     sendValidMoves = 'send-valid-moves',
+    kickPlayerFromRoom = 'kickPlayerFromRoom',
+    playerRemoved = 'playerRemoved',
+    startGame = 'startGame',
 }

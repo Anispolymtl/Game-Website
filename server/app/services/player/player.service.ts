@@ -14,7 +14,7 @@ export class PlayerService {
 
     addNewPlayer(socket: Socket, player: Player, roomId: string): void {
         // console.log('Adding new player: begin ');
-        if (this.isAlreadyInRoom(roomId, socket)) {
+        if (this.isAlreadyInRoom(socket,roomId)) {
             return;
         }
         // console.log('Adding new player: after isAlreadyInRoom ');
@@ -54,13 +54,17 @@ export class PlayerService {
         return roomInfo.players.length >= MAX_ROOM_PLAYERS;
     }
 
-    isAlreadyInRoom(roomId: string, socket: Socket): boolean {
+    isAlreadyInRoom(socket: Socket, roomId: string): boolean {
         const roomInfo = this.currentRooms.get(roomId);
         if (!roomInfo) {
             return false;
         }
 
         return roomInfo ? roomInfo.players.some((player) => player.id === socket.id) : false;
+    }
+
+    isOrganizer(playerId: string): boolean {
+       return false;
     }
 
     removePlayer(socket: Socket): boolean {
@@ -140,7 +144,7 @@ export class PlayerService {
 
     getPlayer(playerId: string, roomId: string): Player {
         const roomInfo = this.currentRooms.get(roomId);
-        return roomInfo? roomInfo.players.find((p) => p.id === playerId) : emptyPlayer;
+        return roomInfo ? roomInfo.players.find((p) => p.id === playerId) : emptyPlayer;
     }
 
     getPlayerList(roomId: string): Player[] {
@@ -154,8 +158,10 @@ export class PlayerService {
     isNameTaken(currentPlayer: Player): JoinRoomResponse {
         const roomInfo = this.currentRooms.get(currentPlayer.roomId);
         if (!roomInfo) {
-            return { success: false, roomCode: currentPlayer.roomId, 
-                     error: `La salle ${currentPlayer.roomId} n'existe plus. Veuillez vous reconnecter.` };
+            return {
+                success: false, roomId: currentPlayer.roomId,
+                error: `La salle ${currentPlayer.roomId} n'existe plus. Veuillez vous reconnecter.`
+            };
         }
 
         let isNameTaken = roomInfo.players.some((p) => p.name.toLowerCase() === currentPlayer.name.toLowerCase() && p.id !== currentPlayer.id);
@@ -165,38 +171,41 @@ export class PlayerService {
             let count = 2;
             let newPlayerName = currentPlayer.name + '-' + count;
 
-            while(isNameTaken) {
+            while (isNameTaken) {
                 isNameTaken = roomInfo.players.some((p) => p.name.toLowerCase() === newPlayerName.toLowerCase() && p.id !== currentPlayer.id);
-                if(isNameTaken) {
+                if (isNameTaken) {
                     newPlayerName = currentPlayer.name + '-' + ++count;
                 }
             }
 
             this.updatePlayer({ name: newPlayerName, isReady: true }, currentPlayer.id, currentPlayer.roomId);
-            return { success: false, roomCode: currentPlayer.roomId, 
-                     error: `La salle ${currentPlayer.roomId} contient déja ce nom. Votre nom sera ${newPlayerName}.` };
+            return {
+                success: false, roomId: currentPlayer.roomId,
+                error: `La salle ${currentPlayer.roomId} contient déja ce nom. Votre nom sera ${newPlayerName}.`
+            };
         } else {
             const playerReady = { ...currentPlayer, isReady: true };
             this.updatePlayer(playerReady, currentPlayer.id, currentPlayer.roomId);
-            return { success: true, roomCode: currentPlayer.roomId, error: '' };
+            return { success: true, roomId: currentPlayer.roomId, error: '' };
         }
     }
 
     async handleAvatarSelected(socket: Socket, player: Player): Promise<boolean> {
         const roomInfo = this.currentRooms.get(player.roomId);
-        if (roomInfo) {
-            const currentPlayer = roomInfo.players.find((players) => players.id === socket.id);
-            if (!currentPlayer) {
-                return false;
-            }
-            const avatarCurrentlyUsed = roomInfo.players.some((players) => players.id !== socket.id && players.avatar === player.avatar);
-            // console.log('AvatarCurrentlyUsed PlayerService: ', avatarCurrentlyUsed);
-            if (avatarCurrentlyUsed) {
-                return true;
-            }
-            currentPlayer.avatar = player.avatar;
-            this.currentRooms.set(player.roomId, roomInfo);
+        if (!roomInfo) {
+            return false;
         }
+        const currentPlayer = roomInfo.players.find((players) => players.id === socket.id);
+        if (!currentPlayer) {
+            return false;
+        }
+        const avatarCurrentlyUsed = roomInfo.players.some((players) => players.id !== socket.id && players.avatar === player.avatar);
+        // console.log('AvatarCurrentlyUsed PlayerService: ', avatarCurrentlyUsed);
+        if (avatarCurrentlyUsed) {
+            return true;
+        }
+        currentPlayer.avatar = player.avatar;
+        this.currentRooms.set(player.roomId, roomInfo);
         return false;
     }
 }

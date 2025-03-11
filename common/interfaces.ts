@@ -86,7 +86,7 @@ export interface PlayerAttributes {
 
 export interface JoinRoomResponse {
     success: boolean;
-    roomCode: string;
+    roomId: string;
     error: string;
 }
 
@@ -121,4 +121,10 @@ export interface ValidMove {
 export interface AvatarMoves {
     avatar: number,
     moves: Coords[],
+}
+
+export interface ToggleRoomLock {
+    action: string,
+    isLocked: boolean,
+    error?: string,
 }

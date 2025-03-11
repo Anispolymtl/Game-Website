@@ -1,16 +1,16 @@
 // import { RoomStateService } from '@app-server/services/room-state/room-state.service';
+import { PlayerService } from '@app-server/services/player/player.service';
 import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER } from '@common/constants';
 import { JoinRoomResponse } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
-import { PlayerService } from '@app-server/services/player/player.service';
 
 @Injectable()
 export class ConnectionService {
     private activeRooms: string[];
 
     constructor(private readonly playerService: PlayerService) {
-        this.activeRooms = ['1234'];
+        this.activeRooms = ['1234']; 
     }
 
     // async createRoom(socket: Socket, gameInfoId: string) {
@@ -26,16 +26,22 @@ export class ConnectionService {
             newRoom = true;
         } else if (!this.isAccessCodeValid(roomId)) {
             // console.log('isAccessCodeValid =  false');
-            return { success: false, roomCode: '', 
-                     error: `La salle ${roomId} que vous essayer de joindre n'existe pas. Veuillez réessayer.` };
+            return {
+                success: false, roomId: '',
+                error: `La salle ${roomId} que vous essayer de joindre n'existe pas. Veuillez réessayer.`
+            };
         } else if (this.playerService.isRoomFull(roomId)) {
             this.playerService.toggleRoomLock(roomId);
             // console.log('IsRoomFull =  true');
-            return { success: false, roomCode: '', 
-                     error: `La salle ${roomId} que vous essayer de joindre est pleine. Veuillez réessayer ou choisir une autre salle.` };
+            return {
+                success: false, roomId: '',
+                error: `La salle ${roomId} que vous essayer de joindre est pleine. Veuillez réessayer ou choisir une autre salle.`
+            };
         } else if (this.playerService.isRoomLocked(roomId)) {
-            return { success: false, roomCode: '', 
-                     error: `La salle ${roomId} que vous essayer de joindre est barré. Veuillez choisir une autre salle.` };
+            return {
+                success: false, roomId: '',
+                error: `La salle ${roomId} que vous essayer de joindre est barré. Veuillez choisir une autre salle.`
+            };
         }
 
         socket.join(roomId);
@@ -43,21 +49,23 @@ export class ConnectionService {
         if (newRoom) {
             this.activeRooms.push(roomId);
         }
-        return { success: true, roomCode: roomId, error: '' };
+        return { success: true, roomId: roomId, error: '' };
     }
 
     // doit ajouter logique de si la room est vide, retirer de activeRooms.
-    leaveRoom(socket: Socket, accessCode: string): void {
-        if (!this.isAccessCodeValid(accessCode)) {
+    leaveRoom(socket: Socket, roomId: string): boolean {
+        if (!this.isAccessCodeValid(roomId)) {
             throw Error('Invalid code given');
         }
 
-        socket.leave(accessCode);
+        socket.leave(roomId);
 
         if (this.playerService.removePlayer(socket)) {
-            const updatedActiveRooms = this.activeRooms.filter((room) => room !== accessCode);
+            const updatedActiveRooms = this.activeRooms.filter((room) => room !== roomId);
             this.activeRooms = updatedActiveRooms;
+            return true;
         }
+        return false;
     }
 
     // getRoomCode(socket: Socket): string | null {

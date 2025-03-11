@@ -7,7 +7,5 @@ import { Component } from '@angular/core';
     styleUrl: './player-chat.component.scss',
 })
 export class PlayerChatComponent {
-    sendMessage(): void {
-        // socketService.emit('chat message', $('#m').val()); etc etc.
-    }
+
 }

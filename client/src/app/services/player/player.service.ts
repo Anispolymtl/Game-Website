@@ -1,27 +1,30 @@
 import { Injectable } from '@angular/core';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { emptyPlayer } from '@common/constants';
 import { AvatarImage, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class PlayerService {
     playerList$: Observable<Player[]>;
+    currentPlayer$: Observable<Player>;
+
+    private currentPlayerSubject = new BehaviorSubject<Player>(emptyPlayer);
     private playerListSubject = new BehaviorSubject<Player[]>([]);
 
     private playersList: Player[];
     private currentPlayer: Player;
 
-    // private currentPlayerSubject = new BehaviorSubject<Player>(emptyPlayer);
-    // public currentPlayer$ = this.currentPlayerSubject.asObservable();
-
     constructor(private socketService: SocketClientService) {
         this.currentPlayer = emptyPlayer;
         this.playersList = [];
+
+        this.currentPlayer$ = this.currentPlayerSubject.asObservable();
         this.playerList$ = this.playerListSubject.asObservable();
+
         this.socketService.on<Player[]>(SocketEvent.updatePlayersList, (players) => {
             // console.log('Receiving new player[]', players);
             if (players) {
@@ -29,6 +32,13 @@ export class PlayerService {
                 this.playersList = players;
                 // console.log('List updated');
                 this.playerListSubject.next(players);
+            }
+        });
+
+        this.socketService.on<Player>(SocketEvent.updateCurrentPlayer, (player) => {
+            if (player) {
+                this.currentPlayer = player;
+                this.currentPlayerSubject.next(player);
             }
         });
     }
