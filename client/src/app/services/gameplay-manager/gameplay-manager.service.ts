@@ -67,11 +67,6 @@ export class GameplayManagerService implements TileInteractionService, OnDestroy
         this.configureSockets();
     }
 
-    configureSockets() {
-        this.socketService.on(SocketEvent.movePlayer, this.moveSequenceListener);
-        this.socketService.on(SocketEvent.sendValidMoves, this.updateValidMovesListener);
-    }
-
     ngOnDestroy(): void {
         this.socketService.off(SocketEvent.movePlayer, this.moveSequenceListener);
         this.socketService.off(SocketEvent.sendValidMoves, this.updateValidMovesListener);
@@ -84,8 +79,8 @@ export class GameplayManagerService implements TileInteractionService, OnDestroy
     }
 
     private configureSockets() {
-        this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
-        this.socketService.on(SocketEvent.sendValidMoves, (validMoves: Record<string, ValidMove>) => this.updateValidMoves(validMoves));
+        this.socketService.on(SocketEvent.movePlayer, this.moveSequenceListener);
+        this.socketService.on(SocketEvent.sendValidMoves, this.updateValidMovesListener);
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {

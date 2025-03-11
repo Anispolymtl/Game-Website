@@ -13,10 +13,10 @@ export class ConnectionService {
         this.activeRooms = ['1234'];
     }
 
-    async createRoom(socket: Socket, gameInfoId: string) {
-        const accessCode = this.joinRoom(socket, null);
-        this.roomService.createRoom(gameInfoId, accessCode);
-    }
+    // async createRoom(socket: Socket, gameInfoId: string) {
+    //     const accessCode = this.joinRoom(socket, null);
+    //     this.roomService.createRoom(gameInfoId, accessCode);
+    // }
 
     joinRoom(socket: Socket, roomId: string | null): JoinRoomResponse {
         let newRoom = false;
