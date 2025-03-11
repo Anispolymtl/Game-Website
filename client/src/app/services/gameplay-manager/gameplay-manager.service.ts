@@ -23,7 +23,7 @@ export class GameplayManagerService implements TileInteractionService {
     private playerCoords: Record<string, Coords>;
 
     private validMovesArray: Coords[];
-    // private validMoves: Record<string, ValidMove>;
+    private validMoves: Record<string, ValidMove>;
 
     constructor() {
         this.socketService = inject(SocketClientService);
@@ -34,6 +34,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.validMovesArray = [];
         this.isMoving = false;
 
+        // TEMP
         this.player = {
             name: 'Joueur Organisateur',
             avatar: 3,
@@ -60,7 +61,6 @@ export class GameplayManagerService implements TileInteractionService {
 
         this.isTurn = true;
 
-        // TEMP
         const TEMP_WAIT_TIME_MS = 3000;
         setTimeout(() => this.socketService.emit('set-player', this.player), TEMP_WAIT_TIME_MS);
 
@@ -70,6 +70,9 @@ export class GameplayManagerService implements TileInteractionService {
     handleTileAction(clickEvent: TileClickEvent): void {
         if (clickEvent.type === ClickType.DOWN) {
             this.handleMouseDown(clickEvent);
+        }
+        if (clickEvent.type === ClickType.ENTER) {
+            this.handleMouseEnter(clickEvent);
         }
     }
 
@@ -84,8 +87,12 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
+    private handleMouseEnter(clickEvent: TileClickEvent): void {
+        if (this.validMovesArray.some((move) => this.helper.isEqual(move, clickEvent.coords))) this.updatePath(clickEvent.coords);
+    }
+
     private requestMove(coords: Coords) {
-        if (this.validMovesArray.some((move) => move.x === coords.x && move.y === coords.y)) {
+        if (this.validMovesArray.some((move) => this.helper.isEqual(move, coords))) {
             this.socketService.emit(SocketEvent.movePlayer, coords, (isValid: boolean) => {
                 if (isValid) {
                     this.validMovesArray.forEach((move: Coords) => this.boardService.updateIsHighlighted(move, false));
@@ -110,9 +117,29 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private updateValidMoves(validMoves: Record<string, ValidMove>) {
+        this.validMoves = validMoves;
         this.helper.getValidMovesArray(validMoves).forEach((coords: Coords) => {
             this.boardService.updateIsHighlighted(coords, true);
             this.validMovesArray.push(coords);
         });
+    }
+
+    private updatePath(coords: Coords) {
+        this.reconstructPath(coords, this.validMoves).forEach((path: Coords) => {
+            this.boardService.updateIsPath(path, true);
+        });
+    }
+
+    private reconstructPath(end: Coords, validMoves: Record<string, ValidMove>): Coords[] {
+        const path: Coords[] = [];
+        let validMove = validMoves[this.helper.toString(end)];
+
+        while (validMove) {
+            path.push(validMove.coords);
+            if (validMove.previous) validMove = validMoves[this.helper.toString(validMove.previous)];
+            else break;
+        }
+
+        return path;
     }
 }
