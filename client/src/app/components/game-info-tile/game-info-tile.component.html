@@ -1,5 +1,5 @@
 <div class="game-container" [ngClass]="{ 'selected-game': isSelected }">
-    <p class="contained-text">{{ game.name }}</p>
+    <p class="game-title">{{ game.name }}</p>
     <div class="detail-container">
         <div class="image-info" 
         (mouseenter)="onHover(game.name)" 
@@ -25,17 +25,17 @@
             }
             <p class="contained-text"><b>Taille:</b> {{ getSizeAsString() }}</p>
             <p class="contained-text"><b>Mode:</b> {{ game.gameMode }}</p>
-            <p class="contained-text"><b>Dernière modification:</b> {{ game.modifDate }}</p>
+            <p class="contained-text"><b>Dernière modification:</b> {{ getDateAsString() }}</p>
         </div>
     </div>
     @if(showAdminButtons) {
         <div class="tile-buttons">
-            <button  class="custom-button button-type-2" (mousedown)="navigateToBoard(game)">Modifier la partie</button>
-            <button  class="custom-button button-type-2" (mousedown)="onDeletedGame(game._id)">Supprimer la partie</button>
+            <button  class="button-type-2" (mousedown)="navigateToBoard(game)">Modifier la partie</button>
+            <button  class="button-type-2" (mousedown)="onDeletedGame(game._id)">Supprimer la partie</button>
         </div>
     } @else {
         <div class="tile-buttons">
-            <button  class="custom-button button-type-2" (click)="onGameSelect()" >Sélectionner la partie</button>
+            <button  class="button-type-2" (click)="onGameSelect()" >Commençer la partie</button>
          </div>
     }
 </div>
