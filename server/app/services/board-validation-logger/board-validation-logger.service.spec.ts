@@ -1,20 +1,20 @@
+import {
+	descriptionTitle,
+	doorPlacementTitle,
+	flagTitle,
+	itemOnStructureTitle,
+	nameTakenTitle,
+	nameTitle,
+	nonAccessibleTileTitle,
+	notEnoughStartingPos,
+	terrainPercentTitle,
+	tooManyItemsTitle,
+	tooManyTotalItemsTitle
+} from '@app-server/constants/titles';
 import { ItemType } from '@common/constants';
 import { GameSize, Log, ValidityChecker } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BoardValidationLoggerService } from './board-validation-logger.service';
-import {
-    descriptionTitle,
-    doorPlacementTitle,
-    flagTitle,
-    itemOnStructureTitle,
-    nameTakenTitle,
-    nameTitle,
-    nonAccessibleTileTitle,
-    notEnoughStartingPos,
-    terrainPercentTitle,
-    tooManyItemsTitle,
-    tooManyTotalItemsTitle
-} from '@app-server/constants';
 
 describe('BoardValidationLoggerService', () => {
 	const GAME_WIDTH = 10;

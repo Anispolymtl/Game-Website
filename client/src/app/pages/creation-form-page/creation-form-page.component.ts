@@ -4,20 +4,25 @@ import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, 
 import { Router, RouterLink } from '@angular/router';
 import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avatar.component';
 import { ChooseBonusComponent } from '@app/components/choose-bonus/choose-bonus.component';
-import { ErrorAvatarPopupComponent } from '@app/components/error-avatar-popup/error-avatar-popup.component';
+import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { InitialAttributesComponent } from '@app/components/initial-attributes/initial-attributes.component';
 import { InputNameComponent } from '@app/components/input-name/input-name.component';
-import { ErrorAvatarPopupService } from '@app/services/error-avatar-popup/error-avatar-popup.service';
+import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import {
-    DEFAULT_ATTAQUE_VALUE,
-    DEFAULT_DEFENSE_VALUE,
-    DEFAULT_RAPIDITE_VALUE,
-    DEFAULT_VIE_VALUE,
+    BONUS_ATTRIBUTE_VALUE,
+    DEFAULT_ATTRIBUTE_VALUE,
+    DEFAULT_IMAGE_INDEX,
+    DiceOption,
+    initialAttributes,
+    initialImages,
     MAX_LENGTH_NAME,
     MIN_LENGTH_NAME,
+    NAME_TAKEN_DELAY,
 } from '@common/constants';
-import { AvatarImage, Player } from '@common/interfaces';
+import { AvatarImage, Log, Player } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -32,7 +37,7 @@ import { Subscription } from 'rxjs';
         ChooseAvatarComponent,
         InitialAttributesComponent,
         ChooseBonusComponent,
-        ErrorAvatarPopupComponent,
+        ErrorPopupComponent,
     ],
     templateUrl: './creation-form-page.component.html',
     styleUrls: ['./creation-form-page.component.scss'],
@@ -43,32 +48,24 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     images: AvatarImage[];
     attributes: { name: string; key: string; description: string }[];
     currentPlayer: Player;
+    isValidated: boolean;
 
     private playerListSubscription: Subscription;
 
-    constructor(private fb: FormBuilder, private router: Router, private playerService: PlayerService, private errorAvatarPopupService: ErrorAvatarPopupService) {
-        this.currentImg = 0;
-        this.images = [
-            { index: 0, link: 'assets/avatar1.png', visible: true, isTaken: false, ownerId: '' },
-            { index: 1, link: 'assets/avatar2.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 2, link: 'assets/avatar3.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 3, link: 'assets/avatar4.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 4, link: 'assets/avatar5.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 5, link: 'assets/avatar6.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 6, link: 'assets/avatar7.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 7, link: 'assets/avatar8.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 8, link: 'assets/avatar9.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 9, link: 'assets/avatar10.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 10, link: 'assets/avatar11.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 11, link: 'assets/avatar12.png', visible: false, isTaken: false, ownerId: '' },
-        ];
-
-        this.attributes = [
-            { name: 'vie', key: 'vie', description: "description de l'attribut vie" },
-            { name: 'rapidite', key: 'rapidite', description: "description de l'attribut rapidité" },
-            { name: 'attaque', key: 'attaque', description: "description de l'attribut attaque" },
-            { name: 'defense', key: 'defense', description: "description de l'attribut défense" },
-        ];
+    constructor(
+        private fb: FormBuilder,
+        private router: Router,
+        private playerService: PlayerService,
+        private errorPopupService: ErrorPopupService,
+        private socketService: SocketClientService,
+    ) {
+        this.isValidated = false;
+        this.currentImg = DEFAULT_IMAGE_INDEX;
+        this.images = initialImages;
+        this.attributes = initialAttributes;
+        this.currentPlayer = this.playerService.getPlayer;
+        this.socketService.on(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
+        this.socketService.on(SocketEvent.roomLocked, this.roomLockedListener);
     }
 
     get nameControl(): FormControl {
@@ -76,15 +73,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        if (!this.playerListSubscription) {
-            this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
-                this.updateAvatarsAvailability();
-            });
-        }
-
-        this.currentPlayer = this.playerService.getPlayer;
-        // console.log('Creation current player Oninit: ', this.currentPlayer);
-
         const attributes = this.playerService.getAttributes();
         this.characterForm = this.fb.group({
             name: ['', [Validators.required, Validators.maxLength(MAX_LENGTH_NAME), Validators.minLength(MIN_LENGTH_NAME)]],
@@ -97,22 +85,33 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             selectedDiceAttribute: ['', Validators.required],
             selectedD4: [''],
         });
+
+        if (!this.playerListSubscription) {
+            this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
+                this.updateAvatarsAvailability();
+                if (this.currentPlayer.avatar === '' && this.images[this.currentImg].isTaken === false) {
+                    this.setImageAvatar();
+                }
+            });
+        }
         this.resetAttributes();
         this.setImageAvatar();
+        // console.log('CurrentPlayer: ', this.currentPlayer);
     }
 
     ngOnDestroy(): void {
         if (this.playerListSubscription) {
             this.playerListSubscription.unsubscribe();
         }
+        this.socketService.off(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
     }
 
     resetAttributes(): void {
         this.characterForm.patchValue({
-            vie: DEFAULT_VIE_VALUE,
-            rapidite: DEFAULT_RAPIDITE_VALUE,
-            attaque: DEFAULT_ATTAQUE_VALUE,
-            defense: DEFAULT_DEFENSE_VALUE,
+            vie: DEFAULT_ATTRIBUTE_VALUE,
+            rapidite: DEFAULT_ATTRIBUTE_VALUE,
+            attaque: DEFAULT_ATTRIBUTE_VALUE,
+            defense: DEFAULT_ATTRIBUTE_VALUE,
             selectedBonusAttribute: '',
             selectedDiceAttribute: '',
             selectedD4: '',
@@ -137,15 +136,14 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.setImageAvatar(this.currentImg);
     }
 
-
     updateAvatarsAvailability(): void {
         this.images = this.playerService.checkAvatarAvailability(this.images);
-        console.log('After Checking: ', this.images);
+        // console.log('After Checking: ', this.images);
     }
 
     onChange(): void {
         const selectedAttribute = this.characterForm.get('selectedBonusAttribute')?.value;
-        this.characterForm.patchValue({ [selectedAttribute === 'vie' ? 'rapidite' : 'vie']: 4 });
+        this.characterForm.patchValue({ [selectedAttribute === 'vie' ? 'rapidite' : 'vie']: DEFAULT_ATTRIBUTE_VALUE });
         this.changeAttributeValue(selectedAttribute);
     }
 
@@ -156,63 +154,102 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     onConfirm(): void {
         if (this.characterForm.valid) {
-            const playerName = this.characterForm.get('name')?.value;
-            const avatar = this.characterForm.get('avatar')?.value;
-            const attributes = {
-                vie: this.characterForm.get('vie')?.value,
-                rapidite: this.characterForm.get('rapidite')?.value,
-                attaque: this.characterForm.get('attaque')?.value,
-                defense: this.characterForm.get('defense')?.value,
-            };
-            this.playerService.setPlayer(playerName, avatar);
-            this.playerService.setAttributes(attributes);
-            this.router.navigate(['/wait'], { queryParams: { playerName, avatar } });
+            this.setCurrentPlayerAttributes();
+            // console.log('Current player attributes set', this.currentPlayer);
+            this.playerService.validatePlayer(this.currentPlayer);
         } else {
-            let errorMessage = 'Veuillez remplir tous les champs requis :\n';
+            const errors: string[] = [];
             if (!this.characterForm.get('name')?.value) {
-                errorMessage += ' Nom du personnage\n';
+                errors.push('Nom du personnage');
             }
             if (!this.characterForm.get('avatar')?.value) {
-                errorMessage += ' Avatar non disponible\n';
+                errors.push(' Avatar non disponible');
             }
             if (!this.characterForm.get('selectedBonusAttribute')?.value) {
-                errorMessage += ' Attribut bonus\n';
+                errors.push('Attribut bonus');
             }
             if (!this.characterForm.get('selectedDiceAttribute')?.value) {
-                errorMessage += ' Dé';
+                errors.push('Dé');
             }
-            this.errorAvatarPopupService.showError(errorMessage);
+            const errorLog: Log = {
+                title: 'Veuillez remplir tous les champs requis :',
+                errors,
+            };
+            this.errorPopupService.showError(errorLog);
         }
     }
 
     private changeAttributeValue(attribute: string): void {
         if (attribute) {
             this.characterForm.patchValue({
-                [attribute]: 6,
+                [attribute]: BONUS_ATTRIBUTE_VALUE,
             });
-
         }
+    }
+    // TO MODIFY WITH INTERFACE
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    private validatePlayerListener = (data: any) => {
+        if (data && data.action === 'playerValidated') {
+            if (data && data.response.success) {
+                this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
+            } else if (data && data.response.error) {
+                // laisser le showError?
+                // this.errorPopupService.showError(data.response.error);
+                setTimeout(() => {
+                    this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
+                }, NAME_TAKEN_DELAY);
+            }
+        }
+    };
+    // TO MODIFY WITH INTERFACE
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    private roomLockedListener = (data: any) => {
+        if (data && data.action === 'roomLocked') {
+            // this.errorPopupService.showError('Erreur: La partie est verouillé. ');
+            // ajouter un popup custom ou modifier errorPopup pour avoir un deuxieme format avec bouton qui te redirige vers home.
+        }
+    };
+
+    private setCurrentPlayerAttributes() {
+        const playerName = this.characterForm.get('name')?.value;
+        const avatar = this.characterForm.get('avatar')?.value;
+        const attributes = {
+            vie: this.characterForm.get('vie')?.value,
+            rapidite: this.characterForm.get('rapidite')?.value,
+            attaque: this.characterForm.get('attaque')?.value,
+            defense: this.characterForm.get('defense')?.value,
+        };
+        const dice6 = this.characterForm.get('selectedDiceAttribute')?.value === 'attaque' ? DiceOption.ATTACK : DiceOption.DEFENSE;
+        const dice4 = dice6 === DiceOption.ATTACK ? DiceOption.DEFENSE : DiceOption.ATTACK;
+        this.currentPlayer.name = playerName;
+        this.currentPlayer.avatar = avatar;
+        this.currentPlayer.attributes = {
+            ...this.currentPlayer.attributes,
+            health: attributes.vie,
+            speed: attributes.rapidite,
+            attack: attributes.attaque,
+            defense: attributes.defense,
+            d6: dice6,
+            d4: dice4,
+        };
     }
 
     private setImageAvatar(index: number = 0): void {
-        //this.updateAvatarsAvailability();
         if (this.images[this.currentImg].ownerId === '' && this.images[this.currentImg].isTaken === false && this.currentPlayer.id) {
-            this.images[this.currentImg].ownerId = this.currentPlayer.id
+            this.images[this.currentImg].ownerId = this.currentPlayer.id;
             this.characterForm.patchValue({ avatar: this.images[index].link });
             this.currentPlayer.avatar = this.images[this.currentImg].link;
             this.images[this.currentImg].isTaken = true;
 
-           // console.log('Changing avatar', this.currentPlayer.id, this.currentPlayer.avatar);
+            // console.log('Changing avatar', this.currentPlayer.id, this.currentPlayer.avatar);
             this.playerService.updateAvatar(this.currentPlayer);
-            //console.log('Avatar Changed' , this.images);
+            // console.log('Avatar Changed', this.images);
         } else if (this.images[this.currentImg].ownerId !== this.currentPlayer.id && this.images[this.currentImg].isTaken === true) {
-           // console.log('Avatar already taken by another player:', this.images[index].link);
+            // console.log('Avatar already taken by another player:', this.images[index].link);
             this.characterForm.patchValue({ avatar: '' });
             this.currentPlayer.avatar = '';
-           // console.log('Annuling avatar', this.currentPlayer.id, this.currentPlayer.avatar);
+            // console.log('Annuling avatar', this.currentPlayer.id, this.currentPlayer.avatar);
             this.playerService.updateAvatar(this.currentPlayer);
-        } else {
-            console.log('ERROR: SETIMAGE ERROR');
         }
     }
 }

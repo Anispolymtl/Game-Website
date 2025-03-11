@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { SERVER_URL } from '@common/constants';
+import { SERVER_TIMEOUT_DELAY, SERVER_URL } from '@common/constants';
 import { JoinRoomResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { io, Socket } from 'socket.io-client';
@@ -19,17 +19,16 @@ export class SocketClientService {
     }
 
     async joinRoom(accessCode: string | null): Promise<JoinRoomResponse> {
-        console.log('Emitting joinRoom event with accessCode:', accessCode);
+        // console.log('Emitting joinRoom event with accessCode:', accessCode);
 
         return new Promise<JoinRoomResponse>((resolve, reject) => {
             const timeout = setTimeout(() => {
                 reject(new Error('Server connection timeout - no response received'));
-            }, 5000);
+            }, SERVER_TIMEOUT_DELAY);
 
             try {
                 this.socket.emit(SocketEvent.joinRoom, accessCode, (response: JoinRoomResponse) => {
                     clearTimeout(timeout);
-                    //console.log('Callback function', response);
                     if (response && response.success) {
                         resolve(response);
                     } else {
@@ -40,7 +39,7 @@ export class SocketClientService {
                 clearTimeout(timeout);
                 reject(new Error('Failed to connect to server'));
             }
-        })
+        });
     }
 
     connect(): void {
@@ -61,23 +60,21 @@ export class SocketClientService {
         }
     }
 
-    emit<T>(event: string, data?: T, callback?: (response?: string) => void): void {
+    off<T>(event: string, action: (data?: T) => void): void {
+        if (this.socket) {
+            this.socket.off(event, action);
+        }
+    }
+
+    // Disabling as it is the same type used in the class notes
+    // eslint-disable-next-line @typescript-eslint/ban-types
+    emit<T>(event: string, data?: T, callback?: Function): void {
         if (this.isConnected()) {
             this.socket.emit(event, ...[data, callback].filter((x) => x));
         }
     }
 
-    //   private onRoomUpdate(callback: (data: any) => void): void {
-    //     this.on('roomUpdated', callback);
-    //   }
-
     private isConnected(): boolean {
         return this.socket && this.socket.connected;
-    }
-
-    off<T>(event: string, action: (data?: T) => void): void {
-        if (this.socket) {
-            this.socket.off(event, action);
-        }
     }
 }

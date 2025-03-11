@@ -13,6 +13,10 @@ export class ImageService {
         return item !== ItemType.NONE ? `/assets/items/${item}.png` : '';
     }
 
+    getAvatarImage(avatar: number) {
+        return `/assets/avatars/${avatar}.png`;
+    }
+
     getGamePreviewImage(id: string | undefined): string {
         const timestamp = new Date().getTime();
         return `${SERVER_URL}/${id}.webp?t=${timestamp}`;

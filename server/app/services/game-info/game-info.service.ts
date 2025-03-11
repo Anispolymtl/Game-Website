@@ -90,14 +90,11 @@ export class GameInfoService {
         }
     }
 
-    async getGameInfoById(id: string | undefined): Promise<GameInfo | null> {
+    async getGameInfoById(id: string): Promise<GameInfo> {
         try {
-            if (id !== undefined) {
-                const game: GameInfoSchema = await this.gameInfoModel.findById(id).lean().select('-__v').exec();
-                return game as GameInfo;
-            } else {
-                return null;
-            }
+            const game: GameInfoSchema = await this.gameInfoModel.findById(id).lean().select('-__v').exec();
+            return game as GameInfo;
+
         } catch (error) {
             throw new Error(`Impossible de trouver le jeux: ${error.message}`);
         }

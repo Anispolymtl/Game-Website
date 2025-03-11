@@ -27,7 +27,7 @@ export class NewGamePopupComponent {
         this.router = inject(Router);
         this.boardService = inject(BoardService);
         this.cdr = inject(ChangeDetectorRef);
-        
+
         this.size = 'SMALL';
         this.selectedMode = GameMode.CTF;
         this.displaySizeText = '';
