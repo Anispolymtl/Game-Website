@@ -46,11 +46,7 @@ export class AccessCodePopupComponent implements OnDestroy {
 
             if ((this.errorMessage = response.error)) return;
         } catch (error) {
-            if (error instanceof Error) {
-                this.errorMessage = error.message;
-            } else {
-                this.errorMessage = String(error);
-            }
+            this.errorMessage = error instanceof Error ? error.message : String(error);
         }
     }
 
