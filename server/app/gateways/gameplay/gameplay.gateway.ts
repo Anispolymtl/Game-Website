@@ -46,11 +46,10 @@ export class GameplayGateway {
 
     @SubscribeMessage(SocketEvent.startGame)
     startGame(socket: Socket) {
-        console.log('start-game 1');
         const roomId = socket.data.roomId;
         const gameData = this.gameplayService.startGame(roomId);
         this.server.to(roomId).emit(SocketEvent.startGame, gameData);
-        console.log('start-game 2');
+        // setTimeout(() => this.gameplayService.)
     }
 
     sendValidMoves(socketId: string, roomId) {

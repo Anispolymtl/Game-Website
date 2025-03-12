@@ -15,6 +15,23 @@ export class CharacterMovementServiceService {
         private readonly helper: HelperService,
     ) {}
 
+    movePlayer(roomId: string, playerId: string, coords: Coords): Coords[] {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        const validMove = Object.values(roomInfo.validMoves)
+            .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
+        const path: Coords[] = [];
+
+        if (validMove) {
+            this.updateRemainingMovement(roomInfo, playerId, validMove.cost);
+
+            path.push(...this.helper.reconstructPath(coords, roomInfo.validMoves));
+
+            this.updatePlayerBoardPos(roomInfo, playerId, path[path.length - 1]);
+        }
+
+        return path;
+    }
+
     processValidMoves(id: string, speed: number, roomId: string): void {
         const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
 
@@ -24,6 +41,19 @@ export class CharacterMovementServiceService {
         pq.add({ coords: roomInfo.getPlayerCoords(id).current, cost: 0 });
 
         this.moveDjikstra(pq, speed, roomInfo);
+    }
+
+    private updateRemainingMovement(roomInfo: RoomInfo, playerId: string, cost: number) {
+        const attributes = roomInfo.getPlayerAttributes(playerId);
+        attributes.movement = attributes.movement - cost;
+    }
+
+    private updatePlayerBoardPos(roomInfo: RoomInfo, playerId: string, newPos: Coords) {
+        const playerCoords = roomInfo.getPlayerCoords(playerId);
+        delete roomInfo.getBoardTile(playerCoords.current).playerId;
+
+        playerCoords.current = { ...newPos };
+        roomInfo.getBoardTile(playerCoords.current).playerId = playerId;
     }
 
     private moveDjikstra(pq: FastPriorityQueue<ValidMove>, speed: number, roomInfo: RoomInfo): void {

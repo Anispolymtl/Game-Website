@@ -3,7 +3,7 @@ import { GameBoardTile } from '@app-server/constants/interfaces';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { BoardSizeKey, ItemType } from '@common/constants';
-import { Coords, GameStartResponse, Player, ValidMove } from '@common/interfaces';
+import { Coords, GameStartResponse, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { CharacterMovementServiceService } from '../character-movement-service/character-movement-service.service';
 
@@ -31,29 +31,14 @@ export class GameplayService {
     }
 
     movePlayer(roomId: string, socketId: string, coords: Coords): Coords[] {
-        const roomInfo = this.roomService.getRoomInfo(roomId);
-        const validMove = Object.values(roomInfo.validMoves)
-            .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
-        const path: Coords[] = [];
-
-        if (validMove) {
-            const attributes = roomInfo.getPlayerAttributes(socketId);
-            attributes.movement = attributes.movement - validMove.cost;
-
-            const playerCoords = roomInfo.getPlayerCoords(socketId);
-            delete roomInfo.getBoardTile(playerCoords.current).playerId;
-
-            path.push(...this.helper.reconstructPath(coords, roomInfo.validMoves));
-            playerCoords.current = { ...path[path.length - 1] };
-            roomInfo.getBoardTile(playerCoords.current).playerId = socketId;
-        }
-
-        return path;
+        return this.movementService.movePlayer(roomId, socketId, coords);
     }
 
     processValidMoves(id: string, speed: number, roomId: string): void {
         this.movementService.processValidMoves(id, speed, roomId);
     }
+
+    // nextTurn(roomId: RoomInfo, )
 
     private findTurnOrder(roomInfo: RoomInfo): void {
         roomInfo.turnOrder = Object.entries(roomInfo.players)
