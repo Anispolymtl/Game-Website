@@ -28,7 +28,7 @@ export class MainPageComponent {
         this.router.navigate(['/game-creation']);
     }
 
-    naviguateToJoinPage(): void {
+    navigateToJoinPage(): void {
         this.showJoinGamePopup = true;
     }
 
