@@ -62,6 +62,9 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     @SubscribeMessage(SocketEvent.leaveRoom)
     leaveRoom(@ConnectedSocket() socket: Socket, @MessageBody() roomId: string): void {
         try {
+            const roomId2 = socket.data.roomId;
+            console.log('socket RoomId: ', roomId2);
+            console.log('Parameter RoomId: ', roomId2);
             this.connectionService.leaveRoom(socket, roomId);
 
             this.server.to(roomId).emit(SocketEvent.updatePlayersList, this.playerService.getPlayerList(roomId));
@@ -125,22 +128,22 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         }
     }
 
-
     handleConnection(client: Socket): void {
         this.logger.log(`Client joined: ${client.id}`);
     }
 
     handleDisconnect(client: Socket): void {
         // console.log(`Client disconnected: ${client.id}`);
+        const roomId = client.data.roomId;
 
         this.logger.log(`Client disconnected: ${client.id}`);
-        const isOrganizer = this.playerService.isOrganizer(client.id);
+        const response = this.playerService.isPlayerTheOrganizer(client.id);
         const removed = this.playerService.removePlayer(client);
-        // console.log('Client removed: ', removed);
-        if (removed) {
-            this.server.emit(SocketEvent.playerRemoved, 'allPlayers');
-        } else {
-            this.server.emit('errorResponse', { action: 'Error', error: 'Error while disconnecting the player.'});
+    
+        if (response && removed) {
+            this.server.to(roomId).emit(SocketEvent.playerRemoved, 'allPlayers');
+        } else if (removed) {
+            this.server.to(roomId).emit(SocketEvent.updatePlayersList, this.playerService.getPlayerList(roomId));
         }
     }
 

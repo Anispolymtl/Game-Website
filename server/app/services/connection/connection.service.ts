@@ -58,11 +58,17 @@ export class ConnectionService {
             throw Error('Invalid code given');
         }
 
-        socket.leave(roomId);
+        
+        const playerIsRemoved = this.playerService.removePlayer(socket);
+        const isLastPlayer = this.playerService.isRoomEmpty(roomId);
 
-        if (this.playerService.removePlayer(socket)) {
+        if(isLastPlayer) {
             const updatedActiveRooms = this.activeRooms.filter((room) => room !== roomId);
             this.activeRooms = updatedActiveRooms;
+        }
+
+        if (playerIsRemoved) {
+            socket.leave(roomId);
             return true;
         }
         return false;

@@ -1,3 +1,4 @@
+import { IsPlayerOrganizer } from '@app-server/constants/interfaces';
 import { emptyPlayer, ItemType, MAX_ROOM_PLAYERS, TileType } from '@common/constants';
 import { JoinRoomResponse, Player, RoomInfo } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
@@ -14,7 +15,7 @@ export class PlayerService {
 
     addNewPlayer(socket: Socket, player: Player, roomId: string): void {
         // console.log('Adding new player: begin ');
-        if (this.isAlreadyInRoom(socket,roomId)) {
+        if (this.isAlreadyInRoom(socket, roomId)) {
             return;
         }
         // console.log('Adding new player: after isAlreadyInRoom ');
@@ -54,6 +55,10 @@ export class PlayerService {
         return roomInfo.players.length >= MAX_ROOM_PLAYERS;
     }
 
+    isRoomEmpty(roomId: string): boolean {
+        return !this.currentRooms.has(roomId);
+    }
+
     isAlreadyInRoom(socket: Socket, roomId: string): boolean {
         const roomInfo = this.currentRooms.get(roomId);
         if (!roomInfo) {
@@ -63,8 +68,21 @@ export class PlayerService {
         return roomInfo ? roomInfo.players.some((player) => player.id === socket.id) : false;
     }
 
-    isOrganizer(playerId: string): boolean {
-       return false;
+    isPlayerTheOrganizer(playerId: string): boolean {
+        if(!playerId) {
+            return false;
+        }
+
+        let player: Player = emptyPlayer;
+
+        for (const roomInfo of this.currentRooms.values()) {
+            const foundPlayer = roomInfo.players.find((player) => player.id === playerId);
+            if (foundPlayer) {
+                player = foundPlayer;
+                break;
+            }
+        }
+        return player.isOrganizer;
     }
 
     removePlayer(socket: Socket): boolean {
@@ -78,8 +96,10 @@ export class PlayerService {
                 playerRemoved = true;
 
                 if (roomInfo.players.length === 0) {
+                    console.log("Deleting room:", roomCode);
                     this.currentRooms.delete(roomCode);
                 } else {
+                    console.log("Updating room after removing player:", roomCode);
                     this.currentRooms.set(roomCode, roomInfo);
                 }
                 break;

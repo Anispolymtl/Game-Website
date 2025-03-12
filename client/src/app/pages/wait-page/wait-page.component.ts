@@ -109,20 +109,40 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         }
     }
 
+    showLockError() {
+        const errors: string[] = [];
+            errors.push(`Raison: La salle est verouillé. Veuillez la déverouillez pour pouvoir exécuter cet action.`);
+            const errorLog: Log = {
+                title: `Impossible de faire cette action`,
+                errors,
+            };
+            this.errorService.showError(errorLog);
+            return;
+    }
+
     startGame(): void {
         console.log('starting the game!');
         this.socketService.emit(SocketEvent.startGame);
     }
 
     removePlayer(player: Player): void {
+        if (this.isRoomLocked) {
+            this.showLockError();
+            return;
+        }
+
         if (player.isVirtual) {
             this.id--;
         }
+
         this.socketService.emit(SocketEvent.kickPlayerFromRoom, player.id);
     }
 
     addVirtualPlayer(): void {
-        if (this.isRoomLocked) return;
+        if (this.isRoomLocked) {
+            this.showLockError();
+            return;
+        }
         const newPlayer: Player = {
             id: this.id.toString(),
             name: `Joueur Virtuel ${this.id}`,
@@ -172,22 +192,32 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
 
     private hasBeenKickedListener = (playerId?: string) => {
+        const errors: string[] = [];
+        let title: string = '';
         if (playerId && playerId === this.currentPlayer.id) {
+            console.log("Receiving kick: ", this.currentPlayer.name)
             this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
-            const errors: string[] = [];
-            errors.push('Vous allez être redirigé vers le menu.');
-            const errorLog: Log = {
-                title: 'Vous avez été exclu de la partie.',
-                errors,
-            };
-            this.errorService.showError(errorLog);
+            title = 'Vous allez être redirigé vers le menu.';
+            errors.push('Raison: Vous avez été exclu de la partie.');
             setTimeout(() => {
                 this.router.navigate([`/home`]);
             }, KICK_REDIRECT_DELAY);
-        } else {
-            // if the emitted playerId is = 'allPlayers', disconnect.
+        } else if (playerId && playerId === 'allPlayers') {
+            console.log("Receiving kick all players: ", this.currentPlayer.name)
+            this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+            title = 'Vous allez être redirigé vers le menu.';
+            errors.push(`Raison: L'hôte s'est déconnecté de la partie.`);
+            setTimeout(() => {
+                this.router.navigate([`/home`]);
+            }, KICK_REDIRECT_DELAY);
         }
+        const errorLog: Log = {
+            title,
+            errors,
+        };
+        this.errorService.showError(errorLog);
     }
+    
 
     private lockRoomListener = (response?: ToggleRoomLock) => {
         if (response && response.action === 'roomLocked') {

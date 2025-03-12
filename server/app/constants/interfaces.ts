@@ -13,3 +13,8 @@ export interface PlayerData {
 export interface GameBoardTile extends BoardTile {
     playerId?: string;
 }
+
+export interface IsPlayerOrganizer {
+    isOrganizer: boolean,
+    roomId?: string;
+}

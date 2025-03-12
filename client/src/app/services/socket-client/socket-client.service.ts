@@ -44,7 +44,7 @@ export class SocketClientService {
 
     connect(): void {
         if (!this.isConnected()) {
-            this.socket = io(SERVER_URL, { transports: ['websocket'], upgrade: false, reconnection: false, forceNew: true });
+            this.socket = io(SERVER_URL, { transports: ['websocket'], upgrade: false, reconnection: false, forceNew: false });
         }
     }
 

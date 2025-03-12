@@ -17,6 +17,7 @@ import {
     DiceOption,
     initialAttributes,
     initialImages,
+    KICK_REDIRECT_DELAY,
     MAX_LENGTH_NAME,
     MIN_LENGTH_NAME,
     NAME_TAKEN_DELAY,
@@ -56,7 +57,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         private fb: FormBuilder,
         private router: Router,
         private playerService: PlayerService,
-        private errorPopupService: ErrorPopupService,
+        private errorService: ErrorPopupService,
         private socketService: SocketClientService,
     ) {
         this.isValidated = false;
@@ -66,6 +67,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.currentPlayer = this.playerService.getPlayer;
         this.socketService.on(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
         this.socketService.on(SocketEvent.roomLocked, this.roomLockedListener);
+        this.socketService.on(SocketEvent.playerRemoved, this.hasBeenKickedListener);
     }
 
     get nameControl(): FormControl {
@@ -104,6 +106,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             this.playerListSubscription.unsubscribe();
         }
         this.socketService.off(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
+        this.socketService.off(SocketEvent.roomLocked, this.roomLockedListener);
+        this.socketService.off(SocketEvent.playerRemoved, this.hasBeenKickedListener);
     }
 
     resetAttributes(): void {
@@ -175,7 +179,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
                 title: 'Veuillez remplir tous les champs requis :',
                 errors,
             };
-            this.errorPopupService.showError(errorLog);
+            this.errorService.showError(errorLog);
         }
     }
 
@@ -194,7 +198,13 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
                 this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
             } else if (data && data.response.error) {
                 // laisser le showError?
-                // this.errorPopupService.showError(data.response.error);
+                const errors: string[] = [];
+                errors.push(data.response.error)
+                const errorLog: Log = {
+                    title: `Le nom choisi n'est pas disponnible.`,
+                    errors,
+                };
+                this.errorService.showError(errorLog);
                 setTimeout(() => {
                     this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
                 }, NAME_TAKEN_DELAY);
@@ -208,7 +218,34 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             // this.errorPopupService.showError('Erreur: La partie est verouillé. ');
             // ajouter un popup custom ou modifier errorPopup pour avoir un deuxieme format avec bouton qui te redirige vers home.
         }
-    };
+    }
+
+      private hasBeenKickedListener = (playerId?: string) => {
+            const errors: string[] = [];
+            let title: string = '';
+            if (playerId && playerId === this.currentPlayer.id) {
+                console.log("Receiving kick: ", this.currentPlayer.name)
+                this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+                title = 'Vous allez être redirigé vers le menu.';
+                errors.push('Raison: Vous avez été exclu de la partie.');
+                setTimeout(() => {
+                    this.router.navigate([`/home`]);
+                }, KICK_REDIRECT_DELAY);
+            } else if (playerId && playerId === 'allPlayers') {
+                console.log("Receiving kick all players: ", this.currentPlayer.name)
+                this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+                title = 'Vous allez être redirigé vers le menu.';
+                errors.push(`Raison: L'hôte s'est déconnecté de la partie.`);
+                setTimeout(() => {
+                    this.router.navigate([`/home`]);
+                }, KICK_REDIRECT_DELAY);
+            }
+            const errorLog: Log = {
+                title,
+                errors,
+            };
+            this.errorService.showError(errorLog);
+    }
 
     private setCurrentPlayerAttributes() {
         const playerName = this.characterForm.get('name')?.value;
