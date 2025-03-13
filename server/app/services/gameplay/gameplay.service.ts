@@ -34,11 +34,22 @@ export class GameplayService {
         return this.movementService.movePlayer(roomId, socketId, coords);
     }
 
-    processValidMoves(id: string, speed: number, roomId: string): void {
-        this.movementService.processValidMoves(id, speed, roomId);
+    processValidMoves(roomId: string, playerId: string, speed: number): void {
+        this.movementService.processValidMoves(roomId, playerId, speed);
     }
 
-    // nextTurn(roomId: RoomInfo, )
+    nextTurn(roomId: string) {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        roomInfo.currentTurn = (roomInfo.currentTurn + 1) % roomInfo.turnOrder.length;
+
+        let playerId = roomInfo.turnOrder[roomInfo.currentTurn];
+        const player = roomInfo.getPlayer(playerId);
+
+        while (!player.isPlaying) {
+            roomInfo.currentTurn = (roomInfo.currentTurn + 1) % roomInfo.turnOrder.length;
+            playerId = roomInfo.turnOrder[roomInfo.currentTurn];
+        }
+    }
 
     private findTurnOrder(roomInfo: RoomInfo): void {
         roomInfo.turnOrder = Object.entries(roomInfo.players)

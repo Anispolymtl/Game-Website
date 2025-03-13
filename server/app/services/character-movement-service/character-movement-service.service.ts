@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
-import { HelperService } from '../helper/helper.service';
-import { RoomStateService } from '../room-state/room-state.service';
 import { RoomInfo } from '@app-server/classes/roomInfo';
 import { directions, TILE_COST } from '@app-server/constants/constants';
 import { Coords, ValidMove } from '@common/interfaces';
+import { Injectable } from '@nestjs/common';
+import { HelperService } from '../helper/helper.service';
+import { RoomStateService } from '../room-state/room-state.service';
 // Getting naming convention error even if it is a class
 // eslint-disable-next-line @typescript-eslint/naming-convention
 import FastPriorityQueue from 'fastpriorityqueue';
@@ -32,13 +32,13 @@ export class CharacterMovementServiceService {
         return path;
     }
 
-    processValidMoves(id: string, speed: number, roomId: string): void {
+    processValidMoves(roomId: string, playerId: string, speed: number): void {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
         const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
 
-        const roomInfo = this.roomService.getRoomInfo(roomId);
         roomInfo.validMoves = {} as Record<string, ValidMove>;
 
-        pq.add({ coords: roomInfo.getPlayerCoords(id).current, cost: 0 });
+        pq.add({ coords: roomInfo.getPlayerCoords(playerId).current, cost: 0 });
 
         this.moveDjikstra(pq, speed, roomInfo);
     }

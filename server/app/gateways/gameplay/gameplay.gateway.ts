@@ -49,7 +49,7 @@ export class GameplayGateway {
         const roomId = socket.data.roomId;
         const gameData = this.gameplayService.startGame(roomId);
         this.server.to(roomId).emit(SocketEvent.startGame, gameData);
-        // setTimeout(() => this.gameplayService.)
+        setTimeout(() => this.gameplayService.nextTurn(roomId), 5000);
     }
 
     sendValidMoves(socketId: string, roomId) {

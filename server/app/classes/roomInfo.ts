@@ -15,6 +15,7 @@ export class RoomInfo {
     board: GameBoardTile[][];
 
     constructor(gameInfo: GameInfo) {
+        this.currentTurn = -1;
         this.timer = new Timer();
         this.gameMode = gameInfo.gameMode;
         this.board = gameInfo.board;
