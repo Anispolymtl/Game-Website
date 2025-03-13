@@ -5,6 +5,7 @@ import { RoomStateService } from '@app-server/services/room-state/room-state.ser
 import { BoardSizeKey, ItemType } from '@common/constants';
 import { Coords, GameStartResponse, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
+import { Server } from "socket.io";
 import { CharacterMovementServiceService } from '../character-movement-service/character-movement-service.service';
 
 @Injectable()
@@ -15,8 +16,8 @@ export class GameplayService {
         private readonly movementService: CharacterMovementServiceService,
     ) {}
 
-    async setPlayer(player: Player, playerId: string, gameInfoId: string, roomId: string): Promise<void> {
-        const roomInfo = await this.roomService.createRoom(gameInfoId, roomId);
+    async setPlayer(player: Player, playerId: string, gameInfoId: string, server: Server, roomId: string): Promise<void> {
+        const roomInfo = await this.roomService.createRoom(gameInfoId, server, roomId);
 
         roomInfo.players[playerId] = { player };
     }

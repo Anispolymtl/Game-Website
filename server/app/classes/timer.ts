@@ -1,7 +1,13 @@
+import { SocketEvent } from "@common/socket-events";
+import { Server } from "socket.io";
+
 export class Timer {
     private isComplete: boolean;
     private isSecondary: boolean;
     private count: number;
+
+    private updateClient: (count: number) => void;
+
     private data;
     private interval;
     private callback: (data) => void;
@@ -10,7 +16,9 @@ export class Timer {
     private primaryDataHolder;
     private primaryCallbackHolder: (data) => void;
 
-    constructor() {
+    constructor(server: Server, roomId) {
+        this.updateClient = (count: number) => server.to(roomId).emit(SocketEvent.timerUpdate, count);
+
         this.isComplete = true;
         this.isSecondary = false;
     }
@@ -68,7 +76,9 @@ export class Timer {
     }
 
     private decrement(): void {
-        if (this.count-- > 0) return;
+        this.updateClient(--this.count);
+
+        if (this.count > 0) return;
 
         this.pause();
 

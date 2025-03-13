@@ -15,7 +15,7 @@ export class GameplayGateway {
     @SubscribeMessage('set-player')
     async setPlayer(socket: Socket, player: Player) {
         console.log('set-player 1');
-        await this.roomService.createRoom('67d093b75645a057dae95957', '0000');
+        await this.roomService.createRoom('67d093b75645a057dae95957', this.server, '0000');
         this.roomService.joinRoom('0000', socket.id, player);
         socket.join('0000');
         socket.data.roomId = '0000';
@@ -49,11 +49,33 @@ export class GameplayGateway {
         const roomId = socket.data.roomId;
         const gameData = this.gameplayService.startGame(roomId);
         this.server.to(roomId).emit(SocketEvent.startGame, gameData);
-        setTimeout(() => this.gameplayService.nextTurn(roomId), 5000);
+
+        setInterval(() => {
+            const roomInfo = this.roomService.getRoomInfo(roomId)
+            if (!roomInfo.isStarted) {
+                this.beginTurn(roomId);
+                roomInfo.isStarted = true;
+            }
+        }, 10000);
     }
 
-    sendValidMoves(socketId: string, roomId) {
-        this.gameplayService.processValidMoves(socketId, this.roomService.getPlayerAttributes(socketId, roomId).movement, roomId);
+    @SubscribeMessage(SocketEvent.playerJoined)
+    joinedGame(socket: Socket) {
+        const roomId = socket.data.roomId;
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+
+        if (!roomInfo.isStarted && ++roomInfo.joinedPlayers === Object.keys(roomInfo.players).length) {
+            roomInfo.isStarted = true;
+            this.beginTurn(roomId);
+        }
+    }
+
+    beginTurn(roomId: string) {
+
+    }
+
+    sendValidMoves(socketId: string, roomId: string) {
+        this.gameplayService.processValidMoves(roomId, socketId, this.roomService.getPlayerAttributes(socketId, roomId).movement);
         this.server.to(socketId).emit(SocketEvent.sendValidMoves, this.roomService.getRoomInfo(roomId).validMoves);
     }
 }

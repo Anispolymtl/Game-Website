@@ -1,10 +1,13 @@
 import { GameBoardTile, PlayerCoords, PlayerData } from '@app-server/constants/interfaces';
 import { BoardSizeKey, GameMode, GameSizeConfig } from '@common/constants';
 import { Coords, GameInfo, Player, PlayerAttributes, ValidMove } from '@common/interfaces';
+import { Server } from "socket.io";
 import { Timer } from './timer';
 
 export class RoomInfo {
     maxPlayers: number;
+    joinedPlayers: number;
+    isStarted: boolean;
     boardSize: BoardSizeKey;
     currentTurn: number;
     gameMode: GameMode;
@@ -14,9 +17,10 @@ export class RoomInfo {
     players: Record<string, PlayerData>;
     board: GameBoardTile[][];
 
-    constructor(gameInfo: GameInfo) {
+    constructor(gameInfo: GameInfo, server: Server, roomId: string) {
+        this.joinedPlayers = 0;
         this.currentTurn = -1;
-        this.timer = new Timer();
+        this.timer = new Timer(server, roomId);
         this.gameMode = gameInfo.gameMode;
         this.board = gameInfo.board;
         this.boardSize = gameInfo.size;
