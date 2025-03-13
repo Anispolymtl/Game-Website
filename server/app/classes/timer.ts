@@ -43,9 +43,7 @@ export class Timer {
             return;
         }
 
-        this.isSecondary = true;
         this.loadSecondary(callback, initialCount, data);
-
         this.start();
     }
 
@@ -57,14 +55,22 @@ export class Timer {
         clearInterval(this.interval);
     }
 
-    private loadPrimary() {
-        this.isSecondary = false;
-        this.count = this.primaryCountHolder;
-        this.data = this.primaryDataHolder;
-        this.callback = this.primaryCallbackHolder;
+    loadPrimary() {
+        if (this.isSecondary) {
+            this.pause();
+
+            this.isSecondary = false;
+            this.count = this.primaryCountHolder;
+            this.data = this.primaryDataHolder;
+            this.callback = this.primaryCallbackHolder;
+
+            this.start();
+        }
     }
 
     private loadSecondary(callback: (data) => void, initialCount: number, data): void {
+        this.isSecondary = true;
+
         this.primaryCountHolder = this.count;
         this.count = initialCount;
 
@@ -81,16 +87,10 @@ export class Timer {
         if (this.count > 0) return;
 
         this.pause();
-
-        // CHECK THIS LOGIC AGAIN
-        if (this.isSecondary) {
-            this.callback(this.data);
-            this.loadPrimary();
-            this.start();
-            return;
-        }
-
-        this.isComplete = true;
         this.callback(this.data);
+
+        if (!this.isSecondary) {
+            this.isComplete = true;
+        }
     }
 }
