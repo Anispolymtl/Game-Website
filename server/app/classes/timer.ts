@@ -23,7 +23,7 @@ export class Timer {
         this.isSecondary = false;
     }
 
-    set(callback: (data) => void, initialCount: number, data): void {
+    set(callback: (data?) => void, initialCount: number, data?): void {
         this.pause();
 
         this.isSecondary = false;
@@ -82,6 +82,7 @@ export class Timer {
 
         this.pause();
 
+        // CHECK THIS LOGIC AGAIN
         if (this.isSecondary) {
             this.callback(this.data);
             this.loadPrimary();

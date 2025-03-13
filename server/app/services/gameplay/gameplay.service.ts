@@ -39,17 +39,20 @@ export class GameplayService {
         this.movementService.processValidMoves(roomId, playerId, speed);
     }
 
-    nextTurn(roomId: string) {
+    beginTurn(roomId: string): string {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         roomInfo.currentTurn = (roomInfo.currentTurn + 1) % roomInfo.turnOrder.length;
 
         let playerId = roomInfo.turnOrder[roomInfo.currentTurn];
-        const player = roomInfo.getPlayer(playerId);
+        let player = roomInfo.getPlayer(playerId);
 
         while (!player.isPlaying) {
             roomInfo.currentTurn = (roomInfo.currentTurn + 1) % roomInfo.turnOrder.length;
             playerId = roomInfo.turnOrder[roomInfo.currentTurn];
+            roomInfo.getPlayer(playerId);
         }
+
+        return playerId;
     }
 
     private findTurnOrder(roomInfo: RoomInfo): void {

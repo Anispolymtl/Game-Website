@@ -1,3 +1,4 @@
+import { Timer } from '@app-server/classes/timer';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { Coords, Player } from '@common/interfaces';
@@ -53,7 +54,7 @@ export class GameplayGateway {
         setInterval(() => {
             const roomInfo = this.roomService.getRoomInfo(roomId)
             if (!roomInfo.isStarted) {
-                this.beginTurn(roomId);
+                this.nextTurn(roomId);
                 roomInfo.isStarted = true;
             }
         }, 10000);
@@ -66,16 +67,25 @@ export class GameplayGateway {
 
         if (!roomInfo.isStarted && ++roomInfo.joinedPlayers === Object.keys(roomInfo.players).length) {
             roomInfo.isStarted = true;
-            this.beginTurn(roomId);
+            this.nextTurn(roomId);
         }
     }
 
-    beginTurn(roomId: string) {
+    nextTurn(roomId: string) {
+        const playerId = this.gameplayService.beginTurn(roomId);
+        this.server.to(roomId).emit(SocketEvent.nextTurn, this.roomService.getPlayer(playerId, roomId).name);
 
+        const timer: Timer = this.roomService.getRoomInfo(roomId).timer;
+
+        timer.set(() => {
+            this.server.to(roomId).emit(SocketEvent.beginTurn);
+            this.sendValidMoves(playerId, roomId);
+            timer.set(() => this.nextTurn(roomId), 30);
+        }, 3);
     }
 
-    sendValidMoves(socketId: string, roomId: string) {
-        this.gameplayService.processValidMoves(roomId, socketId, this.roomService.getPlayerAttributes(socketId, roomId).movement);
-        this.server.to(socketId).emit(SocketEvent.sendValidMoves, this.roomService.getRoomInfo(roomId).validMoves);
+    sendValidMoves(playerId: string, roomId: string) {
+        this.gameplayService.processValidMoves(roomId, playerId, this.roomService.getPlayerAttributes(playerId, roomId).movement);
+        this.server.to(playerId).emit(SocketEvent.sendValidMoves, this.roomService.getRoomInfo(roomId).validMoves);
     }
 }
