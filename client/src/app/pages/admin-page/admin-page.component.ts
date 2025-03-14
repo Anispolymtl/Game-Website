@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { GameInfoTileComponent } from '@app/components/game-info-tile/game-info-tile.component';
 import { NewGamePopupComponent } from '@app/components/new-game-popup/new-game-popup.component';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
@@ -8,7 +9,7 @@ import { Subscription } from 'rxjs';
 @Component({
     selector: 'app-admin-page',
     standalone: true,
-    imports: [NewGamePopupComponent, GameInfoTileComponent],
+    imports: [RouterLink, NewGamePopupComponent, GameInfoTileComponent],
     templateUrl: './admin-page.component.html',
     styleUrl: './admin-page.component.scss',
 })

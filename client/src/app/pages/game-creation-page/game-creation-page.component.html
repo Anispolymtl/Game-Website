@@ -1,5 +1,5 @@
 <div class="container">
-    <div class="background">
+    <div class="game-container">
         @for(game of games; track game.name) {
             @if(game.visibility) {
                 <app-game-info-tile 
@@ -14,8 +14,7 @@
         }
     </div>
     <footer class="new-game-button">
-        <button class="custom-button" (click)="createGame(game)">Créer la partie</button>
-        <button class="custom-button" routerLink="/home">Retour à l'accueil</button>
+        <button class="custom-button" routerLink="/admin-page">Retour à la page d'administration</button>
     </footer>
     <app-error-popup></app-error-popup>
 </div>
