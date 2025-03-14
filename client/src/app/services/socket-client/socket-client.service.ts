@@ -19,8 +19,6 @@ export class SocketClientService {
     }
 
     async joinRoom(accessCode: string | null): Promise<JoinRoomResponse> {
-        // console.log('Emitting joinRoom event with accessCode:', accessCode);
-
         return new Promise<JoinRoomResponse>((resolve, reject) => {
             const timeout = setTimeout(() => {
                 reject(new Error('Server connection timeout - no response received'));
@@ -44,7 +42,7 @@ export class SocketClientService {
 
     connect(): void {
         if (!this.isConnected()) {
-            this.socket = io(SERVER_URL, { transports: ['websocket'], upgrade: false, reconnection: false, forceNew: true });
+            this.socket = io(SERVER_URL, { transports: ['websocket'], upgrade: false, reconnection: true, forceNew: false });
         }
     }
 

@@ -86,14 +86,8 @@ export interface PlayerAttributes {
 
 export interface JoinRoomResponse {
     success: boolean;
-    roomCode: string;
+    roomId: string;
     error: string;
-}
-
-export interface validatePlayerResponse {
-    success: boolean;
-    newPlayerList: Player[];
-
 }
 
 export interface AvatarImage {
@@ -119,6 +113,6 @@ export interface ValidMove {
 }
 
 export interface AvatarMoves {
-    avatar: number,
-    moves: Coords[],
+    avatar: number;
+    moves: Coords[];
 }

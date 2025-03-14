@@ -18,6 +18,8 @@ export const MIN_LENGTH_NAME = 1;
 export const MAX_ROOM_CHARACTERS = 4;
 export const MAX_ROOM_NUMBER = 9999;
 
+export const ACCESS_CODE_LENGTH = 4;
+
 export const SERVER_URL = 'http://localhost:3000';
 export const API_URL = 'http://localhost:3000/api/game-info';
 export const API_IMAGE_URL = 'http://localhost:3000/api/public';
@@ -28,14 +30,18 @@ export const TIMER_30_SECONDS = 30;
 export const POLLRATE_INTERVAL_1_SECOND = 1000;
 
 export const CLOSE_POPUP_DELAY = 6000;
-export const ACCESS_CODE_LENGTH = 4;
-export const NAME_TAKEN_DELAY = 2000;
+export const VALIDATION_ERROR_DELAY = 2000;
 export const SERVER_TIMEOUT_DELAY = 5000;
+export const KICK_REDIRECT_DELAY = 2000;
+
 export const MAX_ROOM_PLAYERS = 6;
+export const MIN_ROOM_PLAYERS = 2;
 
 export const DEFAULT_ATTRIBUTE_VALUE = 4;
 export const BONUS_ATTRIBUTE_VALUE = 6;
 export const DEFAULT_IMAGE_INDEX = 0;
+
+export const DEFAULT_VIRTUAL_ID = 1;
 
 
 export enum ClickType {

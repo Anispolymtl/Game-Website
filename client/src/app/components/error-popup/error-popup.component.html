@@ -1,16 +1,26 @@
-@if(isVisible){<div class="error-popup">
-    <div class="error-popup-content">
-        <span class="close-button" (click)="closePopup()">&times;</span>
-        <h3>{{ errorLog.title }}</h3>
+@if(isVisible) {
+<div class="error-popup-container">
+    <div class="error-popup">
+        <div class="error-popup-content">
+            @if(!isLockError) {
+                <span class="close-button" (click)="closePopup()">&times;</span>
+            }
+            <h3>{{ errorLog.title }}</h3>
 
-        @if (errorLog.errors.length > 0) {
-            <ul>
-                @for (message of errorLog.errors; track $index) {
-                    <li>{{ message }}</li>
-                }
-            </ul>
-        }
-
-        <button (click)="closePopup()">Fermer</button>
+            @if (errorLog.errors.length > 0) {
+                <ul>
+                    @for (message of errorLog.errors; track $index) {
+                        <li>{{ message }}</li>
+                    }
+                </ul>
+            }
+            @if(!isLockError) {
+                <button (click)="closePopup()">Fermer</button>
+            } @else {
+                <button (click)="retryToConnect()">Réessayer</button>
+                <button (click)="navigateToHome()">Retourner au menu</button>
+            }
+        </div>
     </div>
-</div>}
+</div>
+}
