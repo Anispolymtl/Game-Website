@@ -20,9 +20,8 @@ import {
     KICK_REDIRECT_DELAY,
     MAX_LENGTH_NAME,
     MIN_LENGTH_NAME,
-    NAME_TAKEN_DELAY,
 } from '@common/constants';
-import { AvatarImage, Log, Player } from '@common/interfaces';
+import { AvatarImage, JoinRoomResponse, Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Subscription } from 'rxjs';
 
@@ -65,9 +64,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.images = initialImages;
         this.attributes = initialAttributes;
         this.currentPlayer = this.playerService.getPlayer;
-        this.socketService.on(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
-        this.socketService.on(SocketEvent.roomLocked, this.roomLockedListener);
-        this.socketService.on(SocketEvent.playerRemoved, this.hasBeenKickedListener);
+        this.setupSocketListener();
     }
 
     get nameControl(): FormControl {
@@ -98,13 +95,13 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         }
         this.resetAttributes();
         this.setImageAvatar();
-        // console.log('CurrentPlayer: ', this.currentPlayer);
     }
 
     ngOnDestroy(): void {
         if (this.playerListSubscription) {
             this.playerListSubscription.unsubscribe();
         }
+        console.log("ONdestroy in creation form");
         this.socketService.off(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
         this.socketService.off(SocketEvent.roomLocked, this.roomLockedListener);
         this.socketService.off(SocketEvent.playerRemoved, this.hasBeenKickedListener);
@@ -142,7 +139,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     updateAvatarsAvailability(): void {
         this.images = this.playerService.checkAvatarAvailability(this.images);
-        // console.log('After Checking: ', this.images);
     }
 
     onChange(): void {
@@ -159,7 +155,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     onConfirm(): void {
         if (this.characterForm.valid) {
             this.setCurrentPlayerAttributes();
-            // console.log('Current player attributes set', this.currentPlayer);
             this.playerService.validatePlayer(this.currentPlayer);
         } else {
             const errors: string[] = [];
@@ -183,6 +178,26 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         }
     }
 
+    private setupSocketListener(): void {
+        this.socketService.off(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
+        this.socketService.off(SocketEvent.roomLocked, this.roomLockedListener);
+        this.socketService.off(SocketEvent.playerRemoved, this.hasBeenKickedListener);
+
+        this.socketService.on(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
+        this.socketService.on(SocketEvent.roomLocked, this.roomLockedListener);
+        this.socketService.on(SocketEvent.playerRemoved, this.hasBeenKickedListener);
+    }
+
+    private setError(title: string, error: string): Log {
+        const errors: string[] = [];
+        errors.push(error)
+        const errorLog: Log = {
+            title: title,
+            errors,
+        };
+        return errorLog;
+    }
+
     private changeAttributeValue(attribute: string): void {
         if (attribute) {
             this.characterForm.patchValue({
@@ -192,59 +207,44 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
     // TO MODIFY WITH INTERFACE
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    private validatePlayerListener = (data: any) => {
-        if (data && data.action === 'playerValidated') {
-            if (data && data.response.success) {
-                this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
-            } else if (data && data.response.error) {
-                // laisser le showError?
-                const errors: string[] = [];
-                errors.push(data.response.error)
-                const errorLog: Log = {
-                    title: `Le nom choisi n'est pas disponnible.`,
-                    errors,
-                };
-                this.errorService.showError(errorLog);
-                setTimeout(() => {
-                    this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
-                }, NAME_TAKEN_DELAY);
-            }
-        }
-    };
-    // TO MODIFY WITH INTERFACE
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    private roomLockedListener = (data: any) => {
-        if (data && data.action === 'roomLocked') {
-            // this.errorPopupService.showError('Erreur: La partie est verouillé. ');
-            // ajouter un popup custom ou modifier errorPopup pour avoir un deuxieme format avec bouton qui te redirige vers home.
+    private validatePlayerListener = (response?: JoinRoomResponse) => {
+        if (response && response.error) {
+            this.errorService.showError(this.setError(`Erreur lors de la validation`, response.error));
+        } 
+        if (response && response.success) {
+            this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
         }
     }
 
-      private hasBeenKickedListener = (playerId?: string) => {
-            const errors: string[] = [];
-            let title: string = '';
-            if (playerId && playerId === this.currentPlayer.id) {
-                console.log("Receiving kick: ", this.currentPlayer.name)
+    // TO MODIFY WITH INTERFACE
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    private roomLockedListener = (isLocked?: boolean) => {
+        if (isLocked) {
+            if (this.playerService.getRoomPlayerCount > 2) {
                 this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
-                title = 'Vous allez être redirigé vers le menu.';
-                errors.push('Raison: Vous avez été exclu de la partie.');
-                setTimeout(() => {
-                    this.router.navigate([`/home`]);
-                }, KICK_REDIRECT_DELAY);
-            } else if (playerId && playerId === 'allPlayers') {
-                console.log("Receiving kick all players: ", this.currentPlayer.name)
-                this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
-                title = 'Vous allez être redirigé vers le menu.';
-                errors.push(`Raison: L'hôte s'est déconnecté de la partie.`);
-                setTimeout(() => {
-                    this.router.navigate([`/home`]);
-                }, KICK_REDIRECT_DELAY);
+                this.errorService.showLockError(this.setError(`La salle a été vérouillé.`, `Veuillez réessayer ou quitter vers le menu.`));
             }
-            const errorLog: Log = {
-                title,
-                errors,
-            };
-            this.errorService.showError(errorLog);
+        }
+    }
+
+    private hasBeenKickedListener = (playerId?: string) => {
+        let errorLog: Log = { title:'', errors: [] };
+        if (playerId && playerId === this.currentPlayer.id) {
+            // console.log("Receiving kick: ", this.currentPlayer.name)
+            this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+            errorLog = this.setError('Vous allez être redirigé vers le menu.','Raison: Vous avez été exclu de la partie.')
+            setTimeout(() => {
+                this.router.navigate([`/home`]);
+            }, KICK_REDIRECT_DELAY);
+        } else if (playerId && playerId === 'allPlayers') {
+            // console.log("Receiving kick all players: ", this.currentPlayer.name)
+            this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+            errorLog = this.setError('Vous allez être redirigé vers le menu.',`Raison: L'hôte s'est déconnecté de la partie.`)
+            setTimeout(() => {
+                this.router.navigate([`/home`]);
+            }, KICK_REDIRECT_DELAY);
+        }
+        this.errorService.showError(errorLog);
     }
 
     private setCurrentPlayerAttributes() {
@@ -278,14 +278,11 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             this.currentPlayer.avatar = this.images[this.currentImg].link;
             this.images[this.currentImg].isTaken = true;
 
-            // console.log('Changing avatar', this.currentPlayer.id, this.currentPlayer.avatar);
             this.playerService.updateAvatar(this.currentPlayer);
-            // console.log('Avatar Changed', this.images);
         } else if (this.images[this.currentImg].ownerId !== this.currentPlayer.id && this.images[this.currentImg].isTaken === true) {
-            // console.log('Avatar already taken by another player:', this.images[index].link);
             this.characterForm.patchValue({ avatar: '' });
             this.currentPlayer.avatar = '';
-            // console.log('Annuling avatar', this.currentPlayer.id, this.currentPlayer.avatar);
+
             this.playerService.updateAvatar(this.currentPlayer);
         }
     }

@@ -41,14 +41,14 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
                 socket.data.roomId = response.roomId;
                 this.playerService.addNewPlayer(socket, emptyPlayer, response.roomId);
                 const player: Player = this.playerService.getPlayer(socket.id, response.roomId);
-                // console.log('Added New Player');
-                socket.data.isOrganizer = player.isOrganizer;
-                socket.emit(SocketEvent.updateCurrentPlayer, { action: 'currentPlayerUpdated', player });
+                // console.log('Added New Player', player);
+
+                socket.emit(SocketEvent.updateCurrentPlayer, player);
                 playerList = this.playerService.getPlayerList(response.roomId);
-                // console.log(`New playerList in room ${response.roomCode}`, playerList);
-                // pour update le playerservice client
+                // console.log(`New playerList in room ${response.roomId}`, playerList);
+
                 this.server.to(response.roomId).emit(SocketEvent.updatePlayersList, playerList);
-                this.server.to(response.roomId).emit(SocketEvent.roomUpdated, { action: 'joined', playerId: socket.id, playerList });
+                this.server.to(response.roomId).emit(SocketEvent.roomJoined, response);
             }
 
             // console.log('Current list for room: ', accessCode, playerList);
@@ -60,13 +60,15 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     }
 
     @SubscribeMessage(SocketEvent.leaveRoom)
-    leaveRoom(@ConnectedSocket() socket: Socket, @MessageBody() roomId: string): void {
+    leaveRoom(@ConnectedSocket() socket: Socket): void {
         try {
-            const roomId2 = socket.data.roomId;
-            console.log('socket RoomId: ', roomId2);
-            console.log('Parameter RoomId: ', roomId2);
-            this.connectionService.leaveRoom(socket, roomId);
+            const roomId = socket.data.roomId;
+            const isOrganizer = this.playerService.isPlayerTheOrganizer(socket.id);
+            const removed = this.connectionService.leaveRoom(socket, roomId);
 
+            if (isOrganizer && removed) {
+                this.server.to(roomId).emit(SocketEvent.playerRemoved, 'allPlayers');
+            }
             this.server.to(roomId).emit(SocketEvent.updatePlayersList, this.playerService.getPlayerList(roomId));
         } catch (error) {
             throw new Error(error);
@@ -75,25 +77,28 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
 
     @SubscribeMessage(SocketEvent.avatarSelected)
     async handleAvatarSelected(@ConnectedSocket() socket: Socket, @MessageBody() player: Player): Promise<void> {
-        // console.log('Received Avatar Change', socket.id);
-        // console.log('Player: ', player);
-
         await this.playerService.handleAvatarSelected(socket, player);
-
         const updatedList = this.playerService.getPlayerList(player.roomId);
-        // console.log("New updated list after avatar change:", updatedList);
+
         this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, updatedList);
     }
 
     @SubscribeMessage(SocketEvent.validateCurrentPlayer)
-    validateCurrentPlayer(@ConnectedSocket() socket: Socket, @MessageBody() player: Player): Player {
+    validateCurrentPlayer(@ConnectedSocket() socket: Socket, @MessageBody() player: Player): void {
         try {
-            const response = this.playerService.isNameTaken(player);
+            const roomId = player.roomId;
 
-            this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, this.playerService.getPlayerList(player.roomId));
+            const response = this.playerService.validatePlayerInfo(player);
+            const isAutoLocked = this.playerService.roomAutoLock(roomId);
 
-            socket.emit(SocketEvent.validateCurrentPlayer, { action: 'playerValidated', response });
-            return player;
+            if (response.success) {
+                this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, this.playerService.getPlayerList(roomId));
+            }
+            socket.emit(SocketEvent.validateCurrentPlayer, response);
+            
+            if (isAutoLocked) {
+                this.server.to(roomId).emit(SocketEvent.roomAutoLock, 'roomLocked');
+            }
         } catch (error) {
             throw new Error('Error Validating the player.');
         }
@@ -107,9 +112,9 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
             const isLocked = this.playerService.toggleRoomLock(roomId);
 
             if (isLocked) {
-                this.server.to(roomId).emit(SocketEvent.roomLocked, { action: 'roomLocked' });
+                this.server.to(roomId).emit(SocketEvent.roomLocked, 'roomLocked');
             } else {
-                this.server.to(roomId).emit(SocketEvent.roomUnlocked, { action: 'roomUnlocked' });
+                this.server.to(roomId).emit(SocketEvent.roomUnlocked, 'roomUnlocked');
             }
 
         } catch (error) {
@@ -128,19 +133,25 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         }
     }
 
-    handleConnection(client: Socket): void {
-        this.logger.log(`Client joined: ${client.id}`);
+    handleConnection(socket: Socket): void {
+        this.logger.log(`Client joined: ${socket.id}`);
     }
 
-    handleDisconnect(client: Socket): void {
+    handleDisconnect(socket: Socket): void {
         // console.log(`Client disconnected: ${client.id}`);
-        const roomId = client.data.roomId;
+        const roomId = socket.data.roomId;
+        let removed: boolean = false;
 
-        this.logger.log(`Client disconnected: ${client.id}`);
-        const response = this.playerService.isPlayerTheOrganizer(client.id);
-        const removed = this.playerService.removePlayer(client);
-    
-        if (response && removed) {
+        this.logger.log(`Client disconnected: ${socket.id}`);
+        const isOrganizer = this.playerService.isPlayerTheOrganizer(socket.id);
+        console.log('Disconnected: isOrganizer ', isOrganizer);
+        if (socket.data.roomId) {
+            removed = this.connectionService.leaveRoom(socket, roomId);
+        }
+
+        // console.log(`Client removed: ${client.id}`, removed);
+
+        if (isOrganizer && removed) {
             this.server.to(roomId).emit(SocketEvent.playerRemoved, 'allPlayers');
         } else if (removed) {
             this.server.to(roomId).emit(SocketEvent.updatePlayersList, this.playerService.getPlayerList(roomId));

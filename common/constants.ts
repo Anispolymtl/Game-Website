@@ -30,7 +30,7 @@ export const TIMER_30_SECONDS = 30;
 export const POLLRATE_INTERVAL_1_SECOND = 1000;
 
 export const CLOSE_POPUP_DELAY = 6000;
-export const NAME_TAKEN_DELAY = 2000;
+export const VALIDATION_ERROR_DELAY = 2000;
 export const SERVER_TIMEOUT_DELAY = 5000;
 export const KICK_REDIRECT_DELAY = 2000;
 

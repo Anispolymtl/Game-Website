@@ -21,7 +21,7 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     games: GameInfo[];
     selectedGame: GameInfo | null = null;
 
-    private subscription: Subscription;
+    private loadGamesSubscription: Subscription;
 
     constructor(
         private readonly commsService: CommunicationService,
@@ -31,7 +31,7 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     ) {
         this.games = [];
         this.selectedGame = null;
-        this.socketService.on(SocketEvent.roomUpdated, this.roomUpdateListener);
+        this.socketService.on(SocketEvent.roomJoined, this.roomUpdateListener);
         this.socketService.on(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
     }
 
@@ -40,8 +40,8 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        this.subscription.unsubscribe();
-        this.socketService.off(SocketEvent.roomUpdated, this.roomUpdateListener);
+        this.loadGamesSubscription.unsubscribe();
+        this.socketService.off(SocketEvent.roomJoined, this.roomUpdateListener);
         this.socketService.off(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
     }
 
@@ -80,7 +80,7 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     };
 
     private loadGames(): void {
-        this.subscription = this.commsService.getAllGames(true).subscribe((serverGames) => {
+        this.loadGamesSubscription = this.commsService.getAllGames(true).subscribe((serverGames) => {
             this.games = serverGames;
         });
     }

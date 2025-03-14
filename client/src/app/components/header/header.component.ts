@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { SocketEvent } from '@common/socket-events';
 
 @Component({
     selector: 'app-header',
@@ -13,9 +14,8 @@ export class HeaderComponent {
 
     constructor(private readonly router: Router, private readonly socketService: SocketClientService) {}
 
-    navigateToHome() {
-        this.socketService.disconnect();
-        this.router.navigate([`/home`]);
-        this.socketService.connect();
+    async navigateToHome(): Promise<void> {
+        this.socketService.emit(SocketEvent.leaveRoom);
+        await this.router.navigate([`/home`]);
     }
 }

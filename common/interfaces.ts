@@ -90,12 +90,6 @@ export interface JoinRoomResponse {
     error: string;
 }
 
-export interface validatePlayerResponse {
-    success: boolean;
-    newPlayerList: Player[];
-
-}
-
 export interface AvatarImage {
     index: number;
     link: string;
@@ -119,12 +113,6 @@ export interface ValidMove {
 }
 
 export interface AvatarMoves {
-    avatar: number,
-    moves: Coords[],
-}
-
-export interface ToggleRoomLock {
-    action: string,
-    isLocked: boolean,
-    error?: string,
+    avatar: number;
+    moves: Coords[];
 }

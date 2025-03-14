@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ACCESS_CODE_LENGTH } from '@common/constants';
+import { JoinRoomResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
 @Component({
@@ -30,7 +31,7 @@ export class AccessCodePopupComponent implements OnDestroy {
         this.errorMessage = '';
         this.hasJoined = false;
         // Must be 2 different event otherwise the setCurrentPlayer runs every time the room is updated, which we dont want.
-        this.socketClientService.on(SocketEvent.roomUpdated, this.roomUpdateListener);
+        this.socketClientService.on(SocketEvent.roomJoined, this.roomJoinedListener);
         this.socketClientService.on(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
     }
 
@@ -55,7 +56,7 @@ export class AccessCodePopupComponent implements OnDestroy {
     }
 
     ngOnDestroy() {
-        this.socketClientService.off(SocketEvent.roomUpdated, this.roomUpdateListener);
+        this.socketClientService.off(SocketEvent.roomJoined, this.roomJoinedListener);
         this.socketClientService.off(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
     }
 
@@ -74,19 +75,18 @@ export class AccessCodePopupComponent implements OnDestroy {
     }
     // TO MODIFY WITH INTERFACE
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    private roomUpdateListener = (data: any) => {
-        if (data && data.action === 'joined') {
-            this.playerService.setPlayerList(data.playerList);
+    private roomJoinedListener = (response?: JoinRoomResponse) => {
+        if (response && response.success) {
             if (this.router.url === '/home') {
                 this.router.navigate(['/creation-form']);
             }
         }
-    };
+    }
     // TO MODIFY WITH INTERFACE
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    private playerUpdateListener = (data: any) => {
-        if (data && data.action === 'currentPlayerUpdated') {
-            this.playerService.setCurrentPlayer(data.player);
+    private playerUpdateListener = (player?: Player) => {
+        if(player) {
+            this.playerService.setCurrentPlayer(player);
         }
-    };
+    }
 }

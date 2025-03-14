@@ -143,12 +143,12 @@ describe('ConnectionGateway', () => {
                 id: 'test-player-id',
                 roomId: 'test-room'
             };
-            playerService.isNameTaken.returns({ success: true, roomId: player.roomId, error: '' });
+            playerService.validatePlayerInfo.returns({ success: true, roomId: player.roomId, error: '' });
 
             const result = gateway.validateCurrentPlayer(mockSocket as Socket, player);
 
             expect(result).toEqual(player);
-            expect(playerService.isNameTaken.calledWith(player)).toBeTruthy();
+            expect(playerService.validatePlayerInfo.calledWith(player)).toBeTruthy();
         });
 
         it('should throw error when validation fails', () => {
@@ -157,7 +157,7 @@ describe('ConnectionGateway', () => {
                 id: 'test-player-id',
                 roomId: 'test-room'
             };
-            playerService.isNameTaken.throws(new Error());
+            playerService.validatePlayerInfo.throws(new Error());
 
             expect(() => gateway.validateCurrentPlayer(mockSocket as Socket, player)).toThrow('Error Validating the player.');
         });

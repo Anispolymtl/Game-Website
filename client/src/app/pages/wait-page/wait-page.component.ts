@@ -7,7 +7,7 @@ import { ErrorPopupService } from '@app/services/error-popup/error-popup.service
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { DEFAULT_VIRTUAL_ID, DiceOption, KICK_REDIRECT_DELAY, MAX_ROOM_PLAYERS, MIN_ROOM_PLAYERS } from '@common/constants';
-import { Log, Player, ToggleRoomLock } from '@common/interfaces';
+import { Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Subscription } from 'rxjs';
 
@@ -50,32 +50,36 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         if (this.currentPlayer.roomId) {
             this.accessCode = this.currentPlayer.roomId;
         }
-
         this.configureSockets();
-
-        if (!this.playerListSubscription) {
-            this.playerListSubscription = this.playerService.playerList$.subscribe((players) => {
-                this.playersList = players;
-                console.log('Wait room playerList', this.playerService.getPlayerList);
-            });
-        }
-
     }
 
     ngOnInit(): void {
         if (!this.accessCode) {
             this.loadAccessCode();
         }
+
+        if (!this.playerListSubscription) {
+            this.playerListSubscription = this.playerService.playerList$.subscribe((players) => {
+                this.playersList = players;
+                console.log('Wait room playerList', this.playersList);
+            });
+        }
         this.saveAccessCode();
     }
 
     ngOnDestroy() {
+        if(this.playerListSubscription) {
+            this.playerListSubscription.unsubscribe();
+        }
+
+        this.socketService.off(SocketEvent.roomAutoLock, this.lockRoomListener);
         this.socketService.off(SocketEvent.roomLocked, this.lockRoomListener);
         this.socketService.off(SocketEvent.roomUnlocked, this.unlockRoomListener);
         this.socketService.off(SocketEvent.playerRemoved, this.hasBeenKickedListener);
     }
 
     configureSockets(): void {
+        this.socketService.on(SocketEvent.roomAutoLock, this.lockRoomListener);
         this.socketService.on(SocketEvent.roomLocked, this.lockRoomListener);
         this.socketService.on(SocketEvent.roomUnlocked, this.unlockRoomListener);
         this.socketService.on(SocketEvent.playerRemoved, this.hasBeenKickedListener);
@@ -126,48 +130,43 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     }
 
     removePlayer(player: Player): void {
-        if (this.isRoomLocked) {
-            this.showLockError();
-            return;
-        }
-
         if (player.isVirtual) {
             this.id--;
+            //this.socketService.emit(SocketEvent.kickPlayerFromRoom, this.id);
+            return;
         }
-
+        console.log('emitting kick to player: ', player.id);
         this.socketService.emit(SocketEvent.kickPlayerFromRoom, player.id);
     }
 
     addVirtualPlayer(): void {
-        if (this.isRoomLocked) {
-            this.showLockError();
-            return;
-        }
-        const newPlayer: Player = {
-            id: this.id.toString(),
-            name: `Joueur Virtuel ${this.id}`,
-            avatar: `https://picsum.photos/300/200?random=${this.playersList.length + 2}`,
-            isOrganizer: false,
-            isReady: true,
-            isPlaying: false,
-            isWinner: false,
-            isVirtual: true,
-            attributes: {
-                attack: 4,
-                defense: 4,
-                speed: 4,
-                health: 4,
-                maxHealth: 4,
-                movement: 4,
-                action: 4,
-                d4: DiceOption.ATTACK,
-                d6: DiceOption.DEFENSE
-            },
-            score: 0,
-        };
-        this.playersList.push(newPlayer);
-        this.id++;
-        if (this.playersList.length >= this.maxPlayers) this.lockRoom();
+        // if (this.isRoomLocked) {
+        //     return;
+        // }
+        // const newPlayer: Player = {
+        //     id: this.id.toString(),
+        //     name: `Joueur Virtuel ${this.id}`,
+        //     avatar: `https://picsum.photos/300/200?random=${this.playersList.length + 2}`,
+        //     isOrganizer: false,
+        //     isReady: true,
+        //     isPlaying: false,
+        //     isWinner: false,
+        //     isVirtual: true,
+        //     attributes: {
+        //         attack: 4,
+        //         defense: 4,
+        //         speed: 4,
+        //         health: 4,
+        //         maxHealth: 4,
+        //         movement: 4,
+        //         action: 4,
+        //         d4: DiceOption.ATTACK,
+        //         d6: DiceOption.DEFENSE
+        //     },
+        //     score: 0,
+        // };
+        // this.id++;
+        // if (this.playersList.length >= this.maxPlayers) this.lockRoom();
     }
 
     // la fonction devra etre adapter pour passer le format du mesage a travers le socket du socketService :
@@ -194,6 +193,8 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     private hasBeenKickedListener = (playerId?: string) => {
         const errors: string[] = [];
         let title: string = '';
+        console.log("Receiving hasBeenKicked for :", playerId);
+        console.log("CurrentPlayerId: ", this.currentPlayer.id);
         if (playerId && playerId === this.currentPlayer.id) {
             console.log("Receiving kick: ", this.currentPlayer.name)
             this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
@@ -219,31 +220,15 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     }
     
 
-    private lockRoomListener = (response?: ToggleRoomLock) => {
-        if (response && response.action === 'roomLocked') {
+    private lockRoomListener = (response?: string) => {
+        if (response && response === 'roomLocked') {
             this.isRoomLocked = true;
-        } else if (response && response.error) {
-            const errors: string[] = [];
-            errors.push(response.error);
-            const errorLog: Log = {
-                title: `Il n'est pas possible de barré la salle.`,
-                errors,
-            };
-            this.errorService.showError(errorLog);
         }
     }
 
-    private unlockRoomListener = (response?: ToggleRoomLock) => {
-        if (response && response.action === 'roomUnlocked') {
+    private unlockRoomListener = (response?: string) => {
+        if (response && response === 'roomUnlocked') {
             this.isRoomLocked = false;
-        } else if (response && response.error) {
-            const errors: string[] = [];
-            errors.push(response.error);
-            const errorLog: Log = {
-                title: `Il n'est pas possible de débarré la salle.`,
-                errors,
-            };
-            this.errorService.showError(errorLog);
         }
     }
 

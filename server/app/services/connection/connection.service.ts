@@ -13,26 +13,17 @@ export class ConnectionService {
         this.activeRooms = ['1234']; 
     }
 
-    // async createRoom(socket: Socket, gameInfoId: string) {
-    //     const accessCode = this.joinRoom(socket, null);
-    //     this.roomService.createRoom(gameInfoId, accessCode);
-    // }
-
     joinRoom(socket: Socket, roomId: string | null): JoinRoomResponse {
         let newRoom = false;
-        // console.log('joinRoom', socket.id, accessCode);
         if (!roomId) {
             roomId = this.generateAccessCode();
             newRoom = true;
         } else if (!this.isAccessCodeValid(roomId)) {
-            // console.log('isAccessCodeValid =  false');
             return {
                 success: false, roomId: '',
                 error: `La salle ${roomId} que vous essayer de joindre n'existe pas. Veuillez réessayer.`
             };
         } else if (this.playerService.isRoomFull(roomId)) {
-            this.playerService.toggleRoomLock(roomId);
-            // console.log('IsRoomFull =  true');
             return {
                 success: false, roomId: '',
                 error: `La salle ${roomId} que vous essayer de joindre est pleine. Veuillez réessayer ou choisir une autre salle.`
@@ -52,36 +43,35 @@ export class ConnectionService {
         return { success: true, roomId: roomId, error: '' };
     }
 
-    // doit ajouter logique de si la room est vide, retirer de activeRooms.
     leaveRoom(socket: Socket, roomId: string): boolean {
-        if (!this.isAccessCodeValid(roomId)) {
-            throw Error('Invalid code given');
+        console.log('LeaveRoom RoomId: ', roomId);
+        if(!roomId) {
+            console.log('LeaveRoom RoomId: returning null');
+            return null;
         }
 
+        if (!this.isAccessCodeValid(roomId)) {
+            throw Error('leaveRoom: Invalid code given');
+        }
         
         const playerIsRemoved = this.playerService.removePlayer(socket);
         const isLastPlayer = this.playerService.isRoomEmpty(roomId);
 
+        console.log("LeaveRoom: isLastPlayer", isLastPlayer);
+
         if(isLastPlayer) {
             const updatedActiveRooms = this.activeRooms.filter((room) => room !== roomId);
+            console.log('LeaveRoom: updatedActiveRooms', updatedActiveRooms);
             this.activeRooms = updatedActiveRooms;
         }
 
         if (playerIsRemoved) {
             socket.leave(roomId);
+            socket.data.roomId = null;
             return true;
         }
         return false;
     }
-
-    // getRoomCode(socket: Socket): string | null {
-    //     for (const room of Object.keys(socket.rooms)) {
-    //         if (room !== socket.id) {
-    //             return room;
-    //         }
-    //     }
-    //     return null;
-    // }
 
     lockGame(): void {
         // Emit game locked event to all clients
@@ -99,11 +89,6 @@ export class ConnectionService {
     private isAccessCodeValid(accessCode: string): boolean {
         return /^[0-9]{4}$/.test(accessCode) && this.activeRooms.includes(accessCode);
     }
-
-    // async updatePlayerList(roomCode: string): Promise<void> {
-    //     const updatedList = await this.playerService.getPlayerList(roomCode);
-    //    // this.io.to(roomCode).emit(SocketEvent.updatedPlayers, updatedList);
-    // }
 
 
 }
