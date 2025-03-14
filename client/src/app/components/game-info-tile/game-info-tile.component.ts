@@ -54,7 +54,8 @@ export class GameInfoTileComponent implements OnInit {
                 }
             },
             error: (err) => {
-                alert(`Erreur: ${err}`);
+                alert(`Erreur: Le jeu a été effacé`);
+                this.adminService.loadGames();
             },
         });
     }

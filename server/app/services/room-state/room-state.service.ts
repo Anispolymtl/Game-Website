@@ -12,9 +12,9 @@ export class RoomStateService {
         this.roomInfos = {};
     }
 
-    async createRoom(gameInfoId: string, server: Server, roomId: string): Promise<RoomInfo> {
+    async createRoom(gameInfoId: string, server: Server, roomId: string): Promise<RoomInfo | undefined> {
         const gameInfo: GameInfo = await this.gameInfoService.getGameInfoById(gameInfoId);
-        this.roomInfos[roomId] = new RoomInfo(gameInfo, server, roomId);
+        if (gameInfo) this.roomInfos[roomId] = new RoomInfo(gameInfo, server, roomId);
         return this.roomInfos[roomId];
     }
 

@@ -2,7 +2,7 @@ import { ConnectionService } from '@app-server/services/connection/connection.se
 import { PlayerService } from '@app-server/services/player/player.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { emptyPlayer } from '@common/constants';
-import { JoinRoomResponse, Player } from '@common/interfaces';
+import { JoinRoomResponse, Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Logger } from '@nestjs/common';
 import {
@@ -25,26 +25,43 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         private readonly roomService: RoomStateService,
         private readonly connectionService: ConnectionService,
         private readonly playerService: PlayerService
-    ) {
-        this.roomService.createRoom('67ce5c6fc16e69779823d0f9', this.server, '1234');
+    ) {}
+
+    @SubscribeMessage(SocketEvent.createRoom)
+    async createRoom(@ConnectedSocket() socket: Socket, @MessageBody() gameInfoId: string) {
+        const roomId = this.connectionService.createRoom(socket);
+        const roomInfo = await this.roomService.createRoom(gameInfoId, this.server, roomId);
+        socket.data.isAdmin = true;
+        socket.data.roomId = roomId;
+
+        if (!roomInfo) {
+            socket.leave(roomId);
+            return { title: 'Ce jeu n\'existe plus, veuillez en choisir un autre', errors: [] } as Log;
+        }
+
+        this.playerService.addNewPlayer(socket, emptyPlayer, roomId);
+        const player: Player = this.playerService.getPlayer(socket.id, roomId);
+        socket.emit(SocketEvent.updateCurrentPlayer, player);
+
+        const playerList = this.roomService.getPlayerList(roomId);
+
+        this.server.to(roomId).emit(SocketEvent.updatePlayersList, playerList);
+        this.server.to(roomId).emit(SocketEvent.roomJoined, { success: true, roomId, error: '' });
     }
 
     @SubscribeMessage(SocketEvent.joinRoom)
     async joinRoom(@ConnectedSocket() socket: Socket, @MessageBody() accessCode: string | null): Promise<JoinRoomResponse> {
         try {
-            console.log('Received joinRoom event with parameters:');
-            console.log('  - accessCode:', accessCode);
-            console.log(' - socket id:', socket.id);
-
             let playerList: Player[] = [];
 
             // console.log(' Calling connectionService.Joinroom');
-            const response = this.connectionService.joinRoom(socket, accessCode, this.server);
+            const response = this.connectionService.joinRoom(socket, accessCode);
             // console.log(' Server response', response);
 
             if (response.success) {
+                socket.data.isAdmin = false;
                 socket.data.roomId = response.roomId;
-                this.playerService.addNewPlayer(socket, emptyPlayer, response.roomId, this.server);
+                this.playerService.addNewPlayer(socket, emptyPlayer, response.roomId);
                 const player: Player = this.playerService.getPlayer(socket.id, response.roomId);
                 // console.log('Added New Player', player);
 
@@ -67,6 +84,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     @SubscribeMessage(SocketEvent.leaveRoom)
     leaveRoom(@ConnectedSocket() socket: Socket): void {
         try {
+            console.log('first');
             const roomId = socket.data.roomId;
             const isOrganizer = this.playerService.isPlayerOrganizer(roomId, socket.id);
             const removed = this.connectionService.leaveRoom(socket, roomId);
@@ -164,6 +182,4 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
             this.server.to(roomId).emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
         }
     }
-
-
 }

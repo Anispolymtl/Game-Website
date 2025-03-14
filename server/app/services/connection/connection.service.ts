@@ -3,7 +3,7 @@ import { PlayerService } from '@app-server/services/player/player.service';
 import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER } from '@common/constants';
 import { JoinRoomResponse } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import { Server, Socket } from 'socket.io';
+import { Socket } from 'socket.io';
 import { RoomStateService } from '../room-state/room-state.service';
 
 @Injectable()
@@ -13,12 +13,14 @@ export class ConnectionService {
         private readonly roomService: RoomStateService,
     ) {}
 
-    joinRoom(socket: Socket, roomId: string | null, server: Server): JoinRoomResponse {
-        let newRoom = false;
-        if (!roomId) {
-            roomId = this.generateAccessCode();
-            newRoom = true;
-        } else if (!this.isAccessCodeValid(roomId)) {
+    createRoom(socket: Socket): string {
+        const roomId = this.generateAccessCode();
+        socket.join(roomId);
+        return roomId
+    }
+
+    joinRoom(socket: Socket, roomId: string | null): JoinRoomResponse {
+        if (!this.isAccessCodeValid(roomId)) {
             return {
                 success: false, roomId: '',
                 error: `La salle ${roomId} que vous essayer de joindre n'existe pas. Veuillez réessayer.`
@@ -36,10 +38,6 @@ export class ConnectionService {
         }
 
         socket.join(roomId);
-
-        if (newRoom) {
-            this.roomService.createRoom('67ce5c6fc16e69779823d0f9', server, roomId);
-        }
         return { success: true, roomId, error: '' };
     }
 

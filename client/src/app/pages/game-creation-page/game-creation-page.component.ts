@@ -47,6 +47,7 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
 
     onGameSelect(game: GameInfo): void {
         this.selectedGame = game;
+        console.log(game._id);
         this.createGame(game);
     }
 
@@ -56,15 +57,15 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     }
 
     async createGame(game: GameInfo): Promise<void> {
-        await this.socketService.joinRoom(null);
-        this.socketService.emit(SocketEvent.gameCreated, game);
+        await this.socketService.emit(SocketEvent.createRoom, game._id);
         // send the game info emit to set the board with selected-game
     }
+
     // TO MODIFY WITH INTERFACE
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private roomUpdateListener = (data: any) => {
         // console.log('roomUpdateListener');
-        if (data && data.action === 'joined') {
+        if (data && data.success) {
             this.playerService.setPlayerList(data.playerList);
             if (this.router.url === '/game-creation') {
                 this.router.navigate(['/creation-form']);

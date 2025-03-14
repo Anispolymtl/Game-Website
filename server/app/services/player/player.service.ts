@@ -1,7 +1,7 @@
 import { emptyPlayer, MIN_ROOM_PLAYERS } from '@common/constants';
 import { JoinRoomResponse, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import { Server, Socket } from 'socket.io';
+import { Socket } from 'socket.io';
 import { RoomStateService } from '../room-state/room-state.service';
 
 
@@ -10,26 +10,18 @@ export class PlayerService {
     constructor(private readonly roomService: RoomStateService) {}
 
     // CHANGE THIS LOGIC
-    addNewPlayer(socket: Socket, player: Player, roomId: string, server: Server): void {
+    addNewPlayer(socket: Socket, player: Player, roomId: string): void {
         if (this.roomService.isPlayerInRoom(roomId, socket.id)) {
             return;
         }
 
         const roomInfo = this.roomService.getRoomInfo(roomId);
 
-        const updatedPlayer: Player = { ...player, id: socket.id, roomId };
-
         if (roomInfo) {
+            const updatedPlayer: Player = { ...player, id: socket.id, roomId, isOrganizer: socket.data.isAdmin };
             roomInfo.setPlayer(socket.id, updatedPlayer);
-        } else {
-            const organizerPlayer: Player = { ...updatedPlayer, isOrganizer: true };
-
-            this.roomService.createRoom('67ce5c6fc16e69779823d0f9', server, roomId);
-            roomInfo.setPlayer(socket.id, organizerPlayer);
         }
     }
-
-    // NEVER USED
 
     isPlayerOrganizer(roomId: string, playerId: string): boolean {
         if (!playerId) return false;
