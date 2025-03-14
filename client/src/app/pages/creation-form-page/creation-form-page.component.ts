@@ -88,7 +88,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
                 this.updateAvatarsAvailability();
-                if (this.currentPlayer.avatar === '' && this.images[this.currentImg].isTaken === false) {
+                if (this.currentPlayer.avatar !== undefined && this.images[this.currentImg].isTaken === false) {
                     this.setImageAvatar();
                 }
             });
@@ -275,13 +275,13 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         if (this.images[this.currentImg].ownerId === '' && this.images[this.currentImg].isTaken === false && this.currentPlayer.id) {
             this.images[this.currentImg].ownerId = this.currentPlayer.id;
             this.characterForm.patchValue({ avatar: this.images[index].link });
-            this.currentPlayer.avatar = this.images[this.currentImg].link;
+            this.currentPlayer.avatar = this.images[this.currentImg].index;
             this.images[this.currentImg].isTaken = true;
 
             this.playerService.updateAvatar(this.currentPlayer);
         } else if (this.images[this.currentImg].ownerId !== this.currentPlayer.id && this.images[this.currentImg].isTaken === true) {
             this.characterForm.patchValue({ avatar: '' });
-            this.currentPlayer.avatar = '';
+            this.currentPlayer.avatar = -1;
 
             this.playerService.updateAvatar(this.currentPlayer);
         }

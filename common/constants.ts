@@ -175,7 +175,6 @@ export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
 export const emptyPlayer: Player = {
     id: '',
     name: '',
-    avatar: '',
     score: 0,
     roomId: '',
     isOrganizer: false,

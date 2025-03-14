@@ -13,7 +13,7 @@ import { concatMap, delay, from, of } from 'rxjs';
 @Injectable({
     providedIn: 'root',
 })
-export class GameplayManagerService implements TileInteractionService, OnDestroy {
+export class GameplayManagerService implements TileInteractionService {
     private readonly socketService: SocketClientService;
     private readonly boardService: BoardService;
     private readonly helper: GameplayHelperService;
@@ -40,7 +40,6 @@ export class GameplayManagerService implements TileInteractionService, OnDestroy
         // TEMP
         this.player = {
             name: 'Joueur Organisateur',
-            avatar: 'assets',
             score: 2,
             isOrganizer: true,
             isVirtual: false,

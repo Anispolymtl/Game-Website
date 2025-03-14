@@ -61,7 +61,7 @@ export interface GameInfoHttpResponse {
 export interface Player {
     id?: string;
     name: string;
-    avatar: string;
+    avatar?: number;
     score: number;
     roomId?: string;
     isOrganizer: boolean;
