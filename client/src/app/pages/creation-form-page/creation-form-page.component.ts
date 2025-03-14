@@ -260,7 +260,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         const dice6 = this.characterForm.get('selectedDiceAttribute')?.value === 'attaque' ? DiceOption.ATTACK : DiceOption.DEFENSE;
         const dice4 = dice6 === DiceOption.ATTACK ? DiceOption.DEFENSE : DiceOption.ATTACK;
         this.currentPlayer.name = playerName;
-        // This serves no purpose and bugs the image selection
         // this.currentPlayer.avatar = avatar;
         this.currentPlayer.attributes = {
             ...this.currentPlayer.attributes,

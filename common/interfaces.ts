@@ -98,14 +98,6 @@ export interface AvatarImage {
     ownerId: string;
 }
 
-export interface RoomInfo {
-    board: BoardTile[][];
-    players: Player[];
-    boardSize: BoardSizeKey;
-    validMoves?: Record<string, ValidMove>;
-    isLocked: boolean;
-}
-
 export interface ValidMove {
     coords: Coords;
     cost: number;

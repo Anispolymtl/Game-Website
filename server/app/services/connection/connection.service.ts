@@ -3,17 +3,17 @@ import { PlayerService } from '@app-server/services/player/player.service';
 import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER } from '@common/constants';
 import { JoinRoomResponse } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import { Socket } from 'socket.io';
+import { Server, Socket } from 'socket.io';
+import { RoomStateService } from '../room-state/room-state.service';
 
 @Injectable()
 export class ConnectionService {
-    private activeRooms: string[];
+    constructor(
+        private readonly playerService: PlayerService,
+        private readonly roomService: RoomStateService,
+    ) {}
 
-    constructor(private readonly playerService: PlayerService) {
-        this.activeRooms = ['1234']; 
-    }
-
-    joinRoom(socket: Socket, roomId: string | null): JoinRoomResponse {
+    joinRoom(socket: Socket, roomId: string | null, server: Server): JoinRoomResponse {
         let newRoom = false;
         if (!roomId) {
             roomId = this.generateAccessCode();
@@ -23,12 +23,12 @@ export class ConnectionService {
                 success: false, roomId: '',
                 error: `La salle ${roomId} que vous essayer de joindre n'existe pas. Veuillez réessayer.`
             };
-        } else if (this.playerService.isRoomFull(roomId)) {
+        } else if (this.roomService.isRoomFull(roomId)) {
             return {
                 success: false, roomId: '',
                 error: `La salle ${roomId} que vous essayer de joindre est pleine. Veuillez réessayer ou choisir une autre salle.`
             };
-        } else if (this.playerService.isRoomLocked(roomId)) {
+        } else if (this.roomService.isRoomLocked(roomId)) {
             return {
                 success: false, roomId: '',
                 error: `La salle ${roomId} que vous essayer de joindre est barré. Veuillez choisir une autre salle.`
@@ -38,14 +38,14 @@ export class ConnectionService {
         socket.join(roomId);
 
         if (newRoom) {
-            this.activeRooms.push(roomId);
+            this.roomService.createRoom('67ce5c6fc16e69779823d0f9', server, roomId);
         }
         return { success: true, roomId, error: '' };
     }
 
     leaveRoom(socket: Socket, roomId: string): boolean {
         // console.log('LeaveRoom RoomId: ', roomId);
-        if(!roomId) {
+        if (!roomId) {
             // console.log('LeaveRoom RoomId: returning null');
             return null;
         }
@@ -53,19 +53,19 @@ export class ConnectionService {
         if (!this.isAccessCodeValid(roomId)) {
             throw Error('leaveRoom: Invalid code given');
         }
-        
-        const playerIsRemoved = this.playerService.removePlayer(socket);
-        const isLastPlayer = this.playerService.isRoomEmpty(roomId);
+
+        const isPlayerRemoved = this.playerService.removePlayer(socket);
+        const isLastPlayer = this.roomService.isRoomEmpty(roomId);
 
         // console.log('LeaveRoom: isLastPlayer', isLastPlayer);
 
-        if(isLastPlayer) {
-            const updatedActiveRooms = this.activeRooms.filter((room) => room !== roomId);
+        if (isLastPlayer) {
+            this.roomService.deleteRoom(roomId);
             // console.log('LeaveRoom: updatedActiveRooms', updatedActiveRooms);
-            this.activeRooms = updatedActiveRooms;
         }
 
-        if (playerIsRemoved) {
+        // REVIEW IF RETURN TRUE AND FALSE IS NECESSARY HERE
+        if (isPlayerRemoved) {
             socket.leave(roomId);
             socket.data.roomId = null;
             return true;
@@ -82,12 +82,12 @@ export class ConnectionService {
         let code: string;
         do {
             code = Math.ceil(Math.random() * MAX_ROOM_NUMBER).toString().padStart(MAX_ROOM_CHARACTERS, '0');
-        } while (this.activeRooms.includes(code));
+        } while (this.roomService.has(code));
         return code;
     }
 
     private isAccessCodeValid(accessCode: string): boolean {
-        return /^[0-9]{4}$/.test(accessCode) && this.activeRooms.includes(accessCode);
+        return /^[0-9]{4}$/.test(accessCode) && this.roomService.has(accessCode);
     }
 
 

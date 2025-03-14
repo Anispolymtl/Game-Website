@@ -18,6 +18,11 @@ export class RoomStateService {
         return this.roomInfos[roomId];
     }
 
+    // SEE IF NEED TO ADD MORE THAN THIS
+    deleteRoom(roomId: string) {
+        delete this.roomInfos[roomId];
+    }
+
     joinRoom(roomId: string, socketId: string, player: Player): void {
         const roomInfo = this.getRoomInfo(roomId);
         if (roomInfo === undefined) {
@@ -31,10 +36,17 @@ export class RoomStateService {
         roomInfo.setPlayer(socketId, player);
     }
 
+    getPlayerList(roomId: string): Player[] {
+        const roomInfo = this.roomInfos[roomId];
+        return roomInfo ? roomInfo.getPlayerList() : [];
+    }
+
+
     getPlayer(socketId: string, roomId: string): Player {
         return this.getRoomInfo(roomId).getPlayer(socketId);
     }
 
+    // REVER SOCKETID AND ROOMID
     getPlayerAttributes(socketId: string, roomId: string): PlayerAttributes {
         return this.getRoomInfo(roomId).getPlayerAttributes(socketId);
     }
@@ -43,7 +55,24 @@ export class RoomStateService {
         return this.roomInfos[roomId];
     }
 
-    isRoom(roomId: string): boolean {
-        return this.getRoomInfo(roomId) !== undefined;
+    has(roomId: string): boolean {
+        return Boolean(this.getRoomInfo(roomId));
+    }
+
+    isRoomFull(roomId: string): boolean {
+        const roomInfo = this.roomInfos[roomId];
+        return Object.keys(roomInfo.players).length >= roomInfo.maxPlayers;
+    }
+
+    isRoomEmpty(roomId: string): boolean {
+        return this.roomInfos[roomId].playerCount === 0;
+    }
+
+    isRoomLocked(roomId: string): boolean {
+        return this.roomInfos[roomId].isLocked;
+    }
+
+    isPlayerInRoom(roomId: string, socketId: string) {
+        return Object.keys(this.roomInfos[roomId].players).some((playerId: string) => playerId == socketId);
     }
 }

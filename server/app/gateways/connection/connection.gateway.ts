@@ -1,5 +1,6 @@
 import { ConnectionService } from '@app-server/services/connection/connection.service';
 import { PlayerService } from '@app-server/services/player/player.service';
+import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { emptyPlayer } from '@common/constants';
 import { JoinRoomResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
@@ -15,14 +16,18 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 
-@WebSocketGateway({ cors: true })
+@WebSocketGateway({ cors: true, namespace: 'main' })
 export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @WebSocketServer() private server: Server;
 
     constructor(
         private readonly logger: Logger,
+        private readonly roomService: RoomStateService,
         private readonly connectionService: ConnectionService,
-        private readonly playerService: PlayerService) {}
+        private readonly playerService: PlayerService
+    ) {
+        this.roomService.createRoom('67ce5c6fc16e69779823d0f9', this.server, '1234');
+    }
 
     @SubscribeMessage(SocketEvent.joinRoom)
     async joinRoom(@ConnectedSocket() socket: Socket, @MessageBody() accessCode: string | null): Promise<JoinRoomResponse> {
@@ -34,17 +39,17 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
             let playerList: Player[] = [];
 
             // console.log(' Calling connectionService.Joinroom');
-            const response = this.connectionService.joinRoom(socket, accessCode);
+            const response = this.connectionService.joinRoom(socket, accessCode, this.server);
             // console.log(' Server response', response);
 
             if (response.success) {
                 socket.data.roomId = response.roomId;
-                this.playerService.addNewPlayer(socket, emptyPlayer, response.roomId);
+                this.playerService.addNewPlayer(socket, emptyPlayer, response.roomId, this.server);
                 const player: Player = this.playerService.getPlayer(socket.id, response.roomId);
                 // console.log('Added New Player', player);
 
                 socket.emit(SocketEvent.updateCurrentPlayer, player);
-                playerList = this.playerService.getPlayerList(response.roomId);
+                playerList = this.roomService.getPlayerList(response.roomId);
                 // console.log(`New playerList in room ${response.roomId}`, playerList);
 
                 this.server.to(response.roomId).emit(SocketEvent.updatePlayersList, playerList);
@@ -63,13 +68,13 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     leaveRoom(@ConnectedSocket() socket: Socket): void {
         try {
             const roomId = socket.data.roomId;
-            const isOrganizer = this.playerService.isPlayerTheOrganizer(socket.id);
+            const isOrganizer = this.playerService.isPlayerOrganizer(roomId, socket.id);
             const removed = this.connectionService.leaveRoom(socket, roomId);
 
             if (isOrganizer && removed) {
                 this.server.to(roomId).emit(SocketEvent.playerRemoved, 'allPlayers');
             }
-            this.server.to(roomId).emit(SocketEvent.updatePlayersList, this.playerService.getPlayerList(roomId));
+            this.server.to(roomId).emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
         } catch (error) {
             throw new Error(error);
         }
@@ -79,7 +84,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     async handleAvatarSelected(@ConnectedSocket() socket: Socket, @MessageBody() player: Player): Promise<void> {
         try {
             await this.playerService.handleAvatarSelected(socket, player);
-            const updatedList = this.playerService.getPlayerList(player.roomId);
+            const updatedList = this.roomService.getPlayerList(player.roomId);
             this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, updatedList);
         } catch (error) {
             throw new Error(error);
@@ -94,7 +99,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
             const isAutoLocked = this.playerService.roomAutoLock(roomId);
 
             if (response.success) {
-                this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, this.playerService.getPlayerList(roomId));
+                this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
             }
 
             socket.emit(SocketEvent.validateCurrentPlayer, response);
@@ -145,7 +150,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         let removed = false;
 
         this.logger.log(`Client disconnected: ${socket.id}`);
-        const isOrganizer = this.playerService.isPlayerTheOrganizer(socket.id);
+        const isOrganizer = this.playerService.isPlayerOrganizer(roomId, socket.id);
         // console.log('Disconnected: isOrganizer ', isOrganizer);
         if (socket.data.roomId) {
             removed = this.connectionService.leaveRoom(socket, roomId);
@@ -156,7 +161,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         if (isOrganizer && removed) {
             this.server.to(roomId).emit(SocketEvent.playerRemoved, 'allPlayers');
         } else if (removed) {
-            this.server.to(roomId).emit(SocketEvent.updatePlayersList, this.playerService.getPlayerList(roomId));
+            this.server.to(roomId).emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
         }
     }
 

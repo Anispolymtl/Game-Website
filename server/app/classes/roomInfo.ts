@@ -1,5 +1,5 @@
 import { GameBoardTile, PlayerCoords, PlayerData } from '@app-server/constants/interfaces';
-import { BoardSizeKey, GameMode, GameSizeConfig } from '@common/constants';
+import { BoardSizeKey, GameMode, GameSizeConfig, MIN_ROOM_PLAYERS } from '@common/constants';
 import { Coords, GameInfo, Player, PlayerAttributes, ValidMove } from '@common/interfaces';
 import { Server } from "socket.io";
 import { Timer } from './timer';
@@ -8,6 +8,7 @@ export class RoomInfo {
     maxPlayers: number;
     joinedPlayers: number;
     isStarted: boolean;
+    isLocked: boolean;
     boardSize: BoardSizeKey;
     currentTurn: number;
     gameMode: GameMode;
@@ -18,6 +19,7 @@ export class RoomInfo {
     board: GameBoardTile[][];
 
     constructor(gameInfo: GameInfo, server: Server, roomId: string) {
+        this.isLocked = false;
         this.joinedPlayers = 0;
         this.currentTurn = -1;
         this.timer = new Timer(server, roomId);
@@ -32,12 +34,29 @@ export class RoomInfo {
         return Object.keys(this.players).length;
     }
 
+    isFull(): boolean {
+        return this.playerCount === this.maxPlayers;
+    }
+
+    hasMinPlayers(): boolean {
+        return this.playerCount >= MIN_ROOM_PLAYERS;
+    }
+
     deleteValidMoves(): void {
         delete this.validMoves;
     }
 
     setPlayer(id: string, player: Player): void {
         this.players[id] = { player };
+    }
+
+    removePlayer(id: string) {
+        const playerData = this.players[id];
+        return playerData ? delete this.players[id] : false;
+    }
+
+    getPlayerList(): Player[] {
+        return Object.values(this.players).map((playerData: PlayerData) => playerData.player);
     }
 
     getBoardTile(coords: Coords): GameBoardTile {
