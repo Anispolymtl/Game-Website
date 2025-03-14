@@ -16,7 +16,7 @@ export class PlayerService {
         if (this.isAlreadyInRoom(socket, roomId)) {
             return;
         }
-
+        
         const updatedPlayer: Player = { ...player, id: socket.id, roomId: roomId };
 
         if (this.currentRooms.has(roomId)) {
@@ -223,7 +223,6 @@ export class PlayerService {
                 error: `La salle ${currentPlayer.roomId} contient déja ce nom. Votre nom sera ${newPlayerName}.`
             };
         } else {
-            // console.log('Updating current after validation');
             const playerReady = { ...currentPlayer, isReady: true };
             this.updatePlayer(playerReady, currentPlayer.id, currentPlayer.roomId);
             return { success: true, roomId: currentPlayer.roomId, error: '' };
@@ -240,7 +239,7 @@ export class PlayerService {
             return false;
         }
         const avatarCurrentlyUsed = roomInfo.players.some((players) => players.id !== socket.id && players.avatar === player.avatar);
-        // console.log('AvatarCurrentlyUsed PlayerService: ', avatarCurrentlyUsed);
+
         if (avatarCurrentlyUsed) {
             return true;
         }

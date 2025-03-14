@@ -47,7 +47,7 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
 
     onGameSelect(game: GameInfo): void {
         this.selectedGame = game;
-        this.createGame();
+        this.createGame(game);
     }
 
     onGameSelectInvalid() {
@@ -55,8 +55,9 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
         this.loadGames();
     }
 
-    async createGame(): Promise<void> {
+    async createGame(game: GameInfo): Promise<void> {
         await this.socketService.joinRoom(null);
+        this.socketService.emit(SocketEvent.gameCreated, game);
         // send the game info emit to set the board with selected-game
     }
     // TO MODIFY WITH INTERFACE

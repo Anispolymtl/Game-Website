@@ -77,25 +77,28 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
 
     @SubscribeMessage(SocketEvent.avatarSelected)
     async handleAvatarSelected(@ConnectedSocket() socket: Socket, @MessageBody() player: Player): Promise<void> {
-        await this.playerService.handleAvatarSelected(socket, player);
-        const updatedList = this.playerService.getPlayerList(player.roomId);
-
-        this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, updatedList);
+        try {
+            await this.playerService.handleAvatarSelected(socket, player);
+            const updatedList = this.playerService.getPlayerList(player.roomId);
+            this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, updatedList);
+        } catch (error) {
+            throw new Error(error);
+        }
     }
 
     @SubscribeMessage(SocketEvent.validateCurrentPlayer)
     validateCurrentPlayer(@ConnectedSocket() socket: Socket, @MessageBody() player: Player): void {
         try {
             const roomId = player.roomId;
-
             const response = this.playerService.validatePlayerInfo(player);
             const isAutoLocked = this.playerService.roomAutoLock(roomId);
 
             if (response.success) {
                 this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, this.playerService.getPlayerList(roomId));
             }
+
             socket.emit(SocketEvent.validateCurrentPlayer, response);
-            
+
             if (isAutoLocked) {
                 this.server.to(roomId).emit(SocketEvent.roomAutoLock, 'roomLocked');
             }
@@ -138,7 +141,6 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     }
 
     handleDisconnect(socket: Socket): void {
-        // console.log(`Client disconnected: ${client.id}`);
         const roomId = socket.data.roomId;
         let removed: boolean = false;
 
@@ -157,16 +159,6 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
             this.server.to(roomId).emit(SocketEvent.updatePlayersList, this.playerService.getPlayerList(roomId));
         }
     }
-
-    // @SubscribeMessage(SocketEvent.addPlayer)
-    // async addPlayer(@ConnectedSocket() socket: Socket, @MessageBody() payload: { player: Player, accessCode: string }, callback: (response: any) => void): Promise<Player> {
-    //     try {
-    //         //const isValidPlayer = this.connectionService.validatePlayer(payload.player, payload.accessCode);
-    //         return ;
-    //     } catch (error) {
-
-    //     }
-    // }
 
 
 }
