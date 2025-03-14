@@ -24,7 +24,8 @@ export class PlayerService {
         } else {
             const organizerPlayer: Player = { ...updatedPlayer, isOrganizer: true };
 
-            this.roomService.createRoom('67ce5c6fc16e69779823d0f9', server, roomId)
+            this.roomService.createRoom('67ce5c6fc16e69779823d0f9', server, roomId);
+            roomInfo.setPlayer(socket.id, organizerPlayer);
         }
     }
 

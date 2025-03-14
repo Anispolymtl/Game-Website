@@ -16,7 +16,7 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 
-@WebSocketGateway({ cors: true, namespace: 'main' })
+@WebSocketGateway({ cors: true })
 export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @WebSocketServer() private server: Server;
 
@@ -32,9 +32,9 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     @SubscribeMessage(SocketEvent.joinRoom)
     async joinRoom(@ConnectedSocket() socket: Socket, @MessageBody() accessCode: string | null): Promise<JoinRoomResponse> {
         try {
-            // console.log('Received joinRoom event with parameters:');
-            // console.log('  - accessCode:', accessCode);
-            // console.log(' - socket id:', socket.id);
+            console.log('Received joinRoom event with parameters:');
+            console.log('  - accessCode:', accessCode);
+            console.log(' - socket id:', socket.id);
 
             let playerList: Player[] = [];
 

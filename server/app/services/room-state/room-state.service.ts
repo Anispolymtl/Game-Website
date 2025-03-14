@@ -65,7 +65,8 @@ export class RoomStateService {
     }
 
     isRoomEmpty(roomId: string): boolean {
-        return this.roomInfos[roomId].playerCount === 0;
+        const roomInfo = this.roomInfos[roomId]
+        return roomInfo ? roomInfo.playerCount === 0 : true;
     }
 
     isRoomLocked(roomId: string): boolean {
