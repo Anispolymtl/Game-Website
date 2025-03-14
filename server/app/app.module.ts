@@ -11,13 +11,14 @@ import { GameplayGateway } from './gateways/gameplay/gameplay.gateway';
 import { gameInfoSchema, GameInfoSchema } from './model/database/game-info.schema';
 import { BoardValidationLoggerService } from './services/board-validation-logger/board-validation-logger.service';
 import { BoardValidationService } from './services/board-validation/board-validation.service';
+import { CharacterMovementServiceService } from './services/character-movement-service/character-movement-service.service';
 import { ConnectionService } from './services/connection/connection.service';
 import { GameInfoService } from './services/game-info/game-info.service';
 import { GameplayService } from './services/gameplay/gameplay.service';
 import { HelperService } from './services/helper/helper.service';
+import { PlayerService } from './services/player/player.service';
 import { PreviewImageService } from './services/preview-image/preview-image.service';
 import { RoomStateService } from './services/room-state/room-state.service';
-import { CharacterMovementServiceService } from './services/character-movement-service/character-movement-service.service';
 
 @Module({
     imports: [
@@ -37,7 +38,7 @@ import { CharacterMovementServiceService } from './services/character-movement-s
     controllers: [GameInfoController, UploadController, UploadController],
     // cannot reduce the length of providers
     // eslint-disable-next-line max-len
-    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService, ConnectionGateway, ConnectionService, GameplayGateway, GameplayService, RoomStateService, CharacterMovementServiceService],
+    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService, ConnectionGateway, ConnectionService, GameplayGateway, PlayerService, GameplayService, RoomStateService, CharacterMovementServiceService],
     exports: [GameInfoService],
 })
 export class AppModule {}

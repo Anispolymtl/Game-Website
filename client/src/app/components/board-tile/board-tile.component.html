@@ -13,25 +13,36 @@
     (dragover)="onDragOver($event)"
     (drop)="onDrop($event)"
 >
+    
     @if (itemImage) {
-    <img
-        class="item"
-        #itemImageElem
-        [ngClass]="imageStyle"
-        draggable="true"
-        (dragstart)="onDragStart($event)"
-        (dragend)="onDragEnd()"
-        [src]="itemImage"
-    />
-
-    @if (hoveredItemId === currentItem && !isBeingDragged) {
-    <div class="description-popup">
-        <p class="item-title">{{ itemTitle }}</p>
-        <p>{{ itemDescription }}</p>
-    </div>
-    } } @if (avatarImage) {
-    <img class="avatar" [src]="avatarImage" draggable="false" />
-    } @if (isPath) {
-    <span class="path"></span>
+        <img
+            class="item"
+            #itemImageElem
+            [ngClass]="imageStyle"
+            draggable="true"
+            (dragstart)="onDragStart($event)"
+            (dragend)="onDragEnd()"
+            [src]="itemImage"
+        />
+    
+        @if ((hoveredItemId === currentItem && !isBeingDragged)) {
+            <div class="description-popup">
+                <p class="item-title">{{ itemTitle }}</p>
+                <p>{{ itemDescription }}</p>
+            </div>
+        } 
+    }  @else if (hoveredTileId === currentTile && !isBeingDragged && rightClickTile && !itemIsPresent) {
+        <div class="description-popup">
+            <p class="item-title">{{ itemTitle }}</p>
+            <p>{{ itemDescription }}</p>
+        </div>
     }
+    
+    @if (isPath) {
+        <span class="path"></span>
+    }
+
+    @if (avatarImage) {
+        <img class="avatar" [src]="avatarImage" draggable="false" />
+    } 
 </div>

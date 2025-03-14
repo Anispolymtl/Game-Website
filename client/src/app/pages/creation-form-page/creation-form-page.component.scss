@@ -1,6 +1,6 @@
 .creation-container {
     margin: 0px;
-    height: calc(100vh - 80px);
+    height: 90vh;
     background-image: URL('../../../assets/avatar-page2.png');
     background-repeat: no-repeat;
     background-size: 100%, 100%;
@@ -111,32 +111,6 @@ button {
 
 input.ng-invalid {
     border: red 1px solid;
-}
-
-.custom-button {
-    width: 150px;
-    height: 50px;
-    margin: 5px;
-    font-style: italic;
-    color: rgb(185, 170, 170);
-    background-image: url('../../../assets/button3.jpg');
-    background-size: 100%, 100%;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-color: transparent;
-    border: none;
-
-    transition:
-        opacity 0.3s ease,
-        transform 0.3s ease,
-        background-color 0.3s ease;
-
-    &:hover {
-        transform: scale(1.1);
-        cursor: pointer;
-        color: rgb(255, 115, 0);
-    }
-
 }
 
 .avatar-img {

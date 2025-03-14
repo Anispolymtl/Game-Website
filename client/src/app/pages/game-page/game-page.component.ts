@@ -8,16 +8,23 @@ import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.
 
 @Component({
     selector: 'app-game-page',
-    imports: [BoardContainerComponent, PlayerInfoComponent, PlayerInventoryComponent, PlayerListComponent, PlayerChatComponent, PlayerTimerComponent],
+    imports: [
+        CommonModule,
+        BoardContainerComponent,
+        PlayerInfoComponent,
+        PlayerInventoryComponent,
+        PlayerListComponent,
+        PlayerChatComponent,
+        PlayerTimerComponent,
+    ],
     templateUrl: './game-page.component.html',
-    styleUrl: './game-page.component.scss',
+    styleUrls: ['./game-page.component.scss'],
 })
 export class GamePageComponent /* implements OnInit */ {
     // private readonly boardService: BoardService;
 
     // TEMP FOR TESTS
     // private readonly communicationService: CommunicationService;
-
     // constructor() {
     // this.boardService = inject(BoardService);
     // this.communicationService = inject(CommunicationService);
@@ -25,7 +32,6 @@ export class GamePageComponent /* implements OnInit */ {
     //     this.boardService.loadBoard(gameInfo);
     // });
     // }
-
     // ngOnInit() {
     //     this.boardService.updateAvatar({ x: 4, y: 4 }, 1);
     // }

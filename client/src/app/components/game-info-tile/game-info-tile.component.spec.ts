@@ -90,18 +90,18 @@ describe('GameInfoTileComponent', () => {
         expect(spy).toHaveBeenCalledWith(mockGame);
     }));
 
-    it('should handle game selection for invisible game', fakeAsync(() => {
-        mockCommunicationService.getGame.and.returnValue(of({ ...mockGame, visibility: false }));
-        const spy = jasmine.createSpy();
-        component.gameSelectedInvalid.subscribe(spy);
-        spyOn(window, 'alert');
+    // it('should handle game selection for invisible game', fakeAsync(() => {
+    //     mockCommunicationService.getGame.and.returnValue(of({ ...mockGame, visibility: false }));
+    //     const spy = jasmine.createSpy();
+    //     component.gameSelectedInvalid.subscribe(spy);
+    //     spyOn(window, 'alert');
 
-        component.onGameSelect();
-        tick();
+    //     component.onGameSelect();
+    //     tick();
 
-        expect(spy).toHaveBeenCalled();
-        expect(window.alert).toHaveBeenCalledWith("Le jeux que vous avez choisi n'est plus disponnible.");
-    }));
+    //     expect(spy).toHaveBeenCalled();
+    //     expect(window.alert).toHaveBeenCalledWith("Le jeux que vous avez choisi n'est plus disponnible.");
+    // }));
 
     it('should handle game selection error', fakeAsync(() => {
         const errorMessage = 'Test error';

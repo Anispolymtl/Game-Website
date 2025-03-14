@@ -12,6 +12,8 @@ import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { WaitPageComponent } from '@app/pages/wait-page/wait-page.component';
 import { environment } from './environments/environment';
+import { AccessCodePopupComponent } from '@app/components/access-code-popup/access-code-popup.component';
+
 
 if (environment.production) {
     enableProdMode();
@@ -23,7 +25,9 @@ const routes: Routes = [
     { path: 'admin-page', component: AdminPageComponent },
     { path: 'game-creation', component: GameCreationPageComponent },
     { path: 'creation-form', component: CreationFormPageComponent },
-    { path: 'wait', component: WaitPageComponent },
+    { path: 'join', component: AccessCodePopupComponent },
+    { path: 'wait/:id', component: WaitPageComponent },
+    { path: 'edit/:id', component: EditingPageComponent },
     { path: 'edit', component: EditingPageComponent },
     { path: 'game', component: GamePageComponent },
     { path: '**', redirectTo: '/home' },

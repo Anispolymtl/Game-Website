@@ -47,10 +47,10 @@ export class GameInfoTileComponent implements OnInit {
 
         this.communicationService.getGame(this.game._id).subscribe({
             next: (res) => {
-                if (res.visibility) this.gameSelected.emit(this.game);
-                else {
+                if (res.visibility) {
+                    this.gameSelected.emit(this.game);
+                } else {
                     this.gameSelectedInvalid.emit();
-                    alert("Le jeux que vous avez choisi n'est plus disponnible.");
                 }
             },
             error: (err) => {
@@ -99,5 +99,10 @@ export class GameInfoTileComponent implements OnInit {
     getSizeAsString(): string {
         const size = ValidBoardSizes[this.game.size];
         return `${size[0]} x ${size[1]}`;
+    }
+
+    getDateAsString(): string {
+        const date = new Date(this.game.modifDate).toLocaleString();
+        return `\n ${date}`;
     }
 }

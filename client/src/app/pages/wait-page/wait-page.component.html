@@ -1,23 +1,36 @@
 <div class="wait-page-container">
-    <h2>Vue d'attente</h2>
-    <p>
-        Votre code d'accès : <strong>{{ accessCode }}</strong>
-    </p>
+    <h2>Lobby</h2>
+    <p>Access code : </p>
+    <p><strong>{{ accessCode }}</strong></p>
 
-    <h3>Liste des joueurs</h3>
-    <ul class="player-list">
-        @for (player of players$ | async; track player) {
-        <li [class.organizer]="player.isOrganizer">
-            <img [src]="player.avatar" alt="{{ player.name }}" class="avatar" />
-            <span>{{ player.name }}</span>
-        </li>
-        }
-    </ul>
+    <div class="containers">
+        <div class="player-container">
+            <div class="player-header">
+                <h3>Player list</h3>
+                @if (isOrganizer) {
+                <button class="add-virtual-player-button" (click)="addVirtualPlayer()">+ Virtual player</button>
+                <button class="lock-room" (click)="isRoomLocked? unlockRoom() : lockRoom()">{{isRoomLocked? 'Unlock Room' : 'Lock Room'}}</button>
+                <button class="start-game-button" (click)="startGame()" [disabled]="!isRoomLocked">Start game</button>
+                }
+            </div>
+        <ul class="player-list">
+            @for (player of playersList; track player.name) {
+                <li [class.organizer]="player.isOrganizer" [class.isready]="player.isReady">
+            <div class="player-info" >
+                <img [src]="player.avatar" alt="{{ player.name }}" class="avatar" />
+                <span>{{ player.name }}</span>
+            </div>
+                @if(isOrganizer && !player.isOrganizer){
+                <span><button class="remove-player-button" (click)="removePlayer(player)">X</button></span>}
+            </li>
+            }
+        </ul>
+    </div>
 
     <div class="chat-container">
-        <h3>Clavardage</h3>
+        <h3>Chat</h3>
         <div class="chat-messages" #chatMessages>
-            @for (message of messages$ | async; track message) {
+            @for (message of messages; track message) {
             <div class="chat-message">
                 <span class="chat-time">[{{ message.time }}]</span>
                 <span class="chat-user">{{ message.user }}:</span>
@@ -30,9 +43,6 @@
             <button (click)="sendMessage()">Envoyer</button>
         </div>
     </div>
-    
-    <!-- to be modified this should only be seen by the admin since he is the only one that can add bots to the game -->
-    <!-- @if (true ) { 
-    <button class="add-virtual-player-button" (click)="addVirtualPlayer()">Ajouter un joueur virtuel</button>
-    } -->
+    </div>
+    <app-error-popup></app-error-popup>
 </div>

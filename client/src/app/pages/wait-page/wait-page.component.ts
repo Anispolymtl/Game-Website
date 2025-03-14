@@ -1,35 +1,173 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
-import { WaitRoomService } from '@app/services/waitRoomService/wait-room-service.service';
+import { Router } from '@angular/router';
+import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
+import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { DEFAULT_VIRTUAL_ID, KICK_REDIRECT_DELAY, MAX_ROOM_PLAYERS, MIN_ROOM_PLAYERS } from '@common/constants';
+import { Log, Player } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-wait-page',
-    imports: [CommonModule, FormsModule],
+    imports: [CommonModule, FormsModule, ErrorPopupComponent],
     templateUrl: './wait-page.component.html',
     styleUrls: ['./wait-page.component.scss'],
 })
-export class WaitPageComponent implements OnInit {
-    players$ = this.roomService.getPlayers();
-    messages$ = this.roomService.getMessages();
-    newMessage: string = ''; // input dans le html qui est rempli par le
-    accessCode: string = '';
-    private playerName: string = '';
-    // private avatar: string = '';
+export class WaitPageComponent implements OnInit, OnDestroy {
+    accessCode: string;
+    playersList: Player[];
+    messages: { user: string; text: string; time: string }[];
+    newMessage: string;
+    isRoomLocked: boolean;
+    organizerId: string;
+    isOrganizer: boolean;
+    minPlayers: number;
+    maxPlayers: number;
+    id: number;
+
+    private playerListSubscription: Subscription;
+    private currentPlayer: Player;
 
     constructor(
-        private route: ActivatedRoute,
-        private roomService: WaitRoomService,
-    ) {}
-    // constructor ( private route : ActivatedRoute,private socket : SocketService, private roomService : WaitRoomService ){}
+        private readonly playerService: PlayerService,
+        private readonly socketService: SocketClientService,
+        private readonly errorService: ErrorPopupService,
+        private readonly router: Router,
+    ) {
+        this.playersList = [];
+        this.messages = [];
+        this.newMessage = '';
+        this.isRoomLocked = false;
+        this.minPlayers = MIN_ROOM_PLAYERS;
+        this.maxPlayers = MAX_ROOM_PLAYERS;
+        this.currentPlayer = playerService.getPlayer;
+        this.isOrganizer = this.currentPlayer.isOrganizer;
+        this.id = DEFAULT_VIRTUAL_ID;
+
+        if (this.currentPlayer.roomId) {
+            this.accessCode = this.currentPlayer.roomId;
+        }
+        this.configureSockets();
+    }
+
     ngOnInit(): void {
-        this.route.queryParams.subscribe((params) => {
-            this.playerName = params['playerName'];
-            // this.avatar = params['avatar'];
-        });
-        // this.roomService.addPlayer(this.playerName, this.avatar, true);
-        this.accessCode = this.roomService.getAccessCode(); // temporaire sera genere par le socket
+        if (!this.accessCode) {
+            this.loadAccessCode();
+        }
+
+        if (!this.playerListSubscription) {
+            this.playerListSubscription = this.playerService.playerList$.subscribe((players) => {
+                this.playersList = players;
+                // console.log('Wait room playerList', this.playersList);
+            });
+        }
+        this.saveAccessCode();
+    }
+
+    ngOnDestroy() {
+        if (this.playerListSubscription) {
+            this.playerListSubscription.unsubscribe();
+        }
+
+        this.socketService.off(SocketEvent.roomAutoLock, this.lockRoomListener);
+        this.socketService.off(SocketEvent.roomLocked, this.lockRoomListener);
+        this.socketService.off(SocketEvent.roomUnlocked, this.unlockRoomListener);
+        this.socketService.off(SocketEvent.playerRemoved, this.hasBeenKickedListener);
+    }
+
+    configureSockets(): void {
+        this.socketService.on(SocketEvent.roomAutoLock, this.lockRoomListener);
+        this.socketService.on(SocketEvent.roomLocked, this.lockRoomListener);
+        this.socketService.on(SocketEvent.roomUnlocked, this.unlockRoomListener);
+        this.socketService.on(SocketEvent.playerRemoved, this.hasBeenKickedListener);
+    }
+
+    lockRoom(): void {
+        if (this.playersList.length >= this.minPlayers) {
+            this.socketService.emit(SocketEvent.toggleRoomLock);
+        } else {
+            const errors: string[] = [];
+            errors.push('Il faut un minimum de deux joueurs pour pouvoir barré la salle.');
+            const errorLog: Log = {
+                title: "Il n'est pas possible de barré la salle.",
+                errors,
+            };
+            this.errorService.showError(errorLog);
+        }
+    }
+
+    unlockRoom(): void {
+        if (this.playersList.length < this.maxPlayers) {
+            this.socketService.emit(SocketEvent.toggleRoomLock);
+        } else {
+            const errors: string[] = [];
+            errors.push('Il faut avoir 5 joueurs ou moins pour pouvoir débarrer la salle.');
+            const errorLog: Log = {
+                title: "Il n'est pas possible de débarré la salle.",
+                errors,
+            };
+            this.errorService.showError(errorLog);
+        }
+    }
+
+    showLockError() {
+        const errors: string[] = [];
+        errors.push('Raison: La salle est verouillé. Veuillez la déverouillez pour pouvoir exécuter cet action.');
+        const errorLog: Log = {
+            title: 'Impossible de faire cette action',
+            errors,
+        };
+        this.errorService.showError(errorLog);
+        return;
+    }
+
+    startGame(): void {
+        // console.log('starting the game!');
+        this.socketService.emit(SocketEvent.startGame);
+    }
+
+    removePlayer(player: Player): void {
+        if (player.isVirtual) {
+            this.id--;
+            // this.socketService.emit(SocketEvent.kickPlayerFromRoom, this.id);
+            return;
+        }
+        // console.log('emitting kick to player: ', player.id);
+        this.socketService.emit(SocketEvent.kickPlayerFromRoom, player.id);
+    }
+
+    addVirtualPlayer(): void {
+        // if (this.isRoomLocked) {
+        //     return;
+        // }
+        // const newPlayer: Player = {
+        //     id: this.id.toString(),
+        //     name: `Joueur Virtuel ${this.id}`,
+        //     avatar: `https://picsum.photos/300/200?random=${this.playersList.length + 2}`,
+        //     isOrganizer: false,
+        //     isReady: true,
+        //     isPlaying: false,
+        //     isWinner: false,
+        //     isVirtual: true,
+        //     attributes: {
+        //         attack: 4,
+        //         defense: 4,
+        //         speed: 4,
+        //         health: 4,
+        //         maxHealth: 4,
+        //         movement: 4,
+        //         action: 4,
+        //         d4: DiceOption.ATTACK,
+        //         d6: DiceOption.DEFENSE
+        //     },
+        //     score: 0,
+        // };
+        // this.id++;
+        // if (this.playersList.length >= this.maxPlayers) this.lockRoom();
     }
 
     // la fonction devra etre adapter pour passer le format du mesage a travers le socket du socketService :
@@ -42,19 +180,60 @@ export class WaitPageComponent implements OnInit {
         const utcTime = `${hours}:${minutes}:${seconds}`;
         if (this.newMessage.trim()) {
             const message = {
-                user: this.playerName,
+                user: this.currentPlayer.name,
                 text: this.newMessage.trim(),
                 time: utcTime,
             };
-            this.roomService.addMessage(message);
+            this.messages.push(message);
             this.newMessage = '';
             this.scrollToBottom();
         }
     }
 
-    // addVirtualPlayer(): void {
-    //     this.roomService.addVirtualPlayer();
-    // }
+    private hasBeenKickedListener = (playerId?: string) => {
+        const errors: string[] = [];
+        let title = '';
+        // console.log('Receiving hasBeenKicked for :', playerId);
+        // console.log('CurrentPlayerId: ', this.currentPlayer.id);
+        if (playerId && playerId === this.currentPlayer.id) {
+            // console.log('Receiving kick: ', this.currentPlayer.name);
+            this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+            title = 'Vous allez être redirigé vers le menu.';
+            errors.push('Raison: Vous avez été exclu de la partie.');
+            setTimeout(() => {
+                this.router.navigate(['/home']);
+            }, KICK_REDIRECT_DELAY);
+        } else if (playerId && playerId === 'allPlayers') {
+            // console.log('Receiving kick all players: ', this.currentPlayer.name);
+            this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+            title = 'Vous allez être redirigé vers le menu.';
+            errors.push("Raison: L'hôte s'est déconnecté de la partie.");
+            setTimeout(() => {
+                this.router.navigate(['/home']);
+            }, KICK_REDIRECT_DELAY);
+        }
+        const errorLog: Log = {
+            title,
+            errors,
+        };
+        this.errorService.showError(errorLog);
+    };
+
+    private lockRoomListener = (response?: string) => {
+        if (response && response === 'roomLocked') {
+            this.isRoomLocked = true;
+        }
+    };
+
+    private unlockRoomListener = (response?: string) => {
+        if (response && response === 'roomUnlocked') {
+            this.isRoomLocked = false;
+        }
+    };
+
+    private saveAccessCode(): void {
+        localStorage.setItem('accessCode', this.accessCode);
+    }
 
     private scrollToBottom(): void {
         setTimeout(() => {
@@ -63,5 +242,12 @@ export class WaitPageComponent implements OnInit {
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }
         }, 0);
+    }
+
+    private loadAccessCode(): void {
+        const storedAccessCode = localStorage.getItem('accessCode');
+        if (storedAccessCode) {
+            this.accessCode = storedAccessCode;
+        }
     }
 }
