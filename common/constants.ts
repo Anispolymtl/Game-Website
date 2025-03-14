@@ -186,18 +186,18 @@ export const emptyPlayer: Player = {
 }
 
 export const initialImages = [
-    { index: 0, link: 'assets/avatars/1.png', visible: true, isTaken: false, ownerId: '' },
-    { index: 1, link: 'assets/avatars/2.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 2, link: 'assets/avatars/3.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 3, link: 'assets/avatars/4.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 4, link: 'assets/avatars/5.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 5, link: 'assets/avatars/6.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 6, link: 'assets/avatars/7.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 7, link: 'assets/avatars/8.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 8, link: 'assets/avatars/9.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 9, link: 'assets/avatars/10.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 10, link: 'assets/avatars/11.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 11, link: 'assets/avatars/12.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 1, link: 'assets/avatars/1.png', visible: true, isTaken: false, ownerId: '' },
+    { index: 2, link: 'assets/avatars/2.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 3, link: 'assets/avatars/3.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 4, link: 'assets/avatars/4.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 5, link: 'assets/avatars/5.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 6, link: 'assets/avatars/6.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 7, link: 'assets/avatars/7.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 8, link: 'assets/avatars/8.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 9, link: 'assets/avatars/9.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 10, link: 'assets/avatars/10.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 11, link: 'assets/avatars/11.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 12, link: 'assets/avatars/12.png', visible: false, isTaken: false, ownerId: '' },
 ];
 
 export const initialAttributes = [

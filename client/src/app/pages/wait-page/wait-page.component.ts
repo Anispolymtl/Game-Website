@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
+import { ImageService } from '@app/services/image/image.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { DEFAULT_VIRTUAL_ID, KICK_REDIRECT_DELAY, MAX_ROOM_PLAYERS, MIN_ROOM_PLAYERS } from '@common/constants';
@@ -32,19 +33,26 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     private playerListSubscription: Subscription;
     private currentPlayer: Player;
 
-    constructor(
-        private readonly playerService: PlayerService,
-        private readonly socketService: SocketClientService,
-        private readonly errorService: ErrorPopupService,
-        private readonly router: Router,
-    ) {
+    readonly imageService: ImageService;
+    private readonly playerService: PlayerService;
+    private readonly socketService: SocketClientService;
+    private readonly errorService: ErrorPopupService;
+    private readonly router: Router;
+
+    constructor() {
+        this.imageService = inject(ImageService);
+        this.playerService = inject(PlayerService);
+        this.socketService = inject(SocketClientService);
+        this.errorService = inject(ErrorPopupService);
+        this.router = inject(Router);
+
         this.playersList = [];
         this.messages = [];
         this.newMessage = '';
         this.isRoomLocked = false;
         this.minPlayers = MIN_ROOM_PLAYERS;
         this.maxPlayers = MAX_ROOM_PLAYERS;
-        this.currentPlayer = playerService.getPlayer;
+        this.currentPlayer = this.playerService.getPlayer;
         this.isOrganizer = this.currentPlayer.isOrganizer;
         this.id = DEFAULT_VIRTUAL_ID;
 

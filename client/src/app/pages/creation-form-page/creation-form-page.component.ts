@@ -75,7 +75,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         const attributes = this.playerService.getAttributes();
         this.characterForm = this.fb.group({
             name: ['', [Validators.required, Validators.maxLength(MAX_LENGTH_NAME), Validators.minLength(MIN_LENGTH_NAME)]],
-            avatar: ['', Validators.required],
+            avatar: [5, Validators.required],
             vie: [attributes.vie],
             rapidite: [attributes.rapidite],
             attaque: [attributes.attaque],
@@ -249,7 +249,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     private setCurrentPlayerAttributes() {
         const playerName = this.characterForm.get('name')?.value;
-        const avatar = this.characterForm.get('avatar')?.value;
+        // const avatar = this.characterForm.get('avatar')?.value;
+        // console.log(avatar);
         const attributes = {
             vie: this.characterForm.get('vie')?.value,
             rapidite: this.characterForm.get('rapidite')?.value,
@@ -259,7 +260,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         const dice6 = this.characterForm.get('selectedDiceAttribute')?.value === 'attaque' ? DiceOption.ATTACK : DiceOption.DEFENSE;
         const dice4 = dice6 === DiceOption.ATTACK ? DiceOption.DEFENSE : DiceOption.ATTACK;
         this.currentPlayer.name = playerName;
-        this.currentPlayer.avatar = avatar;
+        // This serves no purpose and bugs the image selection
+        // this.currentPlayer.avatar = avatar;
         this.currentPlayer.attributes = {
             ...this.currentPlayer.attributes,
             health: attributes.vie,
