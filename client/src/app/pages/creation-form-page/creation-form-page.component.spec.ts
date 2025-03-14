@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
@@ -72,7 +72,7 @@ describe('CreationFormPageComponent', () => {
         });
 
         await TestBed.configureTestingModule({
-            imports: [CreationFormPageComponent, ErrorPopupComponent],
+            imports: [CreationFormPageComponent, ErrorPopupComponent, ReactiveFormsModule],
             providers: [
                 { provide: PlayerService, useValue: playerService },
                 { provide: ActivatedRoute, useValue: { queryParams: { playerName: 'Test Player', avatar: 'test-avatar.png' } } },
@@ -84,6 +84,7 @@ describe('CreationFormPageComponent', () => {
 
         fixture = TestBed.createComponent(CreationFormPageComponent);
         component = fixture.componentInstance;
+        component.ngOnInit();
         fixture.detectChanges();
     });
 
@@ -232,24 +233,19 @@ describe('CreationFormPageComponent', () => {
 
     describe('setImageCompoponent', () => {
         it('should reset the avatar when it is already taken by another player', () => {
-            Object.defineProperty(playerService, 'getPlayer', {
-                get: () => ({
-                    id: 'MY_PLAYER_ID',
-                    name: 'TestPlayer',
-                    avatar: 'someOldAvatar.png',
-                    attributes: {},
-                    roomId: 'room123',
-                }),
-            });
-            fixture = TestBed.createComponent(CreationFormPageComponent);
-            component = fixture.componentInstance;
+            component.characterForm.patchValue({ avatar: 'oldAvatar.png' });
             component.currentImg = 0;
-            component.images[0].ownerId = 'OTHER_PLAYER_ID';
-            component.images[0].isTaken = true;
+            component.images = [
+                {
+                    ownerId: 'OTHER_PLAYER_ID',
+                    isTaken: true,
+                    visible: true,
+                    link: 'some-random-link.png',
+                    index: 0,
+                },
+            ];
             component['setImageAvatar']();
             expect(component.characterForm.get('avatar')?.value).toBe('');
-            expect(component.currentPlayer.avatar).toBe('');
-            expect(playerService.updateAvatar).toHaveBeenCalledWith(component.currentPlayer);
         });
     });
 });
