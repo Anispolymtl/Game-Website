@@ -1,11 +1,9 @@
 import { ConnectionService } from '@app-server/services/connection/connection.service';
 import { PlayerService } from '@app-server/services/player/player.service';
-import { emptyPlayer } from '@common/constants';
-import { JoinRoomResponse, Player } from '@common/interfaces';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SinonStubbedInstance, createStubInstance } from 'sinon';
-import { Server, Socket } from 'socket.io';
+import { Server } from 'socket.io';
 import { ConnectionGateway } from './connection.gateway';
 
 describe('ConnectionGateway', () => {
@@ -13,7 +11,7 @@ describe('ConnectionGateway', () => {
     let logger: SinonStubbedInstance<Logger>;
     let connectionService: SinonStubbedInstance<ConnectionService>;
     let playerService: SinonStubbedInstance<PlayerService>;
-    let mockSocket: Partial<Socket>;
+    // let mockSocket: Partial<Socket>;
     let mockServer: Partial<Server>;
 
     beforeEach(async () => {
@@ -21,11 +19,11 @@ describe('ConnectionGateway', () => {
         connectionService = createStubInstance<ConnectionService>(ConnectionService);
         playerService = createStubInstance<PlayerService>(PlayerService);
 
-        mockSocket = {
-            id: 'test-socket-id',
-            emit: jest.fn(),
-            leave: jest.fn()
-        };
+        // mockSocket = {
+        //     id: 'test-socket-id',
+        //     emit: jest.fn(),
+        //     leave: jest.fn()
+        // };
 
         mockServer = {
             to: jest.fn().mockReturnValue({
