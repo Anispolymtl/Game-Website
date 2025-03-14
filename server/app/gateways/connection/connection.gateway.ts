@@ -111,7 +111,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     toggleRoomLock(@ConnectedSocket() socket: Socket): void {
         try {
             const roomId = socket.data.roomId;
-            console.log('calling toggle lock ', roomId);
+            // console.log('calling toggle lock ', roomId);
             const isLocked = this.playerService.toggleRoomLock(roomId);
 
             if (isLocked) {
@@ -132,7 +132,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
             this.server.to(roomId).emit(SocketEvent.playerRemoved, playerId);
 
         } catch (error) {
-            throw new Error(`Error while kicking player :  ${playerId}`)
+            throw new Error(`Error while kicking player :  ${playerId}`);
         }
     }
 
@@ -142,11 +142,11 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
 
     handleDisconnect(socket: Socket): void {
         const roomId = socket.data.roomId;
-        let removed: boolean = false;
+        let removed = false;
 
         this.logger.log(`Client disconnected: ${socket.id}`);
         const isOrganizer = this.playerService.isPlayerTheOrganizer(socket.id);
-        console.log('Disconnected: isOrganizer ', isOrganizer);
+        // console.log('Disconnected: isOrganizer ', isOrganizer);
         if (socket.data.roomId) {
             removed = this.connectionService.leaveRoom(socket, roomId);
         }

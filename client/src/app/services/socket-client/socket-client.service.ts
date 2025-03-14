@@ -19,7 +19,6 @@ export class SocketClientService {
     }
 
     async joinRoom(accessCode: string | null): Promise<JoinRoomResponse> {
-
         return new Promise<JoinRoomResponse>((resolve, reject) => {
             const timeout = setTimeout(() => {
                 reject(new Error('Server connection timeout - no response received'));

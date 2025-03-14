@@ -81,12 +81,12 @@ export class AccessCodePopupComponent implements OnDestroy {
                 this.router.navigate(['/creation-form']);
             }
         }
-    }
+    };
     // TO MODIFY WITH INTERFACE
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private playerUpdateListener = (player?: Player) => {
-        if(player) {
+        if (player) {
             this.playerService.setCurrentPlayer(player);
         }
-    }
+    };
 }

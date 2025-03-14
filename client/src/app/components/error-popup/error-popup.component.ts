@@ -24,7 +24,8 @@ export class ErrorPopupComponent implements OnDestroy {
         private readonly errorService: ErrorPopupService,
         private readonly router: Router,
         private readonly socketService: SocketClientService,
-        private readonly playerService: PlayerService) {
+        private readonly playerService: PlayerService,
+    ) {
         this.isVisible = false;
         this.isLockError = false;
         this.errorLog$ = this.errorService.errorLog$;
@@ -36,7 +37,7 @@ export class ErrorPopupComponent implements OnDestroy {
         if (!this.isLockErrorSubscription) {
             this.isLockErrorSubscription = this.errorService.isLockError$.subscribe((bool) => {
                 this.isLockError = bool;
-            })
+            });
         }
     }
 
@@ -55,7 +56,7 @@ export class ErrorPopupComponent implements OnDestroy {
     async retryToConnect(): Promise<void> {
         try {
             if (!this.playerService.getPlayer.roomId) {
-                throw new Error("ERROR: NO ROOMID IN CURRENTPLAYER")
+                throw new Error('ERROR: NO ROOMID IN CURRENTPLAYER');
             }
 
             const response = await this.socketService.joinRoom(this.playerService.getPlayer.roomId);
@@ -63,9 +64,12 @@ export class ErrorPopupComponent implements OnDestroy {
             if (response.success) {
                 this.closePopup();
             } else if (response.error) {
-                this.errorService.showLockError(this.setError(
-                    `Échec de la reconnexion.`,
-                    `La reconnexion à la salle ${response.roomId} a échoué car elle est toujours vérouillé. Veuillez réessayer ou quitter vers le menu.`)
+                this.errorService.showLockError(
+                    this.setError(
+                        'Échec de la reconnexion.',
+                        `La reconnexion à la salle ${response.roomId} a échoué car elle est toujours vérouillé. 
+                        Veuillez réessayer ou quitter vers le menu.`,
+                    ),
                 );
             }
         } catch (error) {
@@ -79,9 +83,9 @@ export class ErrorPopupComponent implements OnDestroy {
 
     private setError(title: string, error: string): Log {
         const errors: string[] = [];
-        errors.push(error)
+        errors.push(error);
         const errorLog: Log = {
-            title: title,
+            title,
             errors,
         };
         return errorLog;

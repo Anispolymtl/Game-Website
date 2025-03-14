@@ -7,7 +7,7 @@ import { Log } from '@common/interfaces';
     providedIn: 'root',
 })
 export class ErrorPopupService {
-    errorLog$: Observable<Log>; 
+    errorLog$: Observable<Log>;
     isLockError$: Observable<boolean>;
     private errorLogSubject = new BehaviorSubject<Log>({ title: '', errors: [] });
     private isLockErrorSubject = new BehaviorSubject<boolean>(false);
@@ -17,7 +17,6 @@ export class ErrorPopupService {
         this.isLockError$ = this.isLockErrorSubject.asObservable();
     }
 
-    
     showLockError(log: Log): void {
         this.isLockErrorSubject.next(true);
         this.errorLogSubject.next(log);

@@ -101,7 +101,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         if (this.playerListSubscription) {
             this.playerListSubscription.unsubscribe();
         }
-        console.log("ONdestroy in creation form");
+        // console.log('ONdestroy in creation form');
         this.socketService.off(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
         this.socketService.off(SocketEvent.roomLocked, this.roomLockedListener);
         this.socketService.off(SocketEvent.playerRemoved, this.hasBeenKickedListener);
@@ -190,9 +190,9 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     private setError(title: string, error: string): Log {
         const errors: string[] = [];
-        errors.push(error)
+        errors.push(error);
         const errorLog: Log = {
-            title: title,
+            title,
             errors,
         };
         return errorLog;
@@ -209,12 +209,12 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private validatePlayerListener = (response?: JoinRoomResponse) => {
         if (response && response.error) {
-            this.errorService.showError(this.setError(`Erreur lors de la validation`, response.error));
-        } 
+            this.errorService.showError(this.setError('Erreur lors de la validation', response.error));
+        }
         if (response && response.success) {
             this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
         }
-    }
+    };
 
     // TO MODIFY WITH INTERFACE
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -222,30 +222,30 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         if (isLocked) {
             if (this.playerService.getRoomPlayerCount > 2) {
                 this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
-                this.errorService.showLockError(this.setError(`La salle a été vérouillé.`, `Veuillez réessayer ou quitter vers le menu.`));
+                this.errorService.showLockError(this.setError('La salle a été vérouillé.', 'Veuillez réessayer ou quitter vers le menu.'));
             }
         }
-    }
+    };
 
     private hasBeenKickedListener = (playerId?: string) => {
-        let errorLog: Log = { title:'', errors: [] };
+        let errorLog: Log = { title: '', errors: [] };
         if (playerId && playerId === this.currentPlayer.id) {
             // console.log("Receiving kick: ", this.currentPlayer.name)
             this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
-            errorLog = this.setError('Vous allez être redirigé vers le menu.','Raison: Vous avez été exclu de la partie.')
+            errorLog = this.setError('Vous allez être redirigé vers le menu.', 'Raison: Vous avez été exclu de la partie.');
             setTimeout(() => {
-                this.router.navigate([`/home`]);
+                this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);
         } else if (playerId && playerId === 'allPlayers') {
             // console.log("Receiving kick all players: ", this.currentPlayer.name)
             this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
-            errorLog = this.setError('Vous allez être redirigé vers le menu.',`Raison: L'hôte s'est déconnecté de la partie.`)
+            errorLog = this.setError('Vous allez être redirigé vers le menu.', "Raison: L'hôte s'est déconnecté de la partie.");
             setTimeout(() => {
-                this.router.navigate([`/home`]);
+                this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);
         }
         this.errorService.showError(errorLog);
-    }
+    };
 
     private setCurrentPlayerAttributes() {
         const playerName = this.characterForm.get('name')?.value;

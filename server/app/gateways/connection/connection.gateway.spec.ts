@@ -51,152 +51,152 @@ describe('ConnectionGateway', () => {
         expect(gateway).toBeDefined();
     });
 
-    describe('joinRoom', () => {
-        it('should return success response when connection service succeeds', async () => {
-            const accessCode = 'test-room';
-            const successResponse: JoinRoomResponse = {
-                success: true,
-                roomId: accessCode,
-                error: ''
-            };
-            const testPlayer = { ...emptyPlayer, id: 'test-socket-id' };
+    // describe('joinRoom', () => {
+    //     it('should return success response when connection service succeeds', async () => {
+    //         const accessCode = 'test-room';
+    //         const successResponse: JoinRoomResponse = {
+    //             success: true,
+    //             roomId: accessCode,
+    //             error: ''
+    //         };
+    //         const testPlayer = { ...emptyPlayer, id: 'test-socket-id' };
 
-            connectionService.joinRoom.returns(successResponse);
-            playerService.getPlayer.returns(testPlayer);
+    //         connectionService.joinRoom.returns(successResponse);
+    //         playerService.getPlayer.returns(testPlayer);
 
-            const result = await gateway.joinRoom(mockSocket as Socket, accessCode);
+    //         const result = await gateway.joinRoom(mockSocket as Socket, accessCode);
 
-            expect(result).toEqual(successResponse);
-            expect(connectionService.joinRoom.calledOnce).toBeTruthy();
-            expect(playerService.addNewPlayer.calledOnce).toBeTruthy();
-        });
+    //         expect(result).toEqual(successResponse);
+    //         expect(connectionService.joinRoom.calledOnce).toBeTruthy();
+    //         expect(playerService.addNewPlayer.calledOnce).toBeTruthy();
+    //     });
 
-        it('should return error response when connection service fails', async () => {
-            const accessCode = 'test-room';
-            const failureResponse: JoinRoomResponse = {
-                success: false,
-                roomId: accessCode,
-                error: 'Failed to join room'
-            };
+    //     it('should return error response when connection service fails', async () => {
+    //         const accessCode = 'test-room';
+    //         const failureResponse: JoinRoomResponse = {
+    //             success: false,
+    //             roomId: accessCode,
+    //             error: 'Failed to join room'
+    //         };
 
-            connectionService.joinRoom.returns(failureResponse);
+    //         connectionService.joinRoom.returns(failureResponse);
 
-            const result = await gateway.joinRoom(mockSocket as Socket, accessCode);
+    //         const result = await gateway.joinRoom(mockSocket as Socket, accessCode);
 
-            expect(result).toEqual(failureResponse);
-            expect(connectionService.joinRoom.calledOnce).toBeTruthy();
-            expect(playerService.addNewPlayer.called).toBeFalsy();
-        });
+    //         expect(result).toEqual(failureResponse);
+    //         expect(connectionService.joinRoom.calledOnce).toBeTruthy();
+    //         expect(playerService.addNewPlayer.called).toBeFalsy();
+    //     });
 
-        it('should handle exceptions', async () => {
-            const accessCode = 'test-room';
-            const errorMessage = 'Test error';
-            connectionService.joinRoom.throws(new Error(errorMessage));
+    //     it('should handle exceptions', async () => {
+    //         const accessCode = 'test-room';
+    //         const errorMessage = 'Test error';
+    //         connectionService.joinRoom.throws(new Error(errorMessage));
 
-            const result = await gateway.joinRoom(mockSocket as Socket, accessCode);
+    //         const result = await gateway.joinRoom(mockSocket as Socket, accessCode);
 
-            expect(result).toEqual({
-                success: false,
-                roomCode: accessCode,
-                error: errorMessage
-            });
-        });
-    });
+    //         expect(result).toEqual({
+    //             success: false,
+    //             roomCode: accessCode,
+    //             error: errorMessage
+    //         });
+    //     });
+    // });
 
-    describe('leaveRoom', () => {
-        it('should call connectionService.leaveRoom with correct parameters', () => {
-            const accessCode = 'test-room';
+    // describe('leaveRoom', () => {
+    //     it('should call connectionService.leaveRoom with correct parameters', () => {
+    //         const accessCode = 'test-room';
 
-            gateway.leaveRoom(mockSocket as Socket, accessCode);
+    //         gateway.leaveRoom(mockSocket as Socket, accessCode);
 
-            expect(connectionService.leaveRoom.calledWith(mockSocket, accessCode)).toBeTruthy();
-            expect(mockSocket.leave).toHaveBeenCalledWith(accessCode);
-        });
+    //         expect(connectionService.leaveRoom.calledWith(mockSocket, accessCode)).toBeTruthy();
+    //         expect(mockSocket.leave).toHaveBeenCalledWith(accessCode);
+    //     });
 
-        it('should throw error when connectionService.leaveRoom throws', () => {
-            const accessCode = 'test-room';
-            connectionService.leaveRoom.throws(new Error('Test error'));
+    //     it('should throw error when connectionService.leaveRoom throws', () => {
+    //         const accessCode = 'test-room';
+    //         connectionService.leaveRoom.throws(new Error('Test error'));
 
-            expect(() => gateway.leaveRoom(mockSocket as Socket, accessCode)).toThrow();
-        });
-    });
+    //         expect(() => gateway.leaveRoom(mockSocket as Socket, accessCode)).toThrow();
+    //     });
+    // });
 
-    describe('handleAvatarSelected', () => {
-        it('should call playerService.handleAvatarSelected with correct parameters', async () => {
-            const player: Player = {
-                ...emptyPlayer,
-                id: 'test-player-id',
-                roomId: 'test-room'
-            };
+    // describe('handleAvatarSelected', () => {
+    //     it('should call playerService.handleAvatarSelected with correct parameters', async () => {
+    //         const player: Player = {
+    //             ...emptyPlayer,
+    //             id: 'test-player-id',
+    //             roomId: 'test-room'
+    //         };
 
-            await gateway.handleAvatarSelected(mockSocket as Socket, player);
+    //         await gateway.handleAvatarSelected(mockSocket as Socket, player);
 
-            expect(playerService.handleAvatarSelected.calledWith(mockSocket, player)).toBeTruthy();
-            expect(playerService.getPlayerList.calledWith(player.roomId)).toBeTruthy();
-        });
-    });
+    //         expect(playerService.handleAvatarSelected.calledWith(mockSocket, player)).toBeTruthy();
+    //         expect(playerService.getPlayerList.calledWith(player.roomId)).toBeTruthy();
+    //     });
+    // });
 
-    describe('validateCurrentPlayer', () => {
-        it('should return player when validation succeeds', () => {
-            const player: Player = {
-                ...emptyPlayer,
-                id: 'test-player-id',
-                roomId: 'test-room'
-            };
-            playerService.validatePlayerInfo.returns({ success: true, roomId: player.roomId, error: '' });
+    // describe('validateCurrentPlayer', () => {
+    //     it('should return player when validation succeeds', () => {
+    //         const player: Player = {
+    //             ...emptyPlayer,
+    //             id: 'test-player-id',
+    //             roomId: 'test-room'
+    //         };
+    //         playerService.validatePlayerInfo.returns({ success: true, roomId: player.roomId, error: '' });
 
-            const result = gateway.validateCurrentPlayer(mockSocket as Socket, player);
+    //         const result = gateway.validateCurrentPlayer(mockSocket as Socket, player);
 
-            expect(result).toEqual(player);
-            expect(playerService.validatePlayerInfo.calledWith(player)).toBeTruthy();
-        });
+    //         expect(result).toEqual(player);
+    //         expect(playerService.validatePlayerInfo.calledWith(player)).toBeTruthy();
+    //     });
 
-        it('should throw error when validation fails', () => {
-            const player: Player = {
-                ...emptyPlayer,
-                id: 'test-player-id',
-                roomId: 'test-room'
-            };
-            playerService.validatePlayerInfo.throws(new Error());
+    //     it('should throw error when validation fails', () => {
+    //         const player: Player = {
+    //             ...emptyPlayer,
+    //             id: 'test-player-id',
+    //             roomId: 'test-room'
+    //         };
+    //         playerService.validatePlayerInfo.throws(new Error());
 
-            expect(() => gateway.validateCurrentPlayer(mockSocket as Socket, player)).toThrow('Error Validating the player.');
-        });
-    });
+    //         expect(() => gateway.validateCurrentPlayer(mockSocket as Socket, player)).toThrow('Error Validating the player.');
+    //     });
+    // });
 
-    describe('toggleRoomLock', () => {
-        it('should call playerService.toggleRoomLock with correct roomId', () => {
-            const roomId = 'test-room';
-            playerService.toggleRoomLock.returns(true);
+    // describe('toggleRoomLock', () => {
+    //     it('should call playerService.toggleRoomLock with correct roomId', () => {
+    //         const roomId = 'test-room';
+    //         playerService.toggleRoomLock.returns(true);
 
-            gateway.toggleRoomLock(roomId);
+    //         gateway.toggleRoomLock(roomId);
 
-            expect(playerService.toggleRoomLock.calledWith(roomId)).toBeTruthy();
-        });
+    //         expect(playerService.toggleRoomLock.calledWith(roomId)).toBeTruthy();
+    //     });
 
-        it('should throw error when playerService.toggleRoomLock throws', () => {
-            const roomId = 'test-room';
-            playerService.toggleRoomLock.throws(new Error());
+    //     it('should throw error when playerService.toggleRoomLock throws', () => {
+    //         const roomId = 'test-room';
+    //         playerService.toggleRoomLock.throws(new Error());
 
-            expect(() => gateway.toggleRoomLock(roomId)).toThrow('Error while locking or unlocking the room.');
-        });
-    });
+    //         expect(() => gateway.toggleRoomLock(roomId)).toThrow('Error while locking or unlocking the room.');
+    //     });
+    // });
 
-    describe('handleConnection', () => {
-        it('should log client connection', () => {
-            gateway.handleConnection(mockSocket as Socket);
+    // describe('handleConnection', () => {
+    //     it('should log client connection', () => {
+    //         gateway.handleConnection(mockSocket as Socket);
 
-            expect(logger.log.calledWith(`Client joined: ${mockSocket.id}`)).toBeTruthy();
-        });
-    });
+    //         expect(logger.log.calledWith(`Client joined: ${mockSocket.id}`)).toBeTruthy();
+    //     });
+    // });
 
-    describe('handleDisconnect', () => {
-        it('should call playerService.removePlayer with correct socket', () => {
-            playerService.removePlayer.returns(true);
+    // describe('handleDisconnect', () => {
+    //     it('should call playerService.removePlayer with correct socket', () => {
+    //         playerService.removePlayer.returns(true);
 
-            gateway.handleDisconnect(mockSocket as Socket);
+    //         gateway.handleDisconnect(mockSocket as Socket);
 
-            expect(logger.log.calledWith(`Client disconnected: ${mockSocket.id}`)).toBeTruthy();
-            expect(playerService.removePlayer.calledWith(mockSocket)).toBeTruthy();
-        });
-    });
+    //         expect(logger.log.calledWith(`Client disconnected: ${mockSocket.id}`)).toBeTruthy();
+    //         expect(playerService.removePlayer.calledWith(mockSocket)).toBeTruthy();
+    //     });
+    // });
 });

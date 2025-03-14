@@ -6,6 +6,4 @@ import { Component } from '@angular/core';
     templateUrl: './player-chat.component.html',
     styleUrl: './player-chat.component.scss',
 })
-export class PlayerChatComponent {
-
-}
+export class PlayerChatComponent {}

@@ -15,6 +15,6 @@ export interface GameBoardTile extends BoardTile {
 }
 
 export interface IsPlayerOrganizer {
-    isOrganizer: boolean,
+    isOrganizer: boolean;
     roomId?: string;
 }

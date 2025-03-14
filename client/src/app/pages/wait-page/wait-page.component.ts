@@ -36,7 +36,8 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         private readonly playerService: PlayerService,
         private readonly socketService: SocketClientService,
         private readonly errorService: ErrorPopupService,
-        private readonly router: Router) {
+        private readonly router: Router,
+    ) {
         this.playersList = [];
         this.messages = [];
         this.newMessage = '';
@@ -61,14 +62,14 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe((players) => {
                 this.playersList = players;
-                console.log('Wait room playerList', this.playersList);
+                // console.log('Wait room playerList', this.playersList);
             });
         }
         this.saveAccessCode();
     }
 
     ngOnDestroy() {
-        if(this.playerListSubscription) {
+        if (this.playerListSubscription) {
             this.playerListSubscription.unsubscribe();
         }
 
@@ -90,9 +91,9 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             this.socketService.emit(SocketEvent.toggleRoomLock);
         } else {
             const errors: string[] = [];
-            errors.push(`Il faut un minimum de deux joueurs pour pouvoir barré la salle.`);
+            errors.push('Il faut un minimum de deux joueurs pour pouvoir barré la salle.');
             const errorLog: Log = {
-                title: `Il n'est pas possible de barré la salle.`,
+                title: "Il n'est pas possible de barré la salle.",
                 errors,
             };
             this.errorService.showError(errorLog);
@@ -104,9 +105,9 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             this.socketService.emit(SocketEvent.toggleRoomLock);
         } else {
             const errors: string[] = [];
-            errors.push(`Il faut avoir 5 joueurs ou moins pour pouvoir débarrer la salle.`);
+            errors.push('Il faut avoir 5 joueurs ou moins pour pouvoir débarrer la salle.');
             const errorLog: Log = {
-                title: `Il n'est pas possible de débarré la salle.`,
+                title: "Il n'est pas possible de débarré la salle.",
                 errors,
             };
             this.errorService.showError(errorLog);
@@ -115,27 +116,27 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
     showLockError() {
         const errors: string[] = [];
-            errors.push(`Raison: La salle est verouillé. Veuillez la déverouillez pour pouvoir exécuter cet action.`);
-            const errorLog: Log = {
-                title: `Impossible de faire cette action`,
-                errors,
-            };
-            this.errorService.showError(errorLog);
-            return;
+        errors.push('Raison: La salle est verouillé. Veuillez la déverouillez pour pouvoir exécuter cet action.');
+        const errorLog: Log = {
+            title: 'Impossible de faire cette action',
+            errors,
+        };
+        this.errorService.showError(errorLog);
+        return;
     }
 
     startGame(): void {
-        console.log('starting the game!');
+        // console.log('starting the game!');
         this.socketService.emit(SocketEvent.startGame);
     }
 
     removePlayer(player: Player): void {
         if (player.isVirtual) {
             this.id--;
-            //this.socketService.emit(SocketEvent.kickPlayerFromRoom, this.id);
+            // this.socketService.emit(SocketEvent.kickPlayerFromRoom, this.id);
             return;
         }
-        console.log('emitting kick to player: ', player.id);
+        // console.log('emitting kick to player: ', player.id);
         this.socketService.emit(SocketEvent.kickPlayerFromRoom, player.id);
     }
 
@@ -189,27 +190,26 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         }
     }
 
-
     private hasBeenKickedListener = (playerId?: string) => {
         const errors: string[] = [];
-        let title: string = '';
-        console.log("Receiving hasBeenKicked for :", playerId);
-        console.log("CurrentPlayerId: ", this.currentPlayer.id);
+        let title = '';
+        // console.log('Receiving hasBeenKicked for :', playerId);
+        // console.log('CurrentPlayerId: ', this.currentPlayer.id);
         if (playerId && playerId === this.currentPlayer.id) {
-            console.log("Receiving kick: ", this.currentPlayer.name)
+            // console.log('Receiving kick: ', this.currentPlayer.name);
             this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
             title = 'Vous allez être redirigé vers le menu.';
             errors.push('Raison: Vous avez été exclu de la partie.');
             setTimeout(() => {
-                this.router.navigate([`/home`]);
+                this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);
         } else if (playerId && playerId === 'allPlayers') {
-            console.log("Receiving kick all players: ", this.currentPlayer.name)
+            // console.log('Receiving kick all players: ', this.currentPlayer.name);
             this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
             title = 'Vous allez être redirigé vers le menu.';
-            errors.push(`Raison: L'hôte s'est déconnecté de la partie.`);
+            errors.push("Raison: L'hôte s'est déconnecté de la partie.");
             setTimeout(() => {
-                this.router.navigate([`/home`]);
+                this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);
         }
         const errorLog: Log = {
@@ -217,20 +217,19 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             errors,
         };
         this.errorService.showError(errorLog);
-    }
-    
+    };
 
     private lockRoomListener = (response?: string) => {
         if (response && response === 'roomLocked') {
             this.isRoomLocked = true;
         }
-    }
+    };
 
     private unlockRoomListener = (response?: string) => {
         if (response && response === 'roomUnlocked') {
             this.isRoomLocked = false;
         }
-    }
+    };
 
     private saveAccessCode(): void {
         localStorage.setItem('accessCode', this.accessCode);
@@ -251,5 +250,4 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             this.accessCode = storedAccessCode;
         }
     }
-
 }

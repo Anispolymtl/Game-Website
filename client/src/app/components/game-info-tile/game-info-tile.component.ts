@@ -49,8 +49,7 @@ export class GameInfoTileComponent implements OnInit {
             next: (res) => {
                 if (res.visibility) {
                     this.gameSelected.emit(this.game);
-                }
-                else {
+                } else {
                     this.gameSelectedInvalid.emit();
                 }
             },

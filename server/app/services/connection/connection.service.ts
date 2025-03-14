@@ -40,13 +40,13 @@ export class ConnectionService {
         if (newRoom) {
             this.activeRooms.push(roomId);
         }
-        return { success: true, roomId: roomId, error: '' };
+        return { success: true, roomId, error: '' };
     }
 
     leaveRoom(socket: Socket, roomId: string): boolean {
-        console.log('LeaveRoom RoomId: ', roomId);
+        // console.log('LeaveRoom RoomId: ', roomId);
         if(!roomId) {
-            console.log('LeaveRoom RoomId: returning null');
+            // console.log('LeaveRoom RoomId: returning null');
             return null;
         }
 
@@ -57,11 +57,11 @@ export class ConnectionService {
         const playerIsRemoved = this.playerService.removePlayer(socket);
         const isLastPlayer = this.playerService.isRoomEmpty(roomId);
 
-        console.log("LeaveRoom: isLastPlayer", isLastPlayer);
+        // console.log('LeaveRoom: isLastPlayer', isLastPlayer);
 
         if(isLastPlayer) {
             const updatedActiveRooms = this.activeRooms.filter((room) => room !== roomId);
-            console.log('LeaveRoom: updatedActiveRooms', updatedActiveRooms);
+            // console.log('LeaveRoom: updatedActiveRooms', updatedActiveRooms);
             this.activeRooms = updatedActiveRooms;
         }
 

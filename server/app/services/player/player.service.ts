@@ -16,8 +16,8 @@ export class PlayerService {
         if (this.isAlreadyInRoom(socket, roomId)) {
             return;
         }
-        
-        const updatedPlayer: Player = { ...player, id: socket.id, roomId: roomId };
+
+        const updatedPlayer: Player = { ...player, id: socket.id, roomId };
 
         if (this.currentRooms.has(roomId)) {
             const roomInfo = this.currentRooms.get(roomId);
@@ -69,7 +69,7 @@ export class PlayerService {
         let player: Player = emptyPlayer;
 
         for (const roomInfo of this.currentRooms.values()) {
-            const foundPlayer = roomInfo.players.find((player) => player.id === playerId);
+            const foundPlayer = roomInfo.players.find((p) => p.id === playerId);
             if (foundPlayer) {
                 player = foundPlayer;
                 break;
@@ -89,10 +89,10 @@ export class PlayerService {
                 playerRemoved = true;
 
                 if (roomInfo.players.length === 0) {
-                    console.log("Deleting room:", roomCode);
+                    // console.log('Deleting room:', roomCode);
                     this.currentRooms.delete(roomCode);
                 } else {
-                    console.log("Updating room after removing player:", roomCode);
+                    // console.log('Updating room after removing player:', roomCode);
                     this.currentRooms.set(roomCode, roomInfo);
                 }
                 break;
@@ -150,7 +150,7 @@ export class PlayerService {
             return null;
         }
 
-        if(this.isRoomFull(roomId)) {
+        if (this.isRoomFull(roomId)) {
             roomInfo.isLocked = true;
             this.currentRooms.set(roomId, roomInfo);
             return true;
@@ -217,7 +217,7 @@ export class PlayerService {
                 }
             }
 
-            this.updatePlayer({...currentPlayer, name: newPlayerName, isReady: true }, currentPlayer.id, currentPlayer.roomId);
+            this.updatePlayer({ ...currentPlayer, name: newPlayerName, isReady: true }, currentPlayer.id, currentPlayer.roomId);
             return {
                 success: true, roomId: currentPlayer.roomId,
                 error: `La salle ${currentPlayer.roomId} contient déja ce nom. Votre nom sera ${newPlayerName}.`

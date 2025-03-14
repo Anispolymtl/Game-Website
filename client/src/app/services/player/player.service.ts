@@ -27,10 +27,9 @@ export class PlayerService {
         this.setupSocketListeners();
 
         this.socketService.on('connect', () => {
-            console.log('Socket reconnected in PlayerService.');
+            // console.log('Socket reconnected in PlayerService.');
             this.setupSocketListeners();
-        })
-
+        });
     }
 
     get getPlayerList(): Player[] {
@@ -104,17 +103,16 @@ export class PlayerService {
         // console.log('Receiving new player[]', players);
         if (players) {
             this.playersList = players;
-            console.log('PlayersList updated');
+            // console.log('PlayersList updated');
             this.playerListSubject.next(players);
         }
-    }
+    };
 
     private updateCurrentPlayerListener = (player?: Player) => {
         if (player) {
-            console.log('currentPlayer Updated', player);
+            // console.log('currentPlayer Updated', player);
             this.currentPlayer = player;
             this.currentPlayerSubject.next(player);
         }
-    }
-
+    };
 }

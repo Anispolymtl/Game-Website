@@ -4,7 +4,16 @@ import { VisualBoardTile } from '@app/interfaces/interfaces';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ClickEventService } from '@app/services/click-event/click-event.service';
 import { ImageService } from '@app/services/image/image.service';
-import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE, TileType } from '@common/constants';
+import {
+    ClickType,
+    ITEM_TYPE_DESCRIPTIONS,
+    ITEM_TYPE_TITLE,
+    ItemType,
+    MouseButton,
+    TILE_TYPE_DESCRIPTIONS,
+    TILE_TYPE_TITLE,
+    TileType,
+} from '@common/constants';
 import { Observable, Subscription } from 'rxjs';
 
 @Component({
@@ -81,7 +90,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     onMouseDown(event: MouseEvent): void {
         if (event.target instanceof HTMLImageElement && event.button !== MouseButton.RIGHT) return;
-        if(event.button === MouseButton.RIGHT) {
+        if (event.button === MouseButton.RIGHT) {
             this.rightClickTile = true;
         }
 
@@ -101,7 +110,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         if (this.itemTitle === 'Aucun item') {
             this.itemIsPresent = false;
             this.itemTitle = TILE_TYPE_TITLE[this.currentTile];
-            console.log("ItemTile: tile", this.itemTitle);
+            // console.log('ItemTile: tile', this.itemTitle);
             this.itemDescription = TILE_TYPE_DESCRIPTIONS[this.currentTile];
         } else {
             this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.currentItem];
