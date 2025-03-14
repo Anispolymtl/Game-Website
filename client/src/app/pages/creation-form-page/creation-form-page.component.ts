@@ -163,7 +163,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
                 errors.push('Nom du personnage');
             }
             if (!this.characterForm.get('avatar')?.value) {
-                errors.push(' Avatar non disponible');
+                errors.push('Avatar non disponible');
             }
             if (!this.characterForm.get('selectedBonusAttribute')?.value) {
                 errors.push('Attribut bonus');
@@ -205,8 +205,10 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private roomLockedListener = (data: any) => {
         if (data && data.action === 'roomLocked') {
-            // this.errorPopupService.showError('Erreur: La partie est verouillé. ');
-            // ajouter un popup custom ou modifier errorPopup pour avoir un deuxieme format avec bouton qui te redirige vers home.
+            this.errorPopupService.showError({
+                title: 'Erreur',
+                errors: ['Erreur: La partie est verouillé. '],
+            });
         }
     };
 
