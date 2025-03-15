@@ -41,6 +41,8 @@ export class CharacterMovementServiceService {
         pq.add({ coords: roomInfo.getPlayerCoords(playerId).current, cost: 0 });
 
         this.moveDjikstra(pq, speed, roomInfo);
+
+        if (Object.keys(roomInfo.validMoves).length === 0) roomInfo.timer.end();
     }
 
     private updateRemainingMovement(roomInfo: RoomInfo, playerId: string, cost: number) {

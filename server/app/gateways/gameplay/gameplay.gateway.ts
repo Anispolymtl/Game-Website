@@ -15,17 +15,20 @@ export class GameplayGateway {
     @SubscribeMessage(SocketEvent.movePlayer)
     movePlayer(socket: Socket, coords: Coords) {
         const roomId = socket.data.roomId;
+        const roomInfo = this.roomService.getRoomInfo(roomId);
         const path = this.gameplayService.movePlayer(roomId, socket.id, coords);
         const isValid = path.length !== 0;
 
         if (isValid) {
+            roomInfo.timer.hold();
             const MOVE_INTERVAL_MS = 150;
-            console.log(path);
             this.server.to(roomId).emit(SocketEvent.movePlayer, {
                 avatar: this.roomService.getPlayer(socket.id, roomId).avatar,
                 moves: path,
             });
-            setTimeout(() => this.sendValidMoves(socket.id, roomId), path.length * MOVE_INTERVAL_MS);
+            setTimeout(() => {
+                if (!roomInfo.timer.unhold()) this.sendValidMoves(socket.id, roomId);
+            }, path.length * MOVE_INTERVAL_MS);
         }
 
         return isValid;
@@ -60,13 +63,17 @@ export class GameplayGateway {
 
     nextTurn(roomId: string) {
         const playerId = this.gameplayService.beginTurn(roomId);
+        console.log(playerId);
         this.server.to(roomId).emit(SocketEvent.nextTurn, this.roomService.getPlayer(playerId, roomId).name);
 
         const timer: Timer = this.roomService.getRoomInfo(roomId).timer;
+        console.log('timer in nextTurn' + timer.isComplete);
         timer.set(() => {
+            console.log('timer in set callback 1' + timer.isComplete);
             this.server.to(roomId).emit(SocketEvent.beginTurn);
             this.sendValidMoves(playerId, roomId);
             timer.set(() => {
+                console.log('timer in set callback 2' + timer.isComplete);
                 this.endTurn(playerId);
                 this.nextTurn(roomId);
             }, 30);
@@ -78,6 +85,7 @@ export class GameplayGateway {
     }
 
     sendValidMoves(playerId: string, roomId: string) {
+        console.log(playerId);
         this.gameplayService.processValidMoves(roomId, playerId, this.roomService.getPlayerAttributes(playerId, roomId).movement);
         this.server.to(playerId).emit(SocketEvent.sendValidMoves, this.roomService.getRoomInfo(roomId).validMoves);
     }

@@ -44,13 +44,15 @@ export class GameplayService {
         roomInfo.currentTurn = (roomInfo.currentTurn + 1) % roomInfo.turnOrder.length;
 
         let playerId = roomInfo.turnOrder[roomInfo.currentTurn];
-        const player = roomInfo.getPlayer(playerId);
+        let player = roomInfo.getPlayer(playerId);
 
         while (!player.isPlaying) {
             roomInfo.currentTurn = (roomInfo.currentTurn + 1) % roomInfo.turnOrder.length;
             playerId = roomInfo.turnOrder[roomInfo.currentTurn];
-            roomInfo.getPlayer(playerId);
+            player = roomInfo.getPlayer(playerId);
         }
+
+        player.attributes.movement = player.attributes.speed;
 
         return playerId;
     }

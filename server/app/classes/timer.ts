@@ -2,8 +2,9 @@ import { SocketEvent } from '@common/socket-events';
 import { Server } from 'socket.io';
 
 export class Timer {
-    private isComplete: boolean;
+    isComplete: boolean;
     private isSecondary: boolean;
+    private isOnHold: boolean;
     private count: number;
 
     private updateClient: (count: number) => void;
@@ -19,6 +20,7 @@ export class Timer {
     constructor(server: Server, roomId) {
         this.updateClient = (count: number) => server.to(roomId).emit(SocketEvent.timerUpdate, count);
 
+        this.isOnHold = false;
         this.isComplete = true;
         this.isSecondary = false;
     }
@@ -55,7 +57,26 @@ export class Timer {
         clearInterval(this.interval);
     }
 
-    loadPrimary() {
+    end(): void {
+        this.pause();
+        this.count = 0;
+        this.isComplete = true;
+        this.doCallback();
+    }
+
+    hold(): void {
+        this.isOnHold = true;
+    }
+
+    unhold(): boolean {
+        this.isOnHold = false;
+        const isCallback = this.count <= 0 && !this.isComplete;
+
+        if (isCallback) this.doCallback();
+        return isCallback;
+    }
+
+    loadPrimary(): void {
         if (this.isSecondary) {
             this.pause();
 
@@ -82,16 +103,18 @@ export class Timer {
     }
 
     private decrement(): void {
-        this.updateClient(--this.count);
-        console.log(this.count);
+        this.updateClient(this.count--);
 
-        if (this.count > 0) return;
+        if (this.count >= 0) return;
 
         this.pause();
-        this.callback(this.data);
+        this.doCallback();
+    }
 
-        if (!this.isSecondary) {
+    private doCallback() {
+        if (!this.isOnHold) {
             this.isComplete = true;
+            this.callback(this.data);
         }
     }
 }
