@@ -1,5 +1,6 @@
 import { ConnectionService } from '@app-server/services/connection/connection.service';
 import { PlayerService } from '@app-server/services/player/player.service';
+import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SinonStubbedInstance, createStubInstance } from 'sinon';
@@ -9,6 +10,7 @@ import { ConnectionGateway } from './connection.gateway';
 describe('ConnectionGateway', () => {
     let gateway: ConnectionGateway;
     let logger: SinonStubbedInstance<Logger>;
+    let mockRoomService: SinonStubbedInstance<RoomStateService>;
     let connectionService: SinonStubbedInstance<ConnectionService>;
     let playerService: SinonStubbedInstance<PlayerService>;
     // let mockSocket: Partial<Socket>;
@@ -16,6 +18,7 @@ describe('ConnectionGateway', () => {
 
     beforeEach(async () => {
         logger = createStubInstance(Logger);
+        mockRoomService = createStubInstance<RoomStateService>(RoomStateService);
         connectionService = createStubInstance<ConnectionService>(ConnectionService);
         playerService = createStubInstance<PlayerService>(PlayerService);
 
@@ -36,6 +39,7 @@ describe('ConnectionGateway', () => {
             providers: [
                 ConnectionGateway,
                 { provide: Logger, useValue: logger },
+                { provide: RoomStateService, useValue: mockRoomService },
                 { provide: ConnectionService, useValue: connectionService },
                 { provide: PlayerService, useValue: playerService },
             ],

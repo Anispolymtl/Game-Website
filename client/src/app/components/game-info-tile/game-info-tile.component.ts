@@ -53,8 +53,9 @@ export class GameInfoTileComponent implements OnInit {
                     this.gameSelectedInvalid.emit();
                 }
             },
-            error: (err) => {
-                alert(`Erreur: ${err}`);
+            error: () => {
+                alert('Erreur: Le jeu a été effacé');
+                this.adminService.loadGames();
             },
         });
     }
@@ -92,7 +93,7 @@ export class GameInfoTileComponent implements OnInit {
     }
 
     navigateToBoard(game: GameInfo): void {
-        this.boardService.loadBoard(game);
+        this.boardService.loadGameInfo(game);
         this.router.navigate(['/edit']);
     }
 

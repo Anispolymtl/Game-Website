@@ -128,7 +128,7 @@ describe('PaintingServiceService', () => {
         });
 
         it('should call handleSwipe when clickEvent type is SWIPE', () => {
-            const clickEvent: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.SWIPE, button: MouseButton.LEFT };
+            const clickEvent: TileClickEvent = { coords: { x: 1, y: 1 }, type: ClickType.ENTER, button: MouseButton.LEFT };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'handleSwipe');
             service['handleDrawing'](clickEvent);
@@ -207,7 +207,7 @@ describe('PaintingServiceService', () => {
 
     describe('handleSwipe', () => {
         it('should return early if isSwipeEnabled is false', () => {
-            const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.SWIPE, button: MouseButton.LEFT };
+            const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.ENTER, button: MouseButton.LEFT };
             service['isSwipeEnabled'] = false;
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'updateTile').and.callThrough();
@@ -215,7 +215,7 @@ describe('PaintingServiceService', () => {
             expect(service['updateTile']).not.toHaveBeenCalled();
         });
         it('should update tile type on left click and not affect isSwipeEnabled', () => {
-            const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.SWIPE, button: MouseButton.LEFT };
+            const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.ENTER, button: MouseButton.LEFT };
             const initialSwipeState = service['isSwipeEnabled'];
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'updateTileType').and.callThrough();
@@ -224,7 +224,7 @@ describe('PaintingServiceService', () => {
             expect(service['isSwipeEnabled']).toBe(initialSwipeState);
         });
         it('should update tile type to BASE on right click', () => {
-            const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.SWIPE, button: MouseButton.RIGHT };
+            const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.ENTER, button: MouseButton.RIGHT };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'updateTileType').and.callThrough();
             service['handleSwipe'](event);

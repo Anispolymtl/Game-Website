@@ -13,9 +13,6 @@
     (dragover)="onDragOver($event)"
     (drop)="onDrop($event)"
 >
-    @if (avatarImage) {
-        <img class="avatar" [src]="avatarImage" draggable="false" />
-    } 
     
     @if (itemImage) {
         <img
@@ -44,4 +41,8 @@
     @if (isPath) {
         <span class="path"></span>
     }
+
+    @if (avatarImage) {
+        <img class="avatar" [src]="avatarImage" draggable="false" />
+    } 
 </div>

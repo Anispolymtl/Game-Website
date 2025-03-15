@@ -88,7 +88,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
                 this.updateAvatarsAvailability();
-                if (this.currentPlayer.avatar === '' && this.images[this.currentImg].isTaken === false) {
+                if (this.currentPlayer.avatar !== undefined && this.images[this.currentImg].isTaken === false) {
                     this.setImageAvatar();
                 }
             });
@@ -249,7 +249,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     private setCurrentPlayerAttributes() {
         const playerName = this.characterForm.get('name')?.value;
-        const avatar = this.characterForm.get('avatar')?.value;
+        // const avatar = this.characterForm.get('avatar')?.value;
+        // console.log(avatar);
         const attributes = {
             vie: this.characterForm.get('vie')?.value,
             rapidite: this.characterForm.get('rapidite')?.value,
@@ -259,7 +260,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         const dice6 = this.characterForm.get('selectedDiceAttribute')?.value === 'attaque' ? DiceOption.ATTACK : DiceOption.DEFENSE;
         const dice4 = dice6 === DiceOption.ATTACK ? DiceOption.DEFENSE : DiceOption.ATTACK;
         this.currentPlayer.name = playerName;
-        this.currentPlayer.avatar = avatar;
+        // this.currentPlayer.avatar = avatar;
         this.currentPlayer.attributes = {
             ...this.currentPlayer.attributes,
             health: attributes.vie,
@@ -275,13 +276,13 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         if (this.images[this.currentImg].ownerId === '' && this.images[this.currentImg].isTaken === false && this.currentPlayer.id) {
             this.images[this.currentImg].ownerId = this.currentPlayer.id;
             this.characterForm.patchValue({ avatar: this.images[index].link });
-            this.currentPlayer.avatar = this.images[this.currentImg].link;
+            this.currentPlayer.avatar = this.images[this.currentImg].index;
             this.images[this.currentImg].isTaken = true;
 
             this.playerService.updateAvatar(this.currentPlayer);
         } else if (this.images[this.currentImg].ownerId !== this.currentPlayer.id && this.images[this.currentImg].isTaken === true) {
             this.characterForm.patchValue({ avatar: '' });
-            this.currentPlayer.avatar = '';
+            this.currentPlayer.avatar = -1;
 
             this.playerService.updateAvatar(this.currentPlayer);
         }

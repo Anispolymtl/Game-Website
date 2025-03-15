@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
+import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
+import { ImageService } from '@app/services/image/image.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { DEFAULT_VIRTUAL_ID, KICK_REDIRECT_DELAY, MAX_ROOM_PLAYERS, MIN_ROOM_PLAYERS } from '@common/constants';
@@ -29,28 +31,39 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     maxPlayers: number;
     id: number;
 
+    readonly imageService: ImageService;
+
     private playerListSubscription: Subscription;
     private currentPlayer: Player;
 
-    constructor(
-        private readonly playerService: PlayerService,
-        private readonly socketService: SocketClientService,
-        private readonly errorService: ErrorPopupService,
-        private readonly router: Router,
-    ) {
+    private readonly playerService: PlayerService;
+    private readonly socketService: SocketClientService;
+    private readonly errorService: ErrorPopupService;
+    private readonly router: Router;
+    private readonly gameplayService: GameplayManagerService;
+
+    constructor() {
+        this.imageService = inject(ImageService);
+        this.playerService = inject(PlayerService);
+        this.socketService = inject(SocketClientService);
+        this.errorService = inject(ErrorPopupService);
+        this.router = inject(Router);
+        this.gameplayService = inject(GameplayManagerService);
+
         this.playersList = [];
         this.messages = [];
         this.newMessage = '';
         this.isRoomLocked = false;
         this.minPlayers = MIN_ROOM_PLAYERS;
         this.maxPlayers = MAX_ROOM_PLAYERS;
-        this.currentPlayer = playerService.getPlayer;
+        this.currentPlayer = this.playerService.getPlayer;
         this.isOrganizer = this.currentPlayer.isOrganizer;
         this.id = DEFAULT_VIRTUAL_ID;
 
         if (this.currentPlayer.roomId) {
             this.accessCode = this.currentPlayer.roomId;
         }
+
         this.configureSockets();
     }
 
@@ -91,9 +104,9 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             this.socketService.emit(SocketEvent.toggleRoomLock);
         } else {
             const errors: string[] = [];
-            errors.push('Il faut un minimum de deux joueurs pour pouvoir barré la salle.');
+            errors.push('Il faut un minimum de deux joueurs pour pouvoir barrer la salle.');
             const errorLog: Log = {
-                title: "Il n'est pas possible de barré la salle.",
+                title: "Il n'est pas possible de barrer la salle.",
                 errors,
             };
             this.errorService.showError(errorLog);
@@ -127,7 +140,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
     startGame(): void {
         // console.log('starting the game!');
-        this.socketService.emit(SocketEvent.startGame);
+        this.gameplayService.startGame();
     }
 
     removePlayer(player: Player): void {
