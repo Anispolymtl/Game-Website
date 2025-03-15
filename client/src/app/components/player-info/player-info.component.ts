@@ -1,7 +1,8 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
-import { DiceOption } from '@common/constants';
+import { DiceOption, emptyPlayer } from '@common/constants';
 import { Player } from '@common/interfaces';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-player-info',
@@ -9,17 +10,29 @@ import { Player } from '@common/interfaces';
     templateUrl: './player-info.component.html',
     styleUrl: './player-info.component.scss',
 })
-export class PlayerInfoComponent implements OnInit {
-    playerService = inject(PlayerService);
-    player: Player;
-
+export class PlayerInfoComponent implements OnInit, OnDestroy {
+    currentPlayer: Player;
     dOptions: typeof DiceOption;
 
-    constructor() {
+    private currentPlayerSubscription: Subscription;
+
+    constructor(private readonly playerService: PlayerService) {
         this.dOptions = DiceOption;
+        this.currentPlayer = emptyPlayer;
     }
 
     ngOnInit() {
-        this.player = this.playerService.getPlayer;
+        if (!this.currentPlayerSubscription) {
+            this.currentPlayerSubscription = this.playerService.currentPlayer$.subscribe((player) => {
+                this.currentPlayer = player;
+            });
+        }
+        this.currentPlayer = this.playerService.getPlayer;
+    }
+
+    ngOnDestroy(): void {
+        if (this.currentPlayerSubscription) {
+            this.currentPlayerSubscription.unsubscribe();
+        }
     }
 }

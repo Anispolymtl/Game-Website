@@ -69,6 +69,8 @@ export interface Player {
     isReady: boolean;
     isPlaying: boolean;
     isWinner: boolean;
+    hasLeft?: boolean;
+    isInCombat?: boolean;
     attributes: PlayerAttributes;
 }
 
@@ -82,6 +84,7 @@ export interface PlayerAttributes {
     action: number;
     d4: DiceOption;
     d6: DiceOption;
+    randomValue?: number;
 }
 
 export interface JoinRoomResponse {

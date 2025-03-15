@@ -1,0 +1,82 @@
+.container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 990;
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.combat-popup-view {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 70vw;
+    height: 70vh;
+    transform: translate(-50%, -50%);
+    background-color: rgba(255, 255, 255, 0.95);
+    background-image: URL('/assets/Combat1.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border: 5px solid #fd8c0a;
+    border-radius: 12px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+    padding: 20px;
+    z-index: 1000;
+
+    text-align: center;
+    animation: fadeIn 0.3s ease-in-out;
+    
+}
+
+.combat-container {
+    width: 100%;
+    height: 100%;
+
+}
+
+.title-text {
+    font-size: x-large;
+    color: red;
+    margin: 0px;
+}
+
+.custom-button {
+    width: 150px;
+    height: 50px;
+    margin: 0px;
+    font-style: italic;
+    color: rgb(185, 170, 170);
+    background-image: url('../../../assets/button3.jpg');
+    background-size: 100%, 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: transparent;
+    border: 5px;
+    font-size: medium;
+
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        background-color 0.3s ease;
+
+    &:hover {
+        transform: scale(1.1);
+        cursor: pointer;
+        color: rgb(255, 115, 0);
+    }  
+
+    &.attack {
+        position:absolute;
+        bottom: 15px;
+        left: 25vw;
+    }
+
+    &.evade {
+        position:absolute;
+        bottom: 15px;
+        right: 25vw;
+    }
+}

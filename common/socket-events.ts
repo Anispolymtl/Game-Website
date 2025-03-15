@@ -16,4 +16,5 @@ export enum SocketEvent {
     kickPlayerFromRoom = 'kickPlayerFromRoom',
     playerRemoved = 'playerRemoved',
     startGame = 'startGame',
+    orderRoomPlayerList = 'orderPlayerList',
 }

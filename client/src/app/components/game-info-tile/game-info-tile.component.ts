@@ -47,11 +47,7 @@ export class GameInfoTileComponent implements OnInit {
 
         this.communicationService.getGame(this.game._id).subscribe({
             next: (res) => {
-                if (res.visibility) {
-                    this.gameSelected.emit(this.game);
-                } else {
-                    this.gameSelectedInvalid.emit();
-                }
+                res.visibility ? this.gameSelected.emit(this.game) : this.gameSelectedInvalid.emit();
             },
             error: (err) => {
                 alert(`Erreur: ${err}`);

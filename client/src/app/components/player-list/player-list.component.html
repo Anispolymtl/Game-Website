@@ -6,7 +6,7 @@
     <div class="player-list">
         <p class="player-list-title">Liste des joueurs actifs ({{ playerList.length}})</p>
         @for (player of playerList; track $index) {
-            <div class="player-info" [ngClass]="{'active-player': player.isPlaying }">
+            <div class="player-info" [class.active-player]="player.isPlaying" [class.isOrganizer]="player.isOrganizer">
                 <p class="player-name">{{player.name}}</p>
                 <p class="player-score">Combats Gagnés: {{player.score}}</p>
             </div>

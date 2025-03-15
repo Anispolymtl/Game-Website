@@ -55,6 +55,7 @@ export class PlayerService {
 
     setCurrentPlayer(player: Player): void {
         this.currentPlayer = player;
+        this.currentPlayerSubject.next(player);
     }
 
     setPlayerList(players: Player[]): void {
@@ -100,17 +101,14 @@ export class PlayerService {
     }
 
     private updatedPlayerListListener = (players?: Player[]) => {
-        // console.log('Receiving new player[]', players);
         if (players) {
             this.playersList = players;
-            // console.log('PlayersList updated');
             this.playerListSubject.next(players);
         }
     };
 
     private updateCurrentPlayerListener = (player?: Player) => {
         if (player) {
-            // console.log('currentPlayer Updated', player);
             this.currentPlayer = player;
             this.currentPlayerSubject.next(player);
         }

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { SERVER_TIMEOUT_DELAY, SERVER_URL } from '@common/constants';
 import { JoinRoomResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
@@ -10,12 +11,17 @@ import { io, Socket } from 'socket.io-client';
 export class SocketClientService {
     private socket: Socket;
 
-    constructor() {
+    constructor(private router: Router) {
         this.connect();
+        this.checkForRefresh();
     }
 
     get getClientId(): string {
         return this.socket.id as string;
+    }
+
+    setRefreshFlag(): void {
+        sessionStorage.setItem('pageRefreshing', 'true');
     }
 
     async joinRoom(accessCode: string | null): Promise<JoinRoomResponse> {
@@ -71,6 +77,13 @@ export class SocketClientService {
             this.socket.emit(event, ...[data, callback].filter((x) => x));
         }
     }
+
+    private checkForRefresh() {
+        if (sessionStorage.getItem('pageRefreshing') === 'true') {
+          sessionStorage.removeItem('pageRefreshing');
+          this.router.navigate(['/home']);
+        }
+      }
 
     private isConnected(): boolean {
         return this.socket && this.socket.connected;

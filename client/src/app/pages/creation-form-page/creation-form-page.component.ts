@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avatar.component';
@@ -69,6 +69,11 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     get nameControl(): FormControl {
         return this.characterForm.get('name') as FormControl;
+    }
+    
+    @HostListener('window:beforeunload', ['$event'])
+    beforeUnloadHandler(event: Event) {
+        this.socketService.setRefreshFlag();
     }
 
     ngOnInit(): void {
@@ -205,8 +210,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             });
         }
     }
-    // TO MODIFY WITH INTERFACE
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    
     private validatePlayerListener = (response?: JoinRoomResponse) => {
         if (response && response.error) {
             this.errorService.showError(this.setError('Erreur lors de la validation', response.error));
@@ -216,8 +220,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         }
     };
 
-    // TO MODIFY WITH INTERFACE
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private roomLockedListener = (isLocked?: boolean) => {
         if (isLocked) {
             if (this.playerService.getRoomPlayerCount > 2) {
@@ -263,6 +265,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.currentPlayer.attributes = {
             ...this.currentPlayer.attributes,
             health: attributes.vie,
+            maxHealth: attributes.vie,
             speed: attributes.rapidite,
             attack: attributes.attaque,
             defense: attributes.defense,
