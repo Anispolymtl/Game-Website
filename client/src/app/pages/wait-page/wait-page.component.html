@@ -17,7 +17,7 @@
             @for (player of playersList; track player.name) {
                 <li [class.organizer]="player.isOrganizer" [class.isready]="player.isReady">
             <div class="player-info" >
-                <img [src]="player.avatar" alt="{{ player.name }}" class="avatar" />
+                <img [src]="imageService.getAvatarImage(player.avatar)" alt="{{ player.name }}" class="avatar" />
                 <span>{{ player.name }}</span>
             </div>
                 @if(isOrganizer && !player.isOrganizer){

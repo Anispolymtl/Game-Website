@@ -108,18 +108,26 @@ export class BoardService {
         return this.screenshotSubject.asObservable();
     }
 
-    loadBoard(gameInfo: GameInfo): void {
+    loadGameInfo(gameInfo: GameInfo): void {
         this.gameInfo = gameInfo;
         this.initializeConfig();
         const items = this.currentBoard.loadBoard(gameInfo.board);
         this.postConfig(items);
     }
 
-    loadEmptyBoard(size: BoardSizeKey, gameMode: GameMode): void {
+    loadEmptyGameInfo(size: BoardSizeKey, gameMode: GameMode): void {
         this.gameInfo = this.genericTypeGenerator.getGenericGameInfo(size, gameMode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
         this.postConfig();
+    }
+
+    loadBoard(board: BoardTile[][], size: BoardSizeKey, gameMode: GameMode) {
+        this.gameInfo = this.genericTypeGenerator.getGenericGameInfo(size, gameMode);
+        this.initializeConfig();
+        this.gameInfo.board = board;
+        const items = this.currentBoard.loadBoard(board);
+        this.postConfig(items);
     }
 
     updateTileItem(coords: Coords, item: ItemType): void {
