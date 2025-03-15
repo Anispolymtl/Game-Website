@@ -47,7 +47,6 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
 
     onGameSelect(game: GameInfo): void {
         this.selectedGame = game;
-        console.log(game._id);
         this.createGame(game);
     }
 

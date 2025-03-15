@@ -8,20 +8,12 @@ import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.
 
 @Component({
     selector: 'app-game-page',
-    imports: [
-        BoardContainerComponent,
-        PlayerInfoComponent,
-        PlayerInventoryComponent,
-        PlayerListComponent,
-        PlayerChatComponent,
-        PlayerTimerComponent,
-    ],
+    imports: [BoardContainerComponent, PlayerInfoComponent, PlayerInventoryComponent, PlayerListComponent, PlayerChatComponent, PlayerTimerComponent],
     templateUrl: './game-page.component.html',
     styleUrls: ['./game-page.component.scss'],
 })
 export class GamePageComponent /* implements OnInit */ {
     // private readonly boardService: BoardService;
-
     // TEMP FOR TESTS
     // private readonly communicationService: CommunicationService;
     // constructor() {

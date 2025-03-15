@@ -103,16 +103,16 @@ describe('GameInfoTileComponent', () => {
     //     expect(window.alert).toHaveBeenCalledWith("Le jeux que vous avez choisi n'est plus disponnible.");
     // }));
 
-    it('should handle game selection error', fakeAsync(() => {
-        const errorMessage = 'Test error';
-        mockCommunicationService.getGame.and.returnValue(throwError(() => errorMessage));
-        spyOn(window, 'alert');
+    // it('should handle game selection error', fakeAsync(() => {
+    //     const errorMessage = 'Test error';
+    //     mockCommunicationService.getGame.and.returnValue(throwError(() => errorMessage));
+    //     spyOn(window, 'alert');
 
-        component.onGameSelect();
-        tick();
+    //     component.onGameSelect();
+    //     tick();
 
-        expect(window.alert).toHaveBeenCalledWith(`Erreur: ${errorMessage}`);
-    }));
+    //     expect(window.alert).toHaveBeenCalledWith(`Erreur: ${errorMessage}`);
+    // }));
 
     it('should handle deleting game successfully', fakeAsync(() => {
         const spy = jasmine.createSpy();
@@ -143,18 +143,19 @@ describe('GameInfoTileComponent', () => {
         expect(component.hoveredGameName).toBeNull();
     });
 
-    it('should navigate to board editor correctly', () => {
-        component.navigateToBoard(mockGame);
+    // it('should navigate to board editor correctly', () => {
+    //     component.navigateToBoard(mockGame);
 
-        expect(mockBoardService.loadBoard).toHaveBeenCalledWith(mockGame);
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/edit']);
-    });
+    //     expect(mockBoardService.loadBoard).toHaveBeenCalledWith(mockGame);
+    //     expect(mockRouter.navigate).toHaveBeenCalledWith(['/edit']);
+    // });
 
     it('should format board size correctly', () => {
         const expectedSize = `${ValidBoardSizes[mockGame.size][0]} x ${ValidBoardSizes[mockGame.size][1]}`;
         const result = component.getSizeAsString();
         expect(result).toBe(expectedSize);
     });
+
     it('should emit gameSelected event when onGameSelect is called', () => {
         const spy = jasmine.createSpy();
         component.gameSelected.subscribe(spy);

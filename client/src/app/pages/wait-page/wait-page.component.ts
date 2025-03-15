@@ -31,10 +31,11 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     maxPlayers: number;
     id: number;
 
+    readonly imageService: ImageService;
+
     private playerListSubscription: Subscription;
     private currentPlayer: Player;
 
-    readonly imageService: ImageService;
     private readonly playerService: PlayerService;
     private readonly socketService: SocketClientService;
     private readonly errorService: ErrorPopupService;

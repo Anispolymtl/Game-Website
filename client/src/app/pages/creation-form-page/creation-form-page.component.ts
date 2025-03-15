@@ -75,7 +75,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         const attributes = this.playerService.getAttributes();
         this.characterForm = this.fb.group({
             name: ['', [Validators.required, Validators.maxLength(MAX_LENGTH_NAME), Validators.minLength(MIN_LENGTH_NAME)]],
-            avatar: [5, Validators.required],
+            avatar: ['', Validators.required],
             vie: [attributes.vie],
             rapidite: [attributes.rapidite],
             attaque: [attributes.attaque],
