@@ -27,7 +27,6 @@ export const API_URL_TEMP = 'http://localhost:3000/api/upload';
 
 export const SECONDS_PER_MINUTE = 60;
 export const TIMER_30_SECONDS = 30;
-export const POLLRATE_INTERVAL_1_SECOND = 1000;
 
 export const CLOSE_POPUP_DELAY = 6000;
 export const VALIDATION_ERROR_DELAY = 2000;

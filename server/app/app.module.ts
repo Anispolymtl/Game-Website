@@ -11,7 +11,7 @@ import { GameplayGateway } from './gateways/gameplay/gameplay.gateway';
 import { gameInfoSchema, GameInfoSchema } from './model/database/game-info.schema';
 import { BoardValidationLoggerService } from './services/board-validation-logger/board-validation-logger.service';
 import { BoardValidationService } from './services/board-validation/board-validation.service';
-import { CharacterMovementServiceService } from './services/character-movement/character-movement.service';
+import { CharacterMovementService } from './services/character-movement/character-movement.service';
 import { ConnectionService } from './services/connection/connection.service';
 import { GameInfoService } from './services/game-info/game-info.service';
 import { GameplayService } from './services/gameplay/gameplay.service';
@@ -38,7 +38,7 @@ import { RoomStateService } from './services/room-state/room-state.service';
     controllers: [GameInfoController, UploadController, UploadController],
     // cannot reduce the length of providers
     // eslint-disable-next-line max-len
-    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService, ConnectionGateway, ConnectionService, GameplayGateway, PlayerService, GameplayService, RoomStateService, CharacterMovementServiceService],
+    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService, ConnectionGateway, ConnectionService, GameplayGateway, PlayerService, GameplayService, RoomStateService, CharacterMovementService],
     exports: [GameInfoService],
 })
 export class AppModule {}
