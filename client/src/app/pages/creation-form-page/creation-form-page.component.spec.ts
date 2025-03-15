@@ -1,19 +1,21 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, tick, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { DiceOption, NAME_TAKEN_DELAY } from '@common/constants';
+import { DiceOption, KICK_REDIRECT_DELAY } from '@common/constants';
 import { Log, Player } from '@common/interfaces';
 import { BehaviorSubject, of } from 'rxjs';
 import { CreationFormPageComponent } from './creation-form-page.component';
+import { SocketEvent } from '@common/socket-events';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 
 describe('CreationFormPageComponent', () => {
     let component: CreationFormPageComponent;
     let fixture: ComponentFixture<CreationFormPageComponent>;
     let playerService: jasmine.SpyObj<PlayerService>;
-
+    let socketService: jasmine.SpyObj<SocketClientService>;
     let routerSpy: jasmine.SpyObj<Router>;
     let errorPopupService: jasmine.SpyObj<ErrorPopupService>;
     const VALUE_ATTR = 4;
@@ -28,6 +30,7 @@ describe('CreationFormPageComponent', () => {
                 playerList$: fakePlayersList$.asObservable(),
             },
         );
+        socketService = jasmine.createSpyObj('SocketClientService', ['emit', 'on', 'off']);
 
         const fakePlayer: Player = {
             id: 'fakeId123',
@@ -56,12 +59,16 @@ describe('CreationFormPageComponent', () => {
         Object.defineProperty(playerService, 'getPlayer', {
             get: () => fakePlayer,
         });
+        Object.defineProperty(playerService, 'getRoomPlayerCount', {
+            get: () => 3,
+        });
         // add this to fill the imgages
         playerService.checkAvatarAvailability.and.callFake((images) => images);
 
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-        errorPopupService = jasmine.createSpyObj('ErrorPopupService', ['showError', 'clearError'], {
+        errorPopupService = jasmine.createSpyObj('ErrorPopupService', ['showError', 'clearError', 'showLockError'], {
             errorLog$: of({ title: '', errors: [] }),
+            isLockError$: of(false),
         });
 
         playerService.getAttributes.and.returnValue({
@@ -78,6 +85,7 @@ describe('CreationFormPageComponent', () => {
                 { provide: ActivatedRoute, useValue: { queryParams: { playerName: 'Test Player', avatar: 'test-avatar.png' } } },
                 { provide: Router, useValue: routerSpy },
                 { provide: ErrorPopupService, useValue: errorPopupService },
+                { provide: SocketClientService, useValue: socketService },
                 FormBuilder,
             ],
         }).compileComponents();
@@ -178,59 +186,42 @@ describe('CreationFormPageComponent', () => {
     describe('validatePlayerListener', () => {
         it('should navigate to the wait page if response.sucess is true', () => {
             const data = {
-                action: 'playerValidated',
-                response: { success: true },
+                success: true,
+                roomId: '123',
+                error: '',
             };
             component['validatePlayerListener'](data);
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/wait/room123']);
         });
 
-        it('should do nothing if data.action is not playerValidated', () => {
+        it('should do nothing if response.success is false and response.error is empty', () => {
             const data = {
-                action: 'someOtherAction',
-                response: { success: true },
+                success: false,
+                roomId: '123',
+                error: '',
             };
-
             component['validatePlayerListener'](data);
 
             expect(routerSpy.navigate).not.toHaveBeenCalled();
         });
-        it('should handle the error case when player validation fails for taking too long', fakeAsync(() => {
-            const data = {
-                action: 'playerValidated',
-                response: { error: 'Name already taken' },
-            };
-            component['validatePlayerListener'](data);
-            tick(NAME_TAKEN_DELAY); // to similate the error with the delay
-
-            expect(routerSpy.navigate).toHaveBeenCalledWith(['/wait/room123']);
-        }));
     });
     describe('roomLockedListener', () => {
-        it('should call errorPopupService.showError if action is roomLocked', () => {
-            const data = {
-                action: 'roomLocked',
-                response: { success: true },
-            };
-
-            component['roomLockedListener'](data);
-
-            expect(errorPopupService.showError).toHaveBeenCalledWith({
-                title: 'Erreur',
-                errors: ['Erreur: La partie est verouillé. '],
+        it('should show error when room is locked and player count is over 2', () => {
+            component['roomLockedListener'](true);
+            expect(component['socketService'].emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, component.currentPlayer.roomId);
+            expect(errorPopupService.showLockError).toHaveBeenCalledWith({
+                title: 'La salle a été vérouillé.',
+                errors: ['Veuillez réessayer ou quitter vers le menu.'],
             });
         });
-        it('should do nothing if action is not roomLocked', () => {
-            const data = {
-                action: 'playerValidated',
-                response: { success: true },
-            };
-            component['roomLockedListener'](data);
-            expect(errorPopupService.showError).not.toHaveBeenCalled();
+        it('should not show error when room is not locked', () => {
+            component['roomLockedListener'](false);
             expect(routerSpy.navigate).not.toHaveBeenCalled();
+            expect(errorPopupService.showLockError).not.toHaveBeenCalled();
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(playerService.getRoomPlayerCount).toEqual(3);
         });
     });
-
     describe('setImageCompoponent', () => {
         it('should reset the avatar when it is already taken by another player', () => {
             component.characterForm.patchValue({ avatar: 'oldAvatar.png' });
@@ -246,6 +237,50 @@ describe('CreationFormPageComponent', () => {
             ];
             component['setImageAvatar']();
             expect(component.characterForm.get('avatar')?.value).toBe('');
+        });
+    });
+    describe('hasBeenKickedListener', () => {
+        beforeEach(() => {
+            socketService.emit.and.callThrough();
+            routerSpy.navigate.and.callThrough();
+            errorPopupService.showError.and.callThrough();
+        });
+        it('should handle player kick correctly', fakeAsync(() => {
+            const playerId = component.currentPlayer.id;
+            const expectedErrorLog = {
+                title: 'Vous allez être redirigé vers le menu.',
+                errors: ['Raison: Vous avez été exclu de la partie.'],
+            };
+
+            component['hasBeenKickedListener'](playerId);
+
+            expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, component.currentPlayer.roomId);
+            expect(errorPopupService.showError).toHaveBeenCalledWith(expectedErrorLog);
+
+            tick(KICK_REDIRECT_DELAY);
+            expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
+        }));
+
+        it('should handle allPlayers kick correctly', fakeAsync(() => {
+            const expectedErrorLog = {
+                title: 'Vous allez être redirigé vers le menu.',
+                errors: ["Raison: L'hôte s'est déconnecté de la partie."],
+            };
+
+            component['hasBeenKickedListener']('allPlayers');
+
+            expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, component.currentPlayer.roomId);
+            expect(errorPopupService.showError).toHaveBeenCalledWith(expectedErrorLog);
+            tick(KICK_REDIRECT_DELAY);
+            expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
+        }));
+
+        it('should do nothing if another player is kicked', () => {
+            component['hasBeenKickedListener']('anotherPlayerId');
+
+            expect(socketService.emit).not.toHaveBeenCalled();
+            expect(errorPopupService.showError).toHaveBeenCalled();
+            expect(routerSpy.navigate).not.toHaveBeenCalled();
         });
     });
 });

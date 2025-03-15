@@ -1,35 +1,34 @@
 import { Injectable } from '@angular/core';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { emptyPlayer } from '@common/constants';
 import { AvatarImage, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class PlayerService {
     playerList$: Observable<Player[]>;
+    currentPlayer$: Observable<Player>;
+
+    private currentPlayerSubject = new BehaviorSubject<Player>(emptyPlayer);
     private playerListSubject = new BehaviorSubject<Player[]>([]);
 
     private playersList: Player[];
     private currentPlayer: Player;
 
-    // private currentPlayerSubject = new BehaviorSubject<Player>(emptyPlayer);
-    // public currentPlayer$ = this.currentPlayerSubject.asObservable();
-
     constructor(private socketService: SocketClientService) {
         this.currentPlayer = emptyPlayer;
         this.playersList = [];
+
+        this.currentPlayer$ = this.currentPlayerSubject.asObservable();
         this.playerList$ = this.playerListSubject.asObservable();
-        this.socketService.on<Player[]>(SocketEvent.updatePlayersList, (players) => {
-            // console.log('Receiving new player[]', players);
-            if (players) {
-                // console.log('List to be updated');
-                this.playersList = players;
-                // console.log('List updated');
-                this.playerListSubject.next(players);
-            }
+        this.setupSocketListeners();
+
+        this.socketService.on('connect', () => {
+            // console.log('Socket reconnected in PlayerService.');
+            this.setupSocketListeners();
         });
     }
 
@@ -39,6 +38,10 @@ export class PlayerService {
 
     get getPlayer(): Player {
         return this.currentPlayer;
+    }
+
+    get getRoomPlayerCount(): number {
+        return this.playersList.length;
     }
 
     getAttributes(): { vie: number; rapidite: number; attaque: number; defense: number } {
@@ -52,17 +55,14 @@ export class PlayerService {
 
     setCurrentPlayer(player: Player): void {
         this.currentPlayer = player;
-        // console.log('PlayerService currentplayerId:', this.currentPlayer.id);
     }
 
     setPlayerList(players: Player[]): void {
         this.playersList = players;
         this.playerListSubject.next(players);
-        // console.log('Playerservice list:', this.playersList);
     }
 
     updateAvatar(player: Player): void {
-        // console.log('Player Service avatar call', player);
         this.socketService.emit(SocketEvent.avatarSelected, player);
     }
 
@@ -73,7 +73,6 @@ export class PlayerService {
         }
         const takenAvatars = currentPlayersList.filter((player) => player.avatar).map((player) => player.avatar);
 
-        // console.log("CheckAvatarAvailability: ", takenAvatars);
         return images.map((image) => {
             const isTaken = takenAvatars.some((takenAvatar) => {
                 const match = takenAvatar === image.link;
@@ -91,4 +90,29 @@ export class PlayerService {
         this.socketService.emit(SocketEvent.validateCurrentPlayer, player);
         // console.log('ValidatePlayer:', player);
     }
+
+    private setupSocketListeners() {
+        this.socketService.off(SocketEvent.updatePlayersList, this.updatedPlayerListListener);
+        this.socketService.off(SocketEvent.updateCurrentPlayer, this.updateCurrentPlayerListener);
+
+        this.socketService.on(SocketEvent.updatePlayersList, this.updatedPlayerListListener);
+        this.socketService.on(SocketEvent.updateCurrentPlayer, this.updateCurrentPlayerListener);
+    }
+
+    private updatedPlayerListListener = (players?: Player[]) => {
+        // console.log('Receiving new player[]', players);
+        if (players) {
+            this.playersList = players;
+            // console.log('PlayersList updated');
+            this.playerListSubject.next(players);
+        }
+    };
+
+    private updateCurrentPlayerListener = (player?: Player) => {
+        if (player) {
+            // console.log('currentPlayer Updated', player);
+            this.currentPlayer = player;
+            this.currentPlayerSubject.next(player);
+        }
+    };
 }
