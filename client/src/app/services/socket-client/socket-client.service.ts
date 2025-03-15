@@ -1,16 +1,33 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
 import { SERVER_TIMEOUT_DELAY, SERVER_URL } from '@common/constants';
 import { JoinRoomResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
-import { io, Socket } from 'socket.io-client';
+import { io, ManagerOptions, Socket, SocketOptions } from 'socket.io-client';
+
+// useful for testing
+export interface SocketFactory {
+    createSocket(url: string, options: Partial<ManagerOptions & SocketOptions>): Socket;
+}
+export const SOCKET_FACTORY = new InjectionToken<SocketFactory>('SOCKET_FACTORY');
+
+@Injectable({
+    providedIn: 'root',
+})
+export class DefaultSocketFactory implements SocketFactory {
+    createSocket(url: string, options: Partial<ManagerOptions & SocketOptions>): Socket {
+        return io(url, options);
+    }
+}
 
 @Injectable({
     providedIn: 'root',
 })
 export class SocketClientService {
     private socket: Socket;
+    private socketFactory: SocketFactory;
 
-    constructor() {
+    constructor(@Optional() @Inject(SOCKET_FACTORY) socketFactory?: SocketFactory) {
+        this.socketFactory = socketFactory || new DefaultSocketFactory();
         this.connect();
     }
 
@@ -42,7 +59,12 @@ export class SocketClientService {
 
     connect(): void {
         if (!this.isConnected()) {
-            this.socket = io(SERVER_URL, { transports: ['websocket'], upgrade: false, reconnection: true, forceNew: false });
+            this.socket = this.socketFactory.createSocket(SERVER_URL, {
+                transports: ['websocket'],
+                upgrade: false,
+                reconnection: true,
+                forceNew: false,
+            });
         }
     }
 
@@ -64,7 +86,6 @@ export class SocketClientService {
         }
     }
 
-    // Disabling as it is the same type used in the class notes
     // eslint-disable-next-line @typescript-eslint/ban-types
     emit<T>(event: string, data?: T, callback?: Function): void {
         if (this.isConnected()) {
