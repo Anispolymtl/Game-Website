@@ -237,7 +237,7 @@ describe('BoardService', () => {
         expect(mockItemStateService.loadItems).toHaveBeenCalled();
     });
 
-    it('should load board', () => {
+    it('should load game info', () => {
         const gameInfo: GameInfo = {
             _id: '123',
             name: 'Test Game',
@@ -248,7 +248,7 @@ describe('BoardService', () => {
             modifDate: new Date(),
             size: 'SMALL',
         };
-        service.loadBoard(gameInfo);
+        service.loadGameInfo(gameInfo);
         expect(mockItemStateService.loadItems).toHaveBeenCalled();
         expect(mockGenericObjectGeneratorService.cloneGameInfo).toHaveBeenCalledWith(gameInfo);
     });
@@ -266,7 +266,7 @@ describe('BoardService', () => {
             modifDate: new Date(),
             size,
         });
-        service.loadEmptyBoard(size, gameMode);
+        service.loadEmptyGameInfo(size, gameMode);
         expect(mockGenericObjectGeneratorService.getGenericGameInfo).toHaveBeenCalledWith(size, gameMode);
         expect(mockItemStateService.loadItems).toHaveBeenCalled();
     });
