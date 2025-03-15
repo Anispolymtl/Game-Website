@@ -56,6 +56,23 @@ describe('GameInfoService', () => {
         jest.clearAllMocks();
     });
 
+    afterEach(async () => {
+        await Promise.resolve();
+    });    
+
+    function createGameInfoDto(overrides = {}): GameInfoDto {
+        return {
+            name: 'New Game',
+            description: 'A new game',
+            gameMode: GameMode.NORMAL,
+            modifDate: new Date(),
+            visibility: true,
+            size: 'SMALL',
+            board: [],
+            ...overrides,
+        };
+    }
+
     describe('isNameTaken', () => {
         it('should return true if the game name is taken', async () => {
             mockGameInfoModel.findOne.mockReturnValueOnce({
@@ -86,36 +103,20 @@ describe('GameInfoService', () => {
 
     describe('addGameInfo', () => {
         it('should create a new game if the name is not taken and validation passes', async () => {
-            const gameInfoDto: GameInfoDto = {
-                name: 'New Game',
-                description: 'A new game',
-                gameMode: GameMode.NORMAL,
-                modifDate: new Date(),
-                visibility: true,
-                size: 'SMALL',
-                board: [],
-            };
+            const gameInfoDto = createGameInfoDto();
   
             mockValidationService.validateGame.mockReturnValue([]);
             mockGameInfoModel.create.mockResolvedValueOnce({ _id: '123', ...gameInfoDto });
 
             const response = await service.addGameInfo(gameInfoDto);
   
-            expect(response.id).toBe('123');  // Vérifier que l'ID est retourné
-            expect(response.logs).toEqual([]);  // Vérifier qu'aucun log de validation n'a été retourné
-            expect(mockGameInfoModel.create).toHaveBeenCalledWith(gameInfoDto);  // Vérifier que la méthode create a bien été appelée
+            expect(response.id).toBe('123');
+            expect(response.logs).toEqual([]);
+            expect(mockGameInfoModel.create).toHaveBeenCalledWith(gameInfoDto);
         });
   
         it('should return validation logs if validation fails', async () => {
-            const gameInfoDto: GameInfoDto = {
-                name: 'New Game',
-                description: 'A new game',
-                gameMode: GameMode.NORMAL,
-                modifDate: new Date(),
-                visibility: true,
-                size: 'SMALL',
-                board: [],
-            };
+            const gameInfoDto = createGameInfoDto();
   
             const mockLogs = [{ message: 'Validation failed' }];
             mockValidationService.validateGame.mockReturnValue(mockLogs);
@@ -128,15 +129,7 @@ describe('GameInfoService', () => {
   
         it('should throw an error if an error occurs during game creation', async () => {
             const errorMessage = 'Database error';
-            const gameInfoDto: GameInfoDto = {
-                name: 'New Game',
-                description: 'A new game',
-                gameMode: GameMode.NORMAL,
-                modifDate: new Date(),
-                visibility: true,
-                size: 'SMALL',
-                board: [],
-            };
+            const gameInfoDto = createGameInfoDto();
     
             mockValidationService.validateGame.mockReturnValue([]);
             mockGameInfoModel.create.mockRejectedValueOnce(new Error(errorMessage));
@@ -147,16 +140,7 @@ describe('GameInfoService', () => {
   
     describe('updateGameInfo', () => {
         it('should update the game info if validation passes and the game exists', async () => {
-            const gameInfoDto: GameInfoDto = {
-                _id: '123',
-                name: 'Updated Game',
-                description: 'An updated game',
-                gameMode: GameMode.NORMAL,
-                modifDate: new Date(),
-                visibility: true,
-                size: 'SMALL',
-                board: [],
-            };
+            const gameInfoDto = createGameInfoDto({_id: '123', name: 'Updated Game'});
       
             mockValidationService.validateGame.mockReturnValue([]);
             mockGameInfoModel.findByIdAndUpdate.mockResolvedValueOnce({ _id: '123', ...gameInfoDto });
@@ -173,16 +157,7 @@ describe('GameInfoService', () => {
         });
       
         it('should create a new game if the update fails and validation passes', async () => {
-            const gameInfoDto: GameInfoDto = {
-                _id: '123',
-                name: 'New Game',
-                description: 'A new game',
-                gameMode: GameMode.NORMAL,
-                modifDate: new Date(),
-                visibility: true,
-                size: 'SMALL',
-                board: [],
-            };
+            const gameInfoDto = createGameInfoDto({_id: '123'});
         
             mockValidationService.validateGame.mockReturnValue([]);
             mockGameInfoModel.findByIdAndUpdate.mockResolvedValueOnce(null);
@@ -196,16 +171,7 @@ describe('GameInfoService', () => {
         });
       
         it('should return validation logs if validation fails', async () => {
-            const gameInfoDto: GameInfoDto = {
-                _id: '123',
-                name: 'Existing Game',
-                description: 'An existing game',
-                gameMode: GameMode.NORMAL,
-                modifDate: new Date(),
-                visibility: true,
-                size: 'SMALL',
-                board: [],
-            };
+            const gameInfoDto = createGameInfoDto();
       
             const mockLogs = [{ message: 'Validation failed' }];
             mockValidationService.validateGame.mockReturnValue(mockLogs);
@@ -218,23 +184,14 @@ describe('GameInfoService', () => {
       
         it('should throw an error if an error occurs during game update or creation', async () => {
             const errorMessage = 'Database error';
-            const gameInfoDto: GameInfoDto = {
-                _id: '123',
-                name: 'Game Name',
-                description: 'A game description',
-                gameMode: GameMode.NORMAL,
-                modifDate: new Date(),
-                visibility: true,
-                size: 'SMALL',
-                board: [],
-            };
+            const gameInfoDto = createGameInfoDto();
         
             mockValidationService.validateGame.mockReturnValue([]);
             mockGameInfoModel.findByIdAndUpdate.mockRejectedValueOnce(new Error(errorMessage));
         
             await expect(service.updateGameInfo(gameInfoDto)).rejects.toThrowError(`Impossible de sauvegarder le jeux: ${errorMessage}`);
         });
-      });
+    });
     
     describe('removeGameInfo', () => {
         it('should delete the game and call the preview service', async () => {
@@ -337,7 +294,6 @@ describe('GameInfoService', () => {
             const gameId = '507f1f77bcf86cd799439011';
             const mockGame = { _id: gameId, name: 'Test Game', description: 'A test game' };
         
-            // Mock findById().select().lean().exec()
             mockGameInfoModel.findById.mockReturnValue({
                 select: jest.fn().mockReturnThis(),
                 lean: jest.fn().mockReturnThis(),
@@ -360,12 +316,9 @@ describe('GameInfoService', () => {
                 exec: jest.fn().mockRejectedValueOnce(new Error(errorMessage)),
             });
         
-            await expect(service.getGameInfoById(gameId))
-                .rejects
-                .toThrow(`Impossible de trouver le jeux: ${errorMessage}`);
+            await expect(service.getGameInfoById(gameId)).rejects.toThrow(`Impossible de trouver le jeux: ${errorMessage}`);
         
             expect(mockGameInfoModel.findById).toHaveBeenCalledWith(gameId);
         });
-        
     });
 });
