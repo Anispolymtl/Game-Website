@@ -1,6 +1,7 @@
 export enum SocketEvent {
     nextTurn = 'next-turn',
     beginTurn = 'begin-turn',
+    endTurn = 'end-turn',
     timerUpdate = 'timer-update',
     joinRoom = 'join-room',
     playerJoined = 'player-joined',
@@ -20,6 +21,6 @@ export enum SocketEvent {
     kickPlayerFromRoom = 'kick-player-from-room',
     playerRemoved = 'player-removed',
     // MERGE THESE TWO EVENTS
-    startGame = 'startGame',
-    startGame2 = 'start-game',
+    startGame = 'start-game',
+    getConnectedRoomId = 'get-connected-room-id',
 }

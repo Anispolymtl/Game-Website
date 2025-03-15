@@ -2,7 +2,7 @@ import { RoomInfo } from '@app-server/classes/roomInfo';
 import { GameInfoService } from '@app-server/services/game-info/game-info.service';
 import { GameInfo, Player, PlayerAttributes } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import { Server } from "socket.io";
+import { Server } from 'socket.io';
 
 @Injectable()
 export class RoomStateService {
@@ -65,7 +65,7 @@ export class RoomStateService {
     }
 
     isRoomEmpty(roomId: string): boolean {
-        const roomInfo = this.roomInfos[roomId]
+        const roomInfo = this.roomInfos[roomId];
         return roomInfo ? roomInfo.playerCount === 0 : true;
     }
 
@@ -74,6 +74,6 @@ export class RoomStateService {
     }
 
     isPlayerInRoom(roomId: string, socketId: string) {
-        return Object.keys(this.roomInfos[roomId].players).some((playerId: string) => playerId == socketId);
+        return Object.keys(this.roomInfos[roomId].players).some((playerId: string) => playerId === socketId);
     }
 }

@@ -1,7 +1,7 @@
 import { GameBoardTile, PlayerCoords, PlayerData } from '@app-server/constants/interfaces';
 import { BoardSizeKey, GameMode, GameSizeConfig, MIN_ROOM_PLAYERS } from '@common/constants';
 import { Coords, GameInfo, Player, PlayerAttributes, ValidMove } from '@common/interfaces';
-import { Server } from "socket.io";
+import { Server } from 'socket.io';
 import { Timer } from './timer';
 
 export class RoomInfo {

@@ -1,5 +1,5 @@
-import { SocketEvent } from "@common/socket-events";
-import { Server } from "socket.io";
+import { SocketEvent } from '@common/socket-events';
+import { Server } from 'socket.io';
 
 export class Timer {
     private isComplete: boolean;
@@ -83,6 +83,7 @@ export class Timer {
 
     private decrement(): void {
         this.updateClient(--this.count);
+        console.log(this.count);
 
         if (this.count > 0) return;
 

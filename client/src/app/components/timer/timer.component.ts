@@ -1,6 +1,6 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { TIMER_30_SECONDS, SECONDS_PER_MINUTE, POLLRATE_INTERVAL_1_SECOND } from '@common/constants';
-import { interval, Subscription } from 'rxjs';
+import { Component, inject, OnDestroy } from '@angular/core';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { SocketEvent } from '@common/socket-events';
 
 @Component({
     selector: 'app-timer',
@@ -8,40 +8,21 @@ import { interval, Subscription } from 'rxjs';
     templateUrl: './timer.component.html',
     styleUrl: './timer.component.scss',
 })
-export class TimerComponent implements OnInit, OnDestroy {
+export class TimerComponent implements OnDestroy {
     minutes: number = 0;
     seconds: number = 0;
 
-    private timerSubscription: Subscription = new Subscription();
-    private totalSeconds = TIMER_30_SECONDS;
+    private readonly socketService: SocketClientService;
 
-    ngOnInit() {
-        this.startTimer();
+    constructor() {
+        this.socketService = inject(SocketClientService);
+
+        this.socketService.on(SocketEvent.timerUpdate, this.refreshTimer);
     }
 
-    ngOnDestroy() {
-        if (this.timerSubscription) {
-            this.timerSubscription.unsubscribe();
-        }
+    ngOnDestroy(): void {
+        this.socketService.off(SocketEvent.timerUpdate, this.refreshTimer);
     }
 
-    startTimer() {
-        this.minutes = Math.floor(this.totalSeconds / SECONDS_PER_MINUTE);
-        this.seconds = this.totalSeconds % SECONDS_PER_MINUTE;
-
-        this.timerSubscription = interval(POLLRATE_INTERVAL_1_SECOND).subscribe(() => {
-            if (this.totalSeconds > 0) {
-                this.totalSeconds--;
-                this.minutes = Math.floor(this.totalSeconds / SECONDS_PER_MINUTE);
-                this.seconds = this.totalSeconds % SECONDS_PER_MINUTE;
-            } else {
-                this.timerSubscription.unsubscribe();
-            }
-        });
-    }
-
-    setTimer(seconds: number) {
-        this.totalSeconds = seconds;
-        this.startTimer();
-    }
+    private refreshTimer = (seconds: number) => this.seconds = seconds;
 }

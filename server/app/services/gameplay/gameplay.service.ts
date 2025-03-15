@@ -5,7 +5,7 @@ import { RoomStateService } from '@app-server/services/room-state/room-state.ser
 import { BoardSizeKey, ItemType } from '@common/constants';
 import { Coords, GameStartResponse, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import { Server } from "socket.io";
+import { Server } from 'socket.io';
 import { CharacterMovementServiceService } from '../character-movement-service/character-movement-service.service';
 
 @Injectable()
@@ -44,7 +44,7 @@ export class GameplayService {
         roomInfo.currentTurn = (roomInfo.currentTurn + 1) % roomInfo.turnOrder.length;
 
         let playerId = roomInfo.turnOrder[roomInfo.currentTurn];
-        let player = roomInfo.getPlayer(playerId);
+        const player = roomInfo.getPlayer(playerId);
 
         while (!player.isPlaying) {
             roomInfo.currentTurn = (roomInfo.currentTurn + 1) % roomInfo.turnOrder.length;

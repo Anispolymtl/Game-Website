@@ -5,8 +5,8 @@ import { TileInteractionService } from '@app/interfaces/tile-interaction-service
 import { BoardService } from '@app/services/board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ClickType, DiceOption, MouseButton } from '@common/constants';
-import { AvatarMoves, Coords, GameStartResponse, Player, ValidMove } from '@common/interfaces';
+import { ClickType, MouseButton } from '@common/constants';
+import { AvatarMoves, Coords, GameStartResponse, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
 
@@ -19,13 +19,12 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly helper: GameplayHelperService;
     private readonly router: Router;
     private isTurn: boolean;
-    private player: Player;
     private isMoving: boolean;
 
     private playerCoords: Record<string, Coords>;
 
     private validMovesArray: Coords[];
-    private validMoves: Record<string, ValidMove>;
+    // private validMoves: Record<string, ValidMove>;
 
     constructor() {
         this.socketService = inject(SocketClientService);
@@ -37,32 +36,10 @@ export class GameplayManagerService implements TileInteractionService {
         this.validMovesArray = [];
         this.isMoving = false;
 
-        // TEMP
-        this.player = {
-            name: 'Joueur Organisateur',
-            score: 2,
-            isOrganizer: true,
-            isVirtual: false,
-            isReady: true,
-            isPlaying: true,
-            isWinner: false,
-            attributes: {
-                health: 4,
-                attack: 6,
-                defense: 5,
-                speed: 15,
-                maxHealth: 8,
-                movement: 15,
-                action: 4,
-                d4: DiceOption.ATTACK,
-                d6: DiceOption.DEFENSE,
-            },
-        };
-
         this.isTurn = true;
 
-        const TEMP_WAIT_TIME_MS = 1000;
-        setTimeout(() => this.socketService.emit('set-player', this.player), TEMP_WAIT_TIME_MS);
+        // const TEMP_WAIT_TIME_MS = 1000;
+        // setTimeout(() => this.socketService.emit('set-player', this.player), TEMP_WAIT_TIME_MS);
 
         this.configureSockets();
     }
@@ -72,14 +49,19 @@ export class GameplayManagerService implements TileInteractionService {
             this.handleMouseDown(clickEvent);
         }
         if (clickEvent.type === ClickType.ENTER) {
-            this.handleMouseEnter(clickEvent);
+            // this.handleMouseEnter(clickEvent);
         }
+    }
+
+    startGame(): void {
+        this.socketService.emit(SocketEvent.startGame);
     }
 
     private configureSockets() {
         this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
         this.socketService.on(SocketEvent.sendValidMoves, (validMoves: Record<string, ValidMove>) => this.updateValidMoves(validMoves));
-        this.socketService.on(SocketEvent.startGame, (game: GameStartResponse) => this.startGame(game));
+        this.socketService.on(SocketEvent.startGame, (game: GameStartResponse) => this.gameStarted(game));
+        this.socketService.on(SocketEvent.endTurn, () => this.updateValidMoves({}));
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {
@@ -88,9 +70,9 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
-    private handleMouseEnter(clickEvent: TileClickEvent): void {
-        if (this.validMovesArray.some((move) => this.helper.isEqual(move, clickEvent.coords))) this.updatePath(clickEvent.coords);
-    }
+    // private handleMouseEnter(clickEvent: TileClickEvent): void {
+    //     if (this.validMovesArray.some((move) => this.helper.isEqual(move, clickEvent.coords))) this.updatePath(clickEvent.coords);
+    // }
 
     private requestMove(coords: Coords) {
         if (this.validMovesArray.some((move) => this.helper.isEqual(move, coords))) {
@@ -104,13 +86,17 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private moveSequence(avatarMoves?: AvatarMoves) {
-        this.isMoving = true;
         const MOVEMENT_DELAY_MS = 150;
+
+        this.isMoving = true;
+        console.log(avatarMoves);
         if (avatarMoves) {
             from(avatarMoves.moves)
                 .pipe(concatMap((move) => of(move).pipe(delay(MOVEMENT_DELAY_MS))))
                 .subscribe({
                     next: (move: Coords) => {
+                        console.log(this.playerCoords[avatarMoves.avatar]);
+                        console.log(move);
                         this.boardService.moveAvatar(this.playerCoords[avatarMoves.avatar], move);
                         this.playerCoords[avatarMoves.avatar] = move;
                     },
@@ -120,35 +106,39 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private updateValidMoves(validMoves: Record<string, ValidMove>) {
-        this.validMoves = validMoves;
+        // this.validMoves = validMoves;
         this.helper.getValidMovesArray(validMoves).forEach((coords: Coords) => {
             this.boardService.updateIsHighlighted(coords, true);
             this.validMovesArray.push(coords);
         });
     }
 
-    private updatePath(coords: Coords) {
-        this.reconstructPath(coords, this.validMoves).forEach((path: Coords) => {
-            this.boardService.updateIsPath(path, true);
-        });
-    }
+    // private updatePath(coords: Coords) {
+    //     this.reconstructPath(coords, this.validMoves).forEach((path: Coords) => {
+    //         this.boardService.updateIsPath(path, true);
+    //     });
+    // }
 
-    private reconstructPath(end: Coords, validMoves: Record<string, ValidMove>): Coords[] {
-        const path: Coords[] = [];
-        let validMove = validMoves[this.helper.toString(end)];
+    // private reconstructPath(end: Coords, validMoves: Record<string, ValidMove>): Coords[] {
+    //     const path: Coords[] = [];
+    //     let validMove = validMoves[this.helper.toString(end)];
 
-        while (validMove) {
-            path.push(validMove.coords);
-            if (validMove.previous) validMove = validMoves[this.helper.toString(validMove.previous)];
-            else break;
-        }
+    //     while (validMove) {
+    //         path.push(validMove.coords);
+    //         if (validMove.previous) validMove = validMoves[this.helper.toString(validMove.previous)];
+    //         else break;
+    //     }
 
-        return path;
-    }
+    //     return path;
+    // }
 
-    private startGame(game: GameStartResponse) {
+    private gameStarted(game: GameStartResponse) {
         this.boardService.loadBoard(game.board, game.boardSize, game.gameMode);
-        game.avatarPos.forEach(([avatar, coords]) => this.boardService.updateAvatar(coords, avatar));
+        game.avatarPos.forEach(([avatar, coords]) => {
+            this.playerCoords[avatar] = coords;
+            this.boardService.updateAvatar(coords, avatar)
+        });
         this.router.navigate(['/game']);
+        this.socketService.emit(SocketEvent.playerJoined);
     }
 }

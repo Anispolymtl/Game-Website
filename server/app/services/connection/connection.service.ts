@@ -16,7 +16,7 @@ export class ConnectionService {
     createRoom(socket: Socket): string {
         const roomId = this.generateAccessCode();
         socket.join(roomId);
-        return roomId
+        return roomId;
     }
 
     joinRoom(socket: Socket, roomId: string | null): JoinRoomResponse {

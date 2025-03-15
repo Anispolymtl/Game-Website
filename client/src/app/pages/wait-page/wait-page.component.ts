@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
+import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
 import { ImageService } from '@app/services/image/image.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
@@ -38,6 +39,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     private readonly socketService: SocketClientService;
     private readonly errorService: ErrorPopupService;
     private readonly router: Router;
+    private readonly gameplayService: GameplayManagerService;
 
     constructor() {
         this.imageService = inject(ImageService);
@@ -45,6 +47,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.socketService = inject(SocketClientService);
         this.errorService = inject(ErrorPopupService);
         this.router = inject(Router);
+        this.gameplayService = inject(GameplayManagerService);
 
         this.playersList = [];
         this.messages = [];
@@ -59,6 +62,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         if (this.currentPlayer.roomId) {
             this.accessCode = this.currentPlayer.roomId;
         }
+
         this.configureSockets();
     }
 
@@ -99,9 +103,9 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             this.socketService.emit(SocketEvent.toggleRoomLock);
         } else {
             const errors: string[] = [];
-            errors.push('Il faut un minimum de deux joueurs pour pouvoir barré la salle.');
+            errors.push('Il faut un minimum de deux joueurs pour pouvoir barrer la salle.');
             const errorLog: Log = {
-                title: "Il n'est pas possible de barré la salle.",
+                title: "Il n'est pas possible de barrer la salle.",
                 errors,
             };
             this.errorService.showError(errorLog);
@@ -135,7 +139,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
     startGame(): void {
         // console.log('starting the game!');
-        this.socketService.emit(SocketEvent.startGame);
+        this.gameplayService.startGame();
     }
 
     removePlayer(player: Player): void {

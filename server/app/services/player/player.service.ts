@@ -114,14 +114,16 @@ export class PlayerService {
             };
         }
 
-        let isNameTaken = roomInfo.getPlayerList().some((p) => p.name.toLowerCase() === currentPlayer.name.toLowerCase() && p.id !== currentPlayer.id);
+        let isNameTaken = roomInfo.getPlayerList()
+            .some((p) => p.name.toLowerCase() === currentPlayer.name.toLowerCase() && p.id !== currentPlayer.id);
 
         if (isNameTaken) {
             let count = 2;
             let newPlayerName = currentPlayer.name + '-' + count;
 
             while (isNameTaken) {
-                isNameTaken = roomInfo.getPlayerList().some((p) => p.name.toLowerCase() === newPlayerName.toLowerCase() && p.id !== currentPlayer.id);
+                isNameTaken = roomInfo.getPlayerList()
+                    .some((p) => p.name.toLowerCase() === newPlayerName.toLowerCase() && p.id !== currentPlayer.id);
                 if (isNameTaken) {
                     newPlayerName = currentPlayer.name + '-' + ++count;
                 }
