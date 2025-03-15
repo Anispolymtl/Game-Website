@@ -1,4 +1,5 @@
 import { Timer } from '@app-server/classes/timer';
+import { PLAYER_JOIN_WAIT_MS, ROUND_CHANGE_TIMER_SEC, ROUND_TIMER_SEC } from '@app-server/constants/constants';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { Coords } from '@common/interfaces';
@@ -46,7 +47,7 @@ export class GameplayGateway {
                 roomInfo.isStarted = true;
                 this.nextTurn(roomId);
             }
-        }, 10000);
+        }, PLAYER_JOIN_WAIT_MS);
     }
 
     @SubscribeMessage(SocketEvent.playerJoined)
@@ -63,21 +64,19 @@ export class GameplayGateway {
 
     nextTurn(roomId: string) {
         const playerId = this.gameplayService.beginTurn(roomId);
-        console.log(playerId);
         this.server.to(roomId).emit(SocketEvent.nextTurn, this.roomService.getPlayer(playerId, roomId).name);
 
         const timer: Timer = this.roomService.getRoomInfo(roomId).timer;
-        console.log('timer in nextTurn' + timer.isComplete);
+
         timer.set(() => {
-            console.log('timer in set callback 1' + timer.isComplete);
             this.server.to(roomId).emit(SocketEvent.beginTurn);
             this.sendValidMoves(playerId, roomId);
+
             timer.set(() => {
-                console.log('timer in set callback 2' + timer.isComplete);
                 this.endTurn(playerId);
                 this.nextTurn(roomId);
-            }, 30);
-        }, 3);
+            }, ROUND_TIMER_SEC);
+        }, ROUND_CHANGE_TIMER_SEC);
     }
 
     endTurn(playerId: string) {
@@ -85,7 +84,6 @@ export class GameplayGateway {
     }
 
     sendValidMoves(playerId: string, roomId: string) {
-        console.log(playerId);
         this.gameplayService.processValidMoves(roomId, playerId, this.roomService.getPlayerAttributes(playerId, roomId).movement);
         this.server.to(playerId).emit(SocketEvent.sendValidMoves, this.roomService.getRoomInfo(roomId).validMoves);
     }

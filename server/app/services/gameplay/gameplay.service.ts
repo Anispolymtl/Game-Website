@@ -2,18 +2,18 @@ import { RoomInfo } from '@app-server/classes/roomInfo';
 import { GameBoardTile } from '@app-server/constants/interfaces';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { BoardSizeKey, ItemType } from '@common/constants';
+import { ItemType } from '@common/constants';
 import { Coords, GameStartResponse, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { CharacterMovementServiceService } from '../character-movement-service/character-movement-service.service';
+import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 
 @Injectable()
 export class GameplayService {
     constructor(
         private readonly roomService: RoomStateService,
         private readonly helper: HelperService,
-        private readonly movementService: CharacterMovementServiceService,
+        private readonly movementService: CharacterMovementService,
     ) {}
 
     async setPlayer(player: Player, playerId: string, gameInfoId: string, server: Server, roomId: string): Promise<void> {
@@ -27,7 +27,12 @@ export class GameplayService {
         this.findTurnOrder(roomInfo);
         const avatarPos = this.selectStartingPos(roomInfo);
 
-        const board = roomInfo.board.map((row) => row.map(({ playerId, ...tile }) => tile));
+        const board = roomInfo.board.map((row) => row.map((tile) => {
+            const newTile = { ...tile };
+            delete newTile.playerId;
+            return newTile;
+        }));
+
         return { board, avatarPos, boardSize: roomInfo.boardSize, gameMode: roomInfo.gameMode };
     }
 
@@ -58,14 +63,16 @@ export class GameplayService {
     }
 
     private findTurnOrder(roomInfo: RoomInfo): void {
+        const HALF_CHANCE = 0.5;
+
         roomInfo.turnOrder = Object.entries(roomInfo.players)
-            .sort(([, p1], [, p2]) => p1.player.attributes.speed - p2.player.attributes.speed || Math.random() - 0.5)
+            .sort(([, p1], [, p2]) => p1.player.attributes.speed - p2.player.attributes.speed || Math.random() - HALF_CHANCE)
             .map(([id]) => id);
     }
 
     private selectStartingPos(roomInfo: RoomInfo): [number, Coords][] {
         const removeCount = roomInfo.maxPlayers - roomInfo.turnOrder.length;
-        const startingPos = this.findStartingPos(roomInfo.board, roomInfo.boardSize);
+        const startingPos = this.findStartingPos(roomInfo.board);
 
         const shuffledStartingPos = this.helper.shuffleArray(startingPos);
         const [posToRemove, remainingPos] = [shuffledStartingPos.slice(0, removeCount), shuffledStartingPos.slice(removeCount)];
@@ -80,7 +87,7 @@ export class GameplayService {
         return roomInfo.turnOrder.map((id: string) => [roomInfo.getPlayer(id).avatar, roomInfo.getPlayerCoords(id).init]);
     }
 
-    private findStartingPos(board: GameBoardTile[][], boardSize: BoardSizeKey): Coords[] {
+    private findStartingPos(board: GameBoardTile[][]): Coords[] {
         const startingPositions: Coords[] = [];
 
         board.forEach((row, y) => {

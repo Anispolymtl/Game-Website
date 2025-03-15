@@ -1,3 +1,4 @@
+import { TIMER_REFRESH_MS } from '@app-server/constants/constants';
 import { SocketEvent } from '@common/socket-events';
 import { Server } from 'socket.io';
 
@@ -50,7 +51,7 @@ export class Timer {
     }
 
     start(): void {
-        if (!this.isComplete) this.interval = setInterval(() => this.decrement(), 1000);
+        if (!this.isComplete) this.interval = setInterval(() => this.decrement(), TIMER_REFRESH_MS);
     }
 
     pause(): void {

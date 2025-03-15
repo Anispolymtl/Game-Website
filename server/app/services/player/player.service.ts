@@ -2,7 +2,7 @@ import { emptyPlayer, MIN_ROOM_PLAYERS } from '@common/constants';
 import { JoinRoomResponse, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
-import { RoomStateService } from '../room-state/room-state.service';
+import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 
 
 @Injectable()
@@ -149,7 +149,8 @@ export class PlayerService {
         const currentPlayer = roomInfo.getPlayer(socket.id);
         if (!currentPlayer) return false;
 
-        const avatarCurrentlyUsed = roomInfo.getPlayerList().some((otherPlayer) => otherPlayer.id !== socket.id && otherPlayer.avatar === player.avatar);
+        const avatarCurrentlyUsed = roomInfo.getPlayerList()
+            .some((otherPlayer) => otherPlayer.id !== socket.id && otherPlayer.avatar === player.avatar);
 
         if (avatarCurrentlyUsed) return true;
 

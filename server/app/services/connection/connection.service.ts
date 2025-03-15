@@ -1,10 +1,9 @@
-// import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { PlayerService } from '@app-server/services/player/player.service';
 import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER } from '@common/constants';
 import { JoinRoomResponse } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
-import { RoomStateService } from '../room-state/room-state.service';
+import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 
 @Injectable()
 export class ConnectionService {

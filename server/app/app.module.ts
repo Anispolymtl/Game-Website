@@ -11,7 +11,7 @@ import { GameplayGateway } from './gateways/gameplay/gameplay.gateway';
 import { gameInfoSchema, GameInfoSchema } from './model/database/game-info.schema';
 import { BoardValidationLoggerService } from './services/board-validation-logger/board-validation-logger.service';
 import { BoardValidationService } from './services/board-validation/board-validation.service';
-import { CharacterMovementServiceService } from './services/character-movement-service/character-movement-service.service';
+import { CharacterMovementServiceService } from './services/character-movement/character-movement.service';
 import { ConnectionService } from './services/connection/connection.service';
 import { GameInfoService } from './services/game-info/game-info.service';
 import { GameplayService } from './services/gameplay/gameplay.service';
