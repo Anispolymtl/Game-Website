@@ -45,6 +45,14 @@ describe('ImageService', () => {
         });
     });
 
+    describe('getAvatarImage', () => {
+        it('should return the correct image path for a given Avatar', () => {
+            const avatarNumber = 2;
+            const expectedPath = `/assets/avatars/${avatarNumber}.png`;
+            expect(service.getAvatarImage(avatarNumber)).toBe(expectedPath);
+        });
+    });
+
     describe('getGamePreviewImage', () => {
         it('should return correct URL with valid game ID', () => {
             const gameId = 'game123';
