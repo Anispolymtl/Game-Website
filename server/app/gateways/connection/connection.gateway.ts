@@ -86,13 +86,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         try {
             const roomId = socket.data.roomId;
             if (roomId) {
-                const isOrganizer = this.playerService.isPlayerOrganizer(roomId, socket.id);
-                const removed = this.connectionService.leaveRoom(socket, roomId);
-
-                if (isOrganizer && removed) {
-                    this.server.to(roomId).emit(SocketEvent.playerRemoved, 'allPlayers');
-                }
-                this.server.to(roomId).emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
+                this.connectionService.preStartLeaveRoom(socket, roomId, this.server);
             }
         } catch (error) {
             throw new Error(error);
@@ -171,24 +165,8 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     }
 
     handleDisconnect(socket: Socket): void {
-        const roomId = socket.data.roomId;
-        let removed = false;
-
-        this.logger.log(`Client disconnected: ${socket.id}`);
-        if (roomId) {
-            const isOrganizer = this.playerService.isPlayerOrganizer(roomId, socket.id);
-            // console.log('Disconnected: isOrganizer ', isOrganizer);
-            if (socket.data.roomId) {
-                removed = this.connectionService.leaveRoom(socket, roomId);
-            }
-
-            // console.log(`Client removed: ${client.id}`, removed);
-
-            if (isOrganizer && removed) {
-                this.server.to(roomId).emit(SocketEvent.playerRemoved, 'allPlayers');
-            } else if (removed) {
-                this.server.to(roomId).emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
-            }
+        if (this.connectionService.handleDisconnect(socket, this.server)) {
+            this.logger.log(`Client disconnected: ${socket.id}`);
         }
     }
 }

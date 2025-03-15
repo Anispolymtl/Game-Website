@@ -19,6 +19,7 @@ export class RoomInfo {
     board: GameBoardTile[][];
 
     constructor(gameInfo: GameInfo, server: Server, roomId: string) {
+        this.isStarted = false;
         this.isLocked = false;
         this.joinedPlayers = 0;
         this.currentTurn = -1;
