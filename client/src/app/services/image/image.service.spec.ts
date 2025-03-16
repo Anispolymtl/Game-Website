@@ -74,4 +74,9 @@ describe('ImageService', () => {
             expect(result).toEqual(expectedUrl);
         });
     });
+    it('should correctly get avatar image', () => {
+        const AVATAR_NUMBER = 1;
+        expect(service.getAvatarImage(AVATAR_NUMBER)).toBe(`/assets/avatars/${AVATAR_NUMBER}.png`);
+        expect(service.getAvatarImage(undefined)).toBe('');
+    });
 });

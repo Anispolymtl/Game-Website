@@ -79,4 +79,12 @@ describe('GameplayHelperService', () => {
             expect(result).toBe('-1--5');
         });
     });
+
+    it('should evaluate correctly if two coordinates are equal', () => {
+        const A: Coords = { x: 1, y: 1 };
+        const B: Coords = { x: 1, y: 1 };
+        expect(service.isEqual(A, B)).toBeTrue();
+        const C: Coords = { x: 5, y: 3 };
+        expect(service.isEqual(C, B)).toBeFalse();
+    });
 });
