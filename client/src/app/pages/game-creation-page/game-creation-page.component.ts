@@ -19,7 +19,7 @@ import { Subscription } from 'rxjs';
 })
 export class GameCreationPageComponent implements OnInit, OnDestroy {
     games: GameInfo[];
-    selectedGame: GameInfo | null = null;
+    selectedGame: GameInfo | null;
 
     private loadGamesSubscription: Subscription;
 

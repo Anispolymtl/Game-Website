@@ -27,7 +27,6 @@ export class PlayerService {
         this.setupSocketListeners();
 
         this.socketService.on('connect', () => {
-            // console.log('Socket reconnected in PlayerService.');
             this.setupSocketListeners();
         });
     }
@@ -63,6 +62,7 @@ export class PlayerService {
     }
 
     updateAvatar(player: Player): void {
+        console.log(player);
         this.socketService.emit(SocketEvent.avatarSelected, player);
     }
 
@@ -88,7 +88,6 @@ export class PlayerService {
 
     validatePlayer(player: Player): void {
         this.socketService.emit(SocketEvent.validateCurrentPlayer, player);
-        // console.log('ValidatePlayer:', player);
     }
 
     private setupSocketListeners() {
@@ -100,18 +99,14 @@ export class PlayerService {
     }
 
     private updatedPlayerListListener = (players?: Player[]) => {
-        console.log('Receiving new player[]', players);
         if (players) {
             this.playersList = players;
-            console.log('Receiving new player[]', players);
-            console.log('PlayersList updated: ' + JSON.stringify(this.playersList));
             this.playerListSubject.next(players);
         }
     };
 
     private updateCurrentPlayerListener = (player?: Player) => {
         if (player) {
-            // console.log('currentPlayer Updated', player);
             this.currentPlayer = player;
             this.currentPlayerSubject.next(player);
         }
