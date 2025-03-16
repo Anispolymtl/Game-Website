@@ -52,7 +52,7 @@ export class HelperService {
         return arr;
     }
 
-    addCoords(coords, other): Coords {
+    addCoords(coords: Coords, other: Coords): Coords {
         return { x: coords.x + other.x, y: coords.y + other.y };
     }
 

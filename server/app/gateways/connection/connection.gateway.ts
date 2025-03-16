@@ -53,27 +53,20 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     async joinRoom(@ConnectedSocket() socket: Socket, @MessageBody() accessCode: string | null): Promise<JoinRoomResponse> {
         try {
             let playerList: Player[] = [];
-
-            // console.log(' Calling connectionService.Joinroom');
             const response = this.connectionService.joinRoom(socket, accessCode);
-            // console.log(' Server response', response);
 
             if (response.success) {
                 socket.data.isAdmin = false;
                 socket.data.roomId = response.roomId;
                 this.playerService.addNewPlayer(socket, emptyPlayer, response.roomId);
                 const player: Player = this.playerService.getPlayer(socket.id, response.roomId);
-                // console.log('Added New Player', player);
 
                 socket.emit(SocketEvent.updateCurrentPlayer, player);
                 playerList = this.roomService.getPlayerList(response.roomId);
-                // console.log(`New playerList in room ${response.roomId}`, playerList);
 
                 this.server.to(response.roomId).emit(SocketEvent.updatePlayersList, playerList);
                 this.server.to(response.roomId).emit(SocketEvent.roomJoined, response);
             }
-
-            // console.log('Current list for room: ', accessCode, playerList);
 
             return response;
         } catch (error) {
@@ -83,7 +76,10 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
 
     @SubscribeMessage(SocketEvent.leaveRoom)
     leaveRoom(@ConnectedSocket() socket: Socket): void {
-        this.handleDisconnect(socket);
+        const roomId = socket.data.roomId;
+        if (this.connectionService.handleDisconnect(socket, this.server)) {
+            this.logger.log(`Room closed: ${roomId}`)
+        }
     }
 
     @SubscribeMessage(SocketEvent.avatarSelected)
@@ -153,12 +149,6 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         if (!roomId) return [];
         if (this.roomService.has(roomId)) socket.emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
     }
-
-    // @SubscribeMessage(SocketEvent.getConnectedRoomId)
-    // getConnectedRoomId(socket: Socket) {
-    //     console.log('getting room id');
-    //     return socket.data.roomId;
-    // }
 
     handleConnection(socket: Socket): void {
         this.logger.log(`Client joined: ${socket.id}`);

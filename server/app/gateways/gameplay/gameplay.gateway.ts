@@ -28,7 +28,7 @@ export class GameplayGateway {
                 moves: path,
             });
             setTimeout(() => {
-                if (!roomInfo.timer.unhold()) this.sendValidMoves(socket.id, roomId);
+                if (!roomInfo.timer.unhold()) this.sendTurnData(socket.id, roomId);
             }, path.length * MOVE_INTERVAL_MS);
         }
 

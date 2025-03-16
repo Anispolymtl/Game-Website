@@ -20,13 +20,13 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly router: Router;
     private isTurn: boolean;
 
-    private isActionMode: boolean;
+    // private isActionMode: boolean;
     private isMoving: boolean;
 
     private playerCoords: Record<string, Coords>;
 
     private validMovesArray: Coords[];
-    private validMoves: Record<string, ValidMove>;
+    private turnData: turnData;
 
     constructor() {
         this.socketService = inject(SocketClientService);
@@ -39,9 +39,6 @@ export class GameplayManagerService implements TileInteractionService {
         this.isMoving = false;
 
         this.isTurn = true;
-
-        // const TEMP_WAIT_TIME_MS = 1000;
-        // setTimeout(() => this.socketService.emit('set-player', this.player), TEMP_WAIT_TIME_MS);
 
         this.configureSockets();
     }
@@ -66,18 +63,31 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
         this.socketService.on(SocketEvent.sendTurnData, (turnData: turnData) => this.processTurnData(turnData));
         this.socketService.on(SocketEvent.startGame, (game: GameStartResponse) => this.gameStarted(game));
-        this.socketService.on(SocketEvent.endTurn, () => this.removeValidMoves());
+        this.socketService.on(SocketEvent.endTurn, () => this.endTurn());
         this.socketService.on(SocketEvent.kickedFromGame, () => this.kicked());
     }
 
     private processTurnData(turnData: turnData) {
-        this.isActionMode = false;
+        this.turnData = turnData;
+        // this.isActionMode = false;
+        this.isTurn = true;
 
-        turnData
+        console.log(turnData.actions);
+
+        if (turnData.moves) this.updateValidMoves(turnData.moves)
+    }
+
+    private endTurn() {
+
+        this.isTurn = false;
+        this.removeValidMoves();
+        this.validMovesArray = [];
     }
 
     private kicked() {
+        this.isTurn = false;
         this.removeValidMoves();
+        this.validMovesArray = [];
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {
@@ -97,7 +107,10 @@ export class GameplayManagerService implements TileInteractionService {
     private requestMove(coords: Coords): void {
         if (this.validMovesArray.some((move) => this.helper.isEqual(move, coords))) {
             this.socketService.emit(SocketEvent.movePlayer, coords, (isValid: boolean) => {
-                if (isValid) this.removeValidMoves();
+                if (isValid) {
+                    this.removeValidMoves();
+                    this.validMovesArray = [];
+                }
             });
         }
     }
@@ -121,16 +134,12 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private removeValidMoves(): void {
-        this.isTurn = false;
         this.validMovesArray.forEach((move: Coords) => {
             this.boardService.updateIsHighlighted(move, false);
         });
-        this.validMovesArray = [];
     }
 
     private updateValidMoves(validMoves: Record<string, ValidMove>): void {
-        this.isTurn = true;
-        this.validMoves = validMoves;
         this.helper.getValidMovesArray(validMoves).forEach((coords: Coords) => {
             this.boardService.updateIsHighlighted(coords, true);
             this.validMovesArray.push(coords);
@@ -138,7 +147,9 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private updatePath(coords: Coords, isPath: boolean) {
-        this.reconstructPath(coords, this.validMoves).forEach((path: Coords) => {
+        if (!this.turnData.moves) return;
+
+        this.reconstructPath(coords, this.turnData.moves).forEach((path: Coords) => {
             this.boardService.updateIsPath(path, isPath);
         });
     }

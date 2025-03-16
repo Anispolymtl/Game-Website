@@ -52,8 +52,9 @@ export class CharacterMovementService {
 
         for (const direction of Object.values(directions)) {
             const newCoords = this.helper.addCoords(currentCoords, direction);
-            const tile = roomInfo.getBoardTile(newCoords);
+            if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
 
+            const tile = roomInfo.getBoardTile(newCoords);
             if (tile.playerId || this.helper.isTileDoor(tile.type)) roomInfo.turnData.actions.push(newCoords);
         }
     }
@@ -93,7 +94,7 @@ export class CharacterMovementService {
     }
 
     private validateDjikstraDirection(current: ValidMove, direction: Coords, roomInfo: RoomInfo): ValidMove | null {
-        const newCoords = this.helper.addCoords(current, direction);
+        const newCoords = this.helper.addCoords(current.coords, direction);
 
         if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) {
             return null;
