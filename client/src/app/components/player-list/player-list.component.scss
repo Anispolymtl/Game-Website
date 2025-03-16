@@ -25,7 +25,7 @@
         padding: 5px;
         font-size: medium;
     }
-    
+
     & h1 {
         font-size: larger;
         margin: 0px;
@@ -77,5 +77,10 @@
 
     &.isOrganizer {
         background-color: rgba(52, 68, 240, 0.451);
+    }
+
+    &.current-player .player-name {
+        color: green;
+        font-weight: bold;
     }
 }
