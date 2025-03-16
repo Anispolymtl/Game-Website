@@ -76,7 +76,7 @@ export class GameplayManagerService implements TileInteractionService {
     private configureSockets() {
         this.socketService.on(SocketEvent.updateTileType, (res: UpdateTileTypeResponse) => this.boardService.updateTileType(res.coords, res.type));
         this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
-        this.socketService.on(SocketEvent.sendTurnData, (turnData: turnData) => this.processTurnData(turnData));
+        this.socketService.on(SocketEvent.sendTurnData, (data: turnData) => this.processTurnData(data));
         this.socketService.on(SocketEvent.startGame, (game: GameStartResponse) => this.gameStarted(game));
         this.socketService.on(SocketEvent.endTurn, () => this.endTurn());
         this.socketService.on(SocketEvent.kickedFromGame, () => this.kicked());
@@ -93,12 +93,12 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
-    private processTurnData(turnData: turnData) {
-        this.turnData = turnData;
+    private processTurnData(data: turnData) {
+        this.turnData = data;
         this.isActionMode.next(false);
         this.isTurn = true;
 
-        if (turnData.moves) this.updateValidMoves(turnData.moves)
+        if (this.turnData.moves) this.updateValidMoves(this.turnData.moves);
     }
 
     private endTurn() {
@@ -152,9 +152,6 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private requestAction(coords: Coords): void {
-        console.log('actions: ' + JSON.stringify(this.turnData.actions));
-        console.log('coords: ' + JSON.stringify(coords));
-        console.log(!this.turnData.actions || this.turnData.actions.some((validAction: Coords) => this.helper.isEqual(coords, validAction)));
         if (!this.turnData.actions || !this.turnData.actions.some((validAction: Coords) => this.helper.isEqual(coords, validAction))) return;
 
         this.socketService.emit(SocketEvent.requestAction, coords);
@@ -213,7 +210,7 @@ export class GameplayManagerService implements TileInteractionService {
 
         this.turnData.actions.forEach((coords: Coords) => {
             this.boardService.updateIsAction(coords, isAction);
-        })
+        });
     }
 
     private updatePath(coords: Coords, isPath: boolean) {

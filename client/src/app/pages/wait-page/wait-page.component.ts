@@ -233,15 +233,12 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
     private lockRoomListener = (response?: string) => {
         if (response && response === 'roomLocked') {
-            console.log('locked');
-
             this.isRoomLocked = true;
         }
     };
 
     private unlockRoomListener = (response?: string) => {
         if (response && response === 'roomUnlocked') {
-            console.log('unlocked');
             this.isRoomLocked = false;
         }
     };

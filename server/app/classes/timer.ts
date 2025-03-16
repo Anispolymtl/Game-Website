@@ -120,7 +120,6 @@ export class Timer {
     }
 
     private doCallback() {
-        console.log(this.callback.toString());
         if (!this.isOnHold) {
             this.isComplete = true;
             this.callback(this.data);

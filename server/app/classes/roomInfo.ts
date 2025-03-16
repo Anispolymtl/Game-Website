@@ -23,7 +23,7 @@ export class RoomInfo {
     private server: Server;
 
     constructor(gameInfo: GameInfo, server: Server, roomId: string) {
-        this.roomId = roomId
+        this.roomId = roomId;
         this.server = server;
         this.turnData = {};
         this.isStarted = false;

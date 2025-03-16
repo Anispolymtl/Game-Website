@@ -19,13 +19,11 @@ export class RoomStateService {
     }
 
     deleteRoomCheck(roomId: string): boolean {
-        console.log(1);
         const roomInfo = this.getRoomInfo(roomId);
         let isDeleted = false;
 
         // Maybe shorten this
         if ((!roomInfo.isStarted && roomInfo.playerCount === 0) || (roomInfo.isStarted && roomInfo.activePlayerCount <= 1)) {
-            console.log(2);
             this.deleteRoom(roomId);
             isDeleted = true;
         }

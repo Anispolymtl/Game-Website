@@ -78,7 +78,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     leaveRoom(@ConnectedSocket() socket: Socket): void {
         const roomId = socket.data.roomId;
         if (this.connectionService.handleDisconnect(socket, this.server)) {
-            this.logger.log(`Room closed: ${roomId}`)
+            this.logger.log(`Room closed: ${roomId}`);
         }
     }
 

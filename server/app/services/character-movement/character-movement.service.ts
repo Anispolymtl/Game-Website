@@ -18,7 +18,6 @@ export class CharacterMovementService {
 
     doAction(roomId: string, playerId: string, coords: Coords): boolean {
         const roomInfo = this.roomService.getRoomInfo(roomId);
-        console.log('yay');
 
         if (roomInfo.turnOrder[roomInfo.currentTurn] !== playerId) return true;
 
@@ -28,7 +27,8 @@ export class CharacterMovementService {
 
         let isAction = false;
         if (tile.playerId) {
-
+            // TEMP TO AVOID LINT ERROR
+            roomInfo.getBoardTile(coords);
         } else if (this.helper.isTileDoor(tile.type)) {
             tile.type = this.helper.reverseDoorState(tile.type);
             roomInfo.emitToRoom(SocketEvent.updateTileType, { coords, type: tile.type } as UpdateTileTypeResponse);

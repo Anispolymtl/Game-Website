@@ -25,22 +25,23 @@ import { Subscription } from 'rxjs';
     styleUrls: ['./game-page.component.scss'],
 })
 export class GamePageComponent implements OnDestroy {
-    readonly ACTION_TEXT: string;
-    readonly MOVEMENT_TEXT: string;
+    readonly actionTextDefault: string;
+    readonly movementTextDefault: string;
 
     actionModeSubscription: Subscription;
-    actionText: string;
+    actionButtonText: string;
     private readonly gameplayService: GameplayManagerService;
 
     constructor() {
-        this.ACTION_TEXT = 'Action';
-        this.MOVEMENT_TEXT = 'Movement';
+        this.actionTextDefault = 'Action';
+        this.movementTextDefault = 'Movement';
 
-        this.actionText = this.ACTION_TEXT;
+        this.actionButtonText = this.actionTextDefault;
 
         this.gameplayService = inject(GameplayManagerService);
 
-        this.actionModeSubscription = this.gameplayService.getActionModeObservable()
+        this.actionModeSubscription = this.gameplayService
+            .getActionModeObservable()
             .subscribe((isActionMode: boolean) => this.updateActionMode(isActionMode));
     }
 
@@ -49,7 +50,7 @@ export class GamePageComponent implements OnDestroy {
     }
 
     updateActionMode(isActionMode: boolean) {
-        this.actionText = isActionMode ? this.ACTION_TEXT : this.MOVEMENT_TEXT;
+        this.actionButtonText = isActionMode ? this.actionTextDefault : this.movementTextDefault;
     }
 
     onAction(event: MouseEvent) {
