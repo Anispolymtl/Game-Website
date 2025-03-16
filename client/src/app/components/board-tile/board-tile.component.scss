@@ -86,4 +86,6 @@
     background-color: white;
     border-radius: 50%;
     display: inline-block;
-  }
+    position: relative;
+    z-index: 1;
+}
