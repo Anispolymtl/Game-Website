@@ -3,7 +3,7 @@
         <h1>{{ player.name }}</h1>
         <div class="player-health">
             <p>Vie:</p>
-            <progress class="progress-health" max="{{player.attributes.maxHealth}}" value="{{ player.attributes.health}}"></progress>
+            <progress class="progress-health" max="{{ player.attributes.maxHealth }}" value="{{ player.attributes.health }}"></progress>
             <p>{{ player.attributes.health }} / {{ player.attributes.maxHealth }}</p>
         </div>
         <div class="player-stats">
@@ -13,18 +13,18 @@
         </div>
         <div class="dice-container">
             @if(player.attributes.d4 === 'Attack') {
-                <p>Dé 4 faces: Attaque </p>
-                <p>Dé 6 faces: Défense </p>
+            <p>Dé 4 faces: Attaque</p>
+            <p>Dé 6 faces: Défense</p>
             } @else {
-                <p>Dé 4 faces: Défense </p>
-                <p>Dé 6 faces: Attaque </p>
+            <p>Dé 4 faces: Défense</p>
+            <p>Dé 6 faces: Attaque</p>
             }
         </div>
         <div class="image-container">
-            <img [src]="player.avatar" alt="player.name" class="avatar-image">
+            <img [src]="player.avatar" alt="player.name" class="avatar-image" />
             <div class="actions-container">
-                <p>Mouvement Restant:  {{ player.attributes.movement}}</p>
-                <p>Actions Restante:  {{ player.attributes.action}}</p>
+                <p>Mouvement Restant: {{ player.attributes.movement }}</p>
+                <p>Actions Restante: {{ player.attributes.action }}</p>
             </div>
         </div>
     </div>

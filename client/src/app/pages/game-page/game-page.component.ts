@@ -9,7 +9,15 @@ import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.
 
 @Component({
     selector: 'app-game-page',
-    imports: [BoardContainerComponent, PlayerInfoComponent, PlayerInventoryComponent, PlayerListComponent, PlayerChatComponent, PlayerTimerComponent, ErrorPopupComponent],
+    imports: [
+        BoardContainerComponent,
+        PlayerInfoComponent,
+        PlayerInventoryComponent,
+        PlayerListComponent,
+        PlayerChatComponent,
+        PlayerTimerComponent,
+        ErrorPopupComponent,
+    ],
     templateUrl: './game-page.component.html',
     styleUrls: ['./game-page.component.scss'],
 })

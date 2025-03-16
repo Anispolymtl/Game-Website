@@ -1,10 +1,9 @@
 <div class="attribute-container">
     <p>Attributs :</p>
     @for(attribute of attributes; track attribute.key){
-        <div class="attribute">
-            <label class="attribute-label">{{ attribute.name }} : {{ characterForm.value[attribute.key] }} </label>
-            <span class="attribute-description"> {{ attribute.description }}</span>
-        </div>
+    <div class="attribute">
+        <label class="attribute-label">{{ attribute.name }} : {{ characterForm.value[attribute.key] }} </label>
+        <span class="attribute-description"> {{ attribute.description }}</span>
+    </div>
     }
-    
 </div>

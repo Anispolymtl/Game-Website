@@ -11,11 +11,12 @@
     text-align: center;
 }
 
-.containers, .chat-container{
+.containers,
+.chat-container {
     margin: 0 5% 0 10%;
 }
 
-.containers{
+.containers {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
@@ -49,7 +50,8 @@ strong {
     color: #007bff;
 }
 
-.lock-room, .start-game-button{
+.lock-room,
+.start-game-button {
     position: absolute;
     bottom: 20px;
     left: 50%;
@@ -64,19 +66,20 @@ strong {
     transition: background-color 0.3s;
 }
 
-.lock-room:hover, .start-game-button{
+.lock-room:hover,
+.start-game-button {
     background-color: #c82333;
 }
 
-.start-game-button{
+.start-game-button {
     transform: translateX(350%);
 }
 
-.player-container{
+.player-container {
     width: 30%;
 }
 
-.player-header{
+.player-header {
     display: flex;
     justify-content: space-between;
 }
@@ -86,7 +89,6 @@ strong {
     padding: 0;
     margin-bottom: 20px;
 }
-
 
 .chat-container {
     margin-bottom: 20px;

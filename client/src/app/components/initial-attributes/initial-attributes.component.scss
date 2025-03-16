@@ -1,5 +1,5 @@
 .attribute {
-    display:flex;
+    display: flex;
     flex-direction: column;
     margin: 10px;
 }
@@ -9,15 +9,14 @@
     flex-direction: column;
     align-items: flex-start;
     justify-content: space-evenly;
-    height:100%;
+    height: 100%;
     width: 100%;
 }
 
 .attribute-label {
-    
 }
 
-.attribute-description  {
+.attribute-description {
     display: inline-block;
     overflow: hidden;
     word-wrap: break-word;

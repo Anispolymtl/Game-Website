@@ -12,11 +12,11 @@ import { AvatarMoves, Coords, GameStartResponse, ValidMove } from '@common/inter
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
 
-
 @Injectable({
     providedIn: 'root',
 })
 export class GameplayManagerService implements TileInteractionService {
+    currentPlayerName: string;
     private readonly socketService: SocketClientService;
     private readonly boardService: BoardService;
     private readonly helper: GameplayHelperService;
@@ -25,7 +25,6 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly errorPopupService: ErrorPopupService;
     private isTurn: boolean;
     private isMoving: boolean;
-    public currentPlayerName: string;
 
     private playerCoords: Record<string, Coords>;
 
@@ -39,7 +38,6 @@ export class GameplayManagerService implements TileInteractionService {
         this.router = inject(Router);
         this.playerService = inject(PlayerService);
         this.errorPopupService = inject(ErrorPopupService);
-
 
         this.playerCoords = {} as Record<string, Coords>;
         this.validMovesArray = [];
@@ -82,13 +80,13 @@ export class GameplayManagerService implements TileInteractionService {
             this.currentPlayerName = playerName;
             this.updateCurrentPlayer(playerName);
             this.errorPopupService.showTurnNotification(`C'est au tour de ${playerName}`);
-            console.log("begin turn", playerName);
+            // console.log('begin turn', playerName);
         });
     }
 
     private updateCurrentPlayer(playerName: string): void {
         const players = this.playerService.getPlayerList;
-        players.forEach(player => {
+        players.forEach((player) => {
             player.isPlaying = player.name === playerName;
         });
     }
