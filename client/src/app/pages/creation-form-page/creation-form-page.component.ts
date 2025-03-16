@@ -103,7 +103,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        localStorage.removeItem('creationFormVisited'); // Clear the flag when the user navigates away from the page
+        localStorage.removeItem('creationFormVisited');
 
         if (this.playerListSubscription) {
             this.playerListSubscription.unsubscribe();
