@@ -5,7 +5,7 @@ import { RoomStateService } from '@app-server/services/room-state/room-state.ser
 import { ItemType } from '@common/constants';
 import { Coords, GameStartResponse, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import { Server } from 'socket.io';
+import { Server, Socket } from 'socket.io';
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 
 @Injectable()
@@ -60,6 +60,15 @@ export class GameplayService {
         player.attributes.movement = player.attributes.speed;
 
         return playerId;
+    }
+
+    handleDisconnect(playerId: string, roomId: string, server: Server): boolean {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+
+        if (!roomInfo.isStarted) return false;
+
+        roomInfo.getPlayer(playerId).isPlaying = false;
+        this.roomService.deleteRoomCheck(roomId);
     }
 
     private findTurnOrder(roomInfo: RoomInfo): void {

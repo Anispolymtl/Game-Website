@@ -5,12 +5,14 @@ import { JoinRoomResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
+import { GameplayService } from '../gameplay/gameplay.service';
 
 @Injectable()
 export class ConnectionService {
     constructor(
         private readonly playerService: PlayerService,
         private readonly roomService: RoomStateService,
+        private readonly gameplayService: GameplayService,
     ) {}
 
     createRoom(socket: Socket): string {
@@ -43,27 +45,19 @@ export class ConnectionService {
 
     handleDisconnect(socket: Socket, server: Server): boolean {
         const roomId = socket.data.roomId;
-        let removed = false;
 
-        if (!roomId) return;
+        if (!roomId) return true;
 
         if (!this.isAccessCodeValid(roomId)) throw Error('leaveRoom: Invalid code given');
 
         if (!this.roomService.getRoomInfo(roomId).isStarted) {
-            this.preStartLeaveRoom(socket, roomId, server);
+            return this.preStartLeaveRoom(socket, roomId, server);
         } else {
-
-        }
-        // console.log('Disconnected: isOrganizer ', isOrganizer);
-        // console.log(`Client removed: ${client.id}`, removed);
-
-
-        if (removed) {
-
+            return this.gameplayService.handleDisconnect(socket.id, roomId, server);
         }
     }
 
-    preStartLeaveRoom(socket: Socket, roomId: string, server: Server) {
+    preStartLeaveRoom(socket: Socket, roomId: string, server: Server): boolean {
         const isOrganizer = this.playerService.isPlayerOrganizer(roomId, socket.id);
 
         const isPlayerRemoved = this.playerService.removePlayer(socket);
@@ -77,6 +71,8 @@ export class ConnectionService {
             if (isOrganizer) server.to(roomId).emit(SocketEvent.playerRemoved, 'allPlayers');
             else server.to(roomId).emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
         }
+
+        return isPlayerRemoved
     }
 
     lockGame(): void {

@@ -35,8 +35,16 @@ export class RoomInfo {
         return Object.keys(this.players).length;
     }
 
+    get activePlayerCount(): number {
+        return this.getActivePlayers.length;
+    }
+
     isFull(): boolean {
         return this.playerCount === this.maxPlayers;
+    }
+
+    getActivePlayers(): Player[] {
+        return this.getPlayerList().filter((player: Player) => player.isPlaying);
     }
 
     hasMinPlayers(): boolean {

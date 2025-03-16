@@ -26,6 +26,17 @@ export class RoomStateService {
         if (!roomInfo.isStarted && roomInfo.playerCount === 0) {
             this.deleteRoom(roomId);
             isDeleted = true;
+        } else {
+            const activePlayers = roomInfo.getActivePlayers();
+            if (activePlayers.length <= 1) {
+                this.deleteRoom(roomId);
+                isDeleted = true;
+
+                const activePlayer = activePlayers[0]
+                if (activePlayer) {
+
+                }
+            }
         }
 
         return isDeleted;
