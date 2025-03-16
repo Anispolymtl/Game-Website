@@ -24,7 +24,7 @@ export class GameplayManagerService implements TileInteractionService {
     private isMoving: boolean;
 
     private playerCoords: Record<string, Coords>;
-
+    private currentPath: Coords[];
     private validMovesArray: Coords[];
     private validMoves: Record<string, ValidMove>;
 
@@ -130,7 +130,11 @@ export class GameplayManagerService implements TileInteractionService {
         this.validMovesArray.forEach((move: Coords) => {
             this.boardService.updateIsHighlighted(move, false);
         });
+        this.currentPath.forEach((path: Coords) => {
+            this.boardService.updateIsPath(path, false);
+        });
         this.validMovesArray = [];
+        this.currentPath = [];
     }
 
     private updateValidMoves(validMoves: Record<string, ValidMove>): void {
@@ -157,7 +161,7 @@ export class GameplayManagerService implements TileInteractionService {
             if (validMove.previous) validMove = validMoves[this.helper.toString(validMove.previous)];
             else break;
         }
-
+        this.currentPath = path;
         return path;
     }
 
