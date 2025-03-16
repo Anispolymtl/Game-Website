@@ -3,6 +3,7 @@ import { RoomStateService } from './room-state.service';
 import { GameInfoService } from '@app-server/services/game-info/game-info.service';
 import { GameInfo, Player } from '@common/interfaces';
 import { DiceOption,  GameMode } from '@common/constants';
+import { Server } from 'socket.io';
 
 const ROOM_ID = '8888';
 const WRONG_ROOM_ID = '9999';
@@ -13,11 +14,12 @@ const WRONG_SOCKET_ID = '555';
 describe('RoomStateService', () => {
     let service: RoomStateService;
     let gameInfoServiceMock: GameInfoService;
+    let mockServer: Server;
 
     const mockPlayer: Player = {
         id: '135',
         name: 'Player 1',
-        avatar: 'avatar_url',
+        avatar: 1,
         score: 0,
         roomId: '123',
         isOrganizer: false,
@@ -39,6 +41,7 @@ describe('RoomStateService', () => {
     };
 
     beforeEach(async () => {
+        mockServer = new Server();
         gameInfoServiceMock = {
             getGameInfoById: jest.fn().mockResolvedValue({
                 id: '800',
@@ -67,7 +70,7 @@ describe('RoomStateService', () => {
         }).compile();
 
         service = module.get<RoomStateService>(RoomStateService);
-        await service.createRoom(GAME_INFO_ID, ROOM_ID);
+        await service.createRoom(GAME_INFO_ID, mockServer, ROOM_ID);
     });
 
     it('should be defined', () => {
@@ -78,13 +81,24 @@ describe('RoomStateService', () => {
         const gameInfoId = 'game1';
         const roomId = '1212';
 
-        await service.createRoom(gameInfoId, roomId);
+        await service.createRoom(gameInfoId, mockServer, roomId);
 
         expect(gameInfoServiceMock.getGameInfoById).toHaveBeenCalledWith(gameInfoId);
         const roomInfo = service.getRoomInfo(roomId);
         expect(roomInfo).toBeDefined();
         expect(roomInfo.playerCount).toEqual(0);
         expect(roomInfo.boardSize).toBe('MEDIUM');
+    });
+
+    it('should delete a room', async () => {
+        const gameInfoId = 'game1';
+        const roomId = '1212';
+
+        await service.createRoom(gameInfoId, mockServer, roomId);
+        expect(service.has(roomId)).toBe(true);
+        
+        service.deleteRoom(roomId);
+        expect(service.has(roomId)).toBe(false);
     });
 
     it('should throw error if room does not exist when joining', () => {
@@ -125,10 +139,77 @@ describe('RoomStateService', () => {
     });
 
     it('should return true if the room exists', async () => {
-        expect(service.isRoom(ROOM_ID)).toBe(true);
+        expect(service.has(ROOM_ID)).toBe(true);
     });
 
     it('should return false if the room does not exists', async () => {
-        expect(service.isRoom(WRONG_ROOM_ID)).toBe(false);
+        expect(service.has(WRONG_ROOM_ID)).toBe(false);
     });
+
+    it('should return true if the room does not exist', async () => {
+        expect(service.isRoomEmpty('nonexistent-room')).toBe(true);
+    });
+    
+    it('should return true if the room is full', async () => {
+        const roomInfo = service.getRoomInfo(ROOM_ID);
+        roomInfo.maxPlayers = 1;
+        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
+    
+        expect(service.isRoomFull(ROOM_ID)).toBe(true);
+    });
+    
+    it('should return false if the room is not full', async () => {
+        const roomInfo = service.getRoomInfo(ROOM_ID);
+        roomInfo.maxPlayers = 2;
+        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
+    
+        expect(service.isRoomFull(ROOM_ID)).toBe(false);
+    });
+    
+    it('should return true if the room is empty', async () => {
+        expect(service.isRoomEmpty(ROOM_ID)).toBe(true);
+    });
+    
+    it('should return false if the room has players', async () => {
+        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
+    
+        expect(service.isRoomEmpty(ROOM_ID)).toBe(false);
+    });
+    
+    it('should return true if the room is locked', async () => {
+        const roomInfo = service.getRoomInfo(ROOM_ID);
+        roomInfo.isLocked = true;
+    
+        expect(service.isRoomLocked(ROOM_ID)).toBe(true);
+    });
+    
+    it('should return false if the room is not locked', async () => {
+        const roomInfo = service.getRoomInfo(ROOM_ID);
+        roomInfo.isLocked = false;
+    
+        expect(service.isRoomLocked(ROOM_ID)).toBe(false);
+    });
+    
+    it('should return true if the player is in the room', async () => {
+        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
+    
+        expect(service.isPlayerInRoom(ROOM_ID, SOCKET_ID)).toBe(true);
+    });
+    
+    it('should return false if the player is not in the room', async () => {
+        expect(service.isPlayerInRoom(ROOM_ID, WRONG_SOCKET_ID)).toBe(false);
+    });   
+    
+    it('should return the list of players in the room', async () => {
+        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
+    
+        const playerList = service.getPlayerList(ROOM_ID);
+        expect(playerList).toHaveLength(1);
+        expect(playerList[0]).toEqual(mockPlayer);
+    });
+    
+    it('should return an empty list if the room does not exist', async () => {
+        const playerList = service.getPlayerList(WRONG_ROOM_ID);
+        expect(playerList).toEqual([]);
+    });    
 });
