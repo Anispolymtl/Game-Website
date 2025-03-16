@@ -8,6 +8,7 @@ export class Timer {
     private isOnHold: boolean;
     private count: number;
 
+    private secondaryClients: string[];
     private updateClient: (count: number) => void;
 
     private data;
@@ -19,8 +20,10 @@ export class Timer {
     private primaryCallbackHolder: (data) => void;
 
     constructor(server: Server, roomId) {
-        this.updateClient = (count: number) => server.to(roomId).emit(SocketEvent.timerUpdate, count);
-
+        this.updateClient = (count: number) => {
+            if (!this.isSecondary) server.to(roomId).emit(SocketEvent.timerUpdate, count);
+            else this.secondaryClients.forEach((clientId: string) => server.to(clientId).emit(SocketEvent.timerUpdate, count));
+        }
         this.isOnHold = false;
         this.isComplete = true;
         this.isSecondary = false;
@@ -38,8 +41,10 @@ export class Timer {
         this.start();
     }
 
-    setSecondary(callback: (data) => void, initialCount: number, data): void {
+    setSecondary(callback: (data) => void, initialCount: number, clients: string[], data?): void {
         this.pause();
+
+        this.secondaryClients = [...clients];
 
         if (this.isComplete) {
             this.set(callback, initialCount, data);

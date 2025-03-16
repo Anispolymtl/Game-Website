@@ -8,12 +8,14 @@ import { Injectable } from '@nestjs/common';
 // Getting naming convention error even if it is a class
 // eslint-disable-next-line @typescript-eslint/naming-convention
 import FastPriorityQueue from 'fastpriorityqueue';
+import { CombatService } from '../combat/combat.service';
 
 @Injectable()
 export class CharacterMovementService {
     constructor(
         private readonly roomService: RoomStateService,
         private readonly helper: HelperService,
+        private readonly combatService: CombatService,
     ) {}
 
     doAction(roomId: string, playerId: string, coords: Coords): boolean {
@@ -27,8 +29,7 @@ export class CharacterMovementService {
 
         let isAction = false;
         if (tile.playerId) {
-            // TEMP TO AVOID LINT ERROR
-            roomInfo.getBoardTile(coords);
+            this.combatService.startCombat(roomId, playerId, tile.playerId);
         } else if (this.helper.isTileDoor(tile.type)) {
             tile.type = this.helper.reverseDoorState(tile.type);
             roomInfo.emitToRoom(SocketEvent.updateTileType, { coords, type: tile.type } as UpdateTileTypeResponse);
