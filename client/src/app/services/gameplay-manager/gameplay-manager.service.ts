@@ -69,8 +69,10 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     updateActionMode() {
-        console.log('updateActionMode isTurn: ' + this.isTurn);
-        if (this.isTurn) this.isActionMode.next(!this.isActionMode.value);
+        if (this.isTurn) {
+            this.isActionMode.next(!this.isActionMode.value);
+            this.updateMoveAction();
+        }
     }
 
     private configureSockets() {
@@ -81,23 +83,32 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.on(SocketEvent.kickedFromGame, () => this.kicked());
     }
 
-    private processTurnData(turnData: turnData) {
-        console.log('processing turn data')
-        this.turnData = turnData;
-        // this.isActionMode = false;
-        this.isTurn = true;
+    private updateMoveAction() {
+        if (!this.isActionMode.value) {
+            if (!this.turnData.moves) return;
+            this.updateValidActions(false);
+            this.updateValidMoves(this.turnData.moves);
+        } else {
+            this.removeValidMoves();
+            this.updateValidActions(true);
+        }
+    }
 
-        console.log(turnData.actions);
+    private processTurnData(turnData: turnData) {
+        this.turnData = turnData;
+        this.isActionMode.next(false);
+        this.isTurn = true;
 
         if (turnData.moves) this.updateValidMoves(turnData.moves)
     }
 
     private endTurn() {
-        console.log('start end of turn isTurn: ' + this.isTurn);
         this.isTurn = false;
+        this.updateValidActions(false);
         this.removeValidMoves();
         this.validMovesArray = [];
-        console.log('end end of turn isTurn: ' + this.isTurn);
+        this.turnData = {};
+        this.isActionMode.next(false);
     }
 
     private kicked() {
@@ -123,7 +134,8 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private handleMouseEnter(clickEvent: TileClickEvent): void {
-        if (this.validMovesArray.some((move) => this.helper.isEqual(move, clickEvent.coords))) this.updatePath(clickEvent.coords, true);
+        if (!this.isActionMode.value && this.validMovesArray.some((move) => this.helper.isEqual(move, clickEvent.coords)))
+            this.updatePath(clickEvent.coords, true);
     }
 
     private handleMouseLeave(clickEvent: TileClickEvent): void {
@@ -166,10 +178,19 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private updateValidMoves(validMoves: Record<string, ValidMove>): void {
+        this.validMovesArray = [];
         this.helper.getValidMovesArray(validMoves).forEach((coords: Coords) => {
             this.boardService.updateIsHighlighted(coords, true);
             this.validMovesArray.push(coords);
         });
+    }
+
+    private updateValidActions(isAction: boolean) {
+        if (!this.turnData.actions) return;
+
+        this.turnData.actions.forEach((coords: Coords) => {
+            this.boardService.updateIsAction(coords, isAction);
+        })
     }
 
     private updatePath(coords: Coords, isPath: boolean) {

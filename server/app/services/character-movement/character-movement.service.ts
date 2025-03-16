@@ -33,6 +33,7 @@ export class CharacterMovementService {
     }
 
     processValidMoves(roomId: string, playerId: string, speed: number): void {
+        this.processValidActions(roomId, playerId);
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
 
@@ -42,7 +43,7 @@ export class CharacterMovementService {
 
         this.moveDjikstra(pq, speed, roomInfo);
 
-        if (Object.keys(roomInfo.turnData.moves).length === 0) roomInfo.timer.end();
+        if (roomInfo.isTurnDone()) roomInfo.timer.end();
     }
 
     processValidActions(roomId: string, playerId: string) {
