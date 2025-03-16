@@ -90,13 +90,14 @@ export class GameplayManagerService implements TileInteractionService {
     private kicked() {
         this.isTurn = false;
         const WAIT_TIME_MS = 5000;
+
+        this.removeValidMoves();
+        this.validMovesArray = [];
+
         const log: Log = {
             title: "Vous serez redirigé à la page d'acceuil,",
             errors: ['il ne reste pas assez de joueurs pour continuer la partie'],
         };
-
-        this.removeValidMoves();
-        this.validMovesArray = [];
         this.errorService.showError(log);
         setTimeout(() => {
             this.router.navigate(['/home']);
