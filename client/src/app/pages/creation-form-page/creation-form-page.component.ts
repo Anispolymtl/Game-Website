@@ -66,11 +66,9 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.currentPlayer = this.playerService.getPlayer;
         this.setupSocketListener();
 
-        if (!localStorage.getItem('creationFormVisited')) {
-            localStorage.setItem('creationFormVisited', 'true');
-        } else {
-            this.router.navigate(['/home']);
-        }
+        !localStorage.getItem('creationFormVisited')
+            ? localStorage.setItem('creationFormVisited', 'true')
+            : this.router.navigate(['/home']);
     }
 
     get nameControl(): FormControl {
