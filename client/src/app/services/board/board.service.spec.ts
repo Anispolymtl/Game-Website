@@ -6,7 +6,7 @@ import { CommunicationService } from '@app/services/communication/communication.
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { BoardSizeKey, GameMode, ItemType, TileType } from '@common/constants';
-import { Coords, GameInfo } from '@common/interfaces';
+import { BoardTile, Coords, GameInfo } from '@common/interfaces';
 import { Observable, of } from 'rxjs';
 import { BoardService } from './board.service';
 
@@ -39,7 +39,7 @@ describe('BoardService', () => {
             name: 'Test Game',
             visibility: false,
             description: 'Test Description',
-            board: [],
+            board: [[]],
             gameMode: GameMode.NORMAL,
             modifDate: new Date(),
             size: 'SMALL',
@@ -253,7 +253,7 @@ describe('BoardService', () => {
         expect(mockGenericObjectGeneratorService.cloneGameInfo).toHaveBeenCalledWith(gameInfo);
     });
 
-    it('should load empty board', () => {
+    it('should load empty game info', () => {
         const size: BoardSizeKey = 'SMALL';
         const gameMode: GameMode = GameMode.NORMAL;
         mockGenericObjectGeneratorService.getGenericGameInfo.and.returnValue({
@@ -269,6 +269,28 @@ describe('BoardService', () => {
         service.loadEmptyGameInfo(size, gameMode);
         expect(mockGenericObjectGeneratorService.getGenericGameInfo).toHaveBeenCalledWith(size, gameMode);
         expect(mockItemStateService.loadItems).toHaveBeenCalled();
+    });
+
+    it('should load board', () => {
+        const size: BoardSizeKey = 'SMALL';
+        const gameMode: GameMode = GameMode.NORMAL;
+        const board: BoardTile[][] = [[]];
+        mockGenericObjectGeneratorService.getGenericGameInfo.and.returnValue({
+            _id: '',
+            name: '',
+            visibility: false,
+            description: '',
+            board: [[]],
+            gameMode,
+            modifDate: new Date(),
+            size,
+        });
+
+        service.loadBoard(board, size, gameMode);
+
+        expect(mockGenericObjectGeneratorService.getGenericGameInfo).toHaveBeenCalledWith(size, gameMode);
+        expect(mockItemStateService.loadItems).toHaveBeenCalled();
+        expect(service.gameInfo.board).toBe(board);
     });
 
     it('should get name', () => {
