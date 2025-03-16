@@ -102,6 +102,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     @SubscribeMessage(SocketEvent.avatarSelected)
     async handleAvatarSelected(@ConnectedSocket() socket: Socket, @MessageBody() player: Player): Promise<void> {
         try {
+            console.log(player);
             await this.playerService.handleAvatarSelected(socket, player);
             const updatedList = this.roomService.getPlayerList(player.roomId);
             this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, updatedList);
@@ -158,6 +159,14 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         } catch (error) {
             throw new Error(`Error while kicking player :  ${playerId}`);
         }
+    }
+
+    @SubscribeMessage(SocketEvent.getPlayerList)
+    sendPlayerList(@ConnectedSocket() socket: Socket) {
+        const roomId = socket.data.roomId;
+        if (!roomId) return [];
+        console.log(roomId);
+        if (this.roomService.has(roomId)) socket.emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
     }
 
     // @SubscribeMessage(SocketEvent.getConnectedRoomId)
