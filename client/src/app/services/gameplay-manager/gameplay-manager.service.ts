@@ -87,12 +87,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.on(SocketEvent.startGame, (game: GameStartResponse) => this.gameStarted(game));
         this.socketService.on(SocketEvent.endTurn, () => this.endTurn());
         this.socketService.on(SocketEvent.kickedFromGame, () => this.kicked());
-        this.socketService.on(SocketEvent.beginTurn, (playerName: string) => {
-            this.currentPlayerName = playerName;
-            this.updateCurrentPlayer(playerName);
-            this.errorPopupService.showTurnNotification(`C'est au tour de ${playerName}`);
-            // console.log('begin turn', playerName);
-        });
+        this.socketService.on(SocketEvent.nextTurn, (playerName: string) => this.updateCurrentPlayer(playerName));
     }
 
     private updateMoveAction() {
@@ -140,10 +135,12 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private updateCurrentPlayer(playerName: string): void {
+        this.currentPlayerName = playerName;
         const players = this.playerService.getPlayerList;
         players.forEach((player) => {
             player.isPlaying = player.name === playerName;
         });
+        this.errorPopupService.showTurnNotification(`C'est au tour de ${playerName}`);
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {

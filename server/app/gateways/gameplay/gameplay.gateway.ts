@@ -73,13 +73,10 @@ export class GameplayGateway {
         const playerId = this.gameplayService.beginTurn(roomId);
         this.server.to(roomId).emit(SocketEvent.nextTurn, this.roomService.getPlayer(playerId, roomId).name);
 
-        const playerName = this.roomService.getPlayer(playerId, roomId).name;
-        this.server.to(roomId).emit(SocketEvent.beginTurn, playerName);
-
         const timer: Timer = this.roomService.getRoomInfo(roomId).timer;
 
         timer.set(() => {
-            this.sendValidMoves(playerId, roomId);
+            this.sendTurnData(playerId, roomId);
 
             timer.set(() => {
                 this.endTurn(playerId);
