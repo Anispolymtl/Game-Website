@@ -23,4 +23,5 @@ export enum SocketEvent {
     // MERGE THESE TWO EVENTS
     startGame = 'start-game',
     getConnectedRoomId = 'get-connected-room-id',
+    getPlayerList = 'get-player-list',
 }

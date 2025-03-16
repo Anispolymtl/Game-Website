@@ -160,6 +160,13 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         }
     }
 
+    @SubscribeMessage(SocketEvent.getPlayerList)
+    sendPlayerList(@ConnectedSocket() socket: Socket) {
+        const roomId = socket.data.roomId;
+        if (!roomId) return [];
+        if (this.roomService.has(roomId)) socket.emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
+    }
+
     // @SubscribeMessage(SocketEvent.getConnectedRoomId)
     // getConnectedRoomId(socket: Socket) {
     //     console.log('getting room id');

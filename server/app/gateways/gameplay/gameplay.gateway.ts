@@ -43,7 +43,7 @@ export class GameplayGateway {
 
         setTimeout(() => {
             const roomInfo = this.roomService.getRoomInfo(roomId);
-            if (!roomInfo.isStarted) {
+            if (roomInfo && !roomInfo.isStarted) {
                 roomInfo.isStarted = true;
                 this.nextTurn(roomId);
             }

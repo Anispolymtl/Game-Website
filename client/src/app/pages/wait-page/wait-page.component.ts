@@ -3,19 +3,20 @@ import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
+import { WaitRoomPlayerComponent } from '@app/components/wait-room-player/wait-room-player.component';
 import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
 import { ImageService } from '@app/services/image/image.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { DEFAULT_VIRTUAL_ID, KICK_REDIRECT_DELAY, MAX_ROOM_PLAYERS, MIN_ROOM_PLAYERS } from '@common/constants';
+import { KICK_REDIRECT_DELAY, MAX_ROOM_PLAYERS, MIN_ROOM_PLAYERS } from '@common/constants';
 import { Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-wait-page',
-    imports: [CommonModule, FormsModule, ErrorPopupComponent],
+    imports: [CommonModule, FormsModule, ErrorPopupComponent, WaitRoomPlayerComponent],
     templateUrl: './wait-page.component.html',
     styleUrls: ['./wait-page.component.scss'],
 })
@@ -58,7 +59,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.maxPlayers = MAX_ROOM_PLAYERS;
         this.currentPlayer = this.playerService.getPlayer;
         this.isOrganizer = this.currentPlayer.isOrganizer;
-        this.id = DEFAULT_VIRTUAL_ID;
 
         if (this.currentPlayer.roomId) {
             this.accessCode = this.currentPlayer.roomId;
@@ -141,16 +141,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     startGame(): void {
         // console.log('starting the game!');
         this.gameplayService.startGame();
-    }
-
-    removePlayer(player: Player): void {
-        if (player.isVirtual) {
-            this.id--;
-            // this.socketService.emit(SocketEvent.kickPlayerFromRoom, this.id);
-            return;
-        }
-        // console.log('emitting kick to player: ', player.id);
-        this.socketService.emit(SocketEvent.kickPlayerFromRoom, player.id);
     }
 
     addVirtualPlayer(): void {
