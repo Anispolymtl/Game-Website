@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { BoardContainerComponent } from '@app/components/board-container/board-container.component';
 import { PlayerChatComponent } from '@app/components/player-chat/player-chat.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
@@ -14,16 +15,26 @@ import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.
 })
 export class GamePageComponent /* implements OnInit */ {
     // private readonly boardService: BoardService;
+    private readonly router: Router;
     // TEMP FOR TESTS
-    // private readonly communicationService: CommunicationService;
-    // constructor() {
-    // this.boardService = inject(BoardService);
-    // this.communicationService = inject(CommunicationService);
-    // this.communicationService.getGame('67ce5c6fc16e69779823d0f9').subscribe((gameInfo: GameInfo) => {
-    //     this.boardService.loadBoard(gameInfo);
-    // });
-    // }
+    constructor() {
+        this.router = inject(Router);
+
+        // this.boardService = inject(BoardService);
+        // this.communicationService = inject(CommunicationService);
+        // this.communicationService.getGame('67ce5c6fc16e69779823d0f9').subscribe((gameInfo: GameInfo) => {
+        //     this.boardService.loadBoard(gameInfo);
+        // });
+        !localStorage.getItem('gamePageVisited')
+            ? localStorage.setItem('gamePageVisited', 'true')
+            : this.router.navigate(['/home']);
+    }
     // ngOnInit() {
     //     this.boardService.updateAvatar({ x: 4, y: 4 }, 1);
     // }
+
+    ngOnDestroy() {
+        localStorage.removeItem('gamePageVisited');
+    }
 }
+

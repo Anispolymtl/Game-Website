@@ -87,7 +87,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
     ngOnDestroy() {
 
-        localStorage.removeItem('creationFormVisited');
+        localStorage.removeItem('waitPageVisited');
 
         if (this.playerListSubscription) {
             this.playerListSubscription.unsubscribe();
