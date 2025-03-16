@@ -17,11 +17,13 @@ export enum SocketEvent {
     roomLocked = 'room-has-been-locked',
     roomUnlocked = 'room-has-been-unlocked',
     movePlayer = 'move-player',
-    sendValidMoves = 'send-valid-moves',
+    sendTurnData = 'send-turn-data',
     kickPlayerFromRoom = 'kick-player-from-room',
     playerRemoved = 'player-removed',
-    // MERGE THESE TWO EVENTS
+    kickedFromGame = 'kicked-from-game',
     startGame = 'start-game',
     getConnectedRoomId = 'get-connected-room-id',
     getPlayerList = 'get-player-list',
+    requestAction = 'request-action',
+    updateTileType = 'update-tile-type',
 }

@@ -5,4 +5,5 @@ export interface VisualBoardTile {
     avatar?: number;
     isHighlighted: boolean;
     isPath: boolean;
+    isAction: boolean;
 }

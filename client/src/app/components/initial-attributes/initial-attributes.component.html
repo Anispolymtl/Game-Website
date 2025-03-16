@@ -1,9 +1,16 @@
 <div class="attribute-container">
     <p>Attributs :</p>
     @for(attribute of attributes; track attribute.key){
-    <div class="attribute">
-        <label class="attribute-label">{{ attribute.name }} : {{ characterForm.value[attribute.key] }} </label>
-        <span class="attribute-description"> {{ attribute.description }}</span>
-    </div>
+        <div class="attribute">
+            <label class="attribute-label">{{ attribute.name }} : {{ characterForm.value[attribute.key] }} 
+                @if(attribute.key === selectedD6 ){
+                    <span class="dice-label-d6">D6</span>
+                }
+                @if(attribute.key === selectedD4 ){
+                    <span class="dice-label-d4">D4</span>
+                }
+            </label>
+            <span class="attribute-description"> {{ attribute.description }}</span>
+        </div>
     }
 </div>

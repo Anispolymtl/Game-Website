@@ -77,6 +77,13 @@ export class Timer {
         return isCallback;
     }
 
+    shutDown(): void {
+        this.pause();
+        this.isComplete = true;
+        this.isSecondary = false;
+        this.count = 0;
+    }
+
     loadPrimary(): void {
         if (this.isSecondary) {
             this.pause();

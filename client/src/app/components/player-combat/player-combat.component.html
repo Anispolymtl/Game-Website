@@ -1,0 +1,50 @@
+<div class="container">
+    <div class="combat-popup-view"> 
+        <div class="combat-container">
+            <p class="title-text"> {{ title }}</p>
+            <div class="current-player"> 
+                <p class="name-text">{{this.currentPlayer.name}} </p>
+                <label for="life-bar">Vie</label>
+                <div class="life-bar">  
+                    <progress id="life-bar" class="progress-health" max="{{currentPlayer.attributes.maxHealth}}" value="{{currentPlayer.attributes.health}}"></progress>
+                    <p>{{ currentPlayer.attributes.health }} / {{ currentPlayer.attributes.maxHealth }}</p>
+                </div>
+                <div class="avatar-container">
+                    <img id="currentPlayerAvatar" class="player-images" alt="player1 avatar" src="{{getCurrentPlayerAvatar()}}">
+                </div>
+            </div>
+            <div class="enemy-player">
+                <p class="name-text">{{this.enemyPlayer.name}} </p>
+                <label for="life-bar">Vie</label>
+                <div class="life-bar">  
+                    <progress id="life-bar" class="progress-health" max="{{enemyPlayer.attributes.maxHealth}}" value="{{enemyPlayer.attributes.health}}"></progress>
+                    <p>{{ enemyPlayer.attributes.health }} / {{ enemyPlayer.attributes.maxHealth }}</p>
+                </div>
+                <div class="avatar-container">
+                    <img id="enemyPlayerAvatar" class="player-images" alt="player2 avatar" src="{{getEnemyPlayerAvatar()}}">
+                </div>
+            </div>
+            @if(diceRolled) {
+                <div class="dice-container current"> 
+                    <p class="dice-text"> Résultat du dé: {{ currentPlayer.name }} </p>
+                    <span class="dice-result">{{ diceResult }}</span>
+                </div>
+                <div class="dice-container enemy"> 
+                    <p class="dice-text"> Résultat du dé: {{ enemyPlayer.name }}</p>
+                    <span class="dice-result">{{ diceResult }}</span>
+                </div>
+            }
+            @if (attackResult) {
+                <div class="attack-container">
+                    <p>Résultat de l'attaque: </p>
+                    <span>{{attackResult}}</span>
+                </div>
+            }
+            <div class="combat-timer">
+                <app-timer></app-timer>
+            </div>
+            <button type="button" class="custom-button attack">Attaquer</button>
+            <button type="button" class="custom-button evade" [disabled]="cantBeEvaded()">Évader ({{this.currentPlayer.attributes.evade}})</button>
+        </div>
+    </div>
+</div>

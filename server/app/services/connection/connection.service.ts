@@ -1,15 +1,18 @@
+import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { PlayerService } from '@app-server/services/player/player.service';
+import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER } from '@common/constants';
 import { JoinRoomResponse } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
-import { Socket } from 'socket.io';
-import { RoomStateService } from '@app-server/services/room-state/room-state.service';
+import { Server, Socket } from 'socket.io';
 
 @Injectable()
 export class ConnectionService {
     constructor(
         private readonly playerService: PlayerService,
         private readonly roomService: RoomStateService,
+        private readonly gameplayService: GameplayService,
     ) {}
 
     createRoom(socket: Socket): string {
@@ -40,40 +43,38 @@ export class ConnectionService {
         return { success: true, roomId, error: '' };
     }
 
-    leaveRoom(socket: Socket, roomId: string): boolean {
-        // console.log('LeaveRoom RoomId: ', roomId);
-        if (!roomId) {
-            // console.log('LeaveRoom RoomId: returning null');
-            return null;
-        }
+    handleDisconnect(socket: Socket, server: Server): boolean {
+        const roomId = socket.data.roomId;
 
-        if (!this.isAccessCodeValid(roomId)) {
-            throw Error('leaveRoom: Invalid code given');
+        if (!roomId) return false;
+
+        if (!this.isAccessCodeValid(roomId)) return false;
+
+        if (!this.roomService.getRoomInfo(roomId).isStarted) {
+            return this.preStartLeaveRoom(socket, roomId, server);
+        } else {
+            return this.gameplayService.handleDisconnect(socket, roomId, server);
         }
+    }
+
+    preStartLeaveRoom(socket: Socket, roomId: string, server: Server): boolean {
+        const isOrganizer = this.playerService.isPlayerOrganizer(roomId, socket.id);
 
         const isPlayerRemoved = this.playerService.removePlayer(socket);
-        const isLastPlayer = this.roomService.isRoomEmpty(roomId);
 
-        // console.log('LeaveRoom: isLastPlayer', isLastPlayer);
+        this.roomService.deleteRoomCheck(roomId);
 
-        if (isLastPlayer) {
-            this.roomService.deleteRoom(roomId);
-            // console.log('LeaveRoom: updatedActiveRooms', updatedActiveRooms);
-        }
-
-        // REVIEW IF RETURN TRUE AND FALSE IS NECESSARY HERE
         if (isPlayerRemoved) {
             socket.leave(roomId);
             socket.data.roomId = null;
-            return true;
+
+            if (isOrganizer) server.to(roomId).emit(SocketEvent.playerRemoved, 'allPlayers');
+            else server.to(roomId).emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
         }
-        return false;
+
+        return isPlayerRemoved;
     }
 
-    lockGame(): void {
-        // Emit game locked event to all clients
-        // this.io.emit('gameLocked');
-    }
 
     private generateAccessCode(): string {
         let code: string;

@@ -2,7 +2,8 @@ import { RoomInfo } from '@app-server/classes/roomInfo';
 import { directions, TILE_COST } from '@app-server/constants/constants';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { Coords, ValidMove } from '@common/interfaces';
+import { Coords, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 // Getting naming convention error even if it is a class
 // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -15,16 +16,39 @@ export class CharacterMovementService {
         private readonly helper: HelperService,
     ) {}
 
+    doAction(roomId: string, playerId: string, coords: Coords): boolean {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+
+        if (roomInfo.turnOrder[roomInfo.currentTurn] !== playerId) return true;
+
+        if (!roomInfo.turnData.actions.some((validAction: Coords) => coords.x === validAction.x && coords.y === validAction.y)) return true;
+
+        const tile = roomInfo.getBoardTile(coords);
+
+        let isAction = false;
+        if (tile.playerId) {
+            // TEMP TO AVOID LINT ERROR
+            roomInfo.getBoardTile(coords);
+        } else if (this.helper.isTileDoor(tile.type)) {
+            tile.type = this.helper.reverseDoorState(tile.type);
+            roomInfo.emitToRoom(SocketEvent.updateTileType, { coords, type: tile.type } as UpdateTileTypeResponse);
+            roomInfo.getPlayerAttributes(playerId).action--;
+            isAction = true;
+        }
+
+        return isAction;
+    }
+
     movePlayer(roomId: string, playerId: string, coords: Coords): Coords[] {
         const roomInfo = this.roomService.getRoomInfo(roomId);
-        const validMove = Object.values(roomInfo.validMoves)
+        const validMove = Object.values(roomInfo.turnData.moves)
             .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
         const path: Coords[] = [];
 
         if (validMove) {
             this.updateRemainingMovement(roomInfo, playerId, validMove.cost);
 
-            path.push(...this.helper.reconstructPath(coords, roomInfo.validMoves));
+            path.push(...this.helper.reconstructPath(coords, roomInfo.turnData.moves));
 
             this.updatePlayerBoardPos(roomInfo, playerId, path[path.length - 1]);
         }
@@ -33,16 +57,34 @@ export class CharacterMovementService {
     }
 
     processValidMoves(roomId: string, playerId: string, speed: number): void {
+        this.processValidActions(roomId, playerId);
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
 
-        roomInfo.validMoves = {} as Record<string, ValidMove>;
+        roomInfo.turnData.moves = {} as Record<string, ValidMove>;
 
         pq.add({ coords: roomInfo.getPlayerCoords(playerId).current, cost: 0 });
 
         this.moveDjikstra(pq, speed, roomInfo);
 
-        if (Object.keys(roomInfo.validMoves).length === 0) roomInfo.timer.end();
+        if (roomInfo.isTurnDone()) roomInfo.timer.end();
+    }
+
+    processValidActions(roomId: string, playerId: string): void {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        roomInfo.turnData.actions = [];
+
+        if (roomInfo.getPlayerAttributes(playerId).action <= 0) return;
+
+        const currentCoords = roomInfo.getPlayerCoords(playerId).current;
+
+        for (const direction of Object.values(directions)) {
+            const newCoords = this.helper.addCoords(currentCoords, direction);
+            if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
+
+            const tile = roomInfo.getBoardTile(newCoords);
+            if (tile.playerId || this.helper.isTileDoor(tile.type)) roomInfo.turnData.actions.push(newCoords);
+        }
     }
 
     private updateRemainingMovement(roomInfo: RoomInfo, playerId: string, cost: number) {
@@ -63,10 +105,10 @@ export class CharacterMovementService {
             const current = pq.poll();
             const key = this.helper.toString(current.coords);
 
-            if (roomInfo.validMoves[key] !== undefined && roomInfo.validMoves[key].cost <= current.cost) {
+            if (roomInfo.turnData.moves[key] !== undefined && roomInfo.turnData.moves[key].cost <= current.cost) {
                 continue;
             } else if (current.previous !== undefined) {
-                roomInfo.validMoves[key] = { ...current };
+                roomInfo.turnData.moves[key] = { ...current };
             }
 
             for (const direction of Object.values(directions)) {
@@ -80,10 +122,7 @@ export class CharacterMovementService {
     }
 
     private validateDjikstraDirection(current: ValidMove, direction: Coords, roomInfo: RoomInfo): ValidMove | null {
-        const newCoords = {
-            x: current.coords.x + direction.x,
-            y: current.coords.y + direction.y,
-        };
+        const newCoords = this.helper.addCoords(current.coords, direction);
 
         if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) {
             return null;
@@ -94,7 +133,7 @@ export class CharacterMovementService {
         const newKey = this.helper.toString(newCoords);
 
         let isValid = tile.playerId === undefined;
-        isValid = isValid && (!roomInfo.validMoves[newKey] || newMoveCost < roomInfo.validMoves[newKey].cost);
+        isValid = isValid && (!roomInfo.turnData.moves[newKey] || newMoveCost < roomInfo.turnData.moves[newKey].cost);
 
         return isValid ? { coords: { ...newCoords }, cost: newMoveCost, previous: { ...current.coords } } : null;
     }

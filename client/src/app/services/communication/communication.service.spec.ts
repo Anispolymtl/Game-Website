@@ -170,4 +170,28 @@ describe('CommunicationService', () => {
         expect(req.request.method).toBe('GET');
         req.flush(mockGame);
     });
+
+    it('should handle errors correctly in deleteGame', (done) => {
+        const testId = '999';
+
+        service.deleteGame(testId).subscribe({
+            complete: () => {
+                fail('Should have failed with 404 error');
+                done();
+            },
+            next: () => {
+                fail('Should have failed with 404 error');
+                done();
+            },
+            error: (error: Error) => {
+                expect(error.message).toContain(`Error Deleting the game: ${testId}`);
+                done();
+            },
+        });
+
+        const req = httpMock.expectOne(`${API_URL}/${testId}`);
+        expect(req.request.method).toBe('DELETE');
+
+        req.flush(null, { status: 404, statusText: 'Not Found' });
+    });
 });

@@ -28,7 +28,7 @@ export class GameplayGateway {
                 moves: path,
             });
             setTimeout(() => {
-                if (!roomInfo.timer.unhold()) this.sendValidMoves(socket.id, roomId);
+                if (!roomInfo.timer.unhold()) this.sendTurnData(socket.id, roomId);
             }, path.length * MOVE_INTERVAL_MS);
         }
 
@@ -62,6 +62,13 @@ export class GameplayGateway {
         }
     }
 
+    @SubscribeMessage(SocketEvent.requestAction)
+    requestAction(socket: Socket, coords: Coords) {
+        const roomId = socket.data.roomId;
+        const isAction = this.gameplayService.doAction(roomId, socket.id, coords);
+        if (isAction) this.sendTurnData(socket.id, roomId);
+    }
+
     nextTurn(roomId: string) {
         const playerId = this.gameplayService.beginTurn(roomId);
         this.server.to(roomId).emit(SocketEvent.nextTurn, this.roomService.getPlayer(playerId, roomId).name);
@@ -85,8 +92,10 @@ export class GameplayGateway {
         this.server.to(playerId).emit(SocketEvent.endTurn);
     }
 
-    sendValidMoves(playerId: string, roomId: string) {
+    sendTurnData(playerId: string, roomId: string) {
         this.gameplayService.processValidMoves(roomId, playerId, this.roomService.getPlayerAttributes(playerId, roomId).movement);
-        this.server.to(playerId).emit(SocketEvent.sendValidMoves, this.roomService.getRoomInfo(roomId).validMoves);
+
+        if (!this.roomService.getRoomInfo(roomId).isTurnDone())
+            this.server.to(playerId).emit(SocketEvent.sendTurnData, this.roomService.getRoomInfo(roomId).turnData);
     }
 }

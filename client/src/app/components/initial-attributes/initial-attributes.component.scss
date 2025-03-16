@@ -13,13 +13,21 @@
     width: 100%;
 }
 
-.attribute-label {
-}
-
 .attribute-description {
     display: inline-block;
     overflow: hidden;
     word-wrap: break-word;
     margin-left: 5px;
     color: rgb(255, 160, 83);
+}
+
+.attribute-label {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.dice-label-d6, .dice-label-d4 {
+    font-size: 18px;
+    font-weight: bold;
 }
