@@ -1,12 +1,12 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
 import { GameBoardTile } from '@app-server/constants/interfaces';
+import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { ItemType } from '@common/constants';
 import { Coords, GameStartResponse, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 
 @Injectable()
 export class GameplayService {
@@ -26,6 +26,8 @@ export class GameplayService {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         this.findTurnOrder(roomInfo);
         const avatarPos = this.selectStartingPos(roomInfo);
+
+        roomInfo.getPlayerList().forEach((player) => console.log(player));
 
         const board = roomInfo.board.map((row) => row.map((tile) => {
             const newTile = { ...tile };
