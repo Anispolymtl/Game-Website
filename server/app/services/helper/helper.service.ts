@@ -59,4 +59,8 @@ export class HelperService {
     isTileDoor(type: TileType) {
         return type === TileType.DOOR || type === TileType.OPENED_DOOR;
     }
+
+    reverseDoorState(type: TileType) {
+        return type === TileType.DOOR ? TileType.OPENED_DOOR : TileType.DOOR;
+    }
 }

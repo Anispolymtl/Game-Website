@@ -7,7 +7,7 @@ import { ErrorPopupService } from '@app/services/error-popup/error-popup.service
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ClickType, MouseButton } from '@common/constants';
-import { AvatarMoves, Coords, GameStartResponse, Log, turnData, ValidMove } from '@common/interfaces';
+import { AvatarMoves, Coords, GameStartResponse, Log, turnData, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject, concatMap, delay, from, of } from 'rxjs';
 
@@ -51,11 +51,9 @@ export class GameplayManagerService implements TileInteractionService {
     handleTileAction(clickEvent: TileClickEvent): void {
         if (clickEvent.type === ClickType.DOWN) {
             this.handleMouseDown(clickEvent);
-        }
-        if (clickEvent.type === ClickType.ENTER) {
+        } else if (clickEvent.type === ClickType.ENTER) {
             this.handleMouseEnter(clickEvent);
-        }
-        if (clickEvent.type === ClickType.LEAVE) {
+        } else if (clickEvent.type === ClickType.LEAVE) {
             this.handleMouseLeave(clickEvent);
         }
     }
@@ -76,6 +74,7 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private configureSockets() {
+        this.socketService.on(SocketEvent.updateTileType, (res: UpdateTileTypeResponse) => this.boardService.updateTileType(res.coords, res.type));
         this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
         this.socketService.on(SocketEvent.sendTurnData, (turnData: turnData) => this.processTurnData(turnData));
         this.socketService.on(SocketEvent.startGame, (game: GameStartResponse) => this.gameStarted(game));
@@ -128,7 +127,17 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {
-        if (clickEvent.button === MouseButton.LEFT && this.isTurn && !this.isMoving) {
+        if (clickEvent.button === MouseButton.LEFT) {
+            this.handleLeftClick(clickEvent);
+        }
+    }
+
+    private handleLeftClick(clickEvent: TileClickEvent): void {
+        if (!this.isTurn && !this.isMoving) return;
+
+        if (this.isActionMode.value) {
+            this.requestAction(clickEvent.coords);
+        } else {
             this.requestMove(clickEvent.coords);
         }
     }
@@ -140,6 +149,11 @@ export class GameplayManagerService implements TileInteractionService {
 
     private handleMouseLeave(clickEvent: TileClickEvent): void {
         if (this.validMovesArray.some((move) => this.helper.isEqual(move, clickEvent.coords))) this.updatePath(clickEvent.coords, false);
+    }
+
+    private requestAction(coords: Coords) {
+        this.socketService.emit(SocketEvent.requestAction, coords);
+        this.updateValidActions(false);
     }
 
     private requestMove(coords: Coords): void {

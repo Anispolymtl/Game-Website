@@ -2,7 +2,8 @@ import { RoomInfo } from '@app-server/classes/roomInfo';
 import { directions, TILE_COST } from '@app-server/constants/constants';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { Coords, ValidMove } from '@common/interfaces';
+import { Coords, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 // Getting naming convention error even if it is a class
 // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -14,6 +15,23 @@ export class CharacterMovementService {
         private readonly roomService: RoomStateService,
         private readonly helper: HelperService,
     ) {}
+
+    doAction(roomId: string, playerId: string, coords: Coords): boolean {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        console.log('yay');
+
+        if (roomInfo.turnOrder[roomInfo.currentTurn] !== playerId) return true;
+
+        if (!roomInfo.turnData.actions.some((validAction: Coords) => coords.x === validAction.x && coords.y === validAction.y)) return true;
+
+        const tile = roomInfo.getBoardTile(coords);
+
+        if (tile.playerId) {}
+        else if (this.helper.isTileDoor(tile.type)) {
+            tile.type = this.helper.reverseDoorState(tile.type);
+            roomInfo.emitToRoom(SocketEvent.updateTileType, { coords, type: tile.type } as UpdateTileTypeResponse);
+        }
+    }
 
     movePlayer(roomId: string, playerId: string, coords: Coords): Coords[] {
         const roomInfo = this.roomService.getRoomInfo(roomId);

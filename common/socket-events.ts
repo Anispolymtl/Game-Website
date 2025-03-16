@@ -24,4 +24,6 @@ export enum SocketEvent {
     startGame = 'start-game',
     getConnectedRoomId = 'get-connected-room-id',
     getPlayerList = 'get-player-list',
+    requestAction = 'request-action',
+    updateTileType = 'update-tile-type',
 }

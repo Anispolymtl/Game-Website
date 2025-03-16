@@ -37,8 +37,12 @@ export class GameplayService {
         return { board, avatarPos, boardSize: roomInfo.boardSize, gameMode: roomInfo.gameMode };
     }
 
-    movePlayer(roomId: string, socketId: string, coords: Coords): Coords[] {
-        return this.movementService.movePlayer(roomId, socketId, coords);
+    doAction(roomId: string, playerId: string, coords: Coords): boolean {
+        return this.movementService.doAction(roomId, playerId, coords);
+    }
+
+    movePlayer(roomId: string, playerId: string, coords: Coords): Coords[] {
+        return this.movementService.movePlayer(roomId, playerId, coords);
     }
 
     processValidMoves(roomId: string, playerId: string, speed: number): void {

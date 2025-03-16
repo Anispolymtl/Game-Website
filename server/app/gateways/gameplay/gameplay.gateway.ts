@@ -62,6 +62,12 @@ export class GameplayGateway {
         }
     }
 
+    @SubscribeMessage(SocketEvent.requestAction)
+    requestAction(socket: Socket, coords: Coords) {
+        const roomId = socket.data.roomId;
+        this.gameplayService.doAction(roomId, socket.id, coords);
+    }
+
     nextTurn(roomId: string) {
         const playerId = this.gameplayService.beginTurn(roomId);
         this.server.to(roomId).emit(SocketEvent.nextTurn, this.roomService.getPlayer(playerId, roomId).name);
