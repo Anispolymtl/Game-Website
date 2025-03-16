@@ -1,8 +1,8 @@
+import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { emptyPlayer, MIN_ROOM_PLAYERS } from '@common/constants';
 import { JoinRoomResponse, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
-import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 
 
 @Injectable()
@@ -141,7 +141,6 @@ export class PlayerService {
         }
     }
 
-    // Review this
     async handleAvatarSelected(socket: Socket, player: Player): Promise<boolean> {
         const roomInfo = this.roomService.getRoomInfo(player.roomId);
         if (!roomInfo) return false;

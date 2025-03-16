@@ -1,12 +1,12 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
 import { GameBoardTile } from '@app-server/constants/interfaces';
+import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { ItemType } from '@common/constants';
 import { Coords, GameStartResponse, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 
 @Injectable()
 export class GameplayService {
