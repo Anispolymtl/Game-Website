@@ -151,7 +151,12 @@ export class GameplayManagerService implements TileInteractionService {
         if (this.validMovesArray.some((move) => this.helper.isEqual(move, clickEvent.coords))) this.updatePath(clickEvent.coords, false);
     }
 
-    private requestAction(coords: Coords) {
+    private requestAction(coords: Coords): void {
+        console.log('actions: ' + JSON.stringify(this.turnData.actions));
+        console.log('coords: ' + JSON.stringify(coords));
+        console.log(!this.turnData.actions || this.turnData.actions.some((validAction: Coords) => this.helper.isEqual(coords, validAction)));
+        if (!this.turnData.actions || !this.turnData.actions.some((validAction: Coords) => this.helper.isEqual(coords, validAction))) return;
+
         this.socketService.emit(SocketEvent.requestAction, coords);
         this.updateValidActions(false);
     }
