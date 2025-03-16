@@ -282,7 +282,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             this.playerService.updateAvatar(this.currentPlayer);
         } else if (this.images[this.currentImg].ownerId !== this.currentPlayer.id && this.images[this.currentImg].isTaken === true) {
             this.characterForm.patchValue({ avatar: '' });
-            this.currentPlayer.avatar = -1;
+            delete this.currentPlayer.avatar;
 
             this.playerService.updateAvatar(this.currentPlayer);
         }

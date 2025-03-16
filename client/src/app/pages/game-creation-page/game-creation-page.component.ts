@@ -64,11 +64,8 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private roomUpdateListener = (data: any) => {
         // console.log('roomUpdateListener');
-        if (data && data.success) {
-            this.playerService.setPlayerList(data.playerList);
-            if (this.router.url === '/game-creation') {
-                this.router.navigate(['/creation-form']);
-            }
+        if (data && data.success && this.router.url === '/game-creation') {
+            this.router.navigate(['/creation-form']);
         }
     };
     // TO MODIFY WITH INTERFACE

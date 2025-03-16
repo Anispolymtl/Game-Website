@@ -174,6 +174,7 @@ export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
 export const emptyPlayer: Player = {
     id: '',
     name: '',
+    avatar: 0,
     score: 0,
     roomId: '',
     isOrganizer: false,
@@ -185,7 +186,8 @@ export const emptyPlayer: Player = {
 }
 
 export const initialImages = [
-    { index: 1, link: 'assets/avatars/1.png', visible: true, isTaken: false, ownerId: '' },
+    { index: 0, link: 'assets/avatars/0.png', visible: true, isTaken: false, ownerId: '' },
+    { index: 1, link: 'assets/avatars/1.png', visible: false, isTaken: false, ownerId: '' },
     { index: 2, link: 'assets/avatars/2.png', visible: false, isTaken: false, ownerId: '' },
     { index: 3, link: 'assets/avatars/3.png', visible: false, isTaken: false, ownerId: '' },
     { index: 4, link: 'assets/avatars/4.png', visible: false, isTaken: false, ownerId: '' },
@@ -196,7 +198,6 @@ export const initialImages = [
     { index: 9, link: 'assets/avatars/9.png', visible: false, isTaken: false, ownerId: '' },
     { index: 10, link: 'assets/avatars/10.png', visible: false, isTaken: false, ownerId: '' },
     { index: 11, link: 'assets/avatars/11.png', visible: false, isTaken: false, ownerId: '' },
-    { index: 12, link: 'assets/avatars/12.png', visible: false, isTaken: false, ownerId: '' },
 ];
 
 export const initialAttributes = [

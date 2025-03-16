@@ -100,10 +100,11 @@ export class PlayerService {
     }
 
     private updatedPlayerListListener = (players?: Player[]) => {
-        // console.log('Receiving new player[]', players);
+        console.log('Receiving new player[]', players);
         if (players) {
             this.playersList = players;
-            // console.log('PlayersList updated');
+            console.log('Receiving new player[]', players);
+            console.log('PlayersList updated: ' + JSON.stringify(this.playersList));
             this.playerListSubject.next(players);
         }
     };
