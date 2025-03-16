@@ -1,3 +1,4 @@
+import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { PlayerService } from '@app-server/services/player/player.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER } from '@common/constants';
@@ -5,7 +6,6 @@ import { JoinRoomResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { GameplayService } from '../gameplay/gameplay.service';
 
 @Injectable()
 export class ConnectionService {
@@ -75,10 +75,6 @@ export class ConnectionService {
         return isPlayerRemoved;
     }
 
-    lockGame(): void {
-        // Emit game locked event to all clients
-        // this.io.emit('gameLocked');
-    }
 
     private generateAccessCode(): string {
         let code: string;

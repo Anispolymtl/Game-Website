@@ -139,8 +139,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     }
 
     startGame(): void {
-        console.log('starting the game!');
-        if(!this.isRoomLocked){
+        if (!this.isRoomLocked) {
             const errors: string[] = [];
             errors.push('Raison: La salle est verouillé. Veuillez la déverouillez pour pouvoir exécuter cet action.');
             const errorLog: Log = {
@@ -234,12 +233,15 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
     private lockRoomListener = (response?: string) => {
         if (response && response === 'roomLocked') {
+            console.log('locked');
+
             this.isRoomLocked = true;
         }
     };
 
     private unlockRoomListener = (response?: string) => {
         if (response && response === 'roomUnlocked') {
+            console.log('unlocked');
             this.isRoomLocked = false;
         }
     };
