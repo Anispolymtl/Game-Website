@@ -82,6 +82,7 @@ export interface PlayerAttributes {
     maxHealth: number;
     movement: number;
     action: number;
+    evade: number;
     d4: DiceOption;
     d6: DiceOption;
     randomValue?: number;

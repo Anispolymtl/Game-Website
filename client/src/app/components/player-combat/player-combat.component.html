@@ -3,13 +3,13 @@
         <div class="combat-container">
             <p class="title-text"> {{ title }}</p>
             <div class="currentPlayer"> 
-
+                <img id="currentPlayerAvatar" class="playerImages" alt="player1" src="{{this.imageService.getAvatarImage(this.currentPlayer.avatar)}}">
             </div>
             <div class="enemyPlayer">
 
             </div>
-            <button class="custom-button attack" >Attaquer</button>
-            <button class="custom-button evade" >Évader</button>
+            <button class="custom-button attack">Attaquer</button>
+            <button class="custom-button evade" [disabled]="currentPlayer.attributes.evade === 0">Évader ({{currentPlayer.attributes.evade}})</button>
         </div>
     </div>
 </div>
