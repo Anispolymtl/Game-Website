@@ -36,7 +36,7 @@ describe('BoardTileComponent', () => {
         // imageService = TestBed.inject(ImageService) as jasmine.SpyObj<ImageService>;
         // clickEventService = TestBed.inject(ClickEventService) as jasmine.SpyObj<ClickEventService>;
 
-        component.tile$ = of({ boardTile: { type: TileType.BASE, item: ItemType.NONE }, isHighlighted: false, isPath: false });
+        component.tile$ = of({ boardTile: { type: TileType.BASE, item: ItemType.NONE }, isHighlighted: false, isPath: false, isAction: false });
         component.x = 0;
         component.y = 0;
         component.tileVisualSize = ['100px', '100px'];

@@ -26,7 +26,7 @@ export class GameplayManagerService implements TileInteractionService {
     private playerCoords: Record<string, Coords>;
 
     private validMovesArray: Coords[];
-    // private validMoves: Record<string, ValidMove>;
+    private validMoves: Record<string, ValidMove>;
 
     constructor() {
         this.socketService = inject(SocketClientService);
@@ -51,7 +51,10 @@ export class GameplayManagerService implements TileInteractionService {
             this.handleMouseDown(clickEvent);
         }
         if (clickEvent.type === ClickType.ENTER) {
-            // this.handleMouseEnter(clickEvent);
+            this.handleMouseEnter(clickEvent);
+        }
+        if (clickEvent.type === ClickType.LEAVE) {
+            this.handleMouseLeave(clickEvent);
         }
     }
 
@@ -83,9 +86,13 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
-    // private handleMouseEnter(clickEvent: TileClickEvent): void {
-    //     if (this.validMovesArray.some((move) => this.helper.isEqual(move, clickEvent.coords))) this.updatePath(clickEvent.coords);
-    // }
+    private handleMouseEnter(clickEvent: TileClickEvent): void {
+        if (this.validMovesArray.some((move) => this.helper.isEqual(move, clickEvent.coords))) this.updatePath(clickEvent.coords, true);
+    }
+
+    private handleMouseLeave(clickEvent: TileClickEvent): void {
+        if (this.validMovesArray.some((move) => this.helper.isEqual(move, clickEvent.coords))) this.updatePath(clickEvent.coords, false);
+    }
 
     private requestMove(coords: Coords): void {
         if (this.validMovesArray.some((move) => this.helper.isEqual(move, coords))) {
@@ -106,6 +113,7 @@ export class GameplayManagerService implements TileInteractionService {
                     next: (move: Coords) => {
                         this.boardService.moveAvatar(this.playerCoords[avatarMoves.avatar], move);
                         this.playerCoords[avatarMoves.avatar] = move;
+                        this.boardService.updateIsPath(move, false);
                     },
                     complete: () => (this.isMoving = false),
                 });
@@ -114,37 +122,39 @@ export class GameplayManagerService implements TileInteractionService {
 
     private removeValidMoves(): void {
         this.isTurn = false;
-        this.validMovesArray.forEach((move: Coords) => this.boardService.updateIsHighlighted(move, false));
+        this.validMovesArray.forEach((move: Coords) => {
+            this.boardService.updateIsHighlighted(move, false);
+        });
         this.validMovesArray = [];
     }
 
     private updateValidMoves(validMoves: Record<string, ValidMove>): void {
         this.isTurn = true;
-        // this.validMoves = validMoves;
+        this.validMoves = validMoves;
         this.helper.getValidMovesArray(validMoves).forEach((coords: Coords) => {
             this.boardService.updateIsHighlighted(coords, true);
             this.validMovesArray.push(coords);
         });
     }
 
-    // private updatePath(coords: Coords) {
-    //     this.reconstructPath(coords, this.validMoves).forEach((path: Coords) => {
-    //         this.boardService.updateIsPath(path, true);
-    //     });
-    // }
+    private updatePath(coords: Coords, isPath: boolean) {
+        this.reconstructPath(coords, this.validMoves).forEach((path: Coords) => {
+            this.boardService.updateIsPath(path, isPath);
+        });
+    }
 
-    // private reconstructPath(end: Coords, validMoves: Record<string, ValidMove>): Coords[] {
-    //     const path: Coords[] = [];
-    //     let validMove = validMoves[this.helper.toString(end)];
+    private reconstructPath(end: Coords, validMoves: Record<string, ValidMove>): Coords[] {
+        const path: Coords[] = [];
+        let validMove = validMoves[this.helper.toString(end)];
 
-    //     while (validMove) {
-    //         path.push(validMove.coords);
-    //         if (validMove.previous) validMove = validMoves[this.helper.toString(validMove.previous)];
-    //         else break;
-    //     }
+        while (validMove) {
+            path.push(validMove.coords);
+            if (validMove.previous) validMove = validMoves[this.helper.toString(validMove.previous)];
+            else break;
+        }
 
-    //     return path;
-    // }
+        return path;
+    }
 
     private gameStarted(game: GameStartResponse) {
         this.boardService.loadBoard(game.board, game.boardSize, game.gameMode);

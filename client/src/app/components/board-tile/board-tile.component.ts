@@ -41,6 +41,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     currentItem: ItemType;
     isHighlighted: boolean;
     isPath: boolean;
+    isAction: boolean;
 
     hoveredTileId: number | null;
     currentTile: TileType;
@@ -81,6 +82,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
             this.updateAvatar(updatedTile.avatar);
             this.updateIsHighlighted(updatedTile.isHighlighted);
             this.updateIsPath(updatedTile.isPath);
+            this.updateIsAction(updatedTile.isAction);
         });
     }
 
@@ -171,6 +173,10 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     private updateIsHighlighted(isHighlighted: boolean): void {
         this.isHighlighted = isHighlighted;
+    }
+
+    private updateIsAction(isAction: boolean): void {
+        this.isAction = isAction;
     }
 
     private updateIsPath(isPath: boolean): void {

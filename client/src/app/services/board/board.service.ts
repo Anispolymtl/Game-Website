@@ -150,6 +150,10 @@ export class BoardService {
         this.currentBoard.updateTileIsPath(coords, isPath);
     }
 
+    updateIsAction(coords: Coords, isAction: boolean): void {
+        this.currentBoard.updateTileIsAction(coords, isAction);
+    }
+
     getTileObservable(coords: Coords): Observable<VisualBoardTile> {
         return this.currentBoard.getObservable(coords);
     }
@@ -168,6 +172,10 @@ export class BoardService {
 
     getIsPath(coords: Coords): boolean {
         return this.currentBoard.getTileIsPath(coords);
+    }
+
+    getIsAction(coords: Coords): boolean {
+        return this.currentBoard.getTileIsAction(coords);
     }
 
     private initializeConfig(): void {
