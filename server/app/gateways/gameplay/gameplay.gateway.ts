@@ -86,6 +86,8 @@ export class GameplayGateway {
     sendTurnData(playerId: string, roomId: string) {
         this.gameplayService.processValidMoves(roomId, playerId, this.roomService.getPlayerAttributes(playerId, roomId).movement);
         this.gameplayService.processValidActions(roomId, playerId);
-        this.server.to(playerId).emit(SocketEvent.sendTurnData, this.roomService.getRoomInfo(roomId).turnData);
+
+        if (!this.roomService.getRoomInfo(roomId).isTurnDone())
+            this.server.to(playerId).emit(SocketEvent.sendTurnData, this.roomService.getRoomInfo(roomId).turnData);
     }
 }

@@ -8,7 +8,7 @@
         <app-player-chat />
         <button class="custom-button button-1">Terminer le tour</button>
         <button class="custom-button button-2">Abandonner la partie</button>
-        <button class="custom-button button-3">Créer une nouvelle partie</button>
+        <button class="custom-button button-3" (click)="onAction($event)">{{ actionText }}</button>
         <button class="custom-button button-4">Créer une nouvelle partie</button>
     </div>
     <app-error-popup></app-error-popup>

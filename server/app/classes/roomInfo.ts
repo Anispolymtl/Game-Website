@@ -44,6 +44,10 @@ export class RoomInfo {
         return this.playerCount === this.maxPlayers;
     }
 
+    isTurnDone(): boolean {
+        return Object.keys(this.turnData.moves).length === 0 && this.turnData.actions.length === 0;
+    }
+
     getActivePlayerIds(): string[] {
         return Object.entries(this.players)
             .filter(([, playerData]) => playerData.player.isPlaying)

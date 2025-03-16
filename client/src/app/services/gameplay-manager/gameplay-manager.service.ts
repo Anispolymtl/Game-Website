@@ -9,7 +9,7 @@ import { SocketClientService } from '@app/services/socket-client/socket-client.s
 import { ClickType, MouseButton } from '@common/constants';
 import { AvatarMoves, Coords, GameStartResponse, Log, turnData, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
-import { concatMap, delay, from, of } from 'rxjs';
+import { BehaviorSubject, concatMap, delay, from, of } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -22,7 +22,7 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly router: Router;
     private isTurn: boolean;
 
-    // private isActionMode: boolean;
+    private isActionMode: BehaviorSubject<boolean>;
     private isMoving: boolean;
 
     private playerCoords: Record<string, Coords>;
@@ -37,11 +37,13 @@ export class GameplayManagerService implements TileInteractionService {
         this.helper = inject(GameplayHelperService);
         this.router = inject(Router);
 
+        this.isActionMode = new BehaviorSubject<boolean>(false);
+
         this.playerCoords = {} as Record<string, Coords>;
         this.validMovesArray = [];
         this.isMoving = false;
 
-        this.isTurn = true;
+        this.isTurn = false;
 
         this.configureSockets();
     }
@@ -62,6 +64,15 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.emit(SocketEvent.startGame);
     }
 
+    getActionModeObservable() {
+        return this.isActionMode.asObservable();
+    }
+
+    updateActionMode() {
+        console.log('updateActionMode isTurn: ' + this.isTurn);
+        if (this.isTurn) this.isActionMode.next(!this.isActionMode.value);
+    }
+
     private configureSockets() {
         this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
         this.socketService.on(SocketEvent.sendTurnData, (turnData: turnData) => this.processTurnData(turnData));
@@ -71,6 +82,7 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private processTurnData(turnData: turnData) {
+        console.log('processing turn data')
         this.turnData = turnData;
         // this.isActionMode = false;
         this.isTurn = true;
@@ -81,23 +93,23 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private endTurn() {
-
+        console.log('start end of turn isTurn: ' + this.isTurn);
         this.isTurn = false;
         this.removeValidMoves();
         this.validMovesArray = [];
+        console.log('end end of turn isTurn: ' + this.isTurn);
     }
 
     private kicked() {
-        this.isTurn = false;
         const WAIT_TIME_MS = 5000;
 
-        this.removeValidMoves();
-        this.validMovesArray = [];
+        this.endTurn();
 
         const log: Log = {
             title: "Vous serez redirigé à la page d'acceuil,",
             errors: ['il ne reste pas assez de joueurs pour continuer la partie'],
         };
+
         this.errorService.showError(log);
         setTimeout(() => {
             this.router.navigate(['/home']);
