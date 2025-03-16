@@ -14,9 +14,9 @@ describe('GameInfoTileComponent', () => {
     let fixture: ComponentFixture<GameInfoTileComponent>;
     let mockBoardService: jasmine.SpyObj<BoardService>;
     let mockRouter: jasmine.SpyObj<Router>;
-    let mockImageService = jasmine.createSpyObj('ImageService', ['getGamePreviewImage']);
-    let mockCommunicationService = jasmine.createSpyObj('CommunicationService', ['getGame']);
-    let mockAdminService = jasmine.createSpyObj('AdminPageService', ['loadGames']);
+    let mockImageService: jasmine.SpyObj<ImageService>;
+    let mockCommunicationService: jasmine.SpyObj<CommunicationService>;
+    let mockAdminService: jasmine.SpyObj<AdminPageService>;
 
     const mockGame: GameInfo = {
         _id: '0',

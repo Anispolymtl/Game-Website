@@ -78,7 +78,7 @@ export class BoardService {
 
     moveAvatar(start: Coords, end: Coords): void {
         const avatar = this.currentBoard.getTileAvatar(start);
-        if (avatar) {
+        if (avatar !== undefined) {
             this.currentBoard.updateTileAvatar(end, avatar);
             this.currentBoard.removeTileAvatar(start);
         }

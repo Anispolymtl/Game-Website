@@ -166,11 +166,6 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     }
 
     private updateAvatar(avatar: number | undefined): void {
-        if (!avatar) {
-            this.avatarImage = '';
-            return;
-        }
-
         this.avatarImage = this.imageService.getAvatarImage(avatar);
     }
 
