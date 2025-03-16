@@ -70,9 +70,9 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     get nameControl(): FormControl {
         return this.characterForm.get('name') as FormControl;
     }
-    
+
     @HostListener('window:beforeunload', ['$event'])
-    beforeUnloadHandler(event: Event) {
+    beforeUnloadHandler() {
         this.socketService.setRefreshFlag();
     }
 
@@ -204,7 +204,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             });
         }
     }
-    
+
     private validatePlayerListener = (response?: JoinRoomResponse) => {
         if (response && response.error) {
             this.errorService.showError(this.setError('Erreur lors de la validation', response.error));

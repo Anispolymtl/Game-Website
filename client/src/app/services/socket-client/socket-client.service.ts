@@ -80,10 +80,10 @@ export class SocketClientService {
 
     private checkForRefresh() {
         if (sessionStorage.getItem('pageRefreshing') === 'true') {
-          sessionStorage.removeItem('pageRefreshing');
-          this.router.navigate(['/home']);
+            sessionStorage.removeItem('pageRefreshing');
+            this.router.navigate(['/home']);
         }
-      }
+    }
 
     private isConnected(): boolean {
         return this.socket && this.socket.connected;

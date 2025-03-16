@@ -16,7 +16,7 @@ import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.
         PlayerListComponent,
         PlayerChatComponent,
         PlayerTimerComponent,
-        PlayerCombatComponent
+        PlayerCombatComponent,
     ],
     templateUrl: './game-page.component.html',
     styleUrls: ['./game-page.component.scss'],
@@ -28,7 +28,7 @@ export class GamePageComponent {
         this.isInCombat = false;
     }
 
-   toggleCombatView() {
+    toggleCombatView() {
         this.isInCombat = true;
-   }
+    }
 }

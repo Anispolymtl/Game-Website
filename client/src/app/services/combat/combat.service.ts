@@ -2,14 +2,14 @@ import { Injectable } from '@angular/core';
 import { Player } from '@common/interfaces';
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root',
 })
 export class CombatService {
-  enemyPlayer: Player;
+    enemyPlayer: Player;
 
-  constructor() { }
+    // constructor() {}
 
-  attack() {}
+    // attack() {}
 
-  evade() {}
+    // evade() {}
 }

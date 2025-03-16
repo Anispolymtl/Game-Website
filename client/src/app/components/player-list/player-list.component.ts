@@ -19,13 +19,17 @@ export class PlayerListComponent implements OnInit, OnDestroy {
     orderedPlayerList: Player[];
     private playerListSubscription: Subscription;
 
-    constructor(private readonly playerService: PlayerService, private readonly boardService: BoardService, private readonly socketService: SocketClientService) {
+    constructor(
+        private readonly playerService: PlayerService,
+        private readonly boardService: BoardService,
+        private readonly socketService: SocketClientService,
+    ) {
         this.playerList = playerService.getPlayerList;
     }
 
     ngOnInit() {
         this.gameSize = this.boardService.size;
-        if(!this.playerListSubscription) {
+        if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe((players) => {
                 this.playerList = players;
             });
@@ -35,16 +39,16 @@ export class PlayerListComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        if(this.playerListSubscription) {
+        if (this.playerListSubscription) {
             this.playerListSubscription.unsubscribe();
         }
-    } 
+    }
 
     orderPlayerList(playerList: Player[]): Player[] {
         const playersArray = [...playerList];
-    
-        return playersArray.sort((a,b) => {
-            if(a.attributes.speed !== b.attributes.speed) {
+
+        return playersArray.sort((a, b) => {
+            if (a.attributes.speed !== b.attributes.speed) {
                 return b.attributes.speed - a.attributes.speed;
             } else {
                 const aRandom = a.attributes.randomValue ?? Math.random();
@@ -53,5 +57,4 @@ export class PlayerListComponent implements OnInit, OnDestroy {
             }
         });
     }
-
 }

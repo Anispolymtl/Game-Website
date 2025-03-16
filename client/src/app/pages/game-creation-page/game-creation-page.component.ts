@@ -46,18 +46,18 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     }
 
     async onGameSelect(game: GameInfo): Promise<void> {
-        console.log("Calling OngameSelect");
+        // console.log('Calling OngameSelect');
         this.selectedGame = game;
         this.createGame(game);
     }
 
     onGameSelectInvalid() {
-        console.log("Calling OngameSelectInvalid");
+        // console.log('Calling OngameSelectInvalid');
         // show error: game unavailable ici
         this.loadGames();
     }
 
-   createGame(game: GameInfo): void {
+    createGame(game: GameInfo): void {
         this.socketService.emit(SocketEvent.createRoom, game._id);
         // send the game info emit to set the board with selected-game
     }
@@ -67,8 +67,8 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
             this.router.navigate(['/creation-form']);
         }
     };
- 
-   private playerUpdateListener = (player?: Player) => {
+
+    private playerUpdateListener = (player?: Player) => {
         if (player) {
             this.playerService.setCurrentPlayer(player);
         }
