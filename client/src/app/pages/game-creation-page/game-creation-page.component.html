@@ -6,7 +6,7 @@
                 [game]="game" 
                 [isSelected]="selectedGame === game" 
                 [showAdminButtons]="false" 
-                (gameSelected)="onGameSelect($event)"
+                (gameSelected)="onGameSelect(game)"
                 (gameSelectedInvalid)="onGameSelectInvalid()"
                 >
                 </app-game-info-tile>

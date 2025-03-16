@@ -1,25 +1,142 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { SinonStubbedInstance, createStubInstance } from 'sinon';
 import { RoomStateService } from './room-state.service';
+import { GameInfoService } from '@app-server/services/game-info/game-info.service';
+import { GameInfo, Player } from '@common/interfaces';
+import { DiceOption,  GameMode } from '@common/constants';
+import { Server } from 'socket.io';
+
+const ROOM_ID = '8888';
+const WRONG_ROOM_ID = '9999';
+const GAME_INFO_ID = 'game1';
+const SOCKET_ID = '777';
+const WRONG_SOCKET_ID = '555';
 
 describe('RoomStateService', () => {
     let service: RoomStateService;
-    let mockRoomService: SinonStubbedInstance<RoomStateService>;
+    let gameInfoServiceMock: GameInfoService;
+    let mockServer: Server;
+
+    const mockPlayer: Player = {
+        id: '135',
+        name: 'Player 1',
+        avatar: 1,
+        score: 0,
+        roomId: '123',
+        isOrganizer: false,
+        isVirtual: false,
+        isReady: true,
+        isPlaying: true,
+        isWinner: false,
+        attributes: {
+        attack: 10,
+        defense: 5,
+        speed: 6,
+        health: 4,
+        maxHealth: 8,
+        movement: 5,
+        action: 4,
+        evade: 3,
+        d4: DiceOption.ATTACK,
+        d6: DiceOption.DEFENSE,
+        },
+    };
 
     beforeEach(async () => {
-        mockRoomService = createStubInstance<RoomStateService>(RoomStateService);
+        gameInfoServiceMock = {
+            getGameInfoById: jest.fn().mockResolvedValue({
+                id: '800',
+                name: 'Test Game',
+                description: 'A test game',
+                gameMode: GameMode.NORMAL,
+                modifDate: new Date(),
+                visibility: true,
+                size: 'MEDIUM',
+                board: [[]],
+            } as GameInfo),
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            gameInfoModel: jest.fn() as any,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            validationService: { validateGame: jest.fn().mockReturnValue([]) } as any,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            previewService: { deleteImage: jest.fn() } as any,
+            isNameTaken: jest.fn().mockResolvedValue(false),
+        } as unknown as GameInfoService;
+
+        mockServer = {
+            to: jest.fn().mockReturnThis(),
+            emit: jest.fn(),
+          } as unknown as Server;
 
         const module: TestingModule = await Test.createTestingModule({
-            providers: [
-                RoomStateService,
-                { provide: RoomStateService, useValue: mockRoomService },
-            ],
+        providers: [
+            RoomStateService,
+            { provide: GameInfoService, useValue: gameInfoServiceMock },
+        ],
         }).compile();
 
         service = module.get<RoomStateService>(RoomStateService);
+        await service.createRoom(GAME_INFO_ID, mockServer, ROOM_ID);
     });
 
     it('should be defined', () => {
         expect(service).toBeDefined();
+    });
+
+    it('should create a room and store it in roomInfos', async () => {
+        const gameInfoId = 'game1';
+        const roomId = '1212';
+
+        await service.createRoom(gameInfoId, mockServer, roomId);
+
+        expect(gameInfoServiceMock.getGameInfoById).toHaveBeenCalledWith(gameInfoId);
+        const roomInfo = service.getRoomInfo(roomId);
+        expect(roomInfo).toBeDefined();
+        expect(roomInfo.playerCount).toEqual(0);
+        expect(roomInfo.boardSize).toBe('MEDIUM');
+    });
+
+    it('should throw error if room does not exist when joining', () => {
+        const player = mockPlayer;
+
+        expect(() => service.joinRoom(WRONG_ROOM_ID, SOCKET_ID, player)).toThrowError('Room does not exist');
+    });
+
+    it('should join a room and set player', async () => {
+        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
+
+        const roomInfo = service.getRoomInfo(ROOM_ID);
+        expect(roomInfo.playerCount).toBe(1);
+        expect(roomInfo.getPlayer(SOCKET_ID)).toEqual(mockPlayer);
+    });
+
+    it('should throw error if room is full', async () => {
+        const player = mockPlayer;
+
+        service.getRoomInfo(ROOM_ID).maxPlayers = 1;
+        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
+
+        expect(() => service.joinRoom(ROOM_ID, WRONG_SOCKET_ID, player)).toThrowError('Room is full');
+    });
+
+    it('should get player attributes', async () => {
+        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
+
+        const playerAttributes = service.getPlayerAttributes(SOCKET_ID, ROOM_ID);
+        expect(playerAttributes).toEqual(mockPlayer.attributes);
+    });
+
+    it('should get the player', async () => {
+        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
+
+        const playerFetched = service.getPlayer(SOCKET_ID, ROOM_ID);
+        expect(playerFetched).toEqual(mockPlayer);
+    });
+
+    it('should return true if the room exists', async () => {
+        expect(service.has(ROOM_ID)).toBe(true);
+    });
+
+    it('should return false if the room does not exists', async () => {
+        expect(service.has(WRONG_ROOM_ID)).toBe(false);
     });
 });

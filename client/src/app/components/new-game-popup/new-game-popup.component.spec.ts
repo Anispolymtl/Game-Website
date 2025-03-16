@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board/board.service';
 import { GameMode } from '@common/constants';
@@ -12,7 +12,7 @@ describe('NewGamePopupComponent', () => {
 
     beforeEach(async () => {
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
-        mockBoardService = jasmine.createSpyObj('BoardService', ['loadEmptyBoard']);
+        mockBoardService = jasmine.createSpyObj('BoardService', ['loadEmptyGameInfo']);
 
         await TestBed.configureTestingModule({
             imports: [NewGamePopupComponent],
@@ -129,63 +129,63 @@ describe('NewGamePopupComponent', () => {
             expect(event.preventDefault).toHaveBeenCalled();
         });
 
-        // it('should load empty board with correct parameters', fakeAsync(() => {
-        //     const event = new Event('submit');
-        //     mockRouter.navigate.and.returnValue(Promise.resolve(true));
+        it('should load empty board with correct parameters', fakeAsync(() => {
+            const event = new Event('submit');
+            mockRouter.navigate.and.returnValue(Promise.resolve(true));
 
-        //     component.onSubmit(event);
-        //     tick();
+            component.onSubmit(event);
+            tick();
 
-        //     expect(mockBoardService.loadEmptyBoard).toHaveBeenCalledWith(component.size, component.selectedMode);
-        // }));
+            expect(mockBoardService.loadEmptyGameInfo).toHaveBeenCalledWith(component.size, component.selectedMode);
+        }));
 
-        // it('should navigate to edit route on successful board load', fakeAsync(() => {
-        //     const event = new Event('submit');
-        //     mockRouter.navigate.and.returnValue(Promise.resolve(true));
+        it('should navigate to edit route on successful board load', fakeAsync(() => {
+            const event = new Event('submit');
+            mockRouter.navigate.and.returnValue(Promise.resolve(true));
 
-        //     component.onSubmit(event);
-        //     tick();
+            component.onSubmit(event);
+            tick();
 
-        //     expect(mockRouter.navigate).toHaveBeenCalledWith(['/edit']);
-        // }));
+            expect(mockRouter.navigate).toHaveBeenCalledWith(['/edit']);
+        }));
 
-        // it('should call handleCancel on successful navigation', fakeAsync(() => {
-        //     const event = new Event('submit');
-        //     mockRouter.navigate.and.returnValue(Promise.resolve(true));
-        //     spyOn(component, 'handleCancel');
+        it('should call handleCancel on successful navigation', fakeAsync(() => {
+            const event = new Event('submit');
+            mockRouter.navigate.and.returnValue(Promise.resolve(true));
+            spyOn(component, 'handleCancel');
 
-        //     component.onSubmit(event);
-        //     tick();
+            component.onSubmit(event);
+            tick();
 
-        //     expect(component.handleCancel).toHaveBeenCalled();
-        // }));
+            expect(component.handleCancel).toHaveBeenCalled();
+        }));
 
-        // it('should throw error on navigation failure', fakeAsync(() => {
-        //     const event = new Event('submit');
-        //     mockRouter.navigate.and.returnValue(Promise.resolve(false));
-        //     spyOn(component, 'handleCancel');
+        it('should throw error on navigation failure', fakeAsync(() => {
+            const event = new Event('submit');
+            mockRouter.navigate.and.returnValue(Promise.resolve(false));
+            spyOn(component, 'handleCancel');
 
-        //     component.onSubmit(event);
-        //     tick();
+            component.onSubmit(event);
+            tick();
 
-        //     expect(mockRouter.navigate).toHaveBeenCalledWith(['/edit']);
-        //     expect(component.handleCancel).not.toHaveBeenCalled();
-        // }));
+            expect(mockRouter.navigate).toHaveBeenCalledWith(['/edit']);
+            expect(component.handleCancel).not.toHaveBeenCalled();
+        }));
 
-        // it('should handle router navigation error', fakeAsync(async () => {
-        //     const event = new Event('submit');
-        //     mockRouter.navigate.and.returnValue(Promise.reject('Navigation error'));
+        it('should handle router navigation error', fakeAsync(async () => {
+            const event = new Event('submit');
+            mockRouter.navigate.and.returnValue(Promise.reject('Navigation error'));
 
-        //     try {
-        //         await component.onSubmit(event);
-        //         fail('Expected onSubmit to throw an error, but it did not.');
-        //     } catch (error) {
-        //         if (error instanceof Error) {
-        //             expect(error.message).toBe('Error while navigating to board');
-        //         } else {
-        //             fail(`Expected an Error object but received: ${JSON.stringify(error)}`);
-        //         }
-        //     }
-        // }));
+            try {
+                await component.onSubmit(event);
+                fail('Expected onSubmit to throw an error, but it did not.');
+            } catch (error) {
+                if (error instanceof Error) {
+                    expect(error.message).toBe('Error while navigating to board');
+                } else {
+                    fail(`Expected an Error object but received: ${JSON.stringify(error)}`);
+                }
+            }
+        }));
     });
 });
