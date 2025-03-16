@@ -58,13 +58,13 @@ export class SocketClientService {
         }
     }
 
-    on<T>(event: string, action: (data?: T) => void): void {
+    on<T>(event: string, action: (data: T) => void): void {
         if (this.socket) {
             this.socket.on(event, action);
         }
     }
 
-    off<T>(event: string, action: (data?: T) => void): void {
+    off<T>(event: string, action: (data: T) => void): void {
         if (this.socket) {
             this.socket.off(event, action);
         }

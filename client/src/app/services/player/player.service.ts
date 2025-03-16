@@ -27,7 +27,6 @@ export class PlayerService {
         this.setupSocketListeners();
 
         this.socketService.on('connect', () => {
-            // console.log('Socket reconnected in PlayerService.');
             this.setupSocketListeners();
         });
     }
@@ -72,11 +71,11 @@ export class PlayerService {
         if (!currentPlayersList) {
             return [];
         }
-        const takenAvatars = currentPlayersList.filter((player) => player.avatar).map((player) => player.avatar);
+        const takenAvatars = currentPlayersList.filter((player) => player.avatar !== undefined).map((player) => player.avatar);
 
         return images.map((image) => {
             const isTaken = takenAvatars.some((takenAvatar) => {
-                const match = takenAvatar === image.link;
+                const match = takenAvatar === image.index;
                 return match;
             });
 
@@ -89,7 +88,6 @@ export class PlayerService {
 
     validatePlayer(player: Player): void {
         this.socketService.emit(SocketEvent.validateCurrentPlayer, player);
-        // console.log('ValidatePlayer:', player);
     }
 
     private setupSocketListeners() {

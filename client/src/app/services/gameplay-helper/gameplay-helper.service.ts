@@ -12,4 +12,8 @@ export class GameplayHelperService {
     toString(coords: Coords): string {
         return `${coords.x}-${coords.y}`;
     }
+
+    isEqual(a: Coords, b: Coords): boolean {
+        return a.x === b.x && a.y === b.y;
+    }
 }

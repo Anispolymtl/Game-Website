@@ -19,7 +19,7 @@ import { Subscription } from 'rxjs';
 })
 export class GameCreationPageComponent implements OnInit, OnDestroy {
     games: GameInfo[];
-    selectedGame: GameInfo | null = null;
+    selectedGame: GameInfo | null;
 
     private loadGamesSubscription: Subscription;
 
@@ -48,7 +48,7 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     async onGameSelect(game: GameInfo): Promise<void> {
         console.log("Calling OngameSelect");
         this.selectedGame = game;
-        await this.createGame(game);
+        this.createGame(game);
     }
 
     onGameSelectInvalid() {
@@ -58,10 +58,7 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     }
 
     async createGame(game: GameInfo): Promise<void> {
-        console.log("Calling createGame");
-        const response = await this.socketService.joinRoom(null);
-        console.log("Emitting SocketEvent", response);
-        //this.socketService.emit(SocketEvent.gameCreated, game);
+        await this.socketService.emit(SocketEvent.createRoom, game._id);
         // send the game info emit to set the board with selected-game
     }
 

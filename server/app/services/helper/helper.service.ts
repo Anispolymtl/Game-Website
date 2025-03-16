@@ -36,9 +36,19 @@ export class HelperService {
 
         while (validMove) {
             path.push(validMove.coords);
-            validMove = validMoves[this.toString(validMove.previous)];
+            if (validMove.previous) validMove = validMoves[this.toString(validMove.previous)];
+            else break;
         }
 
         return path.reverse();
+    }
+
+    shuffleArray<T>(arr: T[]): T[] {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+
+        return arr;
     }
 }

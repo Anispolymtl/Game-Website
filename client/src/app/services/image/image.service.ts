@@ -13,8 +13,8 @@ export class ImageService {
         return item !== ItemType.NONE ? `/assets/items/${item}.png` : '';
     }
 
-    getAvatarImage(avatar: number) {
-        return `/assets/avatars/${avatar}.png`;
+    getAvatarImage(avatar: number | undefined) {
+        return avatar !== undefined ? `/assets/avatars/${avatar}.png` : '';
     }
 
     getGamePreviewImage(id: string | undefined): string {

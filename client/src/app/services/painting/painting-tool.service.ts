@@ -77,7 +77,7 @@ export class PaintingToolService implements TileInteractionService {
     private handleDrawing(clickEvent: TileClickEvent): void {
         if (clickEvent.type === ClickType.DOWN) {
             this.handleMouseDown(clickEvent);
-        } else if (clickEvent.type === ClickType.SWIPE) {
+        } else if (clickEvent.type === ClickType.ENTER) {
             this.handleSwipe(clickEvent);
         } else if (clickEvent.type === ClickType.UP) {
             this.handleMouseUp();

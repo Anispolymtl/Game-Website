@@ -100,9 +100,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     }
 
     onMouseEnter(): void {
-        if (this.clickEventService.pressedMouseButton !== MouseButton.NONE) {
-            this.clickEvent.emit(this.clickEventService.generateClickEvent(ClickType.SWIPE, { x: this.x, y: this.y }));
-        }
+        this.clickEvent.emit(this.clickEventService.generateClickEvent(ClickType.ENTER, { x: this.x, y: this.y }));
 
         this.hoveredItemId = this.currentItem;
         this.hoveredTileId = this.currentTile;
@@ -119,6 +117,8 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     }
 
     onMouseLeave(): void {
+        this.clickEvent.emit(this.clickEventService.generateClickEvent(ClickType.LEAVE, { x: this.x, y: this.y }));
+
         this.hoveredItemId = null;
         this.hoveredTileId = null;
         this.itemDescription = '';
@@ -166,11 +166,6 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     }
 
     private updateAvatar(avatar: number | undefined): void {
-        if (!avatar) {
-            this.avatarImage = '';
-            return;
-        }
-
         this.avatarImage = this.imageService.getAvatarImage(avatar);
     }
 

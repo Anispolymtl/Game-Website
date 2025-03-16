@@ -72,13 +72,9 @@ export class BoardService {
         this.gameInfo._id = id;
     }
 
-    updateAvatar(coords: Coords, avatar: number): void {
-        this.currentBoard.updateTileAvatar(coords, avatar);
-    }
-
     moveAvatar(start: Coords, end: Coords): void {
         const avatar = this.currentBoard.getTileAvatar(start);
-        if (avatar) {
+        if (avatar !== undefined) {
             this.currentBoard.updateTileAvatar(end, avatar);
             this.currentBoard.removeTileAvatar(start);
         }
@@ -112,18 +108,26 @@ export class BoardService {
         return this.screenshotSubject.asObservable();
     }
 
-    loadBoard(gameInfo: GameInfo): void {
+    loadGameInfo(gameInfo: GameInfo): void {
         this.gameInfo = gameInfo;
         this.initializeConfig();
         const items = this.currentBoard.loadBoard(gameInfo.board);
         this.postConfig(items);
     }
 
-    loadEmptyBoard(size: BoardSizeKey, gameMode: GameMode): void {
+    loadEmptyGameInfo(size: BoardSizeKey, gameMode: GameMode): void {
         this.gameInfo = this.genericTypeGenerator.getGenericGameInfo(size, gameMode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
         this.postConfig();
+    }
+
+    loadBoard(board: BoardTile[][], size: BoardSizeKey, gameMode: GameMode) {
+        this.gameInfo = this.genericTypeGenerator.getGenericGameInfo(size, gameMode);
+        this.initializeConfig();
+        this.gameInfo.board = board;
+        const items = this.currentBoard.loadBoard(board);
+        this.postConfig(items);
     }
 
     updateTileItem(coords: Coords, item: ItemType): void {
@@ -132,6 +136,10 @@ export class BoardService {
 
     updateTileType(coords: Coords, type: TileType): void {
         this.currentBoard.updateTileType(coords, type);
+    }
+
+    updateAvatar(coords: Coords, avatar: number): void {
+        this.currentBoard.updateTileAvatar(coords, avatar);
     }
 
     updateIsHighlighted(coords: Coords, isHighlighted: boolean): void {

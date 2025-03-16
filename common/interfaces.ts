@@ -61,7 +61,7 @@ export interface GameInfoHttpResponse {
 export interface Player {
     id?: string;
     name: string;
-    avatar: string;
+    avatar?: number;
     score: number;
     roomId?: string;
     isOrganizer: boolean;
@@ -102,18 +102,17 @@ export interface AvatarImage {
     ownerId: string;
 }
 
-export interface RoomInfo {
-    board: BoardTile[][];
-    players: Player[];
-    boardSize: BoardSizeKey;
-    validMoves?: Record<string, ValidMove>;
-    isLocked: boolean;
-}
-
 export interface ValidMove {
     coords: Coords;
     cost: number;
     previous?: Coords;
+}
+
+export interface GameStartResponse {
+    board: BoardTile[][],
+    avatarPos: [number, Coords][],
+    boardSize: BoardSizeKey,
+    gameMode: GameMode,
 }
 
 export interface AvatarMoves {
