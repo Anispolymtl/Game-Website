@@ -75,4 +75,9 @@
         background-color: rgba(22, 38, 218, 0.5);
         border-color: red;
     }
+
+    &.current-player .player-name {
+        color: green;
+        font-weight: bold;
+    }
 }

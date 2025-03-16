@@ -3,12 +3,15 @@ import { Router } from '@angular/router';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board/board.service';
+import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ClickType, MouseButton } from '@common/constants';
 import { AvatarMoves, Coords, GameStartResponse, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
+
 
 @Injectable({
     providedIn: 'root',
@@ -18,8 +21,11 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly boardService: BoardService;
     private readonly helper: GameplayHelperService;
     private readonly router: Router;
+    private readonly playerService: PlayerService;
+    private readonly errorPopupService: ErrorPopupService;
     private isTurn: boolean;
     private isMoving: boolean;
+    public currentPlayerName: string;
 
     private playerCoords: Record<string, Coords>;
 
@@ -31,12 +37,16 @@ export class GameplayManagerService implements TileInteractionService {
         this.boardService = inject(BoardService);
         this.helper = inject(GameplayHelperService);
         this.router = inject(Router);
+        this.playerService = inject(PlayerService);
+        this.errorPopupService = inject(ErrorPopupService);
+
 
         this.playerCoords = {} as Record<string, Coords>;
         this.validMovesArray = [];
         this.isMoving = false;
 
         this.isTurn = true;
+        this.currentPlayerName = '';
 
         // const TEMP_WAIT_TIME_MS = 1000;
         // setTimeout(() => this.socketService.emit('set-player', this.player), TEMP_WAIT_TIME_MS);
@@ -67,6 +77,19 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.on(SocketEvent.endTurn, () => {
             this.isTurn = false;
             this.removeValidMoves();
+        });
+        this.socketService.on(SocketEvent.beginTurn, (playerName: string) => {
+            this.currentPlayerName = playerName;
+            this.updateCurrentPlayer(playerName);
+            this.errorPopupService.showTurnNotification(`C'est au tour de ${playerName}`);
+            console.log("begin turn", playerName);
+        });
+    }
+
+    private updateCurrentPlayer(playerName: string): void {
+        const players = this.playerService.getPlayerList;
+        players.forEach(player => {
+            player.isPlaying = player.name === playerName;
         });
     }
 
