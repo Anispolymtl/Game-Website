@@ -32,15 +32,173 @@
 }
 
 .combat-container {
+    position: relative;
     width: 100%;
     height: 100%;
-
 }
 
 .title-text {
     font-size: x-large;
     color: red;
     margin: 0px;
+}
+
+.name-text {
+    display: flex;
+    width: auto;
+    background-color: rgba(0, 0, 0, 0.284);
+    border-radius: 5px;
+}
+
+.current-player {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+
+    width: 100%;
+    height: 100%;
+
+    margin: 0px;
+    padding: 5px;
+
+    top: 28vh;
+    left: 4vw;
+    width: 15vw;
+    height: 34vh;
+    background-color: transparent;
+    // border: 2px solid red;
+    color: orange;
+
+}
+
+.enemy-player {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+
+    width: 100%;
+    height: 100%;
+
+    margin: 0px;
+    padding: 5px;
+
+    top: 28vh;
+    right: 4vw;
+    width: 15vw;
+    height: 34vh;
+    background-color: transparent;
+    color: orange;
+
+}
+
+.dice-container {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    width: 13vw;
+    height: 15vh;
+
+    margin: 0px;
+    padding: 5px;
+
+    background-color: transparent;
+    // border: 2px solid red;
+    color: orange;
+    z-index: 1000;
+    
+    &.current {
+        top: 22vh;
+        left: 20vw;
+    }
+    &.enemy {
+        top: 22vh;
+        right: 20vw;
+    }
+
+}
+
+.dice-text {
+    width: 100%;
+    font-size: x-large;
+    margin: 0px;
+
+    white-space: normal;
+    word-wrap: break-word;
+    word-break: break-word;
+}
+
+.dice-result {
+    position: absolute;
+    top: 10vh;
+    font-size: xx-large;
+    color: blue;
+    border-radius: 20px;
+}
+
+.attack-container {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    width: 18vw;
+    height: 15vh;
+
+    margin: 0px;
+    padding: 5px;
+
+    background-color: rgba(0, 0, 0, 0.4);
+    border-radius: 15px;
+    //border: 2px solid red;
+    color: orange;
+    z-index: 1000;
+    top: 45vh;
+    left: 26vw;
+    font-size: x-large;
+
+}
+
+.avatar-container {
+    flex: 0 0 auto;
+    flex: 1;
+    max-height: 60%;
+    margin: 0px;
+}
+
+.player-images {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.life-bar {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: center;
+
+    width: 90%;
+    padding-left: 2vw;
+    margin: 0px;
+}
+
+.combat-timer {
+    position: absolute;
+    font-size: large;
+    color:orange;
+    background-color: rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    margin: 0px;
+    padding: 4px;
+
+    top:0vh;
+    right: 2vw;
 }
 
 .custom-button {
@@ -79,4 +237,30 @@
         bottom: 15px;
         right: 25vw;
     }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important; /* Prevent hover effect */
+        color: gray !important; /* Override hover color */
+     }
+}
+
+progress {
+    width: 75%;
+    border-radius: 5px; 
+    height: 20px;
+    padding: 3px;
+    box-shadow: 1px 1px 4px rgba( 0, 0, 0, 0.7 );
+}
+
+progress::-webkit-progress-bar {
+    background-color: rgb(148, 71, 71);
+    border-radius: 5px;
+}
+
+progress::-webkit-progress-value {
+    background-color: rgb(21, 255, 0);
+    border-radius: 7px;
+    box-shadow: 1px 1px 1px 1px rgba( 255, 0, 0, 0.6 );
 }

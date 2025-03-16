@@ -30,7 +30,8 @@ export class PlayerListComponent implements OnInit, OnDestroy {
                 this.playerList = players;
             });
         }
-        this.socketService.emit(SocketEvent.orderRoomPlayerList);
+        // doit changer ca ici.
+        this.socketService.emit(SocketEvent.updatePlayersList);
     }
 
     ngOnDestroy(): void {

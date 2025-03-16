@@ -57,16 +57,14 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
         this.loadGames();
     }
 
-    async createGame(game: GameInfo): Promise<void> {
-        await this.socketService.emit(SocketEvent.createRoom, game._id);
+   createGame(game: GameInfo): void {
+        this.socketService.emit(SocketEvent.createRoom, game._id);
         // send the game info emit to set the board with selected-game
     }
 
     private roomUpdateListener = (response?: JoinRoomResponse) => {
-        if (response && response.success) {
-            if (this.router.url === '/game-creation') {
-                this.router.navigate(['/creation-form']);
-            }
+        if (response && response.success && this.router.url === '/game-creation') {
+            this.router.navigate(['/creation-form']);
         }
     };
  

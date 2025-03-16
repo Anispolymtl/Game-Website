@@ -10,7 +10,6 @@ import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.
 @Component({
     selector: 'app-game-page',
     imports: [
-        CommonModule,
         BoardContainerComponent,
         PlayerInfoComponent,
         PlayerInventoryComponent,
