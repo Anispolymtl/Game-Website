@@ -45,6 +45,10 @@ export class GameplayService {
         this.movementService.processValidMoves(roomId, playerId, speed);
     }
 
+    processValidActions(roomId: string, playerId: string): void {
+        this.movementService.processValidActions(roomId, playerId);
+    }
+
     beginTurn(roomId: string): string {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         roomInfo.currentTurn = (roomInfo.currentTurn + 1) % roomInfo.turnOrder.length;

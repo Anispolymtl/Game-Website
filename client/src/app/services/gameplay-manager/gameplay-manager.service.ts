@@ -6,7 +6,7 @@ import { BoardService } from '@app/services/board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ClickType, MouseButton } from '@common/constants';
-import { AvatarMoves, Coords, GameStartResponse, ValidMove } from '@common/interfaces';
+import { AvatarMoves, Coords, GameStartResponse, turnData, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
 
@@ -19,6 +19,8 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly helper: GameplayHelperService;
     private readonly router: Router;
     private isTurn: boolean;
+
+    private isActionMode: boolean;
     private isMoving: boolean;
 
     private playerCoords: Record<string, Coords>;
@@ -59,10 +61,16 @@ export class GameplayManagerService implements TileInteractionService {
 
     private configureSockets() {
         this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
-        this.socketService.on(SocketEvent.sendValidMoves, (validMoves: Record<string, ValidMove>) => this.updateValidMoves(validMoves));
+        this.socketService.on(SocketEvent.sendTurnData, (turnData: turnData) => this.processTurnData(turnData));
         this.socketService.on(SocketEvent.startGame, (game: GameStartResponse) => this.gameStarted(game));
         this.socketService.on(SocketEvent.endTurn, () => this.removeValidMoves());
         this.socketService.on(SocketEvent.kickedFromGame, () => this.kicked());
+    }
+
+    private processTurnData(turnData: turnData) {
+        this.isActionMode = false;
+
+        turnData
     }
 
     private kicked() {

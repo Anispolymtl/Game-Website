@@ -45,6 +45,19 @@ export class CharacterMovementService {
         if (Object.keys(roomInfo.turnData.moves).length === 0) roomInfo.timer.end();
     }
 
+    processValidActions(roomId: string, playerId: string) {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        roomInfo.turnData.actions = [];
+        const currentCoords = roomInfo.getPlayerCoords(playerId).current;
+
+        for (const direction of Object.values(directions)) {
+            const newCoords = this.helper.addCoords(currentCoords, direction);
+            const tile = roomInfo.getBoardTile(newCoords);
+
+            if (tile.playerId || this.helper.isTileDoor(tile.type)) roomInfo.turnData.actions.push(newCoords);
+        }
+    }
+
     private updateRemainingMovement(roomInfo: RoomInfo, playerId: string, cost: number) {
         const attributes = roomInfo.getPlayerAttributes(playerId);
         attributes.movement = attributes.movement - cost;
@@ -80,10 +93,7 @@ export class CharacterMovementService {
     }
 
     private validateDjikstraDirection(current: ValidMove, direction: Coords, roomInfo: RoomInfo): ValidMove | null {
-        const newCoords = {
-            x: current.coords.x + direction.x,
-            y: current.coords.y + direction.y,
-        };
+        const newCoords = this.helper.addCoords(current, direction);
 
         if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) {
             return null;

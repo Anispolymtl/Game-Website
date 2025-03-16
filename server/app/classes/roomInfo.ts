@@ -45,18 +45,14 @@ export class RoomInfo {
     }
 
     getActivePlayerIds(): string[] {
-        return Object.values(this.players)
-            .filter((playerData) => playerData.player.isPlaying)
-            .map((playerData) => playerData.player.id);
+        return Object.entries(this.players)
+            .filter(([, playerData]) => playerData.player.isPlaying)
+            .map(([playerId]) => playerId);
     }
 
     hasMinPlayers(): boolean {
         return this.playerCount >= MIN_ROOM_PLAYERS;
     }
-
-    // deleteValidMoves(): void {
-    //     delete this.validMoves;
-    // }
 
     setPlayer(id: string, player: Player): void {
         this.players[id] = { player };
