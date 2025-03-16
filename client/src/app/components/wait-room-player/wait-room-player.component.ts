@@ -8,7 +8,7 @@ import { SocketEvent } from '@common/socket-events';
     selector: 'app-wait-room-player',
     imports: [],
     templateUrl: './wait-room-player.component.html',
-    styleUrl: './wait-room-player.component.scss'
+    styleUrl: './wait-room-player.component.scss',
 })
 export class WaitRoomPlayerComponent {
     @Input() player: Player;

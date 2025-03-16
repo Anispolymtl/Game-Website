@@ -62,7 +62,6 @@ export class PlayerService {
     }
 
     updateAvatar(player: Player): void {
-        console.log(player);
         this.socketService.emit(SocketEvent.avatarSelected, player);
     }
 

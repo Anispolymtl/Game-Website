@@ -27,8 +27,6 @@ export class GameplayService {
         this.findTurnOrder(roomInfo);
         const avatarPos = this.selectStartingPos(roomInfo);
 
-        roomInfo.getPlayerList().forEach((player) => console.log(player));
-
         const board = roomInfo.board.map((row) => row.map((tile) => {
             const newTile = { ...tile };
             delete newTile.playerId;

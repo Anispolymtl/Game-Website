@@ -72,11 +72,10 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        console.log(JSON.stringify(this.images));
         const attributes = this.playerService.getAttributes();
         this.characterForm = this.fb.group({
             name: ['', [Validators.required, Validators.maxLength(MAX_LENGTH_NAME), Validators.minLength(MIN_LENGTH_NAME)]],
-            avatar: ['assets/avatars/0.png', [Validators.required]],
+            avatar: ['', [Validators.required]],
             vie: [attributes.vie],
             rapidite: [attributes.rapidite],
             attaque: [attributes.attaque],
@@ -90,9 +89,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
         if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
-                console.log('doing');
                 this.updateAvatarsAvailability();
-                if (this.currentPlayer.avatar !== undefined && !this.images[this.currentImg].isTaken) {
+                if (/* this.currentPlayer.avatar !== undefined  && */ !this.images[this.currentImg].isTaken) {
                     this.setImageAvatar();
                 }
             });
@@ -149,7 +147,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     onConfirm(): void {
-        console.log('value: ' + this.characterForm.get('avatar')?.value);
         if (this.characterForm.valid) {
             this.setCurrentPlayerAttributes();
             this.playerService.validatePlayer(this.currentPlayer);
@@ -270,11 +267,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     private setImageAvatar(index: number = 0): void {
-        console.log(JSON.stringify(this.images));
-        console.log('id: ' + this.currentPlayer.id);
-        console.log('ownerid: ' + this.images[this.currentImg].ownerId);
-        console.log('istaken: ' + !this.images[this.currentImg].isTaken);
-        console.log(this.images);
         if (this.images[this.currentImg].ownerId === '' && !this.images[this.currentImg].isTaken && this.currentPlayer.id) {
             this.images[this.currentImg].ownerId = this.currentPlayer.id;
             this.characterForm.patchValue({ avatar: this.images[index].link });

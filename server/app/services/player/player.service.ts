@@ -142,7 +142,6 @@ export class PlayerService {
     }
 
     async handleAvatarSelected(socket: Socket, player: Player): Promise<boolean> {
-        console.log(player);
         const roomInfo = this.roomService.getRoomInfo(player.roomId);
         if (!roomInfo) return false;
 

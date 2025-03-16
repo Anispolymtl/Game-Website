@@ -1,23 +1,36 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { ImageService } from '@app/services/image/image.service';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { emptyPlayer } from '@common/constants';
 import { WaitRoomPlayerComponent } from './wait-room-player.component';
 
 describe('WaitRoomPlayerComponent', () => {
-  let component: WaitRoomPlayerComponent;
-  let fixture: ComponentFixture<WaitRoomPlayerComponent>;
+    let component: WaitRoomPlayerComponent;
+    let fixture: ComponentFixture<WaitRoomPlayerComponent>;
+    let mockImageService: jasmine.SpyObj<ImageService>;
+    let mockSocketService: jasmine.SpyObj<SocketClientService>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [WaitRoomPlayerComponent]
-    })
-    .compileComponents();
+    beforeEach(async () => {
+        mockImageService = jasmine.createSpyObj('ImageService', ['getAvatarImage']);
+        mockSocketService = jasmine.createSpyObj('SocketClientService', ['']);
 
-    fixture = TestBed.createComponent(WaitRoomPlayerComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+        await TestBed.configureTestingModule({
+            imports: [WaitRoomPlayerComponent],
+            providers: [
+                { provide: ImageService, useValue: mockImageService },
+                { provide: SocketClientService, useValue: mockSocketService },
+            ],
+        }).compileComponents();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+        fixture = TestBed.createComponent(WaitRoomPlayerComponent);
+        component = fixture.componentInstance;
+        component.isOrganizer = false;
+        component.currentAvatar = 0;
+        component.player = emptyPlayer;
+        fixture.detectChanges();
+    });
+
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });
