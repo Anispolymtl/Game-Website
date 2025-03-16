@@ -17,14 +17,14 @@ export class CharacterMovementService {
 
     movePlayer(roomId: string, playerId: string, coords: Coords): Coords[] {
         const roomInfo = this.roomService.getRoomInfo(roomId);
-        const validMove = Object.values(roomInfo.validMoves)
+        const validMove = Object.values(roomInfo.turnData.moves)
             .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
         const path: Coords[] = [];
 
         if (validMove) {
             this.updateRemainingMovement(roomInfo, playerId, validMove.cost);
 
-            path.push(...this.helper.reconstructPath(coords, roomInfo.validMoves));
+            path.push(...this.helper.reconstructPath(coords, roomInfo.turnData.moves));
 
             this.updatePlayerBoardPos(roomInfo, playerId, path[path.length - 1]);
         }
@@ -36,13 +36,13 @@ export class CharacterMovementService {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
 
-        roomInfo.validMoves = {} as Record<string, ValidMove>;
+        roomInfo.turnData.moves = {} as Record<string, ValidMove>;
 
         pq.add({ coords: roomInfo.getPlayerCoords(playerId).current, cost: 0 });
 
         this.moveDjikstra(pq, speed, roomInfo);
 
-        if (Object.keys(roomInfo.validMoves).length === 0) roomInfo.timer.end();
+        if (Object.keys(roomInfo.turnData.moves).length === 0) roomInfo.timer.end();
     }
 
     private updateRemainingMovement(roomInfo: RoomInfo, playerId: string, cost: number) {
@@ -63,10 +63,10 @@ export class CharacterMovementService {
             const current = pq.poll();
             const key = this.helper.toString(current.coords);
 
-            if (roomInfo.validMoves[key] !== undefined && roomInfo.validMoves[key].cost <= current.cost) {
+            if (roomInfo.turnData.moves[key] !== undefined && roomInfo.turnData.moves[key].cost <= current.cost) {
                 continue;
             } else if (current.previous !== undefined) {
-                roomInfo.validMoves[key] = { ...current };
+                roomInfo.turnData.moves[key] = { ...current };
             }
 
             for (const direction of Object.values(directions)) {
@@ -94,7 +94,7 @@ export class CharacterMovementService {
         const newKey = this.helper.toString(newCoords);
 
         let isValid = tile.playerId === undefined;
-        isValid = isValid && (!roomInfo.validMoves[newKey] || newMoveCost < roomInfo.validMoves[newKey].cost);
+        isValid = isValid && (!roomInfo.turnData.moves[newKey] || newMoveCost < roomInfo.turnData.moves[newKey].cost);
 
         return isValid ? { coords: { ...newCoords }, cost: newMoveCost, previous: { ...current.coords } } : null;
     }
