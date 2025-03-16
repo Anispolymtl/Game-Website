@@ -26,7 +26,7 @@ export class PlayerCombatComponent {
 
     constructor() {
         this.playerService = inject(PlayerService);
-       //  this.combatService = inject(CombatService);
+        //  this.combatService = inject(CombatService);
         this.imageService = inject(ImageService);
         this.currentPlayer = this.playerService.getPlayer;
         this.enemyPlayer = emptyPlayer;
@@ -62,7 +62,7 @@ export class PlayerCombatComponent {
 
     evadeAction(): void {
         if (this.currentPlayer.attributes.evade > 0) {
-           //  this.combatService.evade();
+            //  this.combatService.evade();
         }
     }
 }

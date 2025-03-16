@@ -3,6 +3,7 @@ import { RoomStateService } from './room-state.service';
 import { GameInfoService } from '@app-server/services/game-info/game-info.service';
 import { GameInfo, Player } from '@common/interfaces';
 import { DiceOption,  GameMode } from '@common/constants';
+import { Server } from 'socket.io';
 
 const ROOM_ID = '8888';
 const WRONG_ROOM_ID = '9999';
@@ -13,11 +14,12 @@ const WRONG_SOCKET_ID = '555';
 describe('RoomStateService', () => {
     let service: RoomStateService;
     let gameInfoServiceMock: GameInfoService;
+    let mockServer: Server;
 
     const mockPlayer: Player = {
         id: '135',
         name: 'Player 1',
-        avatar: 'avatar_url',
+        avatar: 1,
         score: 0,
         roomId: '123',
         isOrganizer: false,
@@ -33,6 +35,7 @@ describe('RoomStateService', () => {
         maxHealth: 8,
         movement: 5,
         action: 4,
+        evade: 3,
         d4: DiceOption.ATTACK,
         d6: DiceOption.DEFENSE,
         },
@@ -59,6 +62,11 @@ describe('RoomStateService', () => {
             isNameTaken: jest.fn().mockResolvedValue(false),
         } as unknown as GameInfoService;
 
+        mockServer = {
+            to: jest.fn().mockReturnThis(),
+            emit: jest.fn(),
+          } as unknown as Server;
+
         const module: TestingModule = await Test.createTestingModule({
         providers: [
             RoomStateService,
@@ -67,7 +75,7 @@ describe('RoomStateService', () => {
         }).compile();
 
         service = module.get<RoomStateService>(RoomStateService);
-        await service.createRoom(GAME_INFO_ID, ROOM_ID);
+        await service.createRoom(GAME_INFO_ID, mockServer, ROOM_ID);
     });
 
     it('should be defined', () => {
@@ -78,7 +86,7 @@ describe('RoomStateService', () => {
         const gameInfoId = 'game1';
         const roomId = '1212';
 
-        await service.createRoom(gameInfoId, roomId);
+        await service.createRoom(gameInfoId, mockServer, roomId);
 
         expect(gameInfoServiceMock.getGameInfoById).toHaveBeenCalledWith(gameInfoId);
         const roomInfo = service.getRoomInfo(roomId);
@@ -125,10 +133,10 @@ describe('RoomStateService', () => {
     });
 
     it('should return true if the room exists', async () => {
-        expect(service.isRoom(ROOM_ID)).toBe(true);
+        expect(service.has(ROOM_ID)).toBe(true);
     });
 
     it('should return false if the room does not exists', async () => {
-        expect(service.isRoom(WRONG_ROOM_ID)).toBe(false);
+        expect(service.has(WRONG_ROOM_ID)).toBe(false);
     });
 });
