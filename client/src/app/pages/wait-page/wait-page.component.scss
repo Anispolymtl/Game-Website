@@ -1,13 +1,10 @@
 .wait-page-container {
-    // max-width: 600px;
     margin: auto;
     font-family: Arial, sans-serif;
     display: flex;
     flex-direction: column;
     padding: 20px;
-    // background-color: #f9f9f9;
     border-radius: 8px;
-    // box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     text-align: center;
 }
 
@@ -36,7 +33,6 @@
 .title {
     display: flex;
     justify-content: center;
-    // margin: 20px;
 }
 
 p {
@@ -79,7 +75,7 @@ strong {
     cursor: pointer;
     padding: 5px 10px;
     border-radius: 5px;
-    margin-left: auto; /* Pushes the button as far right as possible */
+    margin-left: auto;
 }
 
 .player-container{
@@ -94,46 +90,13 @@ strong {
 .player-info{
     display: flex;
     align-items: center;
-    gap: 10px; /* Ensures spacing between avatar and name*/
+    gap: 10px; 
 }
 
 .player-list {
     list-style: none;
     padding: 0;
     margin-bottom: 20px;
-
-
-    li {
-        display: flex;
-        align-items: center;
-        padding: 10px;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        margin-bottom: 10px;
-        justify-content: space-between;
-
-        &.organizer {
-            background-color: #e0f7fa;
-        }
-
-        &.isready {
-            border-style: solid;
-            border-color: green;
-            border-radius: 5px;
-            border-width: 3px;
-        }
-
-        .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            margin-right: 10px;
-        }
-
-        span {
-            font-size: 16px;
-        }
-    }
 }
 
 

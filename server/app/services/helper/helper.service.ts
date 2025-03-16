@@ -1,5 +1,5 @@
 import { BoardTile } from '@app-server/model/database/board-tile.schema';
-import { BoardSizeKey, ItemType, ValidBoardSizes } from '@common/constants';
+import { BoardSizeKey, ItemType, TileType, ValidBoardSizes } from '@common/constants';
 import { Coords, ValidMove } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 
@@ -36,9 +36,31 @@ export class HelperService {
 
         while (validMove) {
             path.push(validMove.coords);
-            validMove = validMoves[this.toString(validMove.previous)];
+            if (validMove.previous) validMove = validMoves[this.toString(validMove.previous)];
+            else break;
         }
 
         return path.reverse();
+    }
+
+    shuffleArray<T>(arr: T[]): T[] {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+
+        return arr;
+    }
+
+    addCoords(coords: Coords, other: Coords): Coords {
+        return { x: coords.x + other.x, y: coords.y + other.y };
+    }
+
+    isTileDoor(type: TileType) {
+        return type === TileType.DOOR || type === TileType.OPENED_DOOR;
+    }
+
+    reverseDoorState(type: TileType) {
+        return type === TileType.DOOR ? TileType.OPENED_DOOR : TileType.DOOR;
     }
 }

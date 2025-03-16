@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avatar.component';
@@ -71,11 +71,16 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         return this.characterForm.get('name') as FormControl;
     }
 
+    @HostListener('window:beforeunload', ['$event'])
+    beforeUnloadHandler() {
+        this.socketService.setRefreshFlag();
+    }
+
     ngOnInit(): void {
         const attributes = this.playerService.getAttributes();
         this.characterForm = this.fb.group({
             name: ['', [Validators.required, Validators.maxLength(MAX_LENGTH_NAME), Validators.minLength(MIN_LENGTH_NAME)]],
-            avatar: ['', Validators.required],
+            avatar: ['', [Validators.required]],
             vie: [attributes.vie],
             rapidite: [attributes.rapidite],
             attaque: [attributes.attaque],
@@ -85,16 +90,16 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             selectedD4: [''],
         });
 
+        this.resetAttributes();
+
         if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
                 this.updateAvatarsAvailability();
-                if (this.currentPlayer.avatar === '' && this.images[this.currentImg].isTaken === false) {
+                if (/* this.currentPlayer.avatar !== undefined  && */ !this.images[this.currentImg].isTaken) {
                     this.setImageAvatar();
                 }
             });
         }
-        this.resetAttributes();
-        this.setImageAvatar();
     }
 
     ngOnDestroy(): void {
@@ -125,14 +130,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             this.images[this.currentImg].ownerId = '';
             this.images[this.currentImg].isTaken = false;
         }
-        this.currentImg += index;
+        this.currentImg = (this.currentImg + index + this.images.length) % this.images.length;
 
-        if (this.currentImg > this.images.length - 1) {
-            this.currentImg = 0;
-        }
-        if (this.currentImg < 0) {
-            this.currentImg = this.images.length - 1;
-        }
         this.images[this.currentImg].visible = true;
         this.setImageAvatar(this.currentImg);
     }
@@ -205,8 +204,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             });
         }
     }
-    // TO MODIFY WITH INTERFACE
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
     private validatePlayerListener = (response?: JoinRoomResponse) => {
         if (response && response.error) {
             this.errorService.showError(this.setError('Erreur lors de la validation', response.error));
@@ -216,8 +214,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         }
     };
 
-    // TO MODIFY WITH INTERFACE
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     private roomLockedListener = (isLocked?: boolean) => {
         if (isLocked) {
             if (this.playerService.getRoomPlayerCount > 2) {
@@ -249,7 +245,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     private setCurrentPlayerAttributes() {
         const playerName = this.characterForm.get('name')?.value;
-        const avatar = this.characterForm.get('avatar')?.value;
+        // const avatar = this.characterForm.get('avatar')?.value;
+        // console.log(avatar);
         const attributes = {
             vie: this.characterForm.get('vie')?.value,
             rapidite: this.characterForm.get('rapidite')?.value,
@@ -259,10 +256,11 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         const dice6 = this.characterForm.get('selectedDiceAttribute')?.value === 'attaque' ? DiceOption.ATTACK : DiceOption.DEFENSE;
         const dice4 = dice6 === DiceOption.ATTACK ? DiceOption.DEFENSE : DiceOption.ATTACK;
         this.currentPlayer.name = playerName;
-        this.currentPlayer.avatar = avatar;
+        // this.currentPlayer.avatar = avatar;
         this.currentPlayer.attributes = {
             ...this.currentPlayer.attributes,
             health: attributes.vie,
+            maxHealth: attributes.vie,
             speed: attributes.rapidite,
             attack: attributes.attaque,
             defense: attributes.defense,
@@ -272,16 +270,16 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     private setImageAvatar(index: number = 0): void {
-        if (this.images[this.currentImg].ownerId === '' && this.images[this.currentImg].isTaken === false && this.currentPlayer.id) {
+        if (this.images[this.currentImg].ownerId === '' && !this.images[this.currentImg].isTaken && this.currentPlayer.id) {
             this.images[this.currentImg].ownerId = this.currentPlayer.id;
             this.characterForm.patchValue({ avatar: this.images[index].link });
-            this.currentPlayer.avatar = this.images[this.currentImg].link;
+            this.currentPlayer.avatar = this.images[this.currentImg].index;
             this.images[this.currentImg].isTaken = true;
 
             this.playerService.updateAvatar(this.currentPlayer);
-        } else if (this.images[this.currentImg].ownerId !== this.currentPlayer.id && this.images[this.currentImg].isTaken === true) {
+        } else if (this.images[this.currentImg].ownerId !== this.currentPlayer.id && this.images[this.currentImg].isTaken) {
             this.characterForm.patchValue({ avatar: '' });
-            this.currentPlayer.avatar = '';
+            delete this.currentPlayer.avatar;
 
             this.playerService.updateAvatar(this.currentPlayer);
         }

@@ -1,0 +1,140 @@
+import { RoomInfo } from '@app-server/classes/roomInfo';
+import { directions, TILE_COST } from '@app-server/constants/constants';
+import { HelperService } from '@app-server/services/helper/helper.service';
+import { RoomStateService } from '@app-server/services/room-state/room-state.service';
+import { Coords, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
+import { Injectable } from '@nestjs/common';
+// Getting naming convention error even if it is a class
+// eslint-disable-next-line @typescript-eslint/naming-convention
+import FastPriorityQueue from 'fastpriorityqueue';
+
+@Injectable()
+export class CharacterMovementService {
+    constructor(
+        private readonly roomService: RoomStateService,
+        private readonly helper: HelperService,
+    ) {}
+
+    doAction(roomId: string, playerId: string, coords: Coords): boolean {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+
+        if (roomInfo.turnOrder[roomInfo.currentTurn] !== playerId) return true;
+
+        if (!roomInfo.turnData.actions.some((validAction: Coords) => coords.x === validAction.x && coords.y === validAction.y)) return true;
+
+        const tile = roomInfo.getBoardTile(coords);
+
+        let isAction = false;
+        if (tile.playerId) {
+            // TEMP TO AVOID LINT ERROR
+            roomInfo.getBoardTile(coords);
+        } else if (this.helper.isTileDoor(tile.type)) {
+            tile.type = this.helper.reverseDoorState(tile.type);
+            roomInfo.emitToRoom(SocketEvent.updateTileType, { coords, type: tile.type } as UpdateTileTypeResponse);
+            roomInfo.getPlayerAttributes(playerId).action--;
+            isAction = true;
+        }
+
+        return isAction;
+    }
+
+    movePlayer(roomId: string, playerId: string, coords: Coords): Coords[] {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        const validMove = Object.values(roomInfo.turnData.moves)
+            .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
+        const path: Coords[] = [];
+
+        if (validMove) {
+            this.updateRemainingMovement(roomInfo, playerId, validMove.cost);
+
+            path.push(...this.helper.reconstructPath(coords, roomInfo.turnData.moves));
+
+            this.updatePlayerBoardPos(roomInfo, playerId, path[path.length - 1]);
+        }
+
+        return path;
+    }
+
+    processValidMoves(roomId: string, playerId: string, speed: number): void {
+        this.processValidActions(roomId, playerId);
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
+
+        roomInfo.turnData.moves = {} as Record<string, ValidMove>;
+
+        pq.add({ coords: roomInfo.getPlayerCoords(playerId).current, cost: 0 });
+
+        this.moveDjikstra(pq, speed, roomInfo);
+
+        if (roomInfo.isTurnDone()) roomInfo.timer.end();
+    }
+
+    processValidActions(roomId: string, playerId: string): void {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        roomInfo.turnData.actions = [];
+
+        if (roomInfo.getPlayerAttributes(playerId).action <= 0) return;
+
+        const currentCoords = roomInfo.getPlayerCoords(playerId).current;
+
+        for (const direction of Object.values(directions)) {
+            const newCoords = this.helper.addCoords(currentCoords, direction);
+            if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
+
+            const tile = roomInfo.getBoardTile(newCoords);
+            if (tile.playerId || this.helper.isTileDoor(tile.type)) roomInfo.turnData.actions.push(newCoords);
+        }
+    }
+
+    private updateRemainingMovement(roomInfo: RoomInfo, playerId: string, cost: number) {
+        const attributes = roomInfo.getPlayerAttributes(playerId);
+        attributes.movement = attributes.movement - cost;
+    }
+
+    private updatePlayerBoardPos(roomInfo: RoomInfo, playerId: string, newPos: Coords) {
+        const playerCoords = roomInfo.getPlayerCoords(playerId);
+        delete roomInfo.getBoardTile(playerCoords.current).playerId;
+
+        playerCoords.current = { ...newPos };
+        roomInfo.getBoardTile(playerCoords.current).playerId = playerId;
+    }
+
+    private moveDjikstra(pq: FastPriorityQueue<ValidMove>, speed: number, roomInfo: RoomInfo): void {
+        while (!pq.isEmpty()) {
+            const current = pq.poll();
+            const key = this.helper.toString(current.coords);
+
+            if (roomInfo.turnData.moves[key] !== undefined && roomInfo.turnData.moves[key].cost <= current.cost) {
+                continue;
+            } else if (current.previous !== undefined) {
+                roomInfo.turnData.moves[key] = { ...current };
+            }
+
+            for (const direction of Object.values(directions)) {
+                const newMove = this.validateDjikstraDirection(current, direction, roomInfo);
+
+                if (newMove && newMove.cost <= speed) {
+                    pq.add(newMove);
+                }
+            }
+        }
+    }
+
+    private validateDjikstraDirection(current: ValidMove, direction: Coords, roomInfo: RoomInfo): ValidMove | null {
+        const newCoords = this.helper.addCoords(current.coords, direction);
+
+        if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) {
+            return null;
+        }
+
+        const tile = roomInfo.getBoardTile(newCoords);
+        const newMoveCost = current.cost + TILE_COST[tile.type];
+        const newKey = this.helper.toString(newCoords);
+
+        let isValid = tile.playerId === undefined;
+        isValid = isValid && (!roomInfo.turnData.moves[newKey] || newMoveCost < roomInfo.turnData.moves[newKey].cost);
+
+        return isValid ? { coords: { ...newCoords }, cost: newMoveCost, previous: { ...current.coords } } : null;
+    }
+}

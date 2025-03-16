@@ -1,18 +1,18 @@
 <div class="player-info-container">
     <div class="player-info">
-        <h1>{{ player.name }}</h1>
+        <h1>{{ currentPlayer.name }}</h1>
         <div class="player-health">
             <p>Vie:</p>
-            <progress class="progress-health" max="{{player.attributes.maxHealth}}" value="{{ player.attributes.health}}"></progress>
-            <p>{{ player.attributes.health }} / {{ player.attributes.maxHealth }}</p>
+            <progress class="progress-health" max="{{currentPlayer.attributes.maxHealth}}" value="{{ currentPlayer.attributes.health}}"></progress>
+            <p>{{ currentPlayer.attributes.health }} / {{ currentPlayer.attributes.maxHealth }}</p>
         </div>
         <div class="player-stats">
-            <p>Attaque: {{ player.attributes.attack }}</p>
-            <p>Défense: {{ player.attributes.defense }}</p>
-            <p>Vitesse: {{ player.attributes.speed }}</p>
+            <p>Attaque: {{ currentPlayer.attributes.attack }}</p>
+            <p>Défense: {{ currentPlayer.attributes.defense }}</p>
+            <p>Vitesse: {{ currentPlayer.attributes.speed }}</p>
         </div>
         <div class="dice-container">
-            @if(player.attributes.d4 === 'Attack') {
+            @if(currentPlayer.attributes.d4 === dOptions.ATTACK) {
                 <p>Dé 4 faces: Attaque </p>
                 <p>Dé 6 faces: Défense </p>
             } @else {
@@ -21,10 +21,10 @@
             }
         </div>
         <div class="image-container">
-            <img [src]="player.avatar" alt="player.name" class="avatar-image">
+            <img [src]="currentPlayer.avatar" alt="player.name" class="avatar-image">
             <div class="actions-container">
-                <p>Mouvement Restant:  {{ player.attributes.movement}}</p>
-                <p>Actions Restante:  {{ player.attributes.action}}</p>
+                <p>Mouvement Restant:  {{ currentPlayer.attributes.movement}}</p>
+                <p>Actions Restante:  {{ currentPlayer.attributes.action}}</p>
             </div>
         </div>
     </div>

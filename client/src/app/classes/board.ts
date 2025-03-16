@@ -34,7 +34,7 @@ export class Board {
             if (this._size[0] === board2Load[0].length && this._size[1] === board2Load.length) {
                 board2Load.forEach((row, y) => {
                     row.forEach((cell, x) => {
-                        const tile: VisualBoardTile = { boardTile: { ...cell }, isHighlighted: false, isPath: false };
+                        const tile: VisualBoardTile = { boardTile: { ...cell }, isHighlighted: false, isPath: false, isAction: false };
                         this._board[y][x].next(tile);
                         if (cell.item !== ItemType.NONE) {
                             items.push(cell.item);
@@ -64,6 +64,10 @@ export class Board {
 
     getTileIsPath(coords: Coords): boolean {
         return this._board[coords.y][coords.x].value.isPath;
+    }
+
+    getTileIsAction(coords: Coords): boolean {
+        return this._board[coords.y][coords.x].value.isAction;
     }
 
     updateTileType(coords: Coords, type: TileType): void {
@@ -109,6 +113,15 @@ export class Board {
         });
     }
 
+    updateTileIsAction(coords: Coords, isAction: boolean): void {
+        const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
+        tile.next({
+            ...tile.value,
+            boardTile: { ...tile.value.boardTile },
+            isAction,
+        });
+    }
+
     removeTileAvatar(coords: Coords): void {
         const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
         const visualBoardTile = { ...tile.value, boardTile: { ...tile.value.boardTile } };
@@ -125,7 +138,12 @@ export class Board {
         if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y)) {
             this._board = Array.from({ length: x }, () =>
                 Array.from({ length: y }, () => {
-                    const tile: VisualBoardTile = { boardTile: { type: TileType.BASE, item: ItemType.NONE }, isHighlighted: false, isPath: false };
+                    const tile: VisualBoardTile = {
+                        boardTile: { type: TileType.BASE, item: ItemType.NONE },
+                        isHighlighted: false,
+                        isPath: false,
+                        isAction: false,
+                    };
                     return new BehaviorSubject<VisualBoardTile>(tile);
                 }),
             );

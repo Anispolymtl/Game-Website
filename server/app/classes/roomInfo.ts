@@ -1,16 +1,37 @@
 import { GameBoardTile, PlayerCoords, PlayerData } from '@app-server/constants/interfaces';
-import { BoardSizeKey, GameSizeConfig } from '@common/constants';
-import { Coords, GameInfo, Player, PlayerAttributes, ValidMove } from '@common/interfaces';
+import { BoardSizeKey, GameMode, GameSizeConfig, MIN_ROOM_PLAYERS } from '@common/constants';
+import { Coords, GameInfo, Player, PlayerAttributes, turnData } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
+import { Server } from 'socket.io';
+import { Timer } from './timer';
 
 export class RoomInfo {
     maxPlayers: number;
+    joinedPlayers: number;
+    isStarted: boolean;
+    isLocked: boolean;
     boardSize: BoardSizeKey;
-    validMoves?: Record<string, ValidMove>;
+    currentTurn: number;
+    gameMode: GameMode;
+    timer: Timer;
+    turnOrder: string[];
+    turnData: turnData;
+    players: Record<string, PlayerData>;
+    board: GameBoardTile[][];
 
-    private board: GameBoardTile[][];
-    private players: Record<string, PlayerData>;
+    private roomId: string;
+    private server: Server;
 
-    constructor(gameInfo: GameInfo) {
+    constructor(gameInfo: GameInfo, server: Server, roomId: string) {
+        this.roomId = roomId;
+        this.server = server;
+        this.turnData = {};
+        this.isStarted = false;
+        this.isLocked = false;
+        this.joinedPlayers = 0;
+        this.currentTurn = -1;
+        this.timer = new Timer(server, roomId);
+        this.gameMode = gameInfo.gameMode;
         this.board = gameInfo.board;
         this.boardSize = gameInfo.size;
         this.maxPlayers = GameSizeConfig[gameInfo.size].maxPlayers;
@@ -21,12 +42,43 @@ export class RoomInfo {
         return Object.keys(this.players).length;
     }
 
-    deleteValidMoves(): void {
-        delete this.validMoves;
+    get activePlayerCount(): number {
+        return this.getActivePlayerIds().length;
+    }
+
+    emitToRoom(event: SocketEvent, data) {
+        this.server.to(this.roomId).emit(event, data);
+    }
+
+    isFull(): boolean {
+        return this.playerCount === this.maxPlayers;
+    }
+
+    isTurnDone(): boolean {
+        return Object.keys(this.turnData.moves).length === 0 && this.turnData.actions.length === 0;
+    }
+
+    getActivePlayerIds(): string[] {
+        return Object.entries(this.players)
+            .filter(([, playerData]) => playerData.player.isPlaying)
+            .map(([playerId]) => playerId);
+    }
+
+    hasMinPlayers(): boolean {
+        return this.playerCount >= MIN_ROOM_PLAYERS;
     }
 
     setPlayer(id: string, player: Player): void {
         this.players[id] = { player };
+    }
+
+    removePlayer(id: string) {
+        const playerData = this.players[id];
+        return playerData ? delete this.players[id] : false;
+    }
+
+    getPlayerList(): Player[] {
+        return Object.values(this.players).map((playerData: PlayerData) => playerData.player);
     }
 
     getBoardTile(coords: Coords): GameBoardTile {
@@ -45,7 +97,7 @@ export class RoomInfo {
         return this.getPlayer(playerId).attributes;
     }
 
-    private getPlayerData(playerId: string): PlayerData {
+    getPlayerData(playerId: string): PlayerData {
         return this.players[playerId];
     }
 }
