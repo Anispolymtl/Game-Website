@@ -14,6 +14,6 @@ export class GameplayHelperService {
     }
 
     isEqual(a: Coords, b: Coords): boolean {
-        return a.x === a.x && b.y === b.y;
+        return a.x === b.x && a.y === b.y;
     }
 }
