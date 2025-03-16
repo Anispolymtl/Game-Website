@@ -3,10 +3,11 @@ import { Router } from '@angular/router';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board/board.service';
+import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ClickType, MouseButton } from '@common/constants';
-import { AvatarMoves, Coords, GameStartResponse, ValidMove } from '@common/interfaces';
+import { AvatarMoves, Coords, GameStartResponse, Log, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
 
@@ -16,6 +17,7 @@ import { concatMap, delay, from, of } from 'rxjs';
 export class GameplayManagerService implements TileInteractionService {
     private readonly socketService: SocketClientService;
     private readonly boardService: BoardService;
+    private readonly errorService: ErrorPopupService;
     private readonly helper: GameplayHelperService;
     private readonly router: Router;
     private isTurn: boolean;
@@ -29,6 +31,7 @@ export class GameplayManagerService implements TileInteractionService {
     constructor() {
         this.socketService = inject(SocketClientService);
         this.boardService = inject(BoardService);
+        this.errorService = inject(ErrorPopupService);
         this.helper = inject(GameplayHelperService);
         this.router = inject(Router);
 
@@ -69,7 +72,17 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private kicked() {
+        const WAIT_TIME_MS = 5000;
+        const log: Log = {
+            title: "Vous serez redirigé à la page d'acceuil,",
+            errors: ['il ne reste pas assez de joueurs pour continuer la partie'],
+        };
+
         this.removeValidMoves();
+        this.errorService.showError(log);
+        setTimeout(() => {
+            this.router.navigate(['/home']);
+        }, WAIT_TIME_MS);
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {
