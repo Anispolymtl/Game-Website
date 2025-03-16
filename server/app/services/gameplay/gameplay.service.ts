@@ -5,8 +5,9 @@ import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { ItemType } from '@common/constants';
 import { Coords, GameStartResponse, Player } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
-import { Server } from 'socket.io';
+import { Server, Socket } from 'socket.io';
 
 @Injectable()
 export class GameplayService {
@@ -36,8 +37,12 @@ export class GameplayService {
         return { board, avatarPos, boardSize: roomInfo.boardSize, gameMode: roomInfo.gameMode };
     }
 
-    movePlayer(roomId: string, socketId: string, coords: Coords): Coords[] {
-        return this.movementService.movePlayer(roomId, socketId, coords);
+    doAction(roomId: string, playerId: string, coords: Coords): boolean {
+        return this.movementService.doAction(roomId, playerId, coords);
+    }
+
+    movePlayer(roomId: string, playerId: string, coords: Coords): Coords[] {
+        return this.movementService.movePlayer(roomId, playerId, coords);
     }
 
     processValidMoves(roomId: string, playerId: string, speed: number): void {
@@ -58,8 +63,33 @@ export class GameplayService {
         }
 
         player.attributes.movement = player.attributes.speed;
+        player.attributes.action = 1;
 
         return playerId;
+    }
+
+    handleDisconnect(socket: Socket, roomId: string, server: Server): boolean {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+
+        if (!roomInfo.isStarted) return false;
+
+        roomInfo.getPlayer(socket.id).isPlaying = false;
+        const isRoomDeleted = this.roomService.deleteRoomCheck(roomId);
+
+        if (isRoomDeleted) {
+            socket.leave(socket.data.roomId);
+            delete socket.data.roomId;
+            const activePlayers = roomInfo.getActivePlayerIds();
+
+            if (activePlayers[0]) {
+                server.to(activePlayers[0]).emit(SocketEvent.kickedFromGame);
+                const lastPlayerSocket = server.sockets.sockets.get(activePlayers[0]);
+                lastPlayerSocket.leave(roomId);
+                delete lastPlayerSocket.data.roomId;
+            }
+        }
+
+        return isRoomDeleted;
     }
 
     private findTurnOrder(roomInfo: RoomInfo): void {

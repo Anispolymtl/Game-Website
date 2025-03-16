@@ -139,7 +139,16 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     }
 
     startGame(): void {
-        // console.log('starting the game!');
+        if (!this.isRoomLocked) {
+            const errors: string[] = [];
+            errors.push('Raison: La salle est verouillé. Veuillez la déverouillez pour pouvoir exécuter cet action.');
+            const errorLog: Log = {
+                title: 'Impossible de faire cette action',
+                errors,
+            };
+            this.errorService.showError(errorLog);
+            return;
+        }
         this.gameplayService.startGame();
     }
 

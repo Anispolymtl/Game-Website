@@ -102,6 +102,16 @@ export interface AvatarImage {
     ownerId: string;
 }
 
+export interface UpdateTileTypeResponse {
+    coords: Coords,
+    type: TileType,
+}
+
+export interface turnData {
+    moves?: Record<string, ValidMove>,
+    actions?: Coords[],
+}
+
 export interface ValidMove {
     coords: Coords;
     cost: number;
