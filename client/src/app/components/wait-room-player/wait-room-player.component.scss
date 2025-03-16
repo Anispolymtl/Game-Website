@@ -30,6 +30,12 @@ li {
     }
 }
 
+.player-info{
+    display: flex;
+    align-items: center;
+    gap: 10px; /* Ensures spacing between avatar and name*/
+}
+
 .remove-player-button {
     background: red;
     color: white;

@@ -27,7 +27,7 @@ export class WaitRoomPlayerComponent {
     }
 
     updateImage(newAvatar: number | undefined): string {
-        if (newAvatar) this.currentAvatar = newAvatar;
+        if (newAvatar !== undefined) this.currentAvatar = newAvatar;
         return this.imageService.getAvatarImage(this.currentAvatar);
     }
 
