@@ -72,7 +72,6 @@ export class GameplayGateway {
         const timer: Timer = this.roomService.getRoomInfo(roomId).timer;
 
         timer.set(() => {
-            //this.server.to(roomId).emit(SocketEvent.beginTurn);
             this.sendValidMoves(playerId, roomId);
 
             timer.set(() => {
