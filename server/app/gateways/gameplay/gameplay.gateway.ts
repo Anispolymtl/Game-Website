@@ -65,7 +65,7 @@ export class GameplayGateway {
     @SubscribeMessage(SocketEvent.requestAction)
     requestAction(socket: Socket, coords: Coords) {
         const roomId = socket.data.roomId;
-        this.gameplayService.doAction(roomId, socket.id, coords);
+        const isAction = this.gameplayService.doAction(roomId, socket.id, coords);
     }
 
     nextTurn(roomId: string) {

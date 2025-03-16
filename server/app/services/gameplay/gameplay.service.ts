@@ -63,6 +63,7 @@ export class GameplayService {
         }
 
         player.attributes.movement = player.attributes.speed;
+        player.attributes.action = 1;
 
         return playerId;
     }
