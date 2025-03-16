@@ -2,15 +2,50 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { BehaviorSubject, of } from 'rxjs';
 import { ErrorPopupComponent } from './error-popup.component';
-import { Log } from '@common/interfaces';
+import { Log, Player } from '@common/interfaces';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { Router } from '@angular/router';
+import { PlayerService } from '@app/services/player/player.service';
+import { DiceOption } from '@common/constants';
 
+const playerMock: Player = {
+    id: 'someId',
+    name: 'Alice',
+    avatar: 'cat.png',
+    score: 0,
+    roomId: '123',
+    isOrganizer: false,
+    isVirtual: false,
+    isReady: false,
+    isPlaying: false,
+    isWinner: false,
+    attributes: {
+        attack: 0,
+        defense: 0,
+        speed: 0,
+        health: 0,
+        maxHealth: 0,
+        movement: 0,
+        action: 0,
+        d4: DiceOption.NONE,
+        d6: DiceOption.NONE,
+    },
+};
 describe('ErrorPopupComponent', () => {
     let component: ErrorPopupComponent;
     let fixture: ComponentFixture<ErrorPopupComponent>;
     let errorPopupService: ErrorPopupService;
     let errorLogSubject: BehaviorSubject<Log>;
+    let routerSpy: jasmine.SpyObj<Router>;
+    let socketSpy: jasmine.SpyObj<SocketClientService>;
+    let playerServiceSpy: jasmine.SpyObj<PlayerService>;
 
     beforeEach(async () => {
+        playerServiceSpy = jasmine.createSpyObj<PlayerService>('PlayerService', ['setPlayerList', 'setCurrentPlayer'], {
+            getPlayer: playerMock,
+        });
+        routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
+        socketSpy = jasmine.createSpyObj<SocketClientService>('SocketClientService', ['on', 'joinRoom', 'off', 'emit', 'disconnect', 'connect']);
         errorLogSubject = new BehaviorSubject<Log>({ title: 'Test Error', errors: ['Test error message'] });
         const errorPopupServiceMock = {
             errorLog$: errorLogSubject.asObservable(),
@@ -18,14 +53,17 @@ describe('ErrorPopupComponent', () => {
             clearError: jasmine.createSpy('clearError').and.callFake(() => {
                 errorLogSubject.next({ title: '', errors: [] });
             }),
+            showLockError: jasmine.createSpy('showLockError'),
+            closePopup: jasmine.createSpy('closePopup'),
         };
-        // errorPopupService = jasmine.createSpyObj('ErrorPopupService', ['showError', 'clearError', 'showLockError'], {
-        //             errorLog$: of({ title: '', errors: [] }),
-        //             isLockError$: of(false),
-        //         });
         await TestBed.configureTestingModule({
             imports: [ErrorPopupComponent],
-            providers: [{ provide: ErrorPopupService, useValue: errorPopupServiceMock }],
+            providers: [
+                { provide: ErrorPopupService, useValue: errorPopupServiceMock },
+                { provide: Router, useValue: routerSpy },
+                { provide: SocketClientService, useValue: socketSpy },
+                { provide: PlayerService, useValue: playerServiceSpy },
+            ],
         }).compileComponents();
 
         fixture = TestBed.createComponent(ErrorPopupComponent);
@@ -92,5 +130,36 @@ describe('ErrorPopupComponent', () => {
         errorLogSubject.next({ title: 'New Error', errors: ['New error message'] });
         fixture.detectChanges();
         expect(component.errorLog.errors).toEqual(['New error message']);
+    });
+    it('should disconnect, navigate to /home, then connect', () => {
+        component.navigateToHome();
+        expect(socketSpy.disconnect).toHaveBeenCalled();
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
+        expect(socketSpy.connect).toHaveBeenCalled();
+    });
+    describe('retryToConnect', () => {
+        it('should retry to connect', () => {
+            component.isLockError = true;
+            component.retryToConnect();
+            expect(socketSpy.joinRoom).toHaveBeenCalledWith('123');
+        });
+        it('should throw an error if there is no roomId', async () => {
+            Object.defineProperty(playerServiceSpy, 'getPlayer', {
+                get: () => ({ ...playerMock, roomId: '' }),
+            });
+
+            await expectAsync(component.retryToConnect()).toBeRejectedWithError(Error, 'Error while reconnecting in creationForm');
+        });
+        it('shold fail if respeonse.success is false', async () => {
+            socketSpy.joinRoom.and.returnValue(Promise.resolve({ success: false, roomId: '123', error: 'Test error' }));
+            await component.retryToConnect();
+            expect(errorPopupService.showLockError).toHaveBeenCalled();
+        });
+        it('should call closePopup if response.success is true', async () => {
+            socketSpy.joinRoom.and.returnValue(Promise.resolve({ success: true, roomId: '123', error: 'Test error' }));
+            spyOn(component, 'closePopup');
+            await component.retryToConnect();
+            expect(component.closePopup).toHaveBeenCalled();
+        });
     });
 });

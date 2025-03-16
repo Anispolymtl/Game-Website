@@ -99,19 +99,6 @@ describe('GameInfoTileComponent', () => {
         expect(spy).toHaveBeenCalledWith(mockGame);
     }));
 
-    // it('should handle game selection for invisible game', fakeAsync(() => {
-    //     mockCommunicationService.getGame.and.returnValue(of({ ...mockGame, visibility: false }));
-    //     const spy = jasmine.createSpy();
-    //     component.gameSelectedInvalid.subscribe(spy);
-    //     spyOn(window, 'alert');
-
-    //     component.onGameSelect();
-    //     tick();
-
-    //     expect(spy).toHaveBeenCalled();
-    //     expect(window.alert).toHaveBeenCalledWith("Le jeux que vous avez choisi n'est plus disponnible.");
-    // }));
-
     it('should handle game selection error', fakeAsync(() => {
         const errorMessage = 'Test error';
         mockCommunicationService.getGame.and.returnValue(throwError(() => errorMessage));
@@ -164,6 +151,7 @@ describe('GameInfoTileComponent', () => {
         const result = component.getSizeAsString();
         expect(result).toBe(expectedSize);
     });
+
     it('should emit gameSelected event when onGameSelect is called', () => {
         const spy = jasmine.createSpy();
         component.gameSelected.subscribe(spy);
@@ -172,4 +160,22 @@ describe('GameInfoTileComponent', () => {
 
         expect(spy).toHaveBeenCalledWith(mockGame);
     });
+
+    it('should emit gameSelectedInvalid if res.visibility is false', fakeAsync(() => {
+        spyOn(component.gameSelectedInvalid, 'emit');
+        const mockResponse: GameInfo = {
+            _id: '0',
+            gameMode: GameMode.CTF,
+            modifDate: new Date(),
+            visibility: false,
+            name: 'blabla',
+            description: 'Description0',
+            size: 'SMALL',
+            board: [],
+        };
+        mockCommunicationService.getGame.and.returnValue(of(mockResponse));
+        component.onGameSelect();
+        tick();
+        expect(component.gameSelectedInvalid.emit).toHaveBeenCalled();
+    }));
 });
