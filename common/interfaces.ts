@@ -98,6 +98,11 @@ export interface AvatarImage {
     ownerId: string;
 }
 
+export interface turnData {
+    moves?: Record<string, ValidMove>,
+    actions?: Coords[],
+}
+
 export interface ValidMove {
     coords: Coords;
     cost: number;

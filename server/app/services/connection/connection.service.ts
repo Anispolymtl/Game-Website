@@ -46,9 +46,9 @@ export class ConnectionService {
     handleDisconnect(socket: Socket, server: Server): boolean {
         const roomId = socket.data.roomId;
 
-        if (!roomId) return true;
+        if (!roomId) return false;
 
-        if (!this.isAccessCodeValid(roomId)) throw Error('leaveRoom: Invalid code given');
+        if (!this.isAccessCodeValid(roomId)) return false;
 
         if (!this.roomService.getRoomInfo(roomId).isStarted) {
             return this.preStartLeaveRoom(socket, roomId, server);

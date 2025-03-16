@@ -62,16 +62,14 @@ export class GameplayManagerService implements TileInteractionService {
 
     private configureSockets() {
         this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
-        this.socketService.on(SocketEvent.sendValidMoves, (validMoves: Record<string, ValidMove>) => {
-            this.isTurn = true;
-            this.updateValidMoves(validMoves);
-        });
+        this.socketService.on(SocketEvent.sendValidMoves, (validMoves: Record<string, ValidMove>) => this.updateValidMoves(validMoves));
         this.socketService.on(SocketEvent.startGame, (game: GameStartResponse) => this.gameStarted(game));
-        this.socketService.on(SocketEvent.endTurn, () => {
-            this.isTurn = false;
-            this.removeValidMoves();
-        });
-        this.socketService.on(SocketEvent.kickedFromGame, () => console.log('Kicked from room'));
+        this.socketService.on(SocketEvent.endTurn, () => this.removeValidMoves());
+        this.socketService.on(SocketEvent.kickedFromGame, () => this.kicked());
+    }
+
+    private kicked() {
+        this.removeValidMoves();
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {
@@ -115,6 +113,7 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private removeValidMoves(): void {
+        this.isTurn = false;
         this.validMovesArray.forEach((move: Coords) => {
             this.boardService.updateIsHighlighted(move, false);
         });
@@ -122,6 +121,7 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private updateValidMoves(validMoves: Record<string, ValidMove>): void {
+        this.isTurn = true;
         this.validMoves = validMoves;
         this.helper.getValidMovesArray(validMoves).forEach((coords: Coords) => {
             this.boardService.updateIsHighlighted(coords, true);

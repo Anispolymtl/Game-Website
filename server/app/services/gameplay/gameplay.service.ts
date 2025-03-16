@@ -72,10 +72,16 @@ export class GameplayService {
         const isRoomDeleted = this.roomService.deleteRoomCheck(roomId);
 
         if (isRoomDeleted) {
-            const activePlayers = roomInfo.getActivePlayerIds();
             socket.leave(socket.data.roomId);
             delete socket.data.roomId
-            if (activePlayers[0]) server.to(activePlayers[0]).emit(SocketEvent.kickedFromGame);
+            const activePlayers = roomInfo.getActivePlayerIds();
+
+            if (activePlayers[0]) {
+                server.to(activePlayers[0]).emit(SocketEvent.kickedFromGame);
+                const lastPlayerSocket = server.sockets.sockets.get(activePlayers[0]);
+                lastPlayerSocket.leave(roomId);
+                delete lastPlayerSocket.data.roomId;
+            }
         }
 
         return isRoomDeleted;
