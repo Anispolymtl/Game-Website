@@ -1,7 +1,7 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CLOSE_POPUP_DELAY } from '@common/constants';
-import { ErrorPopupService } from './error-popup.service';
 import { Log } from '@common/interfaces';
+import { ErrorPopupService } from './error-popup.service';
 
 describe('ErrorPopupService', () => {
     let service: ErrorPopupService;
@@ -18,6 +18,17 @@ describe('ErrorPopupService', () => {
     it('should show error', () => {
         const testLog: Log = { title: 'Test Error', errors: ['Test error message'] };
         service.showError(testLog);
+        service.errorLog$.subscribe((log) => {
+            expect(log).toEqual(testLog);
+        });
+    });
+
+    it('should show lock error', () => {
+        const testLog: Log = { title: 'Test Error', errors: ['Test error message'] };
+        service.showLockError(testLog);
+        service.isLockError$.subscribe((isLocked) => {
+            expect(isLocked).toEqual(true);
+        });
         service.errorLog$.subscribe((log) => {
             expect(log).toEqual(testLog);
         });

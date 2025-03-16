@@ -72,10 +72,6 @@ export class BoardService {
         this.gameInfo._id = id;
     }
 
-    updateAvatar(coords: Coords, avatar: number): void {
-        this.currentBoard.updateTileAvatar(coords, avatar);
-    }
-
     moveAvatar(start: Coords, end: Coords): void {
         const avatar = this.currentBoard.getTileAvatar(start);
         if (avatar !== undefined) {
@@ -140,6 +136,10 @@ export class BoardService {
 
     updateTileType(coords: Coords, type: TileType): void {
         this.currentBoard.updateTileType(coords, type);
+    }
+
+    updateAvatar(coords: Coords, avatar: number): void {
+        this.currentBoard.updateTileAvatar(coords, avatar);
     }
 
     updateIsHighlighted(coords: Coords, isHighlighted: boolean): void {
