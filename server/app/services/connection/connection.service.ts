@@ -53,7 +53,7 @@ export class ConnectionService {
         if (!this.roomService.getRoomInfo(roomId).isStarted) {
             return this.preStartLeaveRoom(socket, roomId, server);
         } else {
-            return this.gameplayService.handleDisconnect(socket.id, roomId, server);
+            return this.gameplayService.handleDisconnect(socket, roomId, server);
         }
     }
 
@@ -72,7 +72,7 @@ export class ConnectionService {
             else server.to(roomId).emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
         }
 
-        return isPlayerRemoved
+        return isPlayerRemoved;
     }
 
     lockGame(): void {

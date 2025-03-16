@@ -5,6 +5,7 @@ import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { ItemType } from '@common/constants';
 import { Coords, GameStartResponse, Player } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 
@@ -62,13 +63,22 @@ export class GameplayService {
         return playerId;
     }
 
-    handleDisconnect(playerId: string, roomId: string, server: Server): boolean {
+    handleDisconnect(socket: Socket, roomId: string, server: Server): boolean {
         const roomInfo = this.roomService.getRoomInfo(roomId);
 
         if (!roomInfo.isStarted) return false;
 
-        roomInfo.getPlayer(playerId).isPlaying = false;
-        this.roomService.deleteRoomCheck(roomId);
+        roomInfo.getPlayer(socket.id).isPlaying = false;
+        const isRoomDeleted = this.roomService.deleteRoomCheck(roomId);
+
+        if (isRoomDeleted) {
+            const activePlayers = roomInfo.getActivePlayerIds();
+            socket.leave(socket.data.roomId);
+            delete socket.data.roomId
+            if (activePlayers[0]) server.to(activePlayers[0]).emit(SocketEvent.kickedFromGame);
+        }
+
+        return isRoomDeleted;
     }
 
     private findTurnOrder(roomInfo: RoomInfo): void {

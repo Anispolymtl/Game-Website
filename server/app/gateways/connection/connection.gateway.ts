@@ -83,14 +83,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
 
     @SubscribeMessage(SocketEvent.leaveRoom)
     leaveRoom(@ConnectedSocket() socket: Socket): void {
-        try {
-            const roomId = socket.data.roomId;
-            if (roomId) {
-                this.connectionService.preStartLeaveRoom(socket, roomId, this.server);
-            }
-        } catch (error) {
-            throw new Error(error);
-        }
+        this.handleDisconnect(socket)
     }
 
     @SubscribeMessage(SocketEvent.avatarSelected)
@@ -172,8 +165,10 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     }
 
     handleDisconnect(socket: Socket): void {
+        const roomId = socket.data.roomId;
+        this.logger.log(`Client disconnected: ${socket.id}`);
         if (this.connectionService.handleDisconnect(socket, this.server)) {
-            this.logger.log(`Client disconnected: ${socket.id}`);
+            this.logger.log(`Removed from room: ${roomId}`)
         }
     }
 }

@@ -20,7 +20,7 @@ export enum SocketEvent {
     sendValidMoves = 'send-valid-moves',
     kickPlayerFromRoom = 'kick-player-from-room',
     playerRemoved = 'player-removed',
-    // MERGE THESE TWO EVENTS
+    kickedFromGame = 'kicked-from-game',
     startGame = 'start-game',
     getConnectedRoomId = 'get-connected-room-id',
     getPlayerList = 'get-player-list',

@@ -68,6 +68,7 @@ export class GameplayManagerService implements TileInteractionService {
             this.isTurn = false;
             this.removeValidMoves();
         });
+        this.socketService.on(SocketEvent.kickedFromGame, () => console.log('Kicked from room'));
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {
