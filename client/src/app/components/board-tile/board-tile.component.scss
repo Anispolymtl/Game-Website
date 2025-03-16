@@ -73,6 +73,13 @@
     }
 }
 
+.action {
+    filter: hue-rotate(-10deg) saturate(400%);
+    &:hover {
+        filter: hue-rotate(-10deg) saturate(300%) brightness(2);
+    }
+}
+
 .path {
     height: 25%;
     width: 25%;
