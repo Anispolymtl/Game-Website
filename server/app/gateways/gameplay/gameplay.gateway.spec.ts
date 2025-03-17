@@ -273,7 +273,7 @@ describe('GameplayGateway unit tests', () => {
     gateway.nextTurn('roomA');
   
     expect(mockServer.to).toHaveBeenCalledWith('roomA');
-    expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.beginTurn);
+    expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.nextTurn, 'Bob');
     expect(spySendTurnData).toHaveBeenCalledWith('p2', 'roomA');
   
     expect(mockTimer.set).toHaveBeenCalledWith(expect.any(Function), ROUND_TIMER_SEC);
