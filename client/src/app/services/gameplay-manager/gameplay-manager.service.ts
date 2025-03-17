@@ -3,8 +3,8 @@ import { Router } from '@angular/router';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board/board.service';
-import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
+import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ClickType, MouseButton } from '@common/constants';
@@ -19,11 +19,11 @@ export class GameplayManagerService implements TileInteractionService {
     currentPlayerName: string;
     private readonly socketService: SocketClientService;
     private readonly boardService: BoardService;
-    private readonly errorService: ErrorPopupService;
+    private readonly errorService: NotificationPopupService;
     private readonly helper: GameplayHelperService;
     private readonly router: Router;
     private readonly playerService: PlayerService;
-    private readonly errorPopupService: ErrorPopupService;
+    private readonly errorPopupService: NotificationPopupService;
     private isTurn: boolean;
 
     private isActionMode: BehaviorSubject<boolean>;
@@ -37,11 +37,11 @@ export class GameplayManagerService implements TileInteractionService {
     constructor() {
         this.socketService = inject(SocketClientService);
         this.boardService = inject(BoardService);
-        this.errorService = inject(ErrorPopupService);
+        this.errorService = inject(NotificationPopupService);
         this.helper = inject(GameplayHelperService);
         this.router = inject(Router);
         this.playerService = inject(PlayerService);
-        this.errorPopupService = inject(ErrorPopupService);
+        this.errorPopupService = inject(NotificationPopupService);
 
         this.isActionMode = new BehaviorSubject<boolean>(false);
 

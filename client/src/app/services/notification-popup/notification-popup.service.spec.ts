@@ -1,7 +1,7 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CLOSE_POPUP_DELAY } from '@common/constants';
 import { Log } from '@common/interfaces';
-import { ErrorPopupService } from './error-popup.service';
+import { ErrorPopupService } from './notification-popup.service';
 
 describe('ErrorPopupService', () => {
     let service: ErrorPopupService;

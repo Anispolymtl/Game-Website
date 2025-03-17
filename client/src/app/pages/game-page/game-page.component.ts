@@ -1,6 +1,6 @@
 import { Component, inject, OnDestroy } from '@angular/core';
 import { BoardContainerComponent } from '@app/components/board-container/board-container.component';
-import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
+import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
 import { PlayerChatComponent } from '@app/components/player-chat/player-chat.component';
 import { PlayerCombatComponent } from '@app/components/player-combat/player-combat.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
@@ -21,7 +21,7 @@ import { Subscription } from 'rxjs';
         PlayerChatComponent,
         PlayerTimerComponent,
         PlayerCombatComponent,
-        ErrorPopupComponent,
+        NotificationPopupComponent,
     ],
     templateUrl: './game-page.component.html',
     styleUrls: ['./game-page.component.scss'],
