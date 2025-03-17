@@ -1,14 +1,14 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CLOSE_POPUP_DELAY } from '@common/constants';
 import { Log } from '@common/interfaces';
-import { ErrorPopupService } from './notification-popup.service';
+import { NotificationPopupService } from './notification-popup.service';
 
 describe('ErrorPopupService', () => {
-    let service: ErrorPopupService;
+    let service: NotificationPopupService;
 
     beforeEach(() => {
         TestBed.configureTestingModule({});
-        service = TestBed.inject(ErrorPopupService);
+        service = TestBed.inject(NotificationPopupService);
     });
 
     it('should be created', () => {
