@@ -69,6 +69,15 @@ export class GameplayGateway {
         if (isAction) this.sendTurnData(socket.id, roomId);
     }
 
+    @SubscribeMessage(SocketEvent.evadeAttempt)
+    evadeAttempt(socket: Socket) {
+        const roomId = socket.data.roomId;
+        console.log('evade request: ' + roomId);
+        if (!roomId) return;
+
+        this.gameplayService.evadeAttempt(roomId, socket.id);
+    }
+
     nextTurn(roomId: string) {
         const playerId = this.gameplayService.beginTurn(roomId);
         this.server.to(roomId).emit(SocketEvent.nextTurn, this.roomService.getPlayer(playerId, roomId).name);

@@ -65,6 +65,10 @@ export class RoomInfo {
         this.combatOrder.forEach((playerId: string) => this.server.to(playerId).emit(event, data));
     }
 
+    emitToPlayer(event: SocketEvent, data, playerId: string) {
+        this.server.to(playerId).emit(event, data);
+    }
+
     isFull(): boolean {
         return this.playerCount === this.maxPlayers;
     }

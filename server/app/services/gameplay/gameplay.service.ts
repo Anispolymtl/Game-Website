@@ -1,6 +1,7 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
 import { GameBoardTile } from '@app-server/constants/interfaces';
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
+import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { ItemType } from '@common/constants';
@@ -15,6 +16,7 @@ export class GameplayService {
         private readonly roomService: RoomStateService,
         private readonly helper: HelperService,
         private readonly movementService: CharacterMovementService,
+        private readonly combatService: CombatService,
     ) {}
 
     async setPlayer(player: Player, playerId: string, gameInfoId: string, server: Server, roomId: string): Promise<void> {
@@ -90,6 +92,10 @@ export class GameplayService {
         }
 
         return isRoomDeleted;
+    }
+
+    evadeAttempt(roomId: string, playerId: string) {
+        this.combatService.evadeAttempt(roomId, playerId);
     }
 
     private findTurnOrder(roomInfo: RoomInfo): void {

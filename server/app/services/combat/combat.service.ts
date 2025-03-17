@@ -1,10 +1,9 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
-import { EVADE_CHANCE } from '@app-server/constants/constants';
+import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { CombatOption } from '@common/constants';
-import { CombatResponse, Player, PlayerAttributes } from '@common/interfaces';
+import { CombatResponse, PlayerAttributes } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
-import { RoomStateService } from '../room-state/room-state.service';
 
 @Injectable()
 export class CombatService {
@@ -23,15 +22,29 @@ export class CombatService {
 
         this.resetAttributes(attacker.attributes, defender.attributes);
 
-        roomInfo.combatOrder = [attacker, defender]
-            .sort((att: Player, def: Player) => att.attributes.speed - def.attributes.speed)
-            .map((player) => player.id);
+        roomInfo.combatOrder = [attacker.id, defender.id];
+        roomInfo.currentAttacker = attacker.attributes.speed >= defender.attributes.speed ? 0 : 1;
+        roomInfo.timer.savePrimary();
 
-        roomInfo.currentAttacker = 0;
-
+        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, attacker, attackerId);
+        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, defender, defenderId);
         roomInfo.emitToCombat(SocketEvent.combatStarted, { attacker, defender } as CombatResponse);
 
         this.initiateAttack(roomInfo);
+    }
+
+    evadeAttempt(roomId: string, playerId: string): void {
+        console.log('evade attempt');
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+
+        if (roomInfo.combatOrder[roomInfo.currentAttacker] !== playerId) return;
+
+        const playerAttr = roomInfo.getPlayerAttributes(playerId);
+
+        if (playerAttr.evade <= 0) return;
+
+        console.log('evade going through!');
+        roomInfo.timer.end(CombatOption.EVADE);
     }
 
     private resetAttributes(attackerAttr: PlayerAttributes, defenderAttr: PlayerAttributes) {
@@ -43,8 +56,9 @@ export class CombatService {
     }
 
     private initiateAttack(roomInfo: RoomInfo) {
-        const attackerId = roomInfo.currentAttacker[roomInfo.currentAttacker];
-        const timerDelay = roomInfo.getPlayerAttributes(attackerId).evade > 0 ? 5 : 3;
+        const turnAttackerId = roomInfo.combatOrder[roomInfo.currentAttacker];
+        const timerDelay = roomInfo.getPlayerAttributes(turnAttackerId).evade > 0 ? 5 : 3;
+        roomInfo.emitToPlayer(SocketEvent.beginAttackTurn, null, turnAttackerId);
 
         roomInfo.timer.setSecondary((combatOption: CombatOption) => {
             this.combatLoop(roomInfo, combatOption);
@@ -54,32 +68,47 @@ export class CombatService {
     private combatLoop(roomInfo: RoomInfo, combatOption: CombatOption) {
         const combatDoneMessage = this.combatTurn(roomInfo, combatOption);
 
-        if (!combatDoneMessage) {
-            roomInfo.currentAttacker++;
-            roomInfo.currentAttacker %= roomInfo.combatOrder.length;
-            this.initiateAttack(roomInfo);
-        } else {
-            roomInfo.emitToCombat(SocketEvent.combatDone, combatDoneMessage)
-        }
+        roomInfo.timer.setSecondary(() => {
+            if (!combatDoneMessage) {
+                roomInfo.currentAttacker++;
+                roomInfo.currentAttacker %= roomInfo.combatOrder.length;
+                this.initiateAttack(roomInfo);
+            } else {
+                roomInfo.emitToCombat(SocketEvent.combatDone, combatDoneMessage);
+                roomInfo.timer.loadPrimary();
+            }
+        }, 2, roomInfo.combatOrder);
     }
 
     private combatTurn(roomInfo: RoomInfo, combatOption: CombatOption): string {
-        const attackerId = roomInfo.combatOrder[roomInfo.currentAttacker];
-        const attacker = roomInfo.getPlayer(attackerId);
+        const turnAttackerId = roomInfo.combatOrder[roomInfo.currentAttacker];
+        const turnAttacker = roomInfo.getPlayer(turnAttackerId);
+        let turnMessage = '';
 
-        if (combatOption === CombatOption.EVADE && attacker.attributes.evade > 0) {
-            return this.evade(roomInfo);
-        }
+        if (combatOption === CombatOption.EVADE && turnAttacker.attributes.evade > 0) {
+            console.log('evading!');
+            turnMessage = this.evade(roomInfo);
+        } else roomInfo.emitToCombat(SocketEvent.combatInfo, 'nothing');
+
+        roomInfo.emitToCombat(SocketEvent.updateCombattants, {
+            attacker: roomInfo.getPlayer(roomInfo.combatOrder[0]),
+            defender: roomInfo.getPlayer(roomInfo.combatOrder[1]),
+        } as CombatResponse)
+
+        return turnMessage;
     }
 
     private evade(roomInfo: RoomInfo): string {
         let evadeMessage = '';
-        const isEvaded = Math.random() < EVADE_CHANCE;
+        const isEvaded = Math.random() < 5;
         const player = roomInfo.getPlayer(roomInfo.combatOrder[roomInfo.currentAttacker]);
 
         if (!isEvaded) {
             player.attributes.evade--;
+            roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, player.id);
+            roomInfo.emitToCombat(SocketEvent.combatInfo, `${player.name} a tenté s'évader, mais a échoué!`);
         } else {
+            console.log('actually evaded');
             evadeMessage = `${player.name} s'est évadé!`;
             roomInfo.emitToCombat(SocketEvent.combatInfo, evadeMessage);
         }
