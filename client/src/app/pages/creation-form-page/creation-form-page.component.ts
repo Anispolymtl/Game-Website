@@ -66,9 +66,11 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.currentPlayer = this.playerService.getPlayer;
         this.setupSocketListener();
 
-        !localStorage.getItem('creationFormVisited')
-            ? localStorage.setItem('creationFormVisited', 'true')
-            : this.router.navigate(['/home']);
+        if (!localStorage.getItem('creationFormVisited')) {
+            localStorage.setItem('creationFormVisited', 'true');
+        } else {
+            this.router.navigate(['/home']);
+        }
     }
 
     get nameControl(): FormControl {
@@ -76,7 +78,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        //localStorage.setItem('creationFormVisited', 'true'); // Set the flag when the user visits the page
+        // localStorage.setItem('creationFormVisited', 'true'); // Set the flag when the user visits the page
         const attributes = this.playerService.getAttributes();
         this.characterForm = this.fb.group({
             name: ['', [Validators.required, Validators.maxLength(MAX_LENGTH_NAME), Validators.minLength(MIN_LENGTH_NAME)]],
