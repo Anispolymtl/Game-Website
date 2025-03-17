@@ -254,7 +254,7 @@ describe('GameplayGateway unit tests', () => {
     expect(spySendTurnData).toHaveBeenCalledWith('client1', 'roomA');
   });
   
-  it('nextTurn : after ROUND_CHANGE_TIMER_SEC, beginTurn, sendTurnData and on set un second timer (couvre lignes 80-85)', () => {
+  it('nextTurn : after ROUND_CHANGE_TIMER_SEC, beginTurn, sendTurnData and on set un second timer', () => {
     const mockTimer = {
       set: jest.fn((callback, timeMs) => {
         if (timeMs === ROUND_CHANGE_TIMER_SEC) {
