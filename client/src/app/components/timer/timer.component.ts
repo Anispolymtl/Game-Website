@@ -24,5 +24,5 @@ export class TimerComponent implements OnDestroy {
         this.socketService.off(SocketEvent.timerUpdate, this.refreshTimer);
     }
 
-    private refreshTimer = (seconds: number) => (this.seconds = seconds);
+    private refreshTimer = (seconds: number) => { console.log(seconds); (this.seconds = seconds) };
 }

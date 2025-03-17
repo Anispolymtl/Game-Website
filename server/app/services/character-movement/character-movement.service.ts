@@ -30,6 +30,7 @@ export class CharacterMovementService {
         let isAction = false;
         if (tile.playerId) {
             this.combatService.startCombat(roomId, playerId, tile.playerId);
+            roomInfo.getPlayerAttributes(playerId).action--;
         } else if (this.helper.isTileDoor(tile.type)) {
             tile.type = this.helper.reverseDoorState(tile.type);
             roomInfo.emitToRoom(SocketEvent.updateTileType, { coords, type: tile.type } as UpdateTileTypeResponse);

@@ -35,18 +35,18 @@
                     <span class="dice-result">{{ diceResult }}</span>
                 </div>
             }
-            @if (attackResult) {
+            @if (combatService.combatInfo) {
                 <div class="attack-container">
                     <p>Résultat de l'attaque: </p>
-                    <span>{{attackResult}}</span>
+                    <span>{{ combatService.combatInfo }}</span>
                 </div>
             }
             <div class="combat-timer">
                 <app-timer></app-timer>
             </div>
-            @if (combatService.isAttacking) {
+            @if (combatService.isTurn) {
                 <button type="button" class="custom-button attack">Attaquer</button>
-                <button type="button" class="custom-button evade" [disabled]="!isEvade()">Évader ({{playerService.getPlayer.attributes.evade}})</button>
+                <button type="button" class="custom-button evade" [disabled]="!isEvade()" (click)="combatService.evade()">Évader ({{playerService.getPlayer.attributes.evade}})</button>
             }
         </div>
     </div>

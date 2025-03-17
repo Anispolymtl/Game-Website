@@ -14,7 +14,6 @@ import { PlayerService } from '@app/services/player/player.service';
 export class PlayerCombatComponent {
     diceRolled: boolean;
     diceResult: number;
-    attackResult: string;
 
     readonly imageService: ImageService;
     readonly combatService: CombatService;
@@ -27,7 +26,6 @@ export class PlayerCombatComponent {
         // affect diceRool and result and attakresult with proper listener
         this.diceRolled = true;
         this.diceResult = 5;
-        this.attackResult = `Vous avez pourfendu ${this.combatService.defender.name}!!`;
     }
 
     isEvade(): boolean {
