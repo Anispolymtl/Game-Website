@@ -5,6 +5,9 @@ import { GameplayService } from '@app-server/services/gameplay/gameplay.service'
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { SocketEvent } from '@common/socket-events';
 import { PLAYER_JOIN_WAIT_MS, ROUND_CHANGE_TIMER_SEC, ROUND_TIMER_SEC } from '@app-server/constants/constants';
+import { PlayerAttributes } from '@common/interfaces';
+import { Timer } from '@app-server/classes/timer';
+import { RoomInfo } from '@app-server/classes/roomInfo';
 
 
 describe('GameplayGateway (Minimal Tests)', () => {
@@ -284,28 +287,66 @@ describe('GameplayGateway (Minimal Tests)', () => {
     expect(mockServer.to).toHaveBeenCalledWith('client1');
     expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.sendTurnData, { someData: 123 });
   });
-  
-  it('nextTurn -> devrait configurer un timer qui appelle nextTurn après expiration', () => {
-    const roomId = 'room1';
-//test line 84-85m currently not working
+it('should chain timers and eventually call nextTurn again', () => {
+    roomStateServiceMock.getRoomInfo.mockReturnValue({
+        timer: {
+          set: jest.fn((callback, ms) => callback()),
+        }as Partial<Timer> as Timer,
+        isTurnDone: jest.fn().mockReturnValue(false),
+        turnData: {},
+      }as Partial<RoomInfo> as RoomInfo);
+      
+      // getPlayerAttributes => renvoie un objet avec .movement
+      roomStateServiceMock.getPlayerAttributes.mockReturnValue({
+        movement: 5,
+      }as Partial<PlayerAttributes> as PlayerAttributes);
+    const roomId = 'roomTest';
+
+    // 1) On garde l’implémentation originale de nextTurn
     const originalNextTurn = gateway.nextTurn;
+
+    // 2) On remplace nextTurn par un mock pour détecter quand elle est rappelée
     const mockNextTurn = jest.fn();
     gateway.nextTurn = mockNextTurn;
 
-    const mockTimer = { 
+    // 3) Notre mockTimer va appeler immédiatement les callbacks
+    const mockTimer = {
       set: jest.fn((callback, ms) => {
+        // On exécute la callback tout de `suite`
         callback();
-      })
+      }),
     };
-
-    const mockRoom = { timer: mockTimer };
-    roomStateServiceMock.getRoomInfo.mockReturnValue(mockRoom as any);
+    // On simule la réponse de beginTurn
     gameplayServiceMock.beginTurn.mockReturnValue('player1');
+    roomStateServiceMock.getPlayerAttributes.mockReturnValue({ movement: 5 } as any);
+    // On simule la réponse de getPlayer
     roomStateServiceMock.getPlayer.mockReturnValue({ name: 'Alice' } as any);
-    originalNextTurn.call(gateway, roomId);
-    expect(mockTimer.set).toHaveBeenCalledWith(expect.any(Function), ROUND_TIMER_SEC);
 
+    // 4) On appelle la fonction originale, 
+    //    ce qui va enclencher la logique de chainage de timers
+    originalNextTurn.call(gateway, roomId);
+
+    // 5) Vérifions que le 1er timer a été posé
+    //    Puisqu’on exécute la callback immédiatement, 
+    //    le 2ème timer doit lui aussi être posé
+    // => Il y a donc deux appels successifs à mockTimer.set
+    expect(mockTimer.set).toHaveBeenNthCalledWith(
+      1,
+      expect.any(Function),
+      ROUND_CHANGE_TIMER_SEC
+    );
+    expect(mockTimer.set).toHaveBeenNthCalledWith(
+      2,
+      expect.any(Function),
+      ROUND_TIMER_SEC
+    );
+
+    // 6) Le second timer (2ème callback) appelle `this.nextTurn(roomId)`.
+    //    Or `this.nextTurn` a été remplacé par mockNextTurn
+    // => on vérifie donc qu’il a bien été appelé
     expect(mockNextTurn).toHaveBeenCalledWith(roomId);
+
+    // 7) On restaure la méthode originale
     gateway.nextTurn = originalNextTurn;
   });
 });
