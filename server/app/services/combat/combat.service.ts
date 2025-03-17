@@ -29,7 +29,7 @@ export class CombatService {
 
         roomInfo.currentAttacker = 0;
 
-        roomInfo.emitToCombat(SocketEvent.combatStarted, { player1: attacker, player2: defender } as CombatResponse);
+        roomInfo.emitToCombat(SocketEvent.combatStarted, { attacker, defender } as CombatResponse);
 
         this.initiateAttack(roomInfo);
     }

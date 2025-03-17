@@ -9,10 +9,9 @@
             <button class="custom-button button-1" >Terminer le tour</button>
             <button class="custom-button button-2" >Abandonner la partie</button>
             <button class="custom-button button-3" (click)="onAction($event)">{{ actionButtonText }}</button>
-            <button class="custom-button button-4" (click)="toggleCombatView()">Tester le combat</button>
+            <button class="custom-button button-4" >Finir tour</button>
     </div>
     <app-error-popup></app-error-popup>
 </div>
-@if(isInCombat) {
-    <app-player-combat></app-player-combat>
-}
+
+<app-player-combat></app-player-combat>

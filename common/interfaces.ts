@@ -131,6 +131,6 @@ export interface AvatarMoves {
 }
 
 export interface CombatResponse {
-    player1: Player,
-    player2: Player,
+    attacker: Player,
+    defender: Player,
 }
