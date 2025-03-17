@@ -73,6 +73,11 @@ export enum DiceOption {
     DEFENSE = 'Defense',
 }
 
+export enum DiceSides {
+    D4 = 4,
+    D6 = 6,
+}
+
 export enum CombatOption {
     EVADE = 'evade',
     ATTACK = 'attack',

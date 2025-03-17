@@ -134,3 +134,8 @@ export interface CombatResponse {
     attacker: Player,
     defender: Player,
 }
+
+export interface AttackResult {
+    attackerRoll: number,
+    defenderRoll: number,
+}

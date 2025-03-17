@@ -1,11 +1,14 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
 import { GameEvents } from '@app-server/constants/game-events';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { CombatOption } from '@common/constants';
-import { CombatResponse, PlayerAttributes } from '@common/interfaces';
+import { CombatOption, DiceSides, TileType } from '@common/constants';
+import { AttackResult, CombatResponse, Player, PlayerAttributes } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { DiceOption } from '@common/constants';
+import { EVADE_CHANCE, ICE_DEBUFF } from '@app-server/constants/constants';
+import { PlayerData } from '@app-server/constants/interfaces';
 
 @Injectable()
 export class CombatService {
@@ -104,7 +107,7 @@ export class CombatService {
 
     private evade(roomInfo: RoomInfo): string {
         let evadeMessage = '';
-        const isEvaded = Math.random() < 5;
+        const isEvaded = Math.random() < EVADE_CHANCE;
         const player = roomInfo.getPlayer(roomInfo.combatOrder[roomInfo.currentAttacker]);
 
         if (!isEvaded) {
@@ -118,5 +121,38 @@ export class CombatService {
         }
 
         return evadeMessage;
+    }
+
+    private attack(roomInfo: RoomInfo): string {
+        const turnDefenderIndex = roomInfo.currentAttacker === 0 ? 1 : 0;
+        const turnAttacker = roomInfo.getPlayerData(roomInfo.combatOrder[roomInfo.currentAttacker]);
+        const turnDefender = roomInfo.getPlayerData(roomInfo.combatOrder[turnDefenderIndex]);
+
+        const attackResult = this.calculateAttack(roomInfo, turnAttacker, turnDefender);
+
+        if (attackResult.defenderRoll - attackResult.attackerRoll > 0) {
+            turnDefender.player.attributes.health
+        }
+    }
+
+    private calculateAttack(roomInfo: RoomInfo, attackerData: PlayerData, defenderData: PlayerData): AttackResult {
+        const attackDiceSidess = attackerData.player.attributes.d4 === DiceOption.ATTACK ? DiceSides.D4 : DiceSides.D6;
+        const defendDiceSidess = defenderData.player.attributes.d4 === DiceOption.DEFENSE ? DiceSides.D4 : DiceSides.D6;
+
+        const attackerAdjustment = roomInfo.getBoardTile(attackerData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
+        const defenderAdjustment = roomInfo.getBoardTile(defenderData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
+
+        const attackerRoll = this.rollDie(attackDiceSidess, attackerAdjustment);
+        const defenderRoll = this.rollDie(defendDiceSidess, defenderAdjustment);
+
+        return { attackerRoll, defenderRoll };
+    }
+
+    private rollDie(faces: DiceSides, adjustment: number) {
+        return Math.ceil(Math.random() * faces) + adjustment;
+    }
+
+    damagePlayer(roomInfo: RoomInfo, player: Player, amount: number) {
+
     }
 }
