@@ -1,6 +1,10 @@
+import { Player, PlayerAttributes } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { RoomStateService } from '../room-state/room-state.service';
-import { Player, PlayerAttributes } from '@common/interfaces';
+import { RoomInfo } from '@app-server/classes/roomInfo';
+import { CombatOption } from '@common/constants';
+import { EVADE_CHANCE } from '@app-server/constants/constants';
+import { SocketEvent } from '@common/socket-events';
 
 @Injectable()
 export class CombatService {
@@ -19,12 +23,13 @@ export class CombatService {
 
         this.resetAttributes(attacker.attributes, defender.attributes);
 
-        const attackOrder = [attacker, defender].sort((att: Player, def: Player) => att.attributes.speed - def.attributes.speed);
-        let currentAttacker = 0;
+        roomInfo.combatOrder = [attacker, defender]
+            .sort((att: Player, def: Player) => att.attributes.speed - def.attributes.speed)
+            .map((player) => player.id);
 
-        // roomInfo.timer.setSecondary(() => {
-        //     this.attack(attackOrder,)
-        // })
+        roomInfo.currentAttacker = 0;
+
+        this.initiateAttack(roomInfo);
     }
 
     private resetAttributes(attackerAttr: PlayerAttributes, defenderAttr: PlayerAttributes) {
@@ -35,7 +40,48 @@ export class CombatService {
         defenderAttr.health = defenderAttr.maxHealth;
     }
 
-    private attack(attackOrder: Player[], currentAttacker) {
+    private initiateAttack(roomInfo: RoomInfo) {
+        const attackerId = roomInfo.currentAttacker[roomInfo.currentAttacker];
+        const timerDelay = roomInfo.getPlayerAttributes(attackerId).evade > 0 ? 5 : 3;
 
+        roomInfo.timer.setSecondary((combatOption: CombatOption) => {
+            this.combatLoop(roomInfo, combatOption);
+        }, timerDelay, roomInfo.combatOrder, CombatOption.ATTACK);
+    }
+
+    private combatLoop(roomInfo: RoomInfo, combatOption: CombatOption) {
+        const combatDoneMessage = this.combatTurn(roomInfo, combatOption);
+
+        if (!combatDoneMessage) {
+            roomInfo.currentAttacker++;
+            roomInfo.currentAttacker %= roomInfo.combatOrder.length;
+            this.initiateAttack(roomInfo);
+        } else {
+            roomInfo.emitToCombat(SocketEvent.combatDone, combatDoneMessage)
+        }
+    }
+
+    private combatTurn(roomInfo: RoomInfo, combatOption: CombatOption): string {
+        const attackerId = roomInfo.combatOrder[roomInfo.currentAttacker];
+        const attacker = roomInfo.getPlayer(attackerId);
+
+        if (combatOption === CombatOption.EVADE && attacker.attributes.evade > 0) {
+            return this.evade(roomInfo);
+        }
+    }
+
+    private evade(roomInfo: RoomInfo): string {
+        let evadeMessage = '';
+        const isEvaded = Math.random() < EVADE_CHANCE;
+        const player = roomInfo.getPlayer(roomInfo.combatOrder[roomInfo.currentAttacker]);
+
+        if (!isEvaded) {
+            player.attributes.evade--;
+        } else {
+            evadeMessage = `${player.name} s'est évadé!`;
+            roomInfo.emitToCombat(SocketEvent.combatInfo, evadeMessage);
+        }
+
+        return evadeMessage;
     }
 }

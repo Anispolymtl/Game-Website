@@ -63,7 +63,8 @@ export class Timer {
         clearInterval(this.interval);
     }
 
-    end(): void {
+    end(data?): void {
+        if (data !== undefined) this.data = data;
         this.pause();
         this.count = 0;
         this.isComplete = true;

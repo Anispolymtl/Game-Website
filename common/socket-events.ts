@@ -26,4 +26,6 @@ export enum SocketEvent {
     getPlayerList = 'get-player-list',
     requestAction = 'request-action',
     updateTileType = 'update-tile-type',
+    combatInfo = 'combat-event',
+    combatDone = 'combat-done',
 }

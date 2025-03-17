@@ -73,6 +73,11 @@ export enum DiceOption {
     DEFENSE = 'Defense',
 }
 
+export enum CombatOption {
+    EVADE = 'evade',
+    ATTACK = 'attack',
+}
+
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
     0: 'Les joueurs se déplacent normalement sur cette tuile.',
     1: 'Les joueurs se déplace plus lentement sur cette tuile.',

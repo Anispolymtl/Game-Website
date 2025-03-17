@@ -19,6 +19,9 @@ export class RoomInfo {
     players: Record<string, PlayerData>;
     board: GameBoardTile[][];
 
+    combatOrder?: string[];
+    currentAttacker?: number;
+
     private roomId: string;
     private server: Server;
 
@@ -46,8 +49,20 @@ export class RoomInfo {
         return this.getActivePlayerIds().length;
     }
 
+    isPreStartEmpty(): boolean {
+        return !this.isStarted && this.playerCount === 0;
+    }
+
+    isPostStartEmpty(): boolean {
+        return this.isStarted && this.activePlayerCount <= 1;
+    }
+
     emitToRoom(event: SocketEvent, data) {
         this.server.to(this.roomId).emit(event, data);
+    }
+
+    emitToCombat(event: SocketEvent, data) {
+        this.combatOrder.forEach((playerId: string) => this.server.to(playerId).emit(event, data));
     }
 
     isFull(): boolean {
