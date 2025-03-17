@@ -5,6 +5,7 @@ import { TileInteractionService } from '@app/interfaces/tile-interaction-service
 import { BoardService } from '@app/services/board/board.service';
 import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ClickType, MouseButton } from '@common/constants';
 import { AvatarMoves, Coords, GameStartResponse, Log, turnData, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
@@ -15,11 +16,14 @@ import { BehaviorSubject, concatMap, delay, from, of } from 'rxjs';
     providedIn: 'root',
 })
 export class GameplayManagerService implements TileInteractionService {
+    currentPlayerName: string;
     private readonly socketService: SocketClientService;
     private readonly boardService: BoardService;
     private readonly errorService: ErrorPopupService;
     private readonly helper: GameplayHelperService;
     private readonly router: Router;
+    private readonly playerService: PlayerService;
+    private readonly errorPopupService: ErrorPopupService;
     private isTurn: boolean;
 
     private isActionMode: BehaviorSubject<boolean>;
@@ -36,6 +40,8 @@ export class GameplayManagerService implements TileInteractionService {
         this.errorService = inject(ErrorPopupService);
         this.helper = inject(GameplayHelperService);
         this.router = inject(Router);
+        this.playerService = inject(PlayerService);
+        this.errorPopupService = inject(ErrorPopupService);
 
         this.isActionMode = new BehaviorSubject<boolean>(false);
 
@@ -44,6 +50,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.isMoving = false;
 
         this.isTurn = false;
+        this.currentPlayerName = '';
 
         this.configureSockets();
     }
@@ -80,6 +87,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.on(SocketEvent.startGame, (game: GameStartResponse) => this.gameStarted(game));
         this.socketService.on(SocketEvent.endTurn, () => this.endTurn());
         this.socketService.on(SocketEvent.kickedFromGame, () => this.kicked());
+        this.socketService.on(SocketEvent.nextTurn, (playerName: string) => this.updateCurrentPlayer(playerName));
     }
 
     private updateMoveAction() {
@@ -124,6 +132,15 @@ export class GameplayManagerService implements TileInteractionService {
         setTimeout(() => {
             this.router.navigate(['/home']);
         }, WAIT_TIME_MS);
+    }
+
+    private updateCurrentPlayer(playerName: string): void {
+        this.currentPlayerName = playerName;
+        const players = this.playerService.getPlayerList;
+        players.forEach((player) => {
+            player.isPlaying = player.name === playerName;
+        });
+        this.errorPopupService.showTurnNotification(`C'est au tour de ${playerName}`);
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {
