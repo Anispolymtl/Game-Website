@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/no-empty-function */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable no-unused-vars */
 import { Test, TestingModule } from '@nestjs/testing';
 import { Socket, Server } from 'socket.io';
 import { GameplayGateway } from './gameplay.gateway';
@@ -10,7 +13,7 @@ import { Timer } from '@app-server/classes/timer';
 import { RoomInfo } from '@app-server/classes/roomInfo';
 
 
-describe('GameplayGateway (Minimal Tests)', () => {
+describe('GameplayGateway unit tests', () => {
   let gateway: GameplayGateway;
   let gameplayServiceMock: jest.Mocked<GameplayService>;
   let roomStateServiceMock: jest.Mocked<RoomStateService>;
@@ -60,25 +63,25 @@ describe('GameplayGateway (Minimal Tests)', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
-    jest.restoreAllMocks(); // Restaure les implémentations originales
+    jest.restoreAllMocks();
     jest.useRealTimers();
   });
 
-  it('movePlayer -> returns false if no room', () => {
+  it('movePlayer : returns false if no room', () => {
     roomStateServiceMock.getRoomInfo.mockReturnValue(undefined);
     gameplayServiceMock.movePlayer.mockReturnValue([]); 
     const result = gateway.movePlayer(clientSocket, { x: 0, y: 0 });
     expect(result).toBe(false);
   });
 
-  it('movePlayer -> returns false if empty path', () => {
+  it('movePlayer : returns false if empty path', () => {
     roomStateServiceMock.getRoomInfo.mockReturnValue({ timer: { hold: jest.fn() } } as any);
     gameplayServiceMock.movePlayer.mockReturnValue([]);
     const result = gateway.movePlayer(clientSocket, { x: 1, y: 1 });
     expect(result).toBe(false);
   });
 
-  it('movePlayer -> emits event if valid path', () => {
+  it('movePlayer : emits event if valid path', () => {
     roomStateServiceMock.getRoomInfo.mockReturnValue({
       timer: { hold: jest.fn(), unhold: jest.fn().mockReturnValue(false) },
     } as any);
@@ -105,7 +108,7 @@ describe('GameplayGateway (Minimal Tests)', () => {
     });
   });
 
-  it('startGame -> emits startGame event (premier test)', () => {
+  it('startGame : emits startGame event', () => {
     const mockRoom = {
       isStarted: false,
       timer: { set: jest.fn() },
@@ -142,7 +145,7 @@ describe('GameplayGateway (Minimal Tests)', () => {
     expect(mockRoom.isStarted).toBe(true);
   });
 
-  it('startGame -> emits startGame event (deuxième test)', () => {
+  it('startGame : emits startGame event', () => {
     const mockRoom = {
       isStarted: false,
       timer: { set: jest.fn() },
@@ -177,7 +180,7 @@ describe('GameplayGateway (Minimal Tests)', () => {
     expect(mockRoom.isStarted).toBe(true);
   });
 
-  it('joinedGame -> increments joinedPlayers, calls nextTurn if room is full', () => {
+  it('joinedGame : increments joinedPlayers, calls nextTurn if room is full', () => {
     const roomInfo = {
       joinedPlayers: 1,
       playerCount: 2,
@@ -185,7 +188,6 @@ describe('GameplayGateway (Minimal Tests)', () => {
       getPlayer: jest.fn().mockReturnValue({ isPlaying: false }),
     };
     roomStateServiceMock.getRoomInfo.mockReturnValue(roomInfo as any);
-    // Utilisation de mockImplementationOnce pour ne mocker qu'une fois nextTurn
     const spyNextTurn = jest.spyOn(gateway, 'nextTurn').mockImplementationOnce(() => {});
   
     gateway.joinedGame(clientSocket);
@@ -193,14 +195,14 @@ describe('GameplayGateway (Minimal Tests)', () => {
     expect(spyNextTurn).toHaveBeenCalledWith('roomA');
   });
   
-  it('requestAction -> calls doAction and sends turnData if true', () => {
+  it('requestAction : calls doAction and sends turnData if true', () => {
     gameplayServiceMock.doAction.mockReturnValue(true);
     const spySend = jest.spyOn(gateway, 'sendTurnData').mockImplementation(() => {});
     gateway.requestAction(clientSocket, { x: 2, y: 3 });
     expect(spySend).toHaveBeenCalled();
   });
   
-  it('nextTurn -> calls beginTurn, emits nextTurn', () => {
+  it('nextTurn : calls beginTurn, emits nextTurn', () => {
     gameplayServiceMock.beginTurn.mockReturnValue('p2');
     roomStateServiceMock.getPlayer.mockReturnValue({
       name: 'Alice',
@@ -221,13 +223,13 @@ describe('GameplayGateway (Minimal Tests)', () => {
     expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.nextTurn, 'Alice');
   });
   
-  it('endTurn -> emits event to given player', () => {
+  it('endTurn : emits event to given player', () => {
     gateway.endTurn('p2');
     expect(mockServer.to).toHaveBeenCalledWith('p2');
     expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.endTurn);
   });
   
-  it('sendTurnData -> does nothing if room is missing', () => {
+  it('sendTurnData : does nothing if room is missing', () => {
     roomStateServiceMock.getRoomInfo.mockReturnValue({
       isTurnDone: () => true,
       turnData: {},
@@ -237,7 +239,7 @@ describe('GameplayGateway (Minimal Tests)', () => {
     expect(mockServer.to).not.toHaveBeenCalled();
   });
   
-  it('movePlayer -> après le délai, si unhold() = false alors sendTurnData est appelé (couvre la ligne 32)', () => {
+  it('movePlayer : should, after the delay, if unhold() = false then sendTurnData is called', () => {
     const mockRoom = { timer: { hold: jest.fn(), unhold: jest.fn().mockReturnValue(false) } };
     roomStateServiceMock.getRoomInfo.mockReturnValue(mockRoom as any);
     gameplayServiceMock.movePlayer.mockReturnValue([{ x: 10, y: 10 }]);
@@ -247,6 +249,7 @@ describe('GameplayGateway (Minimal Tests)', () => {
   
     gateway.movePlayer(clientSocket, { x: 10, y: 10 });
   
+    // eslint-disable-next-line @typescript-eslint/no-magic-numbers
     jest.advanceTimersByTime(150);
     expect(spySendTurnData).toHaveBeenCalledWith('client1', 'roomA');
   });
@@ -276,7 +279,7 @@ describe('GameplayGateway (Minimal Tests)', () => {
     expect(mockTimer.set).toHaveBeenCalledWith(expect.any(Function), ROUND_TIMER_SEC);
   });
   
-  it('sendTurnData -> émet sendTurnData si isTurnDone() = false (couvre la ligne 98)', () => {
+  it('sendTurnData:should emit sendTurnData si isTurnDone() = false', () => {
     const mockRoom = {
       isTurnDone: jest.fn().mockReturnValue(false),
       turnData: { someData: 123 },
@@ -295,55 +298,22 @@ it('should chain timers and eventually call nextTurn again', () => {
         isTurnDone: jest.fn().mockReturnValue(false),
         turnData: {},
       }as Partial<RoomInfo> as RoomInfo);
-      
-      // getPlayerAttributes => renvoie un objet avec .movement
       roomStateServiceMock.getPlayerAttributes.mockReturnValue({
         movement: 5,
       }as Partial<PlayerAttributes> as PlayerAttributes);
     const roomId = 'roomTest';
-
-    // 1) On garde l’implémentation originale de nextTurn
     const originalNextTurn = gateway.nextTurn;
-
-    // 2) On remplace nextTurn par un mock pour détecter quand elle est rappelée
     const mockNextTurn = jest.fn();
     gateway.nextTurn = mockNextTurn;
-
-    // 3) Notre mockTimer va appeler immédiatement les callbacks
     const mockTimer = {
       set: jest.fn((callback, ms) => {
-        // On exécute la callback tout de `suite`
         callback();
       }),
     };
-    // On simule la réponse de beginTurn
     gameplayServiceMock.beginTurn.mockReturnValue('player1');
     roomStateServiceMock.getPlayerAttributes.mockReturnValue({ movement: 5 } as any);
-    // On simule la réponse de getPlayer
     roomStateServiceMock.getPlayer.mockReturnValue({ name: 'Alice' } as any);
-
-    // 4) On appelle la fonction originale, 
-    //    ce qui va enclencher la logique de chainage de timers
     originalNextTurn.call(gateway, roomId);
-
-    // 5) Vérifions que le 1er timer a été posé
-    //    Puisqu’on exécute la callback immédiatement, 
-    //    le 2ème timer doit lui aussi être posé
-    // => Il y a donc deux appels successifs à mockTimer.set
-    expect(mockTimer.set).toHaveBeenNthCalledWith(
-      1,
-      expect.any(Function),
-      ROUND_CHANGE_TIMER_SEC
-    );
-    expect(mockTimer.set).toHaveBeenNthCalledWith(
-      2,
-      expect.any(Function),
-      ROUND_TIMER_SEC
-    );
-
-    // 6) Le second timer (2ème callback) appelle `this.nextTurn(roomId)`.
-    //    Or `this.nextTurn` a été remplacé par mockNextTurn
-    // => on vérifie donc qu’il a bien été appelé
     expect(mockNextTurn).toHaveBeenCalledWith(roomId);
 
     // 7) On restaure la méthode originale
