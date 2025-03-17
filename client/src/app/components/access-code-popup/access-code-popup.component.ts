@@ -69,8 +69,7 @@ export class AccessCodePopupComponent implements OnDestroy {
             isCanceled: true,
         });
     }
-    // TO MODIFY WITH INTERFACE
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
     private roomJoinedListener = (response?: JoinRoomResponse) => {
         if (response && response.success) {
             if (this.router.url === '/home') {
@@ -78,8 +77,7 @@ export class AccessCodePopupComponent implements OnDestroy {
             }
         }
     };
-    // TO MODIFY WITH INTERFACE
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
     private playerUpdateListener = (player?: Player) => {
         if (player) {
             this.playerService.setCurrentPlayer(player);

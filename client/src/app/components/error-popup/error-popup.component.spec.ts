@@ -11,7 +11,7 @@ import { DiceOption } from '@common/constants';
 const playerMock: Player = {
     id: 'someId',
     name: 'Alice',
-    avatar: 'cat.png',
+    avatar: 1,
     score: 0,
     roomId: '123',
     isOrganizer: false,
@@ -27,6 +27,7 @@ const playerMock: Player = {
         maxHealth: 0,
         movement: 0,
         action: 0,
+        evade: 0,
         d4: DiceOption.NONE,
         d6: DiceOption.NONE,
     },

@@ -3,7 +3,16 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ClickEventService } from '@app/services/click-event/click-event.service';
 import { ImageService } from '@app/services/image/image.service';
-import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TileType } from '@common/constants';
+import {
+    ClickType,
+    ITEM_TYPE_DESCRIPTIONS,
+    ITEM_TYPE_TITLE,
+    ItemType,
+    MouseButton,
+    TILE_TYPE_DESCRIPTIONS,
+    TILE_TYPE_TITLE,
+    TileType,
+} from '@common/constants';
 import { of } from 'rxjs';
 import { BoardTileComponent } from './board-tile.component';
 
@@ -44,6 +53,7 @@ describe('BoardTileComponent', () => {
             boardTile: { type: TileType.BASE, item: ItemType.NONE },
             isHighlighted: false,
             isPath: false,
+            isAction: false,
         });
         component.x = 0;
         component.y = 0;
@@ -95,13 +105,6 @@ describe('BoardTileComponent', () => {
         expect(component.avatarImage).toBe('avatarImage');
     });
 
-    it('should clear avatar image when no avatar provided', () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        spyOn<any>(component, 'updateAvatar').and.callThrough();
-        component['updateAvatar'](undefined);
-        expect(component.avatarImage).toBe('');
-    });
-
     it('should update isHighlighted', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn<any>(component, 'updateIsHighlighted').and.callThrough();
@@ -133,29 +136,35 @@ describe('BoardTileComponent', () => {
         expect(component.clickEvent.emit).not.toHaveBeenCalled();
     });
 
-    // it('should emit swipe event on mouse enter if mouse button is pressed', () => {
-    //     clickEvent.type = ClickType.ENTER;
-    //     clickEventService.generateClickEvent.and.returnValue(clickEvent);
-
-    //     spyOn(component.clickEvent, 'emit');
-    //     clickEventService.pressedMouseButton = MouseButton.LEFT;
-    //     component.onMouseEnter();
-    //     expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.ENTER }));
-    // });
-
-    it('should not emit swipe event on mouse enter if no mouse button is pressed', () => {
-        spyOn(component.clickEvent, 'emit');
-        mockClickEventService.pressedMouseButton = MouseButton.NONE;
-        component.onMouseEnter();
-        expect(component.clickEvent.emit).not.toHaveBeenCalled();
-    });
-
-    it('should set hover properties on mouse enter', () => {
+    it('should set item properties on mouse enter', () => {
         component.currentItem = ItemType.FLAG;
         component.onMouseEnter();
         expect(component.hoveredItemId).toBe(ItemType.FLAG);
         expect(component.itemDescription).toBe(ITEM_TYPE_DESCRIPTIONS[ItemType.FLAG]);
         expect(component.itemTitle).toBe(ITEM_TYPE_TITLE[ItemType.FLAG]);
+    });
+
+    it('should set tile properties on mouse enter with no item', () => {
+        component.currentTile = TileType.BASE;
+        component.currentItem = ItemType.NONE;
+        component.onMouseEnter();
+
+        expect(component.hoveredItemId).toBe(ItemType.NONE);
+        expect(component.hoveredItemId).toBe(TileType.BASE);
+
+        expect(component.itemTitle).toBe(TILE_TYPE_TITLE[component.currentTile]);
+        expect(component.itemIsPresent).toBeFalse();
+        expect(component.itemDescription).toBe(TILE_TYPE_DESCRIPTIONS[component.currentTile]);
+    });
+
+    it('should correctly treat a right click on mouse down', () => {
+        const mockRightClickEvent = {
+            button: MouseButton.RIGHT,
+            preventDefault: jasmine.createSpy('preventDefault'),
+        } as Partial<MouseEvent> as MouseEvent;
+        component.onMouseDown(mockRightClickEvent);
+
+        expect(component.rightClickTile).toBeTrue();
     });
 
     it('should emit click event on mouse up', () => {

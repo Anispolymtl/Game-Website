@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
@@ -14,14 +15,14 @@ describe('GameInfoTileComponent', () => {
     let fixture: ComponentFixture<GameInfoTileComponent>;
     let mockBoardService: jasmine.SpyObj<BoardService>;
     let mockRouter: jasmine.SpyObj<Router>;
-    let mockImageService = jasmine.createSpyObj('ImageService', ['getGamePreviewImage']);
-    let mockCommunicationService = jasmine.createSpyObj('CommunicationService', ['getGame']);
-    let mockAdminService = jasmine.createSpyObj('AdminPageService', ['loadGames']);
+    let mockImageService: jasmine.SpyObj<ImageService>;
+    let mockCommunicationService: jasmine.SpyObj<CommunicationService>;
+    let mockAdminService: jasmine.SpyObj<AdminPageService>;
 
     let mockGame: GameInfo;
 
     beforeEach(async () => {
-        mockBoardService = jasmine.createSpyObj('BoardService', ['loadBoard']);
+        mockBoardService = jasmine.createSpyObj('BoardService', ['loadGameInfo']);
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
         mockImageService = jasmine.createSpyObj('ImageService', ['getGamePreviewImage']);
         mockCommunicationService = jasmine.createSpyObj('CommunicationService', ['getGame']);
@@ -99,29 +100,14 @@ describe('GameInfoTileComponent', () => {
         expect(spy).toHaveBeenCalledWith(mockGame);
     }));
 
-    // it('should handle game selection for invisible game', fakeAsync(() => {
-    //     mockCommunicationService.getGame.and.returnValue(of({ ...mockGame, visibility: false }));
-    //     const spy = jasmine.createSpy();
-    //     component.gameSelectedInvalid.subscribe(spy);
-    //     spyOn(window, 'alert');
+    it('should handle game selection error', fakeAsync(() => {
+        mockCommunicationService.getGame.and.returnValue(throwError(() => Error));
 
-    //     component.onGameSelect();
-    //     tick();
+        component.onGameSelect();
+        tick();
 
-    //     expect(spy).toHaveBeenCalled();
-    //     expect(window.alert).toHaveBeenCalledWith("Le jeux que vous avez choisi n'est plus disponnible.");
-    // }));
-
-    // it('should handle game selection error', fakeAsync(() => {
-    //     const errorMessage = 'Test error';
-    //     mockCommunicationService.getGame.and.returnValue(throwError(() => errorMessage));
-    //     spyOn(window, 'alert');
-
-    //     component.onGameSelect();
-    //     tick();
-
-    //     expect(window.alert).toHaveBeenCalledWith(`Erreur: ${errorMessage}`);
-    // }));
+        expect(mockAdminService.loadGames).toHaveBeenCalled();
+    }));
 
     it('should handle deleting game successfully', fakeAsync(() => {
         const spy = jasmine.createSpy();
@@ -134,8 +120,7 @@ describe('GameInfoTileComponent', () => {
     }));
 
     it('should handle deleting already deleted game', fakeAsync(() => {
-        mockCommunicationService.getGame.and.returnValue(throwError(() => 'Game not found'));
-        spyOn(window, 'alert');
+        mockCommunicationService.getGame.and.returnValue(throwError(() => Error));
 
         component.onDeletedGame(mockGame._id);
         tick();
@@ -151,40 +136,36 @@ describe('GameInfoTileComponent', () => {
         expect(component.hoveredGameName).toBeNull();
     });
 
-    // it('should navigate to board editor correctly', () => {
-    //     component.navigateToBoard(mockGame);
+    it('should navigate to board editor correctly', () => {
+        component.navigateToBoard(mockGame);
 
-    //     expect(mockBoardService.loadBoard).toHaveBeenCalledWith(mockGame);
-    //     expect(mockRouter.navigate).toHaveBeenCalledWith(['/edit']);
-    // });
+        expect(mockBoardService.loadGameInfo).toHaveBeenCalledWith(mockGame);
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/edit']);
+    });
 
     it('should format board size correctly', () => {
         const expectedSize = `${ValidBoardSizes[mockGame.size][0]} x ${ValidBoardSizes[mockGame.size][1]}`;
         const result = component.getSizeAsString();
         expect(result).toBe(expectedSize);
     });
-    it('should emit gameSelected event when onGameSelect is called', () => {
-        const spy = jasmine.createSpy();
-        component.gameSelected.subscribe(spy);
+
+    it('should emit gameSelected when onGameSelect is called', fakeAsync(() => {
+        spyOn(component.gameSelected, 'emit');
+
+        component.game = mockGame;
+
+        mockCommunicationService.getGame.and.returnValue(of(component.game));
 
         component.onGameSelect();
+        tick();
 
-        expect(spy).toHaveBeenCalledWith(mockGame);
-    });
+        expect(component.gameSelected.emit).toHaveBeenCalledWith(component.game);
+    }));
 
     it('should emit gameSelectedInvalid if res.visibility is false', fakeAsync(() => {
         spyOn(component.gameSelectedInvalid, 'emit');
-        const mockResponse: GameInfo = {
-            _id: '0',
-            gameMode: GameMode.CTF,
-            modifDate: new Date(),
-            visibility: false,
-            name: 'blabla',
-            description: 'Description0',
-            size: 'SMALL',
-            board: [],
-        };
-        mockCommunicationService.getGame.and.returnValue(of(mockResponse));
+        mockGame.visibility = false;
+        mockCommunicationService.getGame.and.returnValue(of(mockGame));
         component.onGameSelect();
         tick();
         expect(component.gameSelectedInvalid.emit).toHaveBeenCalled();

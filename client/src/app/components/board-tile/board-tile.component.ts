@@ -107,7 +107,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         this.hoveredItemId = this.currentItem;
         this.hoveredTileId = this.currentTile;
         this.itemTitle = ITEM_TYPE_TITLE[this.currentItem];
-        if (this.itemTitle === 'Aucun item') {
+        if (this.itemTitle === ITEM_TYPE_TITLE[ItemType.NONE]) {
             this.itemIsPresent = false;
             this.itemTitle = TILE_TYPE_TITLE[this.currentTile];
             // console.log('ItemTile: tile', this.itemTitle);
