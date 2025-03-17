@@ -20,12 +20,16 @@ import { PlayerService } from './services/player/player.service';
 import { PreviewImageService } from './services/preview-image/preview-image.service';
 import { RoomStateService } from './services/room-state/room-state.service';
 import { CombatService } from './services/combat/combat.service';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
         MongooseModule.forRootAsync({
-            imports: [ConfigModule],
+            imports: [
+                ConfigModule,
+                EventEmitterModule.forRoot(),
+            ],
             inject: [ConfigService],
             useFactory: async (config: ConfigService) => ({
                 uri: config.get<string>('DATABASE_URL'),

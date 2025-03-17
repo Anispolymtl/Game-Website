@@ -1,9 +1,12 @@
 import { Timer } from '@app-server/classes/timer';
 import { PLAYER_JOIN_WAIT_MS, ROUND_CHANGE_TIMER_SEC, ROUND_TIMER_SEC } from '@app-server/constants/constants';
+import { GameEvents } from '@app-server/constants/game-events';
+import { GameIds } from '@app-server/constants/interfaces';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { Coords } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
+import { OnEvent } from '@nestjs/event-emitter';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 
@@ -28,7 +31,7 @@ export class GameplayGateway {
                 moves: path,
             });
             setTimeout(() => {
-                if (!roomInfo.timer.unhold()) this.sendTurnData(socket.id, roomId);
+                if (!roomInfo.timer.unhold()) this.sendTurnData({ player: socket.id, room: roomId });
             }, path.length * MOVE_INTERVAL_MS);
         }
 
@@ -66,7 +69,7 @@ export class GameplayGateway {
     requestAction(socket: Socket, coords: Coords) {
         const roomId = socket.data.roomId;
         const isAction = this.gameplayService.doAction(roomId, socket.id, coords);
-        if (isAction) this.sendTurnData(socket.id, roomId);
+        if (isAction) this.sendTurnData({ player: socket.id, room: roomId });
     }
 
     @SubscribeMessage(SocketEvent.evadeAttempt)
@@ -86,7 +89,7 @@ export class GameplayGateway {
 
         timer.set(() => {
             this.server.to(roomId).emit(SocketEvent.beginTurn);
-            this.sendTurnData(playerId, roomId);
+            this.sendTurnData({ player: playerId, room: roomId });
 
             timer.set(() => {
                 this.endTurn(playerId);
@@ -99,10 +102,12 @@ export class GameplayGateway {
         this.server.to(playerId).emit(SocketEvent.endTurn);
     }
 
-    sendTurnData(playerId: string, roomId: string) {
-        this.gameplayService.processValidMoves(roomId, playerId, this.roomService.getPlayerAttributes(playerId, roomId).movement);
+    @OnEvent(GameEvents.combatEnded)
+    sendTurnData(ids: GameIds) {
+        console.log('sending');
+        this.gameplayService.processValidMoves(ids.room, ids.player, this.roomService.getPlayerAttributes(ids.player, ids.room).movement);
 
-        if (!this.roomService.getRoomInfo(roomId).isTurnDone())
-            this.server.to(playerId).emit(SocketEvent.sendTurnData, this.roomService.getRoomInfo(roomId).turnData);
+        if (!this.roomService.getRoomInfo(ids.room).isTurnDone())
+            this.server.to(ids.player).emit(SocketEvent.sendTurnData, this.roomService.getRoomInfo(ids.room).turnData);
     }
 }

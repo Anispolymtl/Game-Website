@@ -1,14 +1,17 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
+import { GameEvents } from '@app-server/constants/game-events';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { CombatOption } from '@common/constants';
 import { CombatResponse, PlayerAttributes } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class CombatService {
     constructor(
         private readonly roomService: RoomStateService,
+        private readonly eventEmitter: EventEmitter2,
     ) {}
 
     startCombat(roomId: string, attackerId: string, defenderId: string) {
@@ -76,6 +79,7 @@ export class CombatService {
             } else {
                 roomInfo.emitToCombat(SocketEvent.combatDone, combatDoneMessage);
                 roomInfo.timer.loadPrimary();
+                this.eventEmitter.emit(GameEvents.combatEnded, { player: roomInfo.turnOrder[roomInfo.currentTurn], room: roomInfo.id });
             }
         }, 2, roomInfo.combatOrder);
     }

@@ -18,3 +18,8 @@ export interface IsPlayerOrganizer {
     isOrganizer: boolean;
     roomId?: string;
 }
+
+export interface GameIds {
+    player: string;
+    room: string;
+}

@@ -41,6 +41,10 @@ export class RoomInfo {
         this.players = {};
     }
 
+    get id(): string {
+        return this.roomId;
+    }
+
     get playerCount(): number {
         return Object.keys(this.players).length;
     }
