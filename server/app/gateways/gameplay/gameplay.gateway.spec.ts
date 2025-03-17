@@ -254,7 +254,7 @@ describe('GameplayGateway unit tests', () => {
     expect(spySendTurnData).toHaveBeenCalledWith('client1', 'roomA');
   });
   
-  it('nextTurn -> après ROUND_CHANGE_TIMER_SEC, on appelle beginTurn, sendTurnData et on set un second timer (couvre lignes 80-85)', () => {
+  it('nextTurn : after ROUND_CHANGE_TIMER_SEC, beginTurn, sendTurnData and on set un second timer (couvre lignes 80-85)', () => {
     const mockTimer = {
       set: jest.fn((callback, timeMs) => {
         if (timeMs === ROUND_CHANGE_TIMER_SEC) {
@@ -315,8 +315,6 @@ it('should chain timers and eventually call nextTurn again', () => {
     roomStateServiceMock.getPlayer.mockReturnValue({ name: 'Alice' } as any);
     originalNextTurn.call(gateway, roomId);
     expect(mockNextTurn).toHaveBeenCalledWith(roomId);
-
-    // 7) On restaure la méthode originale
     gateway.nextTurn = originalNextTurn;
   });
 });
