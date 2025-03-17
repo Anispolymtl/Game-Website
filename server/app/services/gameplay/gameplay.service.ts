@@ -56,7 +56,7 @@ export class GameplayService {
         let playerId = roomInfo.turnOrder[roomInfo.currentTurn];
         let player = roomInfo.getPlayer(playerId);
 
-        while (!player.isPlaying) {
+        while (!player.isActive) {
             roomInfo.currentTurn = (roomInfo.currentTurn + 1) % roomInfo.turnOrder.length;
             playerId = roomInfo.turnOrder[roomInfo.currentTurn];
             player = roomInfo.getPlayer(playerId);
@@ -73,7 +73,7 @@ export class GameplayService {
 
         if (!roomInfo.isStarted) return false;
 
-        roomInfo.getPlayer(socket.id).isPlaying = false;
+        roomInfo.getPlayer(socket.id).isActive = false;
         const isRoomDeleted = this.roomService.deleteRoomCheck(roomId);
 
         if (isRoomDeleted) {

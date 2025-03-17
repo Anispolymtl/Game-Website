@@ -54,7 +54,7 @@ export class GameplayGateway {
     joinedGame(socket: Socket) {
         const roomId = socket.data.roomId;
         const roomInfo = this.roomService.getRoomInfo(roomId);
-        roomInfo.getPlayer(socket.id).isPlaying = true;
+        roomInfo.getPlayer(socket.id).isActive = true;
 
         if (!roomInfo.isStarted && ++roomInfo.joinedPlayers === roomInfo.playerCount) {
             roomInfo.isStarted = true;

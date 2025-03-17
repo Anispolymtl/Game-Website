@@ -1,10 +1,10 @@
-import { Player, PlayerAttributes } from '@common/interfaces';
+import { RoomInfo } from '@app-server/classes/roomInfo';
+import { EVADE_CHANCE } from '@app-server/constants/constants';
+import { CombatOption } from '@common/constants';
+import { CombatResponse, Player, PlayerAttributes } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 import { RoomStateService } from '../room-state/room-state.service';
-import { RoomInfo } from '@app-server/classes/roomInfo';
-import { CombatOption } from '@common/constants';
-import { EVADE_CHANCE } from '@app-server/constants/constants';
-import { SocketEvent } from '@common/socket-events';
 
 @Injectable()
 export class CombatService {
@@ -28,6 +28,8 @@ export class CombatService {
             .map((player) => player.id);
 
         roomInfo.currentAttacker = 0;
+
+        roomInfo.emitToCombat(SocketEvent.combatStarted, { player1: attacker, player2: defender } as CombatResponse);
 
         this.initiateAttack(roomInfo);
     }

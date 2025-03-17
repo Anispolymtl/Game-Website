@@ -75,7 +75,7 @@ export class RoomInfo {
 
     getActivePlayerIds(): string[] {
         return Object.entries(this.players)
-            .filter(([, playerData]) => playerData.player.isPlaying)
+            .filter(([, playerData]) => playerData.player.isActive)
             .map(([playerId]) => playerId);
     }
 

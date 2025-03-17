@@ -182,6 +182,7 @@ export const emptyPlayer: Player = {
     avatar: 1,
     score: 0,
     roomId: '',
+    isActive: true,
     isOrganizer: false,
     isVirtual: false,
     isReady: false,
