@@ -11,7 +11,7 @@
             <button class="custom-button button-3" (click)="onAction($event)">{{ actionButtonText }}</button>
             <button class="custom-button button-4" (click)="toggleCombatView()">Tester le combat</button>
     </div>
-    <app-error-popup></app-error-popup>
+    <app-error-popup class="error-popup-top"></app-error-popup>
 </div>
 @if(isInCombat) {
     <app-player-combat></app-player-combat>
