@@ -1,11 +1,11 @@
 // This file can be replaced during build by using the `fileReplacements` array.
 // `ng build` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
-import { SERVER_URL } from '@common/constants';
 
 export const environment = {
     production: false,
-    serverUrl: `${SERVER_URL}/api`,
+    serverUrl: `http://localhost:3000/api`,
+    socketUrl: `http://localhost:3000`
 };
 
 /*
