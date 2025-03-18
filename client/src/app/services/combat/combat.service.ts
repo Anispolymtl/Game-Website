@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { COMBAT_INFO_TIMER_MS, emptyPlayer } from '@common/constants';
+import { COMBAT_INFO_TIMER_MS, emptyPlayer, END_OF_COMBAT_MESSAGE_TIMER_SEC } from '@common/constants';
 import { AttackResult, CombatResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
@@ -9,6 +9,7 @@ import { SocketEvent } from '@common/socket-events';
     providedIn: 'root',
 })
 export class CombatService {
+    endOfCombatMessage: string;
     isInCombat: boolean;
     isTurn: boolean;
     attacker: Player;
@@ -25,6 +26,7 @@ export class CombatService {
         this.socketService = inject(SocketClientService);
         this.playerService = inject(PlayerService);
 
+        this.endOfCombatMessage = '3';
         this.diceRolled = false;
         this.isInCombat = false;
         this.isTurn = false;
@@ -42,7 +44,7 @@ export class CombatService {
         this.socketService.on(SocketEvent.updateCombattants, (combattants: CombatResponse) => this.updateCombattants(combattants));
         this.socketService.on(SocketEvent.beginAttackTurn, () => (this.isTurn = true));
         this.socketService.on(SocketEvent.combatInfo, (combatInfo: string) => this.showCombatInfo(combatInfo));
-        this.socketService.on(SocketEvent.combatDone, () => (this.isInCombat = false));
+        this.socketService.on(SocketEvent.combatDone, (endMessage: string) => (this.combatDone(endMessage)));
         this.socketService.on(SocketEvent.kickedFromGame, () => this.kicked());
         this.socketService.on(SocketEvent.updateDiceResults, (diceResults: AttackResult) => this.updateDiceResults(diceResults));
     }
@@ -51,7 +53,7 @@ export class CombatService {
         this.isTurn = false;
         this.combatInfo = combatInfo;
 
-        setTimeout(() => (this.combatInfo = ''), COMBAT_INFO_TIMER_MS);
+        // setTimeout(() => (this.combatInfo = ''), COMBAT_INFO_TIMER_MS);
     }
 
     evade() {
@@ -63,6 +65,14 @@ export class CombatService {
     attack() {
         if (!this.isTurn) return;
         this.socketService.emit(SocketEvent.attackAttempt);
+    }
+
+    private combatDone(endMessage: string) {
+        console.log('endMessage: ' + endMessage);
+        this.isInCombat = false;
+        this.endOfCombatMessage = endMessage;
+        console.log('endMessageAttr: ' + this.endOfCombatMessage);
+        setTimeout(() => this.endOfCombatMessage = '', END_OF_COMBAT_MESSAGE_TIMER_SEC);
     }
 
     private kicked() {

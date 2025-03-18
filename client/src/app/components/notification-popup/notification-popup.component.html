@@ -22,18 +22,14 @@
         </div>
     </div>
 </div>
-}
-
-@if(combatMessage) {
-    <div class="notification-popup-container combat-popup-container">
-        <div class="notification-popup">
-            <div class="notification-popup-content">
-                @if(!isLockError) {
-                <span class="close-button" (click)="closePopup()">&times;</span>
-                }
-                <h3>{{ combatMessage }}</h3>
-            </div>
+} @if(combatService.endOfCombatMessage.length > 0) {
+<h1>ALLO</h1>
+<div class="combat-popup-container">
+    <div class="notification-popup">
+        <div class="notification-popup-content">
+            <span class="close-button" (click)="closeCombat()">&times;</span>
+            <h3>{{ combatService.endOfCombatMessage }}</h3>
         </div>
     </div>
-    }
-    
+</div>
+}
