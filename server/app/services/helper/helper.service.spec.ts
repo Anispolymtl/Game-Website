@@ -6,6 +6,14 @@ import { ValidMove } from '@common/interfaces';
 
 describe('HelperService', () => {
     let service: HelperService;
+    const COORD_0_0 = '0-0';
+    const COORD_0_1 = '0-1';
+    const COORD_1_1 = '1-1';
+    const COORD_2_1 = '2-1';
+    const ARRAY_ELEMENT = 42;
+    const SHUFFLE_TIME = 10;
+    const ORIGINAL_ARRAY = [1, 2, 0, 2, 0];
+    const DIFFERENT_ARRAY = 5;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -67,11 +75,6 @@ describe('HelperService', () => {
 
     describe('reconstructPath', () => {
         it('should reconstruct the correct path from end to start', () => {
-            const COORD_0_0 = '0-0';
-            const COORD_0_1 = '0-1';
-            const COORD_1_1 = '1-1';
-            const COORD_2_1 = '2-1';
-
             const validMoves: Record<string, ValidMove> = {
                 [COORD_0_0]: { coords: { x: 0, y: 0 }, cost: 1, previous: { x: -1, y: -1 } },
                 [COORD_0_1]: { coords: { x: 0, y: 1 }, cost: 1, previous: { x: 0, y: 0 } },
@@ -96,6 +99,48 @@ describe('HelperService', () => {
     
             const path = service.reconstructPath(end, validMoves);
             expect(path).toEqual([]);
+        });
+
+        it('should stop reconstructing when previous is missing', () => {
+            const validMoves: Record<string, ValidMove> = {
+                [COORD_0_0]: { coords: { x: 0, y: 0 }, cost: 1 },
+                [COORD_0_1]: { coords: { x: 0, y: 1 }, cost: 1, previous: { x: 0, y: 0 } },
+                [COORD_1_1]: { coords: { x: 1, y: 1 }, cost: 1, previous: { x: 0, y: 1 } },
+            };
+    
+            const end = { x: 1, y: 1 };
+            const path = service.reconstructPath(end, validMoves);
+    
+            expect(path).toEqual([
+                { x: 0, y: 0 },
+                { x: 0, y: 1 },
+                { x: 1, y: 1 },
+            ]);
+        });
+    });
+
+    describe('shuffleArray', () => {
+        it('should return an array with the same elements in a different order', () => {
+            const shuffledArray = service.shuffleArray([...ORIGINAL_ARRAY]);
+    
+            expect(shuffledArray).toHaveLength(ORIGINAL_ARRAY.length);
+            expect(shuffledArray.sort()).toEqual(ORIGINAL_ARRAY.sort());
+    
+            let differentOrderCount = 0;
+            for (let i = 0; i < SHUFFLE_TIME; i++) {
+                if (service.shuffleArray([...ORIGINAL_ARRAY]).join('') !== ORIGINAL_ARRAY.join('')) {
+                    differentOrderCount++;
+                }
+            }
+            expect(differentOrderCount).toBeGreaterThan(DIFFERENT_ARRAY);
+        });
+    
+        it('should return an empty array when given an empty array', () => {
+            expect(service.shuffleArray([])).toEqual([]);
+        });
+    
+        it('should return the same array when it has one element', () => {
+            expect(service.shuffleArray([ARRAY_ELEMENT])).toEqual([ARRAY_ELEMENT]);
         });
     });
 });

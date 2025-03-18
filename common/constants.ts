@@ -18,6 +18,7 @@ export const MIN_LENGTH_NAME = 1;
 export const MAX_ROOM_CHARACTERS = 4;
 export const MAX_ROOM_NUMBER = 9999;
 
+export const COMBAT_INFO_TIMER_MS = 3000;
 export const ACCESS_CODE_LENGTH = 4;
 
 export const SERVER_URL = 'http://localhost:3000';
@@ -29,6 +30,7 @@ export const SECONDS_PER_MINUTE = 60;
 export const TIMER_30_SECONDS = 30;
 
 export const CLOSE_POPUP_DELAY = 6000;
+export const CLOSE_POPUP_DELAY_TURN = 3000;
 export const VALIDATION_ERROR_DELAY = 2000;
 export const SERVER_TIMEOUT_DELAY = 5000;
 export const KICK_REDIRECT_DELAY = 2000;
@@ -71,6 +73,16 @@ export enum DiceOption {
     NONE = 'None',
     ATTACK = 'Attack',
     DEFENSE = 'Defense',
+}
+
+export enum DiceSides {
+    D4 = 4,
+    D6 = 6,
+}
+
+export enum CombatOption {
+    EVADE = 'evade',
+    ATTACK = 'attack',
 }
 
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
@@ -173,15 +185,17 @@ export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
 
 export const emptyPlayer: Player = {
     id: '',
-    name: '',
+    name: 'EmptyPlayer',
+    avatar: 1,
     score: 0,
     roomId: '',
+    isActive: true,
     isOrganizer: false,
     isVirtual: false,
     isReady: false,
     isPlaying: false,
     isWinner: false,
-    attributes: { health: 4, attack: 4, defense: 4, speed: 4, maxHealth: 8, movement: 5, action: 4, d4: DiceOption.NONE, d6: DiceOption.NONE }
+    attributes: { health: 4, attack: 4, defense: 4, speed: 4, maxHealth: 8, movement: 5, action: 2, evade: 2, d4: DiceOption.NONE, d6: DiceOption.NONE }
 }
 
 export const initialImages = [

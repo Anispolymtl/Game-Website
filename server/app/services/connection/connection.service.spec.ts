@@ -1,18 +1,21 @@
+import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { PlayerService } from '@app-server/services/player/player.service';
+import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { SinonStubbedInstance, createStubInstance } from 'sinon';
-import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { ConnectionService } from './connection.service';
 
 describe('ConnectionService', () => {
     let service: ConnectionService;
-    let playerService: SinonStubbedInstance<PlayerService>;
+    let mockPlayerService: SinonStubbedInstance<PlayerService>;
     let mockRoomService: SinonStubbedInstance<RoomStateService>;
+    let mockGameplayService: SinonStubbedInstance<GameplayService>;
     // let mockSocket: Partial<Socket>;
 
     beforeEach(async () => {
-        playerService = createStubInstance<PlayerService>(PlayerService);
+        mockPlayerService = createStubInstance<PlayerService>(PlayerService);
         mockRoomService = createStubInstance<RoomStateService>(RoomStateService);
+        mockGameplayService = createStubInstance<GameplayService>(GameplayService);
 
         const mockRooms = new Set<string>();
         mockRooms.add('test-socket-id');
@@ -27,8 +30,9 @@ describe('ConnectionService', () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 ConnectionService,
-                { provide: PlayerService, useValue: playerService },
+                { provide: PlayerService, useValue: mockPlayerService },
                 { provide: RoomStateService, useValue: mockRoomService },
+                { provide: GameplayService, useValue: mockGameplayService },
             ],
         }).compile();
 

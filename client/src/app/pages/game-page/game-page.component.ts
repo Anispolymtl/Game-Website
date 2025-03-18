@@ -1,41 +1,71 @@
 import { Component, inject, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardContainerComponent } from '@app/components/board-container/board-container.component';
+import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { PlayerChatComponent } from '@app/components/player-chat/player-chat.component';
+import { PlayerCombatComponent } from '@app/components/player-combat/player-combat.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
 import { PlayerInventoryComponent } from '@app/components/player-inventory/player-inventory.component';
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.component';
+import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
+import { MouseButton } from '@common/constants';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-game-page',
-    imports: [BoardContainerComponent, PlayerInfoComponent, PlayerInventoryComponent, PlayerListComponent, PlayerChatComponent, PlayerTimerComponent],
+    imports: [
+        BoardContainerComponent,
+        PlayerInfoComponent,
+        PlayerInventoryComponent,
+        PlayerListComponent,
+        PlayerChatComponent,
+        PlayerTimerComponent,
+        PlayerCombatComponent,
+        ErrorPopupComponent,
+    ],
     templateUrl: './game-page.component.html',
     styleUrls: ['./game-page.component.scss'],
 })
-export class GamePageComponent implements OnDestroy /* implements OnInit */ {
-    // private readonly boardService: BoardService;
+export class GamePageComponent implements OnDestroy {
+    readonly actionTextDefault: string;
+    readonly movementTextDefault: string;
+
+    actionModeSubscription: Subscription;
+    actionButtonText: string;
+
+    readonly gameplayService: GameplayManagerService;
     private readonly router: Router;
-    // TEMP FOR TESTS
+
     constructor() {
         this.router = inject(Router);
+        this.actionTextDefault = 'Action';
+        this.movementTextDefault = 'Movement';
 
-        // this.boardService = inject(BoardService);
-        // this.communicationService = inject(CommunicationService);
-        // this.communicationService.getGame('67ce5c6fc16e69779823d0f9').subscribe((gameInfo: GameInfo) => {
-        //     this.boardService.loadBoard(gameInfo);
-        // });
+        this.actionButtonText = this.actionTextDefault;
+
+        this.gameplayService = inject(GameplayManagerService);
+
+        this.actionModeSubscription = this.gameplayService
+            .getActionModeObservable()
+            .subscribe((isActionMode: boolean) => this.updateActionMode(isActionMode));
+
         if (!localStorage.getItem('gamePageVisited')) {
             localStorage.setItem('gamePageVisited', 'true');
         } else {
             this.router.navigate(['/home']);
         }
     }
-    // ngOnInit() {
-    //     this.boardService.updateAvatar({ x: 4, y: 4 }, 1);
-    // }
 
-    ngOnDestroy() {
-        localStorage.removeItem('gamePageVisited');
+    ngOnDestroy(): void {
+        this.actionModeSubscription.unsubscribe();
+    }
+
+    updateActionMode(isActionMode: boolean) {
+        this.actionButtonText = isActionMode ? this.actionTextDefault : this.movementTextDefault;
+    }
+
+    onAction(event: MouseEvent) {
+        if (event.button === MouseButton.LEFT) this.gameplayService.updateActionMode();
     }
 }

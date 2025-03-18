@@ -69,6 +69,8 @@ export interface Player {
     isReady: boolean;
     isPlaying: boolean;
     isWinner: boolean;
+    isActive: boolean;
+    isInCombat?: boolean;
     attributes: PlayerAttributes;
 }
 
@@ -80,8 +82,10 @@ export interface PlayerAttributes {
     maxHealth: number;
     movement: number;
     action: number;
+    evade: number;
     d4: DiceOption;
     d6: DiceOption;
+    randomValue?: number;
 }
 
 export interface JoinRoomResponse {
@@ -98,6 +102,16 @@ export interface AvatarImage {
     ownerId: string;
 }
 
+export interface UpdateTileTypeResponse {
+    coords: Coords,
+    type: TileType,
+}
+
+export interface turnData {
+    moves?: Record<string, ValidMove>,
+    actions?: Coords[],
+}
+
 export interface ValidMove {
     coords: Coords;
     cost: number;
@@ -109,9 +123,37 @@ export interface GameStartResponse {
     avatarPos: [number, Coords][],
     boardSize: BoardSizeKey,
     gameMode: GameMode,
+    isDebug: boolean,
+    playerList: Player[],
 }
 
 export interface AvatarMoves {
-    avatar: number;
-    moves: Coords[];
+    avatar: number,
+    moves: Coords[],
+}
+
+export interface AvatarWarp {
+    avatar: number,
+    coords: Coords,
+}
+
+export interface CombatResponse {
+    attacker: Player,
+    defender: Player,
+}
+
+export interface AttackResult {
+    attackerRoll: number,
+    defenderRoll: number,
+}
+
+export interface PlayerCoords {
+    init: Coords;
+    current: Coords;
+}
+
+export interface PlayerLeftResponse {
+    avatar: number,
+    playerCoords: PlayerCoords,
+    name: string,
 }

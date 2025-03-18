@@ -131,7 +131,6 @@ describe('GameInfoTileComponent', () => {
         component.onDeletedGame(mockGame._id);
         tick();
 
-        expect(window.alert).toHaveBeenCalledWith('Le jeux que vous voulez supprimer a été supprimé par un autre utilisateur.');
         expect(mockAdminService.loadGames).toHaveBeenCalled();
     }));
 

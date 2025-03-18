@@ -1,5 +1,6 @@
+import { GameBoardTile } from '@app-server/constants/interfaces';
 import { BoardTile } from '@app-server/model/database/board-tile.schema';
-import { BoardSizeKey, ItemType, ValidBoardSizes } from '@common/constants';
+import { BoardSizeKey, ItemType, TileType, ValidBoardSizes } from '@common/constants';
 import { Coords, ValidMove } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 
@@ -50,5 +51,26 @@ export class HelperService {
         }
 
         return arr;
+    }
+
+    addCoords(coords: Coords, other: Coords): Coords {
+        return { x: coords.x + other.x, y: coords.y + other.y };
+    }
+
+    isTileDoor(type: TileType) {
+        return type === TileType.DOOR || type === TileType.OPENED_DOOR;
+    }
+
+    reverseDoorState(type: TileType) {
+        return type === TileType.DOOR ? TileType.OPENED_DOOR : TileType.DOOR;
+    }
+
+    isGameTileFree(tile: GameBoardTile, playerId?: string) {
+        const isFree = !tile.playerId || (playerId && playerId === tile.playerId);
+        return isFree && this.isTileTypeStructure(tile.type);
+    }
+
+    private isTileTypeStructure(type: TileType) {
+        return type !== TileType.WALL && !this.isTileDoor(type);
     }
 }
