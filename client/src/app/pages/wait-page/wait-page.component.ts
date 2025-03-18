@@ -9,7 +9,7 @@ import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-
 import { ImageService } from '@app/services/image/image.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { KICK_REDIRECT_DELAY, MAX_ROOM_PLAYERS, MIN_ROOM_PLAYERS } from '@common/constants';
+import { KICK_REDIRECT_DELAY, MIN_ROOM_PLAYERS } from '@common/constants';
 import { Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Subscription } from 'rxjs';
@@ -25,11 +25,10 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     playersList: Player[];
     messages: { user: string; text: string; time: string }[];
     newMessage: string;
+    maxPlayers: number;
     isRoomLocked: boolean;
     organizerId: string;
     isOrganizer: boolean;
-    minPlayers: number;
-    maxPlayers: number;
     id: number;
 
     readonly imageService: ImageService;
@@ -55,8 +54,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.messages = [];
         this.newMessage = '';
         this.isRoomLocked = false;
-        this.minPlayers = MIN_ROOM_PLAYERS;
-        this.maxPlayers = MAX_ROOM_PLAYERS;
         this.currentPlayer = this.playerService.getPlayer;
         this.isOrganizer = this.currentPlayer.isOrganizer;
 
@@ -107,7 +104,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     }
 
     lockRoom(): void {
-        if (this.playersList.length >= this.minPlayers) {
+        if (this.playersList.length >= MIN_ROOM_PLAYERS) {
             this.socketService.emit(SocketEvent.toggleRoomLock);
         } else {
             const errors: string[] = [];
@@ -121,11 +118,11 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     }
 
     unlockRoom(): void {
-        if (this.playersList.length < this.maxPlayers) {
+        if (this.playersList.length < this.playerService.maxPlayers) {
             this.socketService.emit(SocketEvent.toggleRoomLock);
         } else {
             const errors: string[] = [];
-            errors.push('Il faut avoir 5 joueurs ou moins pour pouvoir débarrer la salle.');
+            errors.push(`Il faut avoir moins de ${this.playerService.maxPlayers} pour pouvoir débarrer la salle.`);
             const errorLog: Log = {
                 title: "Il n'est pas possible de débarré la salle.",
                 errors,

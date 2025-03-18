@@ -2,7 +2,7 @@ import { ConnectionService } from '@app-server/services/connection/connection.se
 import { PlayerService } from '@app-server/services/player/player.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { emptyPlayer } from '@common/constants';
-import { JoinRoomResponse, Log, Player } from '@common/interfaces';
+import { JoinRoomResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Logger } from '@nestjs/common';
 import {
@@ -34,10 +34,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         socket.data.isAdmin = true;
         socket.data.roomId = roomId;
 
-        if (!roomInfo) {
-            socket.leave(roomId);
-            return { title: 'Ce jeu n\'existe plus, veuillez en choisir un autre', errors: [] } as Log;
-        }
+        if (!roomInfo) socket.leave(roomId);
 
         this.playerService.addNewPlayer(socket, emptyPlayer, roomId);
         const player: Player = this.playerService.getPlayer(socket.id, roomId);
@@ -47,6 +44,8 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
 
         this.server.to(roomId).emit(SocketEvent.updatePlayersList, playerList);
         this.server.to(roomId).emit(SocketEvent.roomJoined, { success: true, roomId, error: '' });
+
+        return roomInfo.maxPlayers;
     }
 
     @SubscribeMessage(SocketEvent.joinRoom)
