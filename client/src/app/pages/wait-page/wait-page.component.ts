@@ -33,6 +33,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     id: number;
 
     readonly imageService: ImageService;
+    readonly gameplayService: GameplayManagerService;
 
     private playerListSubscription: Subscription;
     private currentPlayer: Player;
@@ -41,7 +42,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     private readonly socketService: SocketClientService;
     private readonly errorService: ErrorPopupService;
     private readonly router: Router;
-    private readonly gameplayService: GameplayManagerService;
 
     constructor() {
         this.imageService = inject(ImageService);
@@ -157,36 +157,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             return;
         }
         this.gameplayService.startGame();
-    }
-
-    addVirtualPlayer(): void {
-        // if (this.isRoomLocked) {
-        //     return;
-        // }
-        // const newPlayer: Player = {
-        //     id: this.id.toString(),
-        //     name: `Joueur Virtuel ${this.id}`,
-        //     avatar: `https://picsum.photos/300/200?random=${this.playersList.length + 2}`,
-        //     isOrganizer: false,
-        //     isReady: true,
-        //     isPlaying: false,
-        //     isWinner: false,
-        //     isVirtual: true,
-        //     attributes: {
-        //         attack: 4,
-        //         defense: 4,
-        //         speed: 4,
-        //         health: 4,
-        //         maxHealth: 4,
-        //         movement: 4,
-        //         action: 4,
-        //         d4: DiceOption.ATTACK,
-        //         d6: DiceOption.DEFENSE
-        //     },
-        //     score: 0,
-        // };
-        // this.id++;
-        // if (this.playersList.length >= this.maxPlayers) this.lockRoom();
     }
 
     // la fonction devra etre adapter pour passer le format du mesage a travers le socket du socketService :

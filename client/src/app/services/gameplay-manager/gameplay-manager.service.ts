@@ -19,6 +19,8 @@ export class GameplayManagerService implements TileInteractionService {
     isTurn: boolean;
     currentPlayerName: string;
 
+    isDebug: boolean;
+
     private readonly playerService: PlayerService;
     private readonly errorPopupService: ErrorPopupService;
     private readonly socketService: SocketClientService;
@@ -28,7 +30,6 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly gameActionsService: GameActionsService;
 
     private isActionMode: BehaviorSubject<boolean>;
-    private isDebug: boolean;
 
     constructor() {
         this.socketService = inject(SocketClientService);
