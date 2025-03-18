@@ -1,7 +1,8 @@
 import { inject, Injectable } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { COMBAT_INFO_TIMER_MS, emptyPlayer, END_OF_COMBAT_MESSAGE_TIMER_SEC } from '@common/constants';
+import { COMBAT_INFO_TIMER_MS, emptyPlayer, END_OF_COMBAT_MESSAGE_TIMER_MS } from '@common/constants';
 import { AttackResult, CombatResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
@@ -9,7 +10,6 @@ import { SocketEvent } from '@common/socket-events';
     providedIn: 'root',
 })
 export class CombatService {
-    endOfCombatMessage: string;
     isInCombat: boolean;
     isTurn: boolean;
     attacker: Player;
@@ -21,12 +21,13 @@ export class CombatService {
 
     private readonly socketService: SocketClientService;
     private readonly playerService: PlayerService;
+    private readonly snackBar: MatSnackBar;
 
     constructor() {
         this.socketService = inject(SocketClientService);
         this.playerService = inject(PlayerService);
+        this.snackBar = inject(MatSnackBar);
 
-        this.endOfCombatMessage = '3';
         this.diceRolled = false;
         this.isInCombat = false;
         this.isTurn = false;
@@ -53,7 +54,7 @@ export class CombatService {
         this.isTurn = false;
         this.combatInfo = combatInfo;
 
-        // setTimeout(() => (this.combatInfo = ''), COMBAT_INFO_TIMER_MS);
+        setTimeout(() => (this.combatInfo = ''), COMBAT_INFO_TIMER_MS);
     }
 
     evade() {
@@ -68,11 +69,14 @@ export class CombatService {
     }
 
     private combatDone(endMessage: string) {
-        console.log('endMessage: ' + endMessage);
         this.isInCombat = false;
-        this.endOfCombatMessage = endMessage;
-        console.log('endMessageAttr: ' + this.endOfCombatMessage);
-        setTimeout(() => this.endOfCombatMessage = '', END_OF_COMBAT_MESSAGE_TIMER_SEC);
+
+        this.snackBar.open(endMessage, 'Close', {
+            duration: END_OF_COMBAT_MESSAGE_TIMER_MS,
+            horizontalPosition: 'center',
+            verticalPosition: 'bottom',
+            panelClass: ['custom-snack-bar'],
+        });
     }
 
     private kicked() {

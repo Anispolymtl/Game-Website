@@ -63,3 +63,12 @@ body {
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     overflow: hidden;
 }
+
+.custom-snack-bar {
+    position: fixed !important;
+    z-index: 1000000 !important;
+    bottom: 75px !important;
+    left: 700px !important;
+    background: white !important;
+    color: black !important;
+}

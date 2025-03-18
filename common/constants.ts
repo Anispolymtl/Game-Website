@@ -14,7 +14,7 @@ export const MIN_NAME_CHARACTERS = 4;
 
 export const MAX_LENGTH_NAME = 25;
 export const MIN_LENGTH_NAME = 1;
-export const END_OF_COMBAT_MESSAGE_TIMER_SEC = 3;
+export const END_OF_COMBAT_MESSAGE_TIMER_MS = 3000;
 
 export const MAX_ROOM_CHARACTERS = 4;
 export const MAX_ROOM_NUMBER = 9999;

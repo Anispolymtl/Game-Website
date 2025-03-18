@@ -1,6 +1,5 @@
 import { Component, inject, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { CombatService } from '@app/services/combat/combat.service';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
@@ -19,8 +18,6 @@ export class NotificationPopupComponent implements OnDestroy {
     isLockError: boolean;
     errorLog: Log;
 
-    readonly combatService: CombatService;
-
     private isLockErrorSubscription: Subscription;
 
     private readonly notificationService: NotificationPopupService;
@@ -33,7 +30,6 @@ export class NotificationPopupComponent implements OnDestroy {
         this.router = inject(Router);
         this.socketService = inject(SocketClientService);
         this.playerService = inject(PlayerService);
-        this.combatService = inject(CombatService);
 
         this.isVisible = false;
         this.isLockError = false;
@@ -90,10 +86,6 @@ export class NotificationPopupComponent implements OnDestroy {
 
     closePopup(): void {
         this.notificationService.clearError();
-    }
-
-    closeCombat(): void {
-        this.combatService.endOfCombatMessage = '';
     }
 
     private setError(title: string, error: string): Log {
