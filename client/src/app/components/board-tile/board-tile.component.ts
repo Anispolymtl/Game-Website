@@ -30,6 +30,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     @Input() x: number;
     @Input() y: number;
     @Input() tileVisualSize: [string, string];
+    @Input() isEditMode: boolean;
 
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
     tileSubscription: Subscription;
@@ -91,7 +92,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     }
 
     onMouseDown(event: MouseEvent): void {
-        if (event.target instanceof HTMLImageElement && event.button !== MouseButton.RIGHT) return;
+        if (event.target instanceof HTMLImageElement && event.button !== MouseButton.RIGHT && this.isEditMode) return;
         if (event.button === MouseButton.RIGHT) {
             this.rightClickTile = true;
         }
