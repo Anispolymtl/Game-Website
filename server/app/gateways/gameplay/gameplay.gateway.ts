@@ -127,6 +127,18 @@ export class GameplayGateway {
         if (isValid) this.sendTurnData(ids);
     }
 
+    @SubscribeMessage(SocketEvent.updateDebugMode)
+    updateDebugRequest(socket: Socket, isdebug: boolean) {
+        const roomId = socket.data.roomId;
+        if (!roomId) return;
+
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        if (roomInfo.getPlayer(socket.id).isOrganizer) {
+            roomInfo.isDebug = isdebug;
+            roomInfo.emitToRoom(SocketEvent.updateDebugMode, roomInfo.isDebug);
+        }
+    }
+
     nextTurn(roomId: string) {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const playerId = this.gameplayService.beginTurn(roomId);

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
@@ -67,16 +67,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             sessionStorage.setItem('waitPageVisited', 'true');
         } else {
             this.router.navigate(['/home']);
-        }
-    }
-
-    @HostListener('document:keydown', ['$event'])
-    handleKeyboardEvent(event: KeyboardEvent) {
-        const activeElement = document.activeElement as HTMLElement;
-        const isTextInput = activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA';
-
-        if (!isTextInput && (event.key === 'd' || event.key === 'D')) {
-            this.gameplayService.enableDebug();
         }
     }
 

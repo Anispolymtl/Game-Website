@@ -96,7 +96,8 @@ export class GameplayManagerService implements TileInteractionService {
 
     enableDebug() {
         if (this.playerService.getPlayer.isOrganizer) {
-            this.isDebug = !this.isDebug;
+            console.log('debug activation request');
+            this.socketService.emit(SocketEvent.updateDebugMode, !this.isDebug);
         }
     }
 

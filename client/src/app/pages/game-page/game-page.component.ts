@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy } from '@angular/core';
+import { Component, HostListener, inject, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardContainerComponent } from '@app/components/board-container/board-container.component';
 import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
@@ -54,6 +54,17 @@ export class GamePageComponent implements OnDestroy {
             sessionStorage.setItem('gamePageVisited', 'true');
         } else {
             this.router.navigate(['/home']);
+        }
+    }
+
+    @HostListener('document:keydown', ['$event'])
+    handleKeyboardEvent(event: KeyboardEvent) {
+        const activeElement = document.activeElement as HTMLElement;
+        const isTextInput = activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA';
+
+        if (!isTextInput && (event.key === 'd' || event.key === 'D')) {
+            console.log('debug activation');
+            this.gameplayService.enableDebug();
         }
     }
 
