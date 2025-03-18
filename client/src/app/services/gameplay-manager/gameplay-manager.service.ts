@@ -113,8 +113,6 @@ export class GameplayManagerService implements TileInteractionService {
     private kicked(kickedLog: Log) {
         const WAIT_TIME_MS = 5000;
 
-        console.log(kickedLog);
-
         this.endTurn();
 
         this.errorService.showError(kickedLog);
@@ -183,6 +181,10 @@ export class GameplayManagerService implements TileInteractionService {
                 });
         }
     }
+
+    // private warpPlayer() {
+
+    // }
 
     private removeValidMoves(): void {
         if (!this.validMovesArray) return;

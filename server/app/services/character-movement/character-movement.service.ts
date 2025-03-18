@@ -7,8 +7,8 @@ import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 // Getting naming convention error even if it is a class
 // eslint-disable-next-line @typescript-eslint/naming-convention
+import { CombatService } from '@app-server/services/combat/combat.service';
 import FastPriorityQueue from 'fastpriorityqueue';
-import { CombatService } from '../combat/combat.service';
 
 @Injectable()
 export class CharacterMovementService {
@@ -62,8 +62,8 @@ export class CharacterMovementService {
     }
 
     processValidMoves(roomId: string, playerId: string, speed: number): void {
-        this.processValidActions(roomId, playerId);
         const roomInfo = this.roomService.getRoomInfo(roomId);
+        roomInfo.turnData.actions = this.processValidActions(roomId, playerId);
         const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
 
         roomInfo.turnData.moves = {} as Record<string, ValidMove>;
@@ -75,11 +75,11 @@ export class CharacterMovementService {
         if (roomInfo.isTurnDone()) roomInfo.timer.end();
     }
 
-    processValidActions(roomId: string, playerId: string): void {
+    processValidActions(roomId: string, playerId: string): Coords[] {
         const roomInfo = this.roomService.getRoomInfo(roomId);
-        roomInfo.turnData.actions = [];
+        const actions = [];
 
-        if (roomInfo.getPlayerAttributes(playerId).action <= 0) return;
+        if (roomInfo.getPlayerAttributes(playerId).action <= 0) return actions;
 
         const currentCoords = roomInfo.getPlayerCoords(playerId).current;
 
@@ -88,8 +88,10 @@ export class CharacterMovementService {
             if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
 
             const tile = roomInfo.getBoardTile(newCoords);
-            if (tile.playerId || this.helper.isTileDoor(tile.type)) roomInfo.turnData.actions.push(newCoords);
+            if (tile.playerId || this.helper.isTileDoor(tile.type)) actions.push(newCoords);
         }
+
+        return actions;
     }
 
     private updateRemainingMovement(roomInfo: RoomInfo, playerId: string, cost: number) {
@@ -141,5 +143,32 @@ export class CharacterMovementService {
         isValid = isValid && (!roomInfo.turnData.moves[newKey] || newMoveCost < roomInfo.turnData.moves[newKey].cost);
 
         return isValid ? { coords: { ...newCoords }, cost: newMoveCost, previous: { ...current.coords } } : null;
+    }
+
+    private findNearestFreeSpot(roomInfo: RoomInfo, coords: Coords): Coords {
+        const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
+        const visited = new Set<string>();
+        pq.add({ coords, cost: 0 });
+
+        while (!pq.isEmpty()) {
+            const position = pq.poll();
+            const posKey = this.helper.toString(position.coords);
+
+            if (visited.has(posKey)) continue;
+
+            visited.add(posKey);
+
+            if (this.helper.isGameTileFree(roomInfo.getBoardTile(position.coords))) return position.coords;
+
+            for (const direction of Object.values(directions)) {
+                const newCoords = this.helper.addCoords(position.coords, direction);
+                if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
+
+                const newDistance = Math.abs(position.coords.x - newCoords.x) + Math.abs(position.coords.y - newCoords.y);
+                pq.add({ coords: newCoords, cost: newDistance });
+            }
+        }
+
+        return null;
     }
 }
