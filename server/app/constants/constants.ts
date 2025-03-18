@@ -12,6 +12,7 @@ export const WINNING_SCORE = 3;
 
 export const EVADE_COMBAT_TURN_TIME_SEC = 5;
 export const NON_EVADE_COMBAT_TURN_TIME_SEC = 3;
+export const COMBAT_TURN_INTERMISSION_SEC = 2;
 
 export const directions = {
     up: { x: 0, y: -1 },
