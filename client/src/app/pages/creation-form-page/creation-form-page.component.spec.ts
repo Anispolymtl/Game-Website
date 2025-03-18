@@ -1,13 +1,13 @@
 /* eslint-disable max-lines */
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { DiceOption } from '@common/constants';
-import { Log, Player } from '@common/interfaces';
+import { DiceOption, KICK_REDIRECT_DELAY } from '@common/constants';
+import { JoinRoomResponse, Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject, of } from 'rxjs';
 import { CreationFormPageComponent } from './creation-form-page.component';
@@ -21,6 +21,30 @@ describe('CreationFormPageComponent', () => {
     let errorPopupService: jasmine.SpyObj<ErrorPopupService>;
     const VALUE_ATTR = 4;
     const BONUS_ATTR = 6;
+    const fakePlayer: Player = {
+        id: 'fakeId123',
+        name: 'TestPlayer',
+        avatar: 1,
+        attributes: {
+            health: 10,
+            speed: 5,
+            attack: 3,
+            defense: 2,
+            d6: DiceOption.NONE,
+            d4: DiceOption.NONE,
+            maxHealth: 1,
+            movement: 5,
+            action: 4,
+            evade: 1,
+        },
+        roomId: 'room123',
+        isOrganizer: false,
+        isVirtual: false,
+        isReady: false,
+        isPlaying: false,
+        isWinner: false,
+        score: 0,
+    };
 
     beforeEach(async () => {
         const fakePlayersList$ = new BehaviorSubject<Player[]>([]);
@@ -33,31 +57,6 @@ describe('CreationFormPageComponent', () => {
             },
         );
         socketService = jasmine.createSpyObj('SocketClientService', ['emit', 'on', 'off', 'setRefreshFlag']);
-
-        const fakePlayer: Player = {
-            id: 'fakeId123',
-            name: 'TestPlayer',
-            avatar: 1,
-            attributes: {
-                health: 10,
-                speed: 5,
-                attack: 3,
-                defense: 2,
-                d6: DiceOption.NONE,
-                d4: DiceOption.NONE,
-                maxHealth: 1,
-                movement: 5,
-                action: 4,
-                evade: 1,
-            },
-            roomId: 'room123',
-            isOrganizer: false,
-            isVirtual: false,
-            isReady: false,
-            isPlaying: false,
-            isWinner: false,
-            score: 0,
-        };
 
         Object.defineProperty(playerService, 'getPlayer', {
             get: () => fakePlayer,
@@ -174,21 +173,21 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should set image avatar and update player when avatar is available', () => {
-        const imageInfo = {
+        const mockImageInfo = {
             ownerId: '',
             isTaken: false,
             visible: true,
             link: 'avatar-link.png',
-            index: 3,
+            index: 12,
         };
-        component.images[component.currentImg] = imageInfo;
+        component.images[component.currentImg] = mockImageInfo;
 
         component['setImageAvatar']();
 
         expect(component.images[component.currentImg].ownerId).toBe('fakeId123');
         expect(component.images[component.currentImg].isTaken).toBeTrue();
         expect(component.characterForm.get('avatar')?.value).toBe('avatar-link.png');
-        expect(component.currentPlayer.avatar).toBe(imageInfo.index);
+        expect(component.currentPlayer.avatar).toBe(mockImageInfo.index);
         expect(playerService.updateAvatar).toHaveBeenCalledWith(component.currentPlayer);
     });
 
@@ -208,18 +207,54 @@ describe('CreationFormPageComponent', () => {
         expect(routerSpy.navigate).not.toHaveBeenCalled();
     });
 
-    // it('should not emit leaveRoom when room is locked but player count is <= 2', () => {
-    //     spyOnProperty(playerService, 'getRoomPlayerCount', 'get').and.returnValue(2);
+    it('should should navigate to wait page if validatePlayerListener receives a success', () => {
+        const response: JoinRoomResponse = {
+            success: true,
+            roomId: 'room123',
+            error: '',
+        };
 
-    //     component['roomLockedListener'](true);
+        component['validatePlayerListener'](response);
 
-    //     expect(socketService.emit).not.toHaveBeenCalled();
-    //     expect(errorPopupService.showLockError).not.toHaveBeenCalled();
-    // });
+        expect(errorPopupService.showError).not.toHaveBeenCalled();
+        expect(routerSpy.navigate).toHaveBeenCalled();
+    });
+
+    it('should emit leaveRoom when room is locked and player count is > 2', () => {
+        component['roomLockedListener'](true);
+
+        expect(socketService.emit).toHaveBeenCalled();
+        expect(errorPopupService.showLockError).toHaveBeenCalled();
+    });
+
+    it('should emit leaveRoom when player is kicked out of room', fakeAsync(() => {
+        const mockError: Log = { title: 'Vous allez être redirigé vers le menu.', errors: ['Raison: Vous avez été exclu de la partie.'] };
+
+        component.currentPlayer = fakePlayer;
+
+        component['hasBeenKickedListener'](fakePlayer.id);
+
+        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, fakePlayer.roomId);
+        tick(KICK_REDIRECT_DELAY);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
+        expect(errorPopupService.showError).toHaveBeenCalledWith(mockError);
+    }));
+
+    it('should emit leaveRoom when everyone is kicked out of room', fakeAsync(() => {
+        const mockError: Log = { title: 'Vous allez être redirigé vers le menu.', errors: ["Raison: L'hôte s'est déconnecté de la partie."] };
+
+        component.currentPlayer = fakePlayer;
+
+        component['hasBeenKickedListener']('allPlayers');
+
+        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, fakePlayer.roomId);
+        tick(KICK_REDIRECT_DELAY);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
+        expect(errorPopupService.showError).toHaveBeenCalledWith(mockError);
+    }));
 
     it('should unsubscribe and remove socket listeners on component destruction', () => {
         const subscriptionSpy = spyOn(component['playerListSubscription'], 'unsubscribe');
-
         component.ngOnDestroy();
 
         expect(subscriptionSpy).toHaveBeenCalled();
@@ -330,7 +365,7 @@ describe('CreationFormPageComponent', () => {
             isTaken: true,
             visible: true,
             link: 'avatar-link.png',
-            index: 3,
+            index: 12,
         };
 
         component['setImageAvatar']();
@@ -346,7 +381,7 @@ describe('CreationFormPageComponent', () => {
             isTaken: true,
             visible: true,
             link: 'avatar-link.png',
-            index: 3,
+            index: 12,
         };
 
         playerService.updateAvatar.calls.reset();
@@ -417,6 +452,14 @@ describe('CreationFormPageComponent', () => {
         component['hasBeenKickedListener'](undefined);
         expect(socketService.emit).not.toHaveBeenCalled();
         expect(errorPopupService.showError).toHaveBeenCalledWith({ title: '', errors: [] });
+    });
+
+    it('should apply dice correctly', () => {
+        component.characterForm.patchValue({ selectedDiceAttribute: 'attaque' });
+
+        component.applyDice();
+
+        expect(component.characterForm.get('selectedD4')?.value).toBe('defense');
     });
 
     it('should show error when name is too long', () => {
