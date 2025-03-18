@@ -1,8 +1,8 @@
 // import { ComponentFixture, TestBed } from '@angular/core/testing';
 // import { FormBuilder } from '@angular/forms';
 // import { ActivatedRoute, Router } from '@angular/router';
-// import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
-// import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
+// import { ErrorPopupService } from '@app/services/notification-popup/notification-popup.service';
+// import { ErrorPopupComponent } from '@app/components/notification-popup/notification-popup.component';
 // import { PlayerService } from '@app/services/player/player.service';
 // import { CreationFormPageComponent } from './creation-form-page.component';
 // import { Log } from '@common/interfaces';

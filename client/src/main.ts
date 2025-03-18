@@ -14,7 +14,6 @@ import { WaitPageComponent } from '@app/pages/wait-page/wait-page.component';
 import { environment } from './environments/environment';
 import { AccessCodePopupComponent } from '@app/components/access-code-popup/access-code-popup.component';
 
-
 if (environment.production) {
     enableProdMode();
 }
@@ -34,9 +33,5 @@ const routes: Routes = [
 ];
 
 bootstrapApplication(AppComponent, {
-    providers: [
-        provideHttpClient(),
-        provideRouter(routes, withHashLocation()),
-        provideAnimations(),
-    ],
+    providers: [provideHttpClient(), provideRouter(routes, withHashLocation()), provideAnimations()],
 });

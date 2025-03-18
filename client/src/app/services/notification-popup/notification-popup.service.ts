@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { CLOSE_POPUP_DELAY } from '@common/constants';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { CLOSE_POPUP_DELAY, CLOSE_POPUP_DELAY_TURN } from '@common/constants';
 import { Log } from '@common/interfaces';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
-export class ErrorPopupService {
+export class NotificationPopupService {
     errorLog$: Observable<Log>;
     isLockError$: Observable<boolean>;
     private errorLogSubject = new BehaviorSubject<Log>({ title: '', errors: [] });
@@ -27,6 +27,14 @@ export class ErrorPopupService {
         setTimeout(() => {
             this.clearError();
         }, CLOSE_POPUP_DELAY);
+    }
+
+    showTurnNotification(message: string): void {
+        const log: Log = { title: 'Notification', errors: [message] };
+        this.errorLogSubject.next(log);
+        setTimeout(() => {
+            this.clearError();
+        }, CLOSE_POPUP_DELAY_TURN);
     }
 
     clearError(): void {

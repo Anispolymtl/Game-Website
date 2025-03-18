@@ -1,11 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, HostListener, inject, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
 import { BoardContainerComponent } from '@app/components/board-container/board-container.component';
+import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
 import { PlayerChatComponent } from '@app/components/player-chat/player-chat.component';
 import { PlayerCombatComponent } from '@app/components/player-combat/player-combat.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
 import { PlayerInventoryComponent } from '@app/components/player-inventory/player-inventory.component';
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.component';
+import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
+import { MouseButton } from '@common/constants';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-game-page',
@@ -17,18 +22,60 @@ import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.
         PlayerChatComponent,
         PlayerTimerComponent,
         PlayerCombatComponent,
+        NotificationPopupComponent,
     ],
     templateUrl: './game-page.component.html',
     styleUrls: ['./game-page.component.scss'],
 })
-export class GamePageComponent {
-    isInCombat: boolean;
+export class GamePageComponent implements OnDestroy {
+    readonly actionTextDefault: string;
+    readonly movementTextDefault: string;
+
+    actionModeSubscription: Subscription;
+    actionButtonText: string;
+
+    readonly gameplayService: GameplayManagerService;
+    private readonly router: Router;
 
     constructor() {
-        this.isInCombat = false;
+        this.router = inject(Router);
+        this.actionTextDefault = 'Action';
+        this.movementTextDefault = 'Movement';
+
+        this.actionButtonText = this.actionTextDefault;
+
+        this.gameplayService = inject(GameplayManagerService);
+
+        this.actionModeSubscription = this.gameplayService
+            .getActionModeObservable()
+            .subscribe((isActionMode: boolean) => this.updateActionMode(isActionMode));
+
+        if (!sessionStorage.getItem('gamePageVisited')) {
+            sessionStorage.setItem('gamePageVisited', 'true');
+        } else {
+            this.router.navigate(['/home']);
+        }
     }
 
-    toggleCombatView() {
-        this.isInCombat = true;
+    @HostListener('document:keydown', ['$event'])
+    handleKeyboardEvent(event: KeyboardEvent) {
+        const activeElement = document.activeElement as HTMLElement;
+        const isTextInput = activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA';
+
+        if (!isTextInput && (event.key === 'd' || event.key === 'D')) {
+            this.gameplayService.enableDebug();
+        }
+    }
+
+    ngOnDestroy(): void {
+        this.actionModeSubscription.unsubscribe();
+    }
+
+    updateActionMode(isActionMode: boolean) {
+        this.actionButtonText = isActionMode ? this.actionTextDefault : this.movementTextDefault;
+    }
+
+    onAction(event: MouseEvent) {
+        if (event.button === MouseButton.LEFT) this.gameplayService.updateActionMode();
     }
 }

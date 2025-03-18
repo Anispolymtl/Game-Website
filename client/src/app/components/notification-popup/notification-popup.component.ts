@@ -1,41 +1,48 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, inject, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
+import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { Log } from '@common/interfaces';
 import { Observable, Subscription } from 'rxjs';
 
 @Component({
-    selector: 'app-error-popup',
+    selector: 'app-notification-popup',
     imports: [],
-    templateUrl: './error-popup.component.html',
-    styleUrl: './error-popup.component.scss',
+    templateUrl: './notification-popup.component.html',
+    styleUrl: './notification-popup.component.scss',
 })
-export class ErrorPopupComponent implements OnDestroy {
+export class NotificationPopupComponent implements OnDestroy {
     errorLog$: Observable<Log>;
     isVisible: boolean;
     isLockError: boolean;
-    errorLog: Log = { title: '', errors: [] };
+    errorLog: Log;
 
     private isLockErrorSubscription: Subscription;
 
-    constructor(
-        private readonly errorService: ErrorPopupService,
-        private readonly router: Router,
-        private readonly socketService: SocketClientService,
-        private readonly playerService: PlayerService,
-    ) {
+    private readonly notificationService: NotificationPopupService;
+    private readonly router: Router;
+    private readonly socketService: SocketClientService;
+    private readonly playerService: PlayerService;
+
+    constructor() {
+        this.notificationService = inject(NotificationPopupService);
+        this.router = inject(Router);
+        this.socketService = inject(SocketClientService);
+        this.playerService = inject(PlayerService);
+
         this.isVisible = false;
         this.isLockError = false;
-        this.errorLog$ = this.errorService.errorLog$;
+        this.errorLog = { title: '', errors: [] };
+
+        this.errorLog$ = this.notificationService.errorLog$;
         this.errorLog$.subscribe((log) => {
             this.isVisible = log.errors.length > 0;
             this.errorLog = log;
         });
 
         if (!this.isLockErrorSubscription) {
-            this.isLockErrorSubscription = this.errorService.isLockError$.subscribe((bool) => {
+            this.isLockErrorSubscription = this.notificationService.isLockError$.subscribe((bool) => {
                 this.isLockError = bool;
             });
         }
@@ -64,7 +71,7 @@ export class ErrorPopupComponent implements OnDestroy {
             if (response.success) {
                 this.closePopup();
             } else if (response.error) {
-                this.errorService.showLockError(
+                this.notificationService.showLockError(
                     this.setError(
                         'Échec de la reconnexion.',
                         `La reconnexion à la salle ${response.roomId} a échoué car elle est toujours vérouillé. 
@@ -78,7 +85,7 @@ export class ErrorPopupComponent implements OnDestroy {
     }
 
     closePopup(): void {
-        this.errorService.clearError();
+        this.notificationService.clearError();
     }
 
     private setError(title: string, error: string): Log {

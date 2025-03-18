@@ -88,7 +88,7 @@ export class PlayerService {
 
         if (!roomInfo) return null;
 
-        if (roomInfo.playerCount >= MIN_ROOM_PLAYERS) roomInfo.isLocked = !roomInfo.isLocked;
+        if (roomInfo.playerCount > MIN_ROOM_PLAYERS) roomInfo.isLocked = !roomInfo.isLocked;
 
         return roomInfo.isLocked;
     }

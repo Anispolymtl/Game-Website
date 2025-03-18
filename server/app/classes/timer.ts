@@ -8,6 +8,7 @@ export class Timer {
     private isOnHold: boolean;
     private count: number;
 
+    private secondaryClients: string[];
     private updateClient: (count: number) => void;
 
     private data;
@@ -19,8 +20,10 @@ export class Timer {
     private primaryCallbackHolder: (data) => void;
 
     constructor(server: Server, roomId) {
-        this.updateClient = (count: number) => server.to(roomId).emit(SocketEvent.timerUpdate, count);
-
+        this.updateClient = (count: number) => {
+            if (!this.isSecondary) server.to(roomId).emit(SocketEvent.timerUpdate, count);
+            else this.secondaryClients.forEach((clientId: string) => server.to(clientId).emit(SocketEvent.timerUpdate, count));
+        };
         this.isOnHold = false;
         this.isComplete = true;
         this.isSecondary = false;
@@ -38,15 +41,23 @@ export class Timer {
         this.start();
     }
 
-    setSecondary(callback: (data) => void, initialCount: number, data): void {
+    savePrimary() {
+        this.primaryCountHolder = this.count;
+        this.primaryDataHolder = this.data;
+        this.primaryCallbackHolder = this.callback;
+    }
+
+    setSecondary(callback: (data) => void, initialCount: number, clients: string[], data?): void {
         this.pause();
 
-        if (this.isComplete) {
-            this.set(callback, initialCount, data);
-            return;
-        }
+        this.secondaryClients = [...clients];
 
-        this.loadSecondary(callback, initialCount, data);
+        this.isSecondary = true;
+        this.isComplete = false;
+        this.count = initialCount;
+        this.data = data;
+        this.callback = callback;
+
         this.start();
     }
 
@@ -58,7 +69,8 @@ export class Timer {
         clearInterval(this.interval);
     }
 
-    end(): void {
+    end(data?): void {
+        if (data !== undefined) this.data = data;
         this.pause();
         this.count = 0;
         this.isComplete = true;
@@ -77,10 +89,18 @@ export class Timer {
         return isCallback;
     }
 
+    shutDown(): void {
+        this.pause();
+        this.isComplete = true;
+        this.isSecondary = false;
+        this.count = 0;
+    }
+
     loadPrimary(): void {
         if (this.isSecondary) {
             this.pause();
 
+            this.isComplete = false;
             this.isSecondary = false;
             this.count = this.primaryCountHolder;
             this.data = this.primaryDataHolder;
@@ -88,19 +108,6 @@ export class Timer {
 
             this.start();
         }
-    }
-
-    private loadSecondary(callback: (data) => void, initialCount: number, data): void {
-        this.isSecondary = true;
-
-        this.primaryCountHolder = this.count;
-        this.count = initialCount;
-
-        this.primaryDataHolder = this.data;
-        this.data = data;
-
-        this.primaryCallbackHolder = this.callback;
-        this.callback = callback;
     }
 
     private decrement(): void {

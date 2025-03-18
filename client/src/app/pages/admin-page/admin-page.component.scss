@@ -1,4 +1,5 @@
-html, body {
+html,
+body {
     height: 100%;
     margin: 0;
     padding: 0;
@@ -9,7 +10,7 @@ html, body {
 .container {
     height: 92vh;
     width: 100%; 
-    background-image: URL('/assets/admin-view3.png');
+    background-image: URL('../../../assets/admin-view3.png');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

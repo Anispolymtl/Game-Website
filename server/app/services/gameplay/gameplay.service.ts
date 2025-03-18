@@ -1,12 +1,16 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
-import { GameBoardTile } from '@app-server/constants/interfaces';
+import { GameEvents } from '@app-server/constants/game-events';
+import { GameBoardTile, GameIds, PlayerData } from '@app-server/constants/interfaces';
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
+import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { ItemType } from '@common/constants';
-import { Coords, GameStartResponse, Player } from '@common/interfaces';
+import { Coords, GameStartResponse, Log, Player, PlayerLeftResponse } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
-import { Server } from 'socket.io';
+import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
+import { Server, Socket } from 'socket.io';
 
 @Injectable()
 export class GameplayService {
@@ -14,18 +18,27 @@ export class GameplayService {
         private readonly roomService: RoomStateService,
         private readonly helper: HelperService,
         private readonly movementService: CharacterMovementService,
+        private readonly combatService: CombatService,
+        private readonly eventEmitter: EventEmitter2,
     ) {}
 
-    async setPlayer(player: Player, playerId: string, gameInfoId: string, server: Server, roomId: string): Promise<void> {
-        const roomInfo = await this.roomService.createRoom(gameInfoId, server, roomId);
+    @OnEvent(GameEvents.PlayerDied)
+    killPlayer(ids: GameIds) {
+        const roomInfo = this.roomService.getRoomInfo(ids.room);
+        const player = roomInfo.getPlayer(ids.player);
 
-        roomInfo.players[playerId] = { player };
+        if (roomInfo.turnOrder[roomInfo.currentTurn] === ids.player) this.invalidatePlayerTurn(player);
+
+        this.movementService.returnPlayerToSpawn(roomInfo, ids.player);
     }
 
-    startGame(roomId: string): GameStartResponse {
+    startGame(roomId: string, isDebug: boolean): GameStartResponse {
         const roomInfo = this.roomService.getRoomInfo(roomId);
+        roomInfo.isDebug = isDebug;
         this.findTurnOrder(roomInfo);
         const avatarPos = this.selectStartingPos(roomInfo);
+
+        const playerList = roomInfo.turnOrder.map((playerId: string) => roomInfo.getPlayer(playerId));
 
         const board = roomInfo.board.map((row) => row.map((tile) => {
             const newTile = { ...tile };
@@ -33,11 +46,15 @@ export class GameplayService {
             return newTile;
         }));
 
-        return { board, avatarPos, boardSize: roomInfo.boardSize, gameMode: roomInfo.gameMode };
+        return { board, avatarPos, boardSize: roomInfo.boardSize, gameMode: roomInfo.gameMode, isDebug: roomInfo.isDebug, playerList };
     }
 
-    movePlayer(roomId: string, socketId: string, coords: Coords): Coords[] {
-        return this.movementService.movePlayer(roomId, socketId, coords);
+    doAction(roomId: string, playerId: string, coords: Coords): boolean {
+        return this.movementService.doAction(roomId, playerId, coords);
+    }
+
+    movePlayer(roomId: string, playerId: string, coords: Coords): Coords[] {
+        return this.movementService.movePlayer(roomId, playerId, coords);
     }
 
     processValidMoves(roomId: string, playerId: string, speed: number): void {
@@ -51,22 +68,104 @@ export class GameplayService {
         let playerId = roomInfo.turnOrder[roomInfo.currentTurn];
         let player = roomInfo.getPlayer(playerId);
 
-        while (!player.isPlaying) {
+        while (!player.isActive) {
             roomInfo.currentTurn = (roomInfo.currentTurn + 1) % roomInfo.turnOrder.length;
             playerId = roomInfo.turnOrder[roomInfo.currentTurn];
             player = roomInfo.getPlayer(playerId);
         }
 
         player.attributes.movement = player.attributes.speed;
+        player.attributes.action = 1;
 
         return playerId;
+    }
+
+    handleDisconnect(socket: Socket, roomId: string, server: Server): boolean {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+
+        if (!roomInfo.isStarted) return false;
+
+        const leavingPlayerData = roomInfo.getPlayerData(socket.id);
+        leavingPlayerData.player.isActive = false;
+        const isRoomDeleted = this.roomService.deleteRoomCheck(roomId);
+
+        if (isRoomDeleted) {
+            socket.leave(socket.data.roomId);
+            delete socket.data.roomId;
+            const activePlayers = roomInfo.getActivePlayerIds();
+
+            if (activePlayers[0]) {
+                this.kickLastPlayer(roomInfo, activePlayers[0], server);
+            }
+        } else {
+            this.updatePlayerLeaving(roomInfo, leavingPlayerData);
+            if (leavingPlayerData.player.isInCombat) this.combatService.combattantLeft(roomInfo, leavingPlayerData.player);
+        }
+
+        return isRoomDeleted;
+    }
+
+    warpRequest(ids: GameIds, coords: Coords): boolean {
+        return this.movementService.warpRequest(ids, coords);
+    }
+
+    evadeAttempt(roomId: string, playerId: string) {
+        this.combatService.evadeAttempt(roomId, playerId);
+    }
+
+    attackAttempt(roomId: string, playerId: string) {
+        this.combatService.attackAttempt(roomId, playerId);
+    }
+
+    finishGame(roomId: string) {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        const winner = roomInfo.winner;
+
+        const endGameLog: Log = {
+            title: `${roomInfo.getPlayer(winner).name} remporte la partie!`,
+            errors: ['Vous serez maintenant redirigé au menu principal.'],
+        };
+
+        roomInfo.getPlayerList().forEach((player: Player) => {
+            if (player.isActive) roomInfo.emitToPlayer(SocketEvent.kickedFromGame, endGameLog, player.id);
+        });
+
+        this.roomService.deleteRoom(roomId);
+    }
+
+    private updatePlayerLeaving(roomInfo: RoomInfo, leavingPlayerData: PlayerData): void {
+        if (leavingPlayerData.player.isOrganizer && roomInfo.isDebug) {
+            roomInfo.isDebug = false;
+            roomInfo.emitToRoom(SocketEvent.updateDebugMode, roomInfo.isDebug);
+        }
+
+        delete roomInfo.getBoardTile(leavingPlayerData.coords.current).playerId;
+        roomInfo.getBoardTile(leavingPlayerData.coords.init).item = ItemType.NONE;
+        roomInfo.emitToRoom(SocketEvent.playerLeft, {
+            playerCoords: leavingPlayerData.coords,
+            avatar: leavingPlayerData.player.avatar,
+            name: leavingPlayerData.player.name
+        } as PlayerLeftResponse);
+        delete leavingPlayerData.coords;
+        this.eventEmitter.emit(GameEvents.SendData, { room: roomInfo.id, player: roomInfo.turnOrder[roomInfo.currentTurn] } as GameIds);
+    }
+
+    private kickLastPlayer(roomInfo: RoomInfo, playerId: string, server: Server) {
+        const kickedLog: Log = {
+            title: 'Vous allez être redirigé à l\'accueil',
+            errors: ['Il ne reste plus assez de joueurs pour continuer la partie']
+        };
+        roomInfo.emitToPlayer(SocketEvent.kickedFromGame, kickedLog, playerId);
+        const lastPlayerSocket = server.sockets.sockets.get(playerId);
+        lastPlayerSocket.leave(roomInfo.id);
+        delete lastPlayerSocket.data.roomId;
     }
 
     private findTurnOrder(roomInfo: RoomInfo): void {
         const HALF_CHANCE = 0.5;
 
         roomInfo.turnOrder = Object.entries(roomInfo.players)
-            .sort(([, p1], [, p2]) => p1.player.attributes.speed - p2.player.attributes.speed || Math.random() - HALF_CHANCE)
+            .sort(([, p1], [, p2]) => p2.player.attributes.speed - p1.player.attributes.speed || Math.random() - HALF_CHANCE)
             .map(([id]) => id);
     }
 
@@ -99,5 +198,10 @@ export class GameplayService {
         });
 
         return startingPositions;
+    }
+
+    private invalidatePlayerTurn(player: Player) {
+        player.attributes.action = 0;
+        player.attributes.movement = 0;
     }
 }

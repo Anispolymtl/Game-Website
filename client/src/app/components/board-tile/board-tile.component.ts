@@ -30,6 +30,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     @Input() x: number;
     @Input() y: number;
     @Input() tileVisualSize: [string, string];
+    @Input() isEditMode: boolean;
 
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
     tileSubscription: Subscription;
@@ -41,6 +42,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     currentItem: ItemType;
     isHighlighted: boolean;
     isPath: boolean;
+    isAction: boolean;
 
     hoveredTileId: number | null;
     currentTile: TileType;
@@ -81,6 +83,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
             this.updateAvatar(updatedTile.avatar);
             this.updateIsHighlighted(updatedTile.isHighlighted);
             this.updateIsPath(updatedTile.isPath);
+            this.updateIsAction(updatedTile.isAction);
         });
     }
 
@@ -89,7 +92,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     }
 
     onMouseDown(event: MouseEvent): void {
-        if (event.target instanceof HTMLImageElement && event.button !== MouseButton.RIGHT) return;
+        if (event.target instanceof HTMLImageElement && event.button !== MouseButton.RIGHT && this.isEditMode) return;
         if (event.button === MouseButton.RIGHT) {
             this.rightClickTile = true;
         }
@@ -108,7 +111,6 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         if (this.itemTitle === 'Aucun item') {
             this.itemIsPresent = false;
             this.itemTitle = TILE_TYPE_TITLE[this.currentTile];
-            // console.log('ItemTile: tile', this.itemTitle);
             this.itemDescription = TILE_TYPE_DESCRIPTIONS[this.currentTile];
         } else {
             this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.currentItem];
@@ -171,6 +173,10 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     private updateIsHighlighted(isHighlighted: boolean): void {
         this.isHighlighted = isHighlighted;
+    }
+
+    private updateIsAction(isAction: boolean): void {
+        this.isAction = isAction;
     }
 
     private updateIsPath(isPath: boolean): void {
