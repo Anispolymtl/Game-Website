@@ -172,7 +172,10 @@ export class CombatService {
         const attackerRoll = this.rollDie(attackDiceSidess, attackerBonus, roomInfo.isDebug);
         const defenderRoll = this.rollDie(defendDiceSidess, defenderBonus, roomInfo.isDebug);
 
-        return { attackerRoll, defenderRoll };
+        const attackResult = { attackerRoll, defenderRoll } as AttackResult;
+        this.emitDiceResults(roomInfo, attackResult);
+
+        return attackResult;
     }
 
     private rollDie(faces: DiceSides, bonus: number, isDebug: boolean = false): number {
@@ -191,5 +194,20 @@ export class CombatService {
         if (player.score >= WINNING_SCORE) {
             roomInfo.winner = player.id;
         }
+    }
+
+    private emitDiceResults(roomInfo: RoomInfo, diceResults: AttackResult): void {
+        const isAttackerInitiator = this.isTurnAttackerCombatInitiator(roomInfo);
+
+        const clientDiceResults = {
+            attackerRoll: isAttackerInitiator ? diceResults.attackerRoll : diceResults.defenderRoll,
+            defenderRoll: !isAttackerInitiator ? diceResults.attackerRoll : diceResults.defenderRoll,
+        } as AttackResult
+
+        roomInfo.emitToCombat(SocketEvent.updateDiceResults, clientDiceResults);
+    }
+
+    private isTurnAttackerCombatInitiator(roomInfo: RoomInfo) {
+        return roomInfo.currentAttacker === 0;
     }
 }

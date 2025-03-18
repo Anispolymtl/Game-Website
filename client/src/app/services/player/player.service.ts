@@ -107,7 +107,6 @@ export class PlayerService {
     };
 
     private updateCurrentPlayerListener = (player?: Player) => {
-        console.log(JSON.stringify(player));
         if (player) {
             this.currentPlayer = player;
             this.currentPlayerSubject.next(player);

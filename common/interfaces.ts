@@ -126,8 +126,13 @@ export interface GameStartResponse {
 }
 
 export interface AvatarMoves {
-    avatar: number;
-    moves: Coords[];
+    avatar: number,
+    moves: Coords[],
+}
+
+export interface AvatarWarp {
+    avatar: number,
+    coords: Coords,
 }
 
 export interface CombatResponse {

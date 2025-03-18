@@ -7,7 +7,7 @@ import { ErrorPopupService } from '@app/services/error-popup/error-popup.service
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ClickType, MouseButton } from '@common/constants';
-import { AvatarMoves, Coords, GameStartResponse, Log, turnData, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
+import { AvatarMoves, AvatarWarp, Coords, GameStartResponse, Log, turnData, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject, concatMap, delay, from, of } from 'rxjs';
 
@@ -15,12 +15,13 @@ import { BehaviorSubject, concatMap, delay, from, of } from 'rxjs';
     providedIn: 'root',
 })
 export class GameplayManagerService implements TileInteractionService {
+    isTurn: boolean;
+
     private readonly socketService: SocketClientService;
     private readonly boardService: BoardService;
     private readonly errorService: ErrorPopupService;
     private readonly helper: GameplayHelperService;
     private readonly router: Router;
-    private isTurn: boolean;
 
     private isActionMode: BehaviorSubject<boolean>;
     private isMoving: boolean;
@@ -58,6 +59,11 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
+    leaveGame(): void {
+        this.socketService.emit(SocketEvent.leaveRoom);
+        this.router.navigate(['/home']);
+    }
+
     startGame(): void {
         this.socketService.emit(SocketEvent.startGame);
     }
@@ -73,6 +79,12 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
+    endTurnRequest() {
+        if (this.isTurn) {
+            this.socketService.emit(SocketEvent.endTurn);
+        }
+    }
+
     private configureSockets() {
         this.socketService.on(SocketEvent.updateTileType, (res: UpdateTileTypeResponse) => this.boardService.updateTileType(res.coords, res.type));
         this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.moveSequence(avatarMoves));
@@ -80,6 +92,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.on(SocketEvent.startGame, (game: GameStartResponse) => this.gameStarted(game));
         this.socketService.on(SocketEvent.endTurn, () => this.endTurn());
         this.socketService.on(SocketEvent.kickedFromGame, (kickedLog: Log) => this.kicked(kickedLog));
+        this.socketService.on(SocketEvent.warpPlayer, (avatarWarp: AvatarWarp) => this.warpPlayer(avatarWarp));
     }
 
     private updateMoveAction() {
@@ -173,7 +186,7 @@ export class GameplayManagerService implements TileInteractionService {
                 .pipe(concatMap((move) => of(move).pipe(delay(MOVEMENT_DELAY_MS))))
                 .subscribe({
                     next: (move: Coords) => {
-                        this.boardService.moveAvatar(this.playerCoords[avatarMoves.avatar], move);
+                        this.boardService.moveAvatar(this.playerCoords[avatarMoves.avatar], move, avatarMoves.avatar);
                         this.playerCoords[avatarMoves.avatar] = move;
                         this.boardService.updateIsPath(move, false);
                     },
@@ -182,9 +195,10 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
-    // private warpPlayer() {
-
-    // }
+    private warpPlayer(avatarWarp: AvatarWarp) {
+        this.boardService.moveAvatar(this.playerCoords[avatarWarp.avatar], avatarWarp.coords, avatarWarp.avatar);
+        this.playerCoords[avatarWarp.avatar] = avatarWarp.coords;
+    }
 
     private removeValidMoves(): void {
         if (!this.validMovesArray) return;

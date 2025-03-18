@@ -75,7 +75,6 @@ export class GameplayGateway {
     @SubscribeMessage(SocketEvent.evadeAttempt)
     evadeAttempt(socket: Socket) {
         const roomId = socket.data.roomId;
-        console.log('evade request: ' + roomId);
         if (!roomId) return;
 
         this.gameplayService.evadeAttempt(roomId, socket.id);
@@ -84,10 +83,18 @@ export class GameplayGateway {
     @SubscribeMessage(SocketEvent.attackAttempt)
     attackAttempt(socket: Socket) {
         const roomId = socket.data.roomId;
-        console.log('attack request: ' + roomId);
         if (!roomId) return;
 
         this.gameplayService.attackAttempt(roomId, socket.id);
+    }
+
+    @SubscribeMessage(SocketEvent.endTurn)
+    endTurnRequest(socket: Socket) {
+        const roomId = socket.data.roomId;
+        if (!roomId) return;
+
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        if (roomInfo.turnOrder[roomInfo.currentTurn] === socket.id) roomInfo.timer.end();
     }
 
     nextTurn(roomId: string) {

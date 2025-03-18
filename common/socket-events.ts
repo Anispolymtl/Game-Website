@@ -34,4 +34,6 @@ export enum SocketEvent {
     beginAttackTurn = 'begin-attack-turn',
     scoreIncreased = 'score-increased',
     attackAttempt = 'attack-attempt',
+    warpPlayer = 'warp-player',
+    updateDiceResults = 'update-dice-results',
 }

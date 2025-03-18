@@ -25,19 +25,19 @@
                     <img id="combatService.defenderAvatar" class="player-images" alt="player2 avatar" [src]="imageService.getAvatarImage(combatService.defender.avatar)">
                 </div>
             </div>
-            @if(diceRolled) {
+            @if(combatService.diceRolled) {
                 <div class="dice-container current"> 
                     <p class="dice-text"> Résultat du dé: {{ combatService.attacker.name }} </p>
-                    <span class="dice-result">{{ diceResult }}</span>
+                    <span class="dice-result">{{ combatService.attackerRoll }}</span>
                 </div>
                 <div class="dice-container enemy"> 
                     <p class="dice-text"> Résultat du dé: {{ combatService.defender.name }}</p>
-                    <span class="dice-result">{{ diceResult }}</span>
+                    <span class="dice-result">{{ combatService.defenderRoll }}</span>
                 </div>
             }
             @if (combatService.combatInfo) {
                 <div class="attack-container">
-                    <p>Résultat de l'attaque: </p>
+                    <p>Résultat du tour: </p>
                     <span>{{ combatService.combatInfo }}</span>
                 </div>
             }

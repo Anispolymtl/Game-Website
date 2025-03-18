@@ -18,6 +18,7 @@ export const MIN_LENGTH_NAME = 1;
 export const MAX_ROOM_CHARACTERS = 4;
 export const MAX_ROOM_NUMBER = 9999;
 
+export const COMBAT_INFO_TIMER_MS = 3000;
 export const ACCESS_CODE_LENGTH = 4;
 
 export const SERVER_URL = 'http://localhost:3000';

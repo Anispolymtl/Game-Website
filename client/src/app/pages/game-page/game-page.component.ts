@@ -32,7 +32,8 @@ export class GamePageComponent implements OnDestroy {
 
     actionModeSubscription: Subscription;
     actionButtonText: string;
-    private readonly gameplayService: GameplayManagerService;
+
+    readonly gameplayService: GameplayManagerService;
 
     constructor() {
         this.actionTextDefault = 'Action';
