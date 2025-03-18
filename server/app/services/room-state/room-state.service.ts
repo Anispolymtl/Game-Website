@@ -1,4 +1,4 @@
-import { RoomInfo } from '@app-server/classes/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import { GameInfoService } from '@app-server/services/game-info/game-info.service';
 import { GameInfo, Player, PlayerAttributes } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';

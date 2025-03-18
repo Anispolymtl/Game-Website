@@ -238,7 +238,7 @@ describe('RoomInfo', () => {
 
     describe('getPlayerAttributes', () => {
         it('should return the player attributes if they exist', () => {
-            const mockAttributes = { speed: 10, strength: 5 } as any; // Type de test minimal
+            const mockAttributes = { speed: 10, strength: 5 } as any; 
             roomInfo.setPlayer('player1', {
                 id: 'player1',
                 attributes: mockAttributes,
