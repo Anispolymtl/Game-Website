@@ -6,8 +6,8 @@ import { BoardService } from '@app/services/board/board.service';
 import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ClickType, MouseButton } from '@common/constants';
-import { AvatarMoves, AvatarWarp, Coords, GameStartResponse, Log, turnData, UpdateTileTypeResponse } from '@common/interfaces';
+import { ClickType, ItemType, MouseButton } from '@common/constants';
+import { AvatarMoves, AvatarWarp, Coords, GameStartResponse, Log, Player, PlayerLeftResponse, turnData, UpdateTileTypeResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject } from 'rxjs';
 import { GameActionsService } from '../game-actions/game-actions.service';
@@ -101,6 +101,20 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.on(SocketEvent.kickedFromGame, (kickedLog: Log) => this.kicked(kickedLog));
         this.socketService.on(SocketEvent.warpPlayer, (avatarWarp: AvatarWarp) => this.gameActionsService.warpPlayer(avatarWarp));
         this.socketService.on(SocketEvent.nextTurn, (playerName: string) => this.updateCurrentPlayer(playerName));
+        this.socketService.on(SocketEvent.updateDebugMode, (isDebug: boolean) => this.isDebug = isDebug);
+        this.socketService.on(SocketEvent.playerLeft, (leftResponse: PlayerLeftResponse) => this.removePlayer(leftResponse));
+    }
+
+    private removePlayer(leftResponse: PlayerLeftResponse) {
+        this.boardService.removeAvatar(leftResponse.playerCoords.current);
+        this.boardService.updateTileItem(leftResponse.playerCoords.init, ItemType.NONE);
+        this.gameActionsService.removeAvatarCoords(leftResponse.avatar);
+        const leavingPlayer = this.playerService.getPlayerList.find((leavingPlayer: Player) => leavingPlayer.name === leftResponse.name);
+
+        if (leavingPlayer) {
+            leavingPlayer.isActive = false;
+            this.playerService.setPlayerList(this.playerService.getPlayerList);
+        }
     }
 
     private processTurnData(data: turnData) {

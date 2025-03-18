@@ -16,9 +16,16 @@ export class GameplayGateway {
 
     constructor(private readonly gameplayService: GameplayService, private readonly roomService: RoomStateService) {}
 
-    @OnEvent(GameEvents.CombatEnded)
+    @OnEvent([GameEvents.CombatEnded, GameEvents.PlayerLeft])
     sendTurnData(ids: GameIds) {
         const roomInfo = this.roomService.getRoomInfo(ids.room);
+
+        console.log(roomInfo.getPlayer(ids.player).isActive);
+        if (!roomInfo.getPlayer(ids.player).isActive) {
+            roomInfo.timer.end();
+            console.log('not active!');
+            return;
+        }
 
         if (roomInfo.winner) {
             this.gameplayService.finishGame(ids.room);

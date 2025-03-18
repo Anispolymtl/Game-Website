@@ -15,7 +15,7 @@ export class GameActionsService {
     private currentPath: Coords[];
     private turnData: turnData;
     private validMovesArray: Coords[];
-    private playerCoords: Record<string, Coords>
+    private avatarCoords: Record<number, Coords>
 
     private readonly socketService: SocketClientService;
     private readonly boardService: BoardService;
@@ -30,12 +30,16 @@ export class GameActionsService {
         this.currentPath = [];
         this.validMovesArray = [];
         this.turnData = {};
-        this.playerCoords = {} as Record<string, Coords>;
+        this.avatarCoords = {} as Record<number, Coords>;
+    }
+
+    removeAvatarCoords(avatar: number) {
+        delete this.avatarCoords[avatar];
     }
 
     placeAvatars(avatarPos: [number, Coords][]) {
         avatarPos.forEach(([avatar, coords]) => {
-            this.playerCoords[avatar] = coords;
+            this.avatarCoords[avatar] = coords;
             this.boardService.updateAvatar(coords, avatar);
         });
     }
@@ -91,8 +95,8 @@ export class GameActionsService {
                 .pipe(concatMap((move) => of(move).pipe(delay(MOVEMENT_DELAY_MS))))
                 .subscribe({
                     next: (move: Coords) => {
-                        this.boardService.moveAvatar(this.playerCoords[avatarMoves.avatar], move, avatarMoves.avatar);
-                        this.playerCoords[avatarMoves.avatar] = move;
+                        this.boardService.moveAvatar(this.avatarCoords[avatarMoves.avatar], move, avatarMoves.avatar);
+                        this.avatarCoords[avatarMoves.avatar] = move;
                         this.boardService.updateIsPath(move, false);
                     },
                     complete: () => (this.isMoving = false),
@@ -115,8 +119,8 @@ export class GameActionsService {
     }
 
     warpPlayer(avatarWarp: AvatarWarp) {
-        this.boardService.moveAvatar(this.playerCoords[avatarWarp.avatar], avatarWarp.coords, avatarWarp.avatar);
-        this.playerCoords[avatarWarp.avatar] = avatarWarp.coords;
+        this.boardService.moveAvatar(this.avatarCoords[avatarWarp.avatar], avatarWarp.coords, avatarWarp.avatar);
+        this.avatarCoords[avatarWarp.avatar] = avatarWarp.coords;
 
         this.removeValidMoves();
         this.updateValidActions(false);

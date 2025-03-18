@@ -140,6 +140,10 @@ export class BoardService {
         this.currentBoard.updateTileAvatar(coords, avatar);
     }
 
+    removeAvatar(coords: Coords): void {
+        this.currentBoard.removeTileAvatar(coords);
+    }
+
     updateIsHighlighted(coords: Coords, isHighlighted: boolean): void {
         this.currentBoard.updateTileIsHighlighted(coords, isHighlighted);
     }

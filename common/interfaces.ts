@@ -145,3 +145,14 @@ export interface AttackResult {
     attackerRoll: number,
     defenderRoll: number,
 }
+
+export interface PlayerCoords {
+    init: Coords;
+    current: Coords;
+}
+
+export interface PlayerLeftResponse {
+    avatar: number,
+    playerCoords: PlayerCoords,
+    name: string,
+}
