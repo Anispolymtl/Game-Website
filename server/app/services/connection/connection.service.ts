@@ -1,7 +1,7 @@
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { PlayerService } from '@app-server/services/player/player.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER } from '@common/constants';
+import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER, MIN_ROOM_PLAYERS } from '@common/constants';
 import { JoinRoomResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
@@ -57,7 +57,7 @@ export class ConnectionService {
         }
     }
 
-    preStartLeaveRoom(socket: Socket, roomId: string, server: Server): boolean {
+    private preStartLeaveRoom(socket: Socket, roomId: string, server: Server): boolean {
         const isOrganizer = this.playerService.isPlayerOrganizer(roomId, socket.id);
 
         const isPlayerRemoved = this.playerService.removePlayer(socket);
@@ -68,8 +68,13 @@ export class ConnectionService {
             socket.leave(roomId);
             socket.data.roomId = null;
 
+            const roomInfo = this.roomService.getRoomInfo(roomId);
+
             if (isOrganizer) server.to(roomId).emit(SocketEvent.playerRemoved, 'allPlayers');
-            else server.to(roomId).emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
+            else {
+                server.to(roomId).emit(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
+                if (roomInfo.playerCount < MIN_ROOM_PLAYERS) roomInfo.isLocked = false;
+            }
         }
 
         return isPlayerRemoved;

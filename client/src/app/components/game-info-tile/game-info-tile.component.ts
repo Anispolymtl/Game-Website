@@ -4,8 +4,8 @@ import { Router } from '@angular/router';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
 import { BoardService } from '@app/services/board/board.service';
 import { CommunicationService } from '@app/services/communication/communication.service';
-import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { ImageService } from '@app/services/image/image.service';
+import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { ValidBoardSizes } from '@common/constants';
 import { GameInfo, Log } from '@common/interfaces';
 
@@ -35,7 +35,7 @@ export class GameInfoTileComponent implements OnInit {
     private readonly imageService: ImageService;
     private readonly communicationService: CommunicationService;
     private readonly adminService: AdminPageService;
-    private readonly errorService: ErrorPopupService;
+    private readonly notificationService: NotificationPopupService;
 
     constructor() {
         this.router = inject(Router);
@@ -43,7 +43,7 @@ export class GameInfoTileComponent implements OnInit {
         this.imageService = inject(ImageService);
         this.communicationService = inject(CommunicationService);
         this.adminService = inject(AdminPageService);
-        this.errorService = inject(ErrorPopupService);
+        this.notificationService = inject(NotificationPopupService);
     }
 
     ngOnInit() {
@@ -61,7 +61,7 @@ export class GameInfoTileComponent implements OnInit {
                 void (res.visibility ? this.gameSelected.emit(this.game) : this.gameSelectedInvalid.emit());
             },
             error: () => {
-                this.errorService.showError(
+                this.notificationService.showError(
                     this.setError('Erreur lors de la sélection du jeux', 'Le jeu a été effacé. veuillez en choisir un autre.'),
                 );
                 this.adminService.loadGames();
@@ -87,7 +87,7 @@ export class GameInfoTileComponent implements OnInit {
                 this.deletedGame.emit(id);
             },
             error: () => {
-                this.errorService.showError(
+                this.notificationService.showError(
                     this.setError(
                         'Erreur lors de la suppression du jeux',
                         'Le jeux que vous voulez supprimer a été supprimé par un autre utilisateur.',

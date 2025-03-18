@@ -1,4 +1,4 @@
-<div class="game-container" [ngClass]="{ 'selected-game': isSelected }">
+<div class="game-container" [ngClass]="{ 'selected-game': isSelected }" style="background-image: url(./assets/game-tile-background-2.png)">
     <p class="game-title">{{ game.name }}</p>
     <div class="detail-container">
         <div class="image-info" (mouseenter)="onHover(game.name)" (mouseleave)="onLeave()">

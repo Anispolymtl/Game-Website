@@ -124,6 +124,7 @@ export interface GameStartResponse {
     boardSize: BoardSizeKey,
     gameMode: GameMode,
     isDebug: boolean,
+    playerList: Player[],
 }
 
 export interface AvatarMoves {
