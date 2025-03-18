@@ -97,6 +97,7 @@ export class GameplayService {
             }
         } else {
             this.updatePlayerLeaving(roomInfo, leavingPlayerData);
+            if (leavingPlayerData.player.isInCombat) this.combatService.combattantLeft(roomInfo, leavingPlayerData.player);
         }
 
         return isRoomDeleted;
