@@ -50,8 +50,8 @@ export class GamePageComponent implements OnDestroy {
             .getActionModeObservable()
             .subscribe((isActionMode: boolean) => this.updateActionMode(isActionMode));
 
-        if (!localStorage.getItem('gamePageVisited')) {
-            localStorage.setItem('gamePageVisited', 'true');
+        if (!sessionStorage.getItem('gamePageVisited')) {
+            sessionStorage.setItem('gamePageVisited', 'true');
         } else {
             this.router.navigate(['/home']);
         }

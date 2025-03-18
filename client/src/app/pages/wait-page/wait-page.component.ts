@@ -63,8 +63,8 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
         this.configureSockets();
 
-        if (!localStorage.getItem('waitPageVisited')) {
-            localStorage.setItem('waitPageVisited', 'true');
+        if (!sessionStorage.getItem('waitPageVisited')) {
+            sessionStorage.setItem('waitPageVisited', 'true');
         } else {
             this.router.navigate(['/home']);
         }
@@ -92,8 +92,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
-        localStorage.removeItem('waitPageVisited');
-
         if (this.playerListSubscription) {
             this.playerListSubscription.unsubscribe();
         }

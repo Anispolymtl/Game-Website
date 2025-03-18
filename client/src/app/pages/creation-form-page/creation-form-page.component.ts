@@ -66,8 +66,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.currentPlayer = this.playerService.getPlayer;
         this.setupSocketListener();
 
-        if (!localStorage.getItem('creationFormVisited')) {
-            localStorage.setItem('creationFormVisited', 'true');
+        if (!sessionStorage.getItem('creationFormVisited')) {
+            sessionStorage.setItem('creationFormVisited', 'true');
         } else {
             this.router.navigate(['/home']);
         }
@@ -110,8 +110,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        localStorage.removeItem('creationFormVisited');
-
         if (this.playerListSubscription) {
             this.playerListSubscription.unsubscribe();
         }
