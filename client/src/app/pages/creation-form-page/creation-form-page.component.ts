@@ -4,10 +4,10 @@ import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, 
 import { Router, RouterLink } from '@angular/router';
 import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avatar.component';
 import { ChooseBonusComponent } from '@app/components/choose-bonus/choose-bonus.component';
-import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { InitialAttributesComponent } from '@app/components/initial-attributes/initial-attributes.component';
 import { InputNameComponent } from '@app/components/input-name/input-name.component';
-import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
+import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
+import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import {
@@ -37,7 +37,7 @@ import { Subscription } from 'rxjs';
         ChooseAvatarComponent,
         InitialAttributesComponent,
         ChooseBonusComponent,
-        ErrorPopupComponent,
+        NotificationPopupComponent,
     ],
     templateUrl: './creation-form-page.component.html',
     styleUrls: ['./creation-form-page.component.scss'],
@@ -56,7 +56,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         private fb: FormBuilder,
         private router: Router,
         private playerService: PlayerService,
-        private errorService: ErrorPopupService,
+        private notificationService: NotificationPopupService,
         private socketService: SocketClientService,
     ) {
         this.isValidated = false;
@@ -180,7 +180,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
                 title: 'Veuillez remplir tous les champs requis :',
                 errors,
             };
-            this.errorService.showError(errorLog);
+            this.notificationService.showError(errorLog);
         }
     }
 
@@ -214,7 +214,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     private validatePlayerListener = (response?: JoinRoomResponse) => {
         if (response && response.error) {
-            this.errorService.showError(this.setError('Erreur lors de la validation', response.error));
+            this.notificationService.showError(this.setError('Erreur lors de la validation', response.error));
         }
         if (response && response.success) {
             this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
@@ -225,7 +225,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         if (isLocked) {
             if (this.playerService.getRoomPlayerCount > 2) {
                 this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
-                this.errorService.showLockError(this.setError('La salle a été vérouillé.', 'Veuillez réessayer ou quitter vers le menu.'));
+                this.notificationService.showLockError(this.setError('La salle a été vérouillé.', 'Veuillez réessayer ou quitter vers le menu.'));
             }
         }
     };
@@ -247,7 +247,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
                 this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);
         }
-        this.errorService.showError(errorLog);
+        this.notificationService.showError(errorLog);
     };
 
     private setCurrentPlayerAttributes() {

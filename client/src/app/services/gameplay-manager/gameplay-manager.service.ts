@@ -3,8 +3,8 @@ import { Router } from '@angular/router';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board/board.service';
-import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { GameActionsService } from '@app/services/game-actions/game-actions.service';
+import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ClickType, ItemType, MouseButton } from '@common/constants';
@@ -32,22 +32,20 @@ export class GameplayManagerService implements TileInteractionService {
     isDebug: boolean;
 
     private readonly playerService: PlayerService;
-    private readonly errorPopupService: ErrorPopupService;
     private readonly socketService: SocketClientService;
     private readonly boardService: BoardService;
-    private readonly errorService: ErrorPopupService;
-    private readonly router: Router;
+    private readonly notificationService: NotificationPopupService;
     private readonly gameActionsService: GameActionsService;
+    private readonly router: Router;
 
     private isActionMode: BehaviorSubject<boolean>;
 
     constructor() {
         this.socketService = inject(SocketClientService);
         this.boardService = inject(BoardService);
-        this.errorService = inject(ErrorPopupService);
+        this.notificationService = inject(NotificationPopupService);
         this.router = inject(Router);
         this.playerService = inject(PlayerService);
-        this.errorPopupService = inject(ErrorPopupService);
         this.gameActionsService = inject(GameActionsService);
 
         this.isActionMode = new BehaviorSubject<boolean>(false);
@@ -146,7 +144,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.isDebug = false;
         this.endTurn();
 
-        this.errorService.showError(kickedLog);
+        this.notificationService.showError(kickedLog);
         setTimeout(() => {
             this.router.navigate(['/home']);
         }, WAIT_TIME_MS);
@@ -158,7 +156,7 @@ export class GameplayManagerService implements TileInteractionService {
         players.forEach((player) => {
             player.isPlaying = player.name === playerName;
         });
-        this.errorPopupService.showTurnNotification(`C'est au tour de ${playerName}`);
+        this.notificationService.showTurnNotification(`C'est au tour de ${playerName}`);
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {

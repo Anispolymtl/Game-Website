@@ -1,7 +1,7 @@
 // import { ComponentFixture, TestBed } from '@angular/core/testing';
-// import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
+// import { ErrorPopupService } from '@app/services/notification-popup/notification-popup.service';
 // import { BehaviorSubject } from 'rxjs';
-// import { ErrorPopupComponent } from './error-popup.component';
+// import { ErrorPopupComponent } from './notification-popup.component';
 // import { Log } from '@common/interfaces';
 
 // describe('ErrorPopupComponent', () => {

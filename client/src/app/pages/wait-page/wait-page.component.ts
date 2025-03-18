@@ -2,11 +2,11 @@ import { CommonModule } from '@angular/common';
 import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
+import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
 import { WaitRoomPlayerComponent } from '@app/components/wait-room-player/wait-room-player.component';
-import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
 import { ImageService } from '@app/services/image/image.service';
+import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { KICK_REDIRECT_DELAY, MIN_ROOM_PLAYERS } from '@common/constants';
@@ -16,7 +16,7 @@ import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-wait-page',
-    imports: [CommonModule, FormsModule, ErrorPopupComponent, WaitRoomPlayerComponent],
+    imports: [CommonModule, FormsModule, NotificationPopupComponent, WaitRoomPlayerComponent],
     templateUrl: './wait-page.component.html',
     styleUrls: ['./wait-page.component.scss'],
 })
@@ -39,14 +39,14 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
     private readonly playerService: PlayerService;
     private readonly socketService: SocketClientService;
-    private readonly errorService: ErrorPopupService;
+    private readonly errorService: NotificationPopupService;
     private readonly router: Router;
 
     constructor() {
         this.imageService = inject(ImageService);
         this.playerService = inject(PlayerService);
         this.socketService = inject(SocketClientService);
-        this.errorService = inject(ErrorPopupService);
+        this.errorService = inject(NotificationPopupService);
         this.router = inject(Router);
         this.gameplayService = inject(GameplayManagerService);
 

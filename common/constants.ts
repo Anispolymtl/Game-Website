@@ -29,7 +29,7 @@ export const API_URL_TEMP = 'http://localhost:3000/api/upload';
 export const SECONDS_PER_MINUTE = 60;
 export const TIMER_30_SECONDS = 30;
 
-export const CLOSE_POPUP_DELAY = 6000;
+export const CLOSE_POPUP_DELAY = 5000;
 export const CLOSE_POPUP_DELAY_TURN = 3000;
 export const VALIDATION_ERROR_DELAY = 2000;
 export const SERVER_TIMEOUT_DELAY = 5000;

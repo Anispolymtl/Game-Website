@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { GameInfoTileComponent } from '@app/components/game-info-tile/game-info-tile.component';
+import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
 import { CommunicationService } from '@app/services/communication/communication.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
@@ -13,7 +13,7 @@ import { Subscription } from 'rxjs';
 @Component({
     selector: 'app-game-creation-page',
     standalone: true,
-    imports: [RouterLink, CommonModule, GameInfoTileComponent, ErrorPopupComponent],
+    imports: [RouterLink, CommonModule, GameInfoTileComponent, NotificationPopupComponent],
     templateUrl: './game-creation-page.component.html',
     styleUrls: ['./game-creation-page.component.scss'],
 })
