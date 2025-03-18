@@ -45,7 +45,7 @@ export class CombatService {
         this.socketService.on(SocketEvent.updateCombattants, (combattants: CombatResponse) => this.updateCombattants(combattants));
         this.socketService.on(SocketEvent.beginAttackTurn, () => (this.isTurn = true));
         this.socketService.on(SocketEvent.combatInfo, (combatInfo: string) => this.showCombatInfo(combatInfo));
-        this.socketService.on(SocketEvent.combatDone, (endMessage: string) => (this.combatDone(endMessage)));
+        this.socketService.on(SocketEvent.combatDone, (endMessage: string) => this.combatDone(endMessage));
         this.socketService.on(SocketEvent.kickedFromGame, () => this.kicked());
         this.socketService.on(SocketEvent.updateDiceResults, (diceResults: AttackResult) => this.updateDiceResults(diceResults));
     }

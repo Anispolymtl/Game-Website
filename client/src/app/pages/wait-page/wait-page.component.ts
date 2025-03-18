@@ -161,6 +161,15 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             };
             this.errorService.showError(errorLog);
             return;
+        } else if (this.playerService.getPlayerList.some((player: Player) => !player.isReady)) {
+            const errors: string[] = [];
+            errors.push('Tous les joueurs doivent être prêts pour effectuer cette action.');
+            const errorLog: Log = {
+                title: 'Impossible de faire cette action',
+                errors,
+            };
+            this.errorService.showError(errorLog);
+            return;
         }
         this.gameplayService.startGame();
     }
