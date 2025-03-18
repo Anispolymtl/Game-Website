@@ -1,4 +1,5 @@
 import { Component, inject, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
 import { BoardContainerComponent } from '@app/components/board-container/board-container.component';
 import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { PlayerChatComponent } from '@app/components/player-chat/player-chat.component';
@@ -34,8 +35,10 @@ export class GamePageComponent implements OnDestroy {
     actionButtonText: string;
 
     readonly gameplayService: GameplayManagerService;
+    private readonly router: Router;
 
     constructor() {
+        this.router = inject(Router);
         this.actionTextDefault = 'Action';
         this.movementTextDefault = 'Movement';
 
@@ -46,6 +49,12 @@ export class GamePageComponent implements OnDestroy {
         this.actionModeSubscription = this.gameplayService
             .getActionModeObservable()
             .subscribe((isActionMode: boolean) => this.updateActionMode(isActionMode));
+
+        if (!sessionStorage.getItem('gamePageVisited')) {
+            sessionStorage.setItem('gamePageVisited', 'true');
+        } else {
+            this.router.navigate(['/home']);
+        }
     }
 
     ngOnDestroy(): void {

@@ -62,6 +62,12 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         }
 
         this.configureSockets();
+
+        if (!sessionStorage.getItem('waitPageVisited')) {
+            sessionStorage.setItem('waitPageVisited', 'true');
+        } else {
+            this.router.navigate(['/home']);
+        }
     }
 
     @HostListener('document:keydown', ['$event'])
