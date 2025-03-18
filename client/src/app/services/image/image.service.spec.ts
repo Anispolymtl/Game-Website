@@ -26,7 +26,7 @@ describe('ImageService', () => {
     describe('getTileImage', () => {
         it('should return the correct image path for a given tile type', () => {
             const tileTpe = TileType.WATER;
-            const expectedPath = `./assets/tiles/${tileTpe}.webp`;
+            const expectedPath = `./assets/tiles/${tileTpe}.png`;
             expect(service.getTileImage(tileTpe)).toBe(expectedPath);
         });
     });
@@ -34,7 +34,7 @@ describe('ImageService', () => {
     describe('getItemImage', () => {
         it('should return the correct image path for a given item type', () => {
             const tileItem = ItemType.ATTR1;
-            const expectedPath = `./assets/items/${tileItem}.webp`;
+            const expectedPath = `./assets/items/${tileItem}.png`;
             expect(service.getItemImage(tileItem)).toBe(expectedPath);
         });
 
@@ -48,7 +48,7 @@ describe('ImageService', () => {
     describe('getAvatarImage', () => {
         it('should return the correct image path for a given Avatar', () => {
             const avatarNumber = 2;
-            const expectedPath = `/assets/avatars/${avatarNumber}.png`;
+            const expectedPath = `./assets/avatars/${avatarNumber}.png`;
             expect(service.getAvatarImage(avatarNumber)).toBe(expectedPath);
         });
     });
@@ -76,7 +76,7 @@ describe('ImageService', () => {
     });
     it('should correctly get avatar image', () => {
         const AVATAR_NUMBER = 1;
-        expect(service.getAvatarImage(AVATAR_NUMBER)).toBe(`/assets/avatars/${AVATAR_NUMBER}.png`);
+        expect(service.getAvatarImage(AVATAR_NUMBER)).toBe(`./assets/avatars/${AVATAR_NUMBER}.png`);
         expect(service.getAvatarImage(undefined)).toBe('');
     });
 });
