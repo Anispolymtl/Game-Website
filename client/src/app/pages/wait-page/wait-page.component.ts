@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
@@ -33,6 +33,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     id: number;
 
     readonly imageService: ImageService;
+    readonly gameplayService: GameplayManagerService;
 
     private playerListSubscription: Subscription;
     private currentPlayer: Player;
@@ -41,7 +42,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     private readonly socketService: SocketClientService;
     private readonly errorService: ErrorPopupService;
     private readonly router: Router;
-    private readonly gameplayService: GameplayManagerService;
 
     constructor() {
         this.imageService = inject(ImageService);
@@ -65,6 +65,13 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         }
 
         this.configureSockets();
+    }
+
+    @HostListener('document:keydown', ['$event'])
+    handleKeyboardEvent(event: KeyboardEvent) {
+        if (event.key === 'd' || event.key === 'D') {
+            this.gameplayService.enableDebug();
+        }
     }
 
     ngOnInit(): void {
@@ -150,36 +157,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             return;
         }
         this.gameplayService.startGame();
-    }
-
-    addVirtualPlayer(): void {
-        // if (this.isRoomLocked) {
-        //     return;
-        // }
-        // const newPlayer: Player = {
-        //     id: this.id.toString(),
-        //     name: `Joueur Virtuel ${this.id}`,
-        //     avatar: `https://picsum.photos/300/200?random=${this.playersList.length + 2}`,
-        //     isOrganizer: false,
-        //     isReady: true,
-        //     isPlaying: false,
-        //     isWinner: false,
-        //     isVirtual: true,
-        //     attributes: {
-        //         attack: 4,
-        //         defense: 4,
-        //         speed: 4,
-        //         health: 4,
-        //         maxHealth: 4,
-        //         movement: 4,
-        //         action: 4,
-        //         d4: DiceOption.ATTACK,
-        //         d6: DiceOption.DEFENSE
-        //     },
-        //     score: 0,
-        // };
-        // this.id++;
-        // if (this.playersList.length >= this.maxPlayers) this.lockRoom();
     }
 
     // la fonction devra etre adapter pour passer le format du mesage a travers le socket du socketService :
