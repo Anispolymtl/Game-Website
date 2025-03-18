@@ -23,7 +23,7 @@ export class Timer {
         this.updateClient = (count: number) => {
             if (!this.isSecondary) server.to(roomId).emit(SocketEvent.timerUpdate, count);
             else this.secondaryClients.forEach((clientId: string) => server.to(clientId).emit(SocketEvent.timerUpdate, count));
-        }
+        };
         this.isOnHold = false;
         this.isComplete = true;
         this.isSecondary = false;
@@ -112,7 +112,6 @@ export class Timer {
 
     private decrement(): void {
         this.updateClient(this.count--);
-        console.log(this.count);
 
         if (this.count >= 0) return;
 

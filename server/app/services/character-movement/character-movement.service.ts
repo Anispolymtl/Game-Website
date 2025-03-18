@@ -1,5 +1,6 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
 import { directions, TILE_COST } from '@app-server/constants/constants';
+import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { AvatarWarp, Coords, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
@@ -7,7 +8,6 @@ import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 // Getting naming convention error even if it is a class
 // eslint-disable-next-line @typescript-eslint/naming-convention
-import { CombatService } from '@app-server/services/combat/combat.service';
 import FastPriorityQueue from 'fastpriorityqueue';
 
 @Injectable()

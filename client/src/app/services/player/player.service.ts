@@ -114,11 +114,11 @@ export class PlayerService {
     };
 
     private increaseScoreListener = (playerName: string) => {
-        const player = this.playersList.find((player: Player) => player.name === playerName);
+        const scoringPlayer = this.playersList.find((player: Player) => player.name === playerName);
 
-        if (player) {
-            player.score++;
+        if (scoringPlayer) {
+            scoringPlayer.score++;
             this.playerListSubject.next(this.playersList);
         }
-    }
+    };
 }

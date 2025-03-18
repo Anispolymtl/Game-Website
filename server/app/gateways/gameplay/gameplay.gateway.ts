@@ -16,6 +16,21 @@ export class GameplayGateway {
 
     constructor(private readonly gameplayService: GameplayService, private readonly roomService: RoomStateService) {}
 
+    @OnEvent(GameEvents.CombatEnded)
+    sendTurnData(ids: GameIds) {
+        const roomInfo = this.roomService.getRoomInfo(ids.room);
+
+        if (roomInfo.winner) {
+            this.gameplayService.finishGame(ids.room);
+            return;
+        }
+
+        this.gameplayService.processValidMoves(ids.room, ids.player, roomInfo.getPlayerAttributes(ids.player).movement);
+
+        if (!this.roomService.getRoomInfo(ids.room).isTurnDone())
+            this.server.to(ids.player).emit(SocketEvent.sendTurnData, roomInfo.turnData);
+    }
+
     @SubscribeMessage(SocketEvent.movePlayer)
     movePlayer(socket: Socket, coords: Coords) {
         const roomId = socket.data.roomId;
@@ -119,20 +134,5 @@ export class GameplayGateway {
 
     endTurn(playerId: string) {
         this.server.to(playerId).emit(SocketEvent.endTurn);
-    }
-
-    @OnEvent(GameEvents.combatEnded)
-    sendTurnData(ids: GameIds) {
-        const roomInfo = this.roomService.getRoomInfo(ids.room);
-
-        if (roomInfo.winner) {
-            this.gameplayService.finishGame(ids.room);
-            return;
-        }
-
-        this.gameplayService.processValidMoves(ids.room, ids.player, roomInfo.getPlayerAttributes(ids.player).movement);
-
-        if (!this.roomService.getRoomInfo(ids.room).isTurnDone())
-            this.server.to(ids.player).emit(SocketEvent.sendTurnData, roomInfo.turnData);
     }
 }

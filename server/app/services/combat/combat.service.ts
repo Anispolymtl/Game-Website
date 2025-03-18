@@ -1,5 +1,5 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
-import { EVADE_CHANCE, ICE_DEBUFF, WINNING_SCORE } from '@app-server/constants/constants';
+import { EVADE_CHANCE, EVADE_COMBAT_TURN_TIME_SEC, ICE_DEBUFF, NON_EVADE_COMBAT_TURN_TIME_SEC, WINNING_SCORE } from '@app-server/constants/constants';
 import { GameEvents } from '@app-server/constants/game-events';
 import { GameIds, PlayerData } from '@app-server/constants/interfaces';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
@@ -68,7 +68,7 @@ export class CombatService {
 
     private initiateAttack(roomInfo: RoomInfo) {
         const turnAttackerId = roomInfo.combatOrder[roomInfo.currentAttacker];
-        const timerDelay = roomInfo.getPlayerAttributes(turnAttackerId).evade > 0 ? 5 : 3;
+        const timerDelay = roomInfo.getPlayerAttributes(turnAttackerId).evade > 0 ? EVADE_COMBAT_TURN_TIME_SEC : NON_EVADE_COMBAT_TURN_TIME_SEC;
         roomInfo.emitToPlayer(SocketEvent.beginAttackTurn, null, turnAttackerId);
 
         roomInfo.timer.setSecondary((combatOption: CombatOption) => {
@@ -89,7 +89,7 @@ export class CombatService {
                 delete roomInfo.combatOrder;
                 delete roomInfo.currentAttacker;
                 roomInfo.timer.loadPrimary();
-                this.eventEmitter.emit(GameEvents.combatEnded, { player: roomInfo.turnOrder[roomInfo.currentTurn], room: roomInfo.id });
+                this.eventEmitter.emit(GameEvents.CombatEnded, { player: roomInfo.turnOrder[roomInfo.currentTurn], room: roomInfo.id });
             }
         }, 2, roomInfo.combatOrder);
     }
@@ -108,7 +108,7 @@ export class CombatService {
         roomInfo.emitToCombat(SocketEvent.updateCombattants, {
             attacker: roomInfo.getPlayer(roomInfo.combatOrder[0]),
             defender: roomInfo.getPlayer(roomInfo.combatOrder[1]),
-        } as CombatResponse)
+        } as CombatResponse);
 
         return turnMessage;
     }
@@ -147,7 +147,7 @@ export class CombatService {
                 endMessage = `${turnAttacker.player.name} remporte le combat!`;
                 this.increaseScore(roomInfo, turnAttacker.player);
                 roomInfo.emitToCombat(SocketEvent.combatInfo, endMessage);
-                this.eventEmitter.emit(GameEvents.playerDied, { player: turnDefender.player.id, room: roomInfo.id } as GameIds);
+                this.eventEmitter.emit(GameEvents.PlayerDied, { player: turnDefender.player.id, room: roomInfo.id } as GameIds);
             } else {
                 roomInfo.emitToCombat(SocketEvent.combatInfo, `${turnAttacker.player.name} attaque ${turnDefender.player.name} et réussit!`);
             }
@@ -183,7 +183,7 @@ export class CombatService {
     }
 
     private damagePlayer(player: Player, amount: number): boolean {
-        player.attributes.health = Math.max(player.attributes.health - amount, 0)
+        player.attributes.health = Math.max(player.attributes.health - amount, 0);
         return player.attributes.health === 0;
     }
 
@@ -202,7 +202,7 @@ export class CombatService {
         const clientDiceResults = {
             attackerRoll: isAttackerInitiator ? diceResults.attackerRoll : diceResults.defenderRoll,
             defenderRoll: !isAttackerInitiator ? diceResults.attackerRoll : diceResults.defenderRoll,
-        } as AttackResult
+        } as AttackResult;
 
         roomInfo.emitToCombat(SocketEvent.updateDiceResults, clientDiceResults);
     }

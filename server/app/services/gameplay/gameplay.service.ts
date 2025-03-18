@@ -21,10 +21,14 @@ export class GameplayService {
         private readonly combatService: CombatService,
     ) {}
 
-    async setPlayer(player: Player, playerId: string, gameInfoId: string, server: Server, roomId: string): Promise<void> {
-        const roomInfo = await this.roomService.createRoom(gameInfoId, server, roomId);
+    @OnEvent(GameEvents.PlayerDied)
+    killPlayer(ids: GameIds) {
+        const roomInfo = this.roomService.getRoomInfo(ids.room);
+        const player = roomInfo.getPlayer(ids.player);
 
-        roomInfo.players[playerId] = { player };
+        if (roomInfo.turnOrder[roomInfo.currentTurn] === ids.player) this.invalidatePlayerTurn(player);
+
+        this.movementService.returnPlayerToSpawn(roomInfo, ids.player);
     }
 
     startGame(roomId: string): GameStartResponse {
@@ -89,7 +93,7 @@ export class GameplayService {
                 const kickedLog: Log = {
                     title: 'Vous allez être redirigé à l\'accueil',
                     errors: ['Il ne reste plus assez de joueurs pour continuer la partie']
-                }
+                };
                 roomInfo.emitToPlayer(SocketEvent.kickedFromGame, kickedLog, activePlayers[0]);
                 const lastPlayerSocket = server.sockets.sockets.get(activePlayers[0]);
                 lastPlayerSocket.leave(roomId);
@@ -115,26 +119,13 @@ export class GameplayService {
         const endGameLog: Log = {
             title: `${roomInfo.getPlayer(winner).name} remporte la partie!`,
             errors: ['Vous serez maintenant redirigé au menu principal.'],
-        }
+        };
 
         roomInfo.getPlayerList().forEach((player: Player) => {
             if (player.isActive) roomInfo.emitToPlayer(SocketEvent.kickedFromGame, endGameLog, player.id);
-        })
+        });
 
         this.roomService.deleteRoom(roomId);
-    }
-
-    @OnEvent(GameEvents.playerDied)
-    killPlayer(ids: GameIds) {
-        console.log('kill player');
-        console.log('roomid: ' + ids.room);
-        const roomInfo = this.roomService.getRoomInfo(ids.room);
-        console.log('roominfo' + roomInfo);
-        const player = roomInfo.getPlayer(ids.player);
-
-        if (roomInfo.turnOrder[roomInfo.currentTurn] === ids.player) this.invalidatePlayerTurn(player);
-
-        this.movementService.returnPlayerToSpawn(roomInfo, ids.player);
     }
 
     private findTurnOrder(roomInfo: RoomInfo): void {

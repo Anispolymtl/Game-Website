@@ -10,6 +10,9 @@ export const EVADE_CHANCE = 0.3;
 export const ICE_DEBUFF = -2;
 export const WINNING_SCORE = 3;
 
+export const EVADE_COMBAT_TURN_TIME_SEC = 5;
+export const NON_EVADE_COMBAT_TURN_TIME_SEC = 3;
+
 export const directions = {
     up: { x: 0, y: -1 },
     right: { x: 1, y: 0 },

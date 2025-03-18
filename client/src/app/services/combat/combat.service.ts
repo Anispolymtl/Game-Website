@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { COMBAT_INFO_TIMER_MS, emptyPlayer } from '@common/constants';
 import { AttackResult, CombatResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
-import { PlayerService } from '../player/player.service';
-import { SocketClientService } from '../socket-client/socket-client.service';
 
 @Injectable({
     providedIn: 'root',
@@ -25,7 +25,7 @@ export class CombatService {
         this.socketService = inject(SocketClientService);
         this.playerService = inject(PlayerService);
 
-        this.diceRolled = false
+        this.diceRolled = false;
         this.isInCombat = false;
         this.isTurn = false;
         this.attacker = emptyPlayer;
@@ -40,18 +40,18 @@ export class CombatService {
     configureSockets() {
         this.socketService.on(SocketEvent.combatStarted, (combattants: CombatResponse) => this.startCombat(combattants));
         this.socketService.on(SocketEvent.updateCombattants, (combattants: CombatResponse) => this.updateCombattants(combattants));
-        this.socketService.on(SocketEvent.beginAttackTurn, () => this.isTurn = true);
+        this.socketService.on(SocketEvent.beginAttackTurn, () => (this.isTurn = true));
         this.socketService.on(SocketEvent.combatInfo, (combatInfo: string) => this.showCombatInfo(combatInfo));
-        this.socketService.on(SocketEvent.combatDone, () => this.isInCombat = false);
+        this.socketService.on(SocketEvent.combatDone, () => (this.isInCombat = false));
         this.socketService.on(SocketEvent.kickedFromGame, () => this.kicked());
-        this.socketService.on(SocketEvent.updateDiceResults, (diceResults: AttackResult) => this.updateDiceResults(diceResults))
+        this.socketService.on(SocketEvent.updateDiceResults, (diceResults: AttackResult) => this.updateDiceResults(diceResults));
     }
 
     showCombatInfo(combatInfo: string) {
         this.isTurn = false;
         this.combatInfo = combatInfo;
 
-        setTimeout(() => this.combatInfo = '', COMBAT_INFO_TIMER_MS);
+        setTimeout(() => (this.combatInfo = ''), COMBAT_INFO_TIMER_MS);
     }
 
     evade() {
@@ -87,6 +87,6 @@ export class CombatService {
         this.defenderRoll = diceResults.defenderRoll;
         this.diceRolled = true;
 
-        setTimeout(() => this.diceRolled = false, COMBAT_INFO_TIMER_MS);
+        setTimeout(() => (this.diceRolled = false), COMBAT_INFO_TIMER_MS);
     }
 }
