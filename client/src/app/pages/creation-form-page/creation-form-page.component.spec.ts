@@ -386,6 +386,19 @@ describe('CreationFormPageComponent', () => {
         expect(component.characterForm.get('rapidite')?.value).toBe(BONUS_ATTR);
     });
 
+    it('should set rapidité to default and vie to bonus when vie is selected', () => {
+        component.characterForm.patchValue({
+            selectedBonusAttribute: 'vie',
+            vie: 10,
+            rapidite: 5,
+        });
+
+        component.onChange();
+
+        expect(component.characterForm.get('rapidite')?.value).toBe(VALUE_ATTR);
+        expect(component.characterForm.get('vie')?.value).toBe(BONUS_ATTR);
+    });
+
     it('should handle attaque as bonus attribute correctly', () => {
         component.characterForm.patchValue({
             selectedBonusAttribute: 'attaque',
@@ -431,12 +444,20 @@ describe('CreationFormPageComponent', () => {
         expect(notificationPopupService.showError).toHaveBeenCalledWith({ title: '', errors: [] });
     });
 
-    it('should apply dice correctly', () => {
+    it('should apply attack to dice correctly', () => {
         component.characterForm.patchValue({ selectedDiceAttribute: 'attaque' });
 
         component.applyDice();
 
         expect(component.characterForm.get('selectedD4')?.value).toBe('defense');
+    });
+
+    it('should apply defense to dice correctly', () => {
+        component.characterForm.patchValue({ selectedDiceAttribute: 'defense' });
+
+        component.applyDice();
+
+        expect(component.characterForm.get('selectedD4')?.value).toBe('attaque');
     });
 
     it('should show error when name is too long', () => {
