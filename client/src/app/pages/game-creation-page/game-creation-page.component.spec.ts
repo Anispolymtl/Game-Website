@@ -6,17 +6,17 @@
 // import { GameInfo, Log } from '@common/interfaces';
 // import { of, BehaviorSubject } from 'rxjs';
 // import { GameCreationPageComponent } from './game-creation-page.component';
-// import { ErrorPopupService } from '@app/services/notification-popup/notification-popup.service';
+// import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 
 // describe('GameCreationPageComponent', () => {
 //     let component: GameCreationPageComponent;
 //     let fixture: ComponentFixture<GameCreationPageComponent>;
 //     let commsService: jasmine.SpyObj<CommunicationService>;
-//     let errorPopupService: jasmine.SpyObj<ErrorPopupService>;
+//     let notificationPopupService: jasmine.SpyObj<NotificationPopupService>;
 
 //     beforeEach(async () => {
 //         commsService = jasmine.createSpyObj('CommunicationService', ['getAllGames']);
-//         errorPopupService = jasmine.createSpyObj('ErrorPopupService', ['showError'], {
+//         notificationPopupService = jasmine.createSpyObj('NotificationPopupService', ['showError'], {
 //             errorLog$: new BehaviorSubject<Log>({ title: '', errors: [] }).asObservable(),
 //         });
 //         await TestBed.configureTestingModule({
@@ -24,7 +24,7 @@
 //             providers: [
 //                 { provide: ActivatedRoute, useValue: { queryParams: of({}) } },
 //                 { provide: CommunicationService, useValue: commsService },
-//                 { provide: ErrorPopupService, useValue: errorPopupService },
+//                 { provide: NotificationPopupService, useValue: notificationPopupService },
 //                 provideHttpClientTesting(),
 //             ],
 //         }).compileComponents();
@@ -32,7 +32,7 @@
 //         fixture = TestBed.createComponent(GameCreationPageComponent);
 //         component = fixture.componentInstance;
 //         commsService = TestBed.inject(CommunicationService) as jasmine.SpyObj<CommunicationService>;
-//         errorPopupService = TestBed.inject(ErrorPopupService) as jasmine.SpyObj<ErrorPopupService>;
+//         notificationPopupService = TestBed.inject(NotificationPopupService) as jasmine.SpyObj<NotificationPopupService>;
 
 //         commsService.getAllGames.and.returnValue(
 //             of([
@@ -126,7 +126,7 @@
 //             errors: ['Veuillez sélectionner un jeu avant de créer une partie.'],
 //         };
 //         component.createGame();
-//         expect(errorPopupService.showError).toHaveBeenCalledWith(errorLog);
+//         expect(notificationPopupService.showError).toHaveBeenCalledWith(errorLog);
 //     });
 
 //     it('should navigate to creation-form when a game is selected', () => {

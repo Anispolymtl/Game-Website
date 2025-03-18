@@ -3,7 +3,7 @@ import { CLOSE_POPUP_DELAY } from '@common/constants';
 import { Log } from '@common/interfaces';
 import { NotificationPopupService } from './notification-popup.service';
 
-describe('ErrorPopupService', () => {
+describe('NotificationPopupService', () => {
     let service: NotificationPopupService;
 
     beforeEach(() => {

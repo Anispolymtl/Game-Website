@@ -4,8 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { BoardService } from '@app/services/board/board.service';
-import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { GameActionsService } from '@app/services/game-actions/game-actions.service';
+import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ClickType, GameMode, ItemType, MouseButton } from '@common/constants';
@@ -18,7 +18,7 @@ describe('GameplayManagerService', () => {
     let service: GameplayManagerService;
     let socketServiceSpy: jasmine.SpyObj<SocketClientService>;
     let boardServiceSpy: jasmine.SpyObj<BoardService>;
-    let errorServiceSpy: jasmine.SpyObj<ErrorPopupService>;
+    let errorServiceSpy: jasmine.SpyObj<NotificationPopupService>;
     let gameActionsServiceSpy: jasmine.SpyObj<GameActionsService>;
     let playerServiceSpy: jasmine.SpyObj<PlayerService>;
     let routerSpy: jasmine.SpyObj<Router>;
@@ -27,7 +27,7 @@ describe('GameplayManagerService', () => {
     beforeEach(() => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'off', 'emit']);
         boardServiceSpy = jasmine.createSpyObj('BoardService', ['updateTileType', 'loadBoard', 'removeAvatar', 'updateTileItem']);
-        errorServiceSpy = jasmine.createSpyObj('ErrorPopupService', ['showError', 'showTurnNotification']);
+        errorServiceSpy = jasmine.createSpyObj('NotificationPopupService', ['showError', 'showTurnNotification']);
         gameActionsServiceSpy = jasmine.createSpyObj('GameActionsService', [
             'processTurnData',
             'updateMoveAction',
@@ -56,7 +56,7 @@ describe('GameplayManagerService', () => {
                 GameplayManagerService,
                 { provide: SocketClientService, useValue: socketServiceSpy },
                 { provide: BoardService, useValue: boardServiceSpy },
-                { provide: ErrorPopupService, useValue: errorServiceSpy },
+                { provide: NotificationPopupService, useValue: errorServiceSpy },
                 { provide: GameActionsService, useValue: gameActionsServiceSpy },
                 { provide: PlayerService, useValue: playerServiceSpy },
                 { provide: Router, useValue: routerSpy },
@@ -183,6 +183,7 @@ describe('GameplayManagerService', () => {
                 avatarPos: [[1, { x: 0, y: 0 }]],
                 boardSize: 'SMALL',
                 gameMode: GameMode.NORMAL,
+                playerList: [],
                 isDebug: false,
             };
 
