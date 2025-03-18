@@ -35,7 +35,7 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly socketService: SocketClientService;
     private readonly boardService: BoardService;
     private readonly notificationService: NotificationPopupService;
-    private readonly gameActionsService: GameActionsService
+    private readonly gameActionsService: GameActionsService;
     private readonly router: Router;
 
     private isActionMode: BehaviorSubject<boolean>;
