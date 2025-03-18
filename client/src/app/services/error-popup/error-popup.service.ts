@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CLOSE_POPUP_DELAY } from '@common/constants';
+import { CLOSE_POPUP_DELAY, CLOSE_POPUP_DELAY_TURN } from '@common/constants';
 import { Log } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -27,7 +27,14 @@ export class ErrorPopupService {
         setTimeout(() => {
             this.clearError();
         }, CLOSE_POPUP_DELAY);
+    }
 
+    showTurnNotification(message: string): void {
+        const log: Log = { title: 'Notification', errors: [message] };
+        this.errorLogSubject.next(log);
+        setTimeout(() => {
+            this.clearError();
+        }, CLOSE_POPUP_DELAY_TURN);
     }
 
     clearError(): void {
