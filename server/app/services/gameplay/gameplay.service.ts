@@ -31,8 +31,9 @@ export class GameplayService {
         this.movementService.returnPlayerToSpawn(roomInfo, ids.player);
     }
 
-    startGame(roomId: string): GameStartResponse {
+    startGame(roomId: string, isDebug: boolean): GameStartResponse {
         const roomInfo = this.roomService.getRoomInfo(roomId);
+        roomInfo.isDebug = isDebug;
         this.findTurnOrder(roomInfo);
         const avatarPos = this.selectStartingPos(roomInfo);
 
@@ -42,7 +43,7 @@ export class GameplayService {
             return newTile;
         }));
 
-        return { board, avatarPos, boardSize: roomInfo.boardSize, gameMode: roomInfo.gameMode };
+        return { board, avatarPos, boardSize: roomInfo.boardSize, gameMode: roomInfo.gameMode, isDebug: roomInfo.isDebug };
     }
 
     doAction(roomId: string, playerId: string, coords: Coords): boolean {
@@ -102,6 +103,10 @@ export class GameplayService {
         }
 
         return isRoomDeleted;
+    }
+
+    warpRequest(ids: GameIds, coords: Coords): boolean {
+        return this.movementService.warpRequest(ids, coords);
     }
 
     evadeAttempt(roomId: string, playerId: string) {

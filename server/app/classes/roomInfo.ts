@@ -81,7 +81,7 @@ export class RoomInfo {
     }
 
     isTurnDone(): boolean {
-        return Object.keys(this.turnData.moves).length === 0 && this.turnData.actions.length === 0;
+        return Object.keys(this.turnData.moves).length === 0 && this.turnData.actions.length === 0 && !this.isDebug;
     }
 
     getActivePlayerIds(): string[] {

@@ -29,6 +29,7 @@ export class GameplayManagerService implements TileInteractionService {
 
     private isActionMode: BehaviorSubject<boolean>;
     private isMoving: boolean;
+    private isDebug: boolean;
 
     private playerCoords: Record<string, Coords>;
     private currentPath: Coords[];
@@ -49,6 +50,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.playerCoords = {} as Record<string, Coords>;
         this.validMovesArray = [];
         this.isMoving = false;
+        this.isDebug = false;
 
         this.isTurn = false;
         this.currentPlayerName = '';
@@ -72,7 +74,7 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     startGame(): void {
-        this.socketService.emit(SocketEvent.startGame);
+        this.socketService.emit(SocketEvent.startGame, this.isDebug);
     }
 
     getActionModeObservable() {
@@ -89,6 +91,12 @@ export class GameplayManagerService implements TileInteractionService {
     endTurnRequest() {
         if (this.isTurn) {
             this.socketService.emit(SocketEvent.endTurn);
+        }
+    }
+
+    enableDebug() {
+        if (this.playerService.getPlayer.isOrganizer) {
+            this.isDebug = !this.isDebug;
         }
     }
 
@@ -134,6 +142,7 @@ export class GameplayManagerService implements TileInteractionService {
     private kicked(kickedLog: Log) {
         const WAIT_TIME_MS = 5000;
 
+        this.isDebug = false;
         this.endTurn();
 
         this.errorService.showError(kickedLog);
@@ -154,7 +163,13 @@ export class GameplayManagerService implements TileInteractionService {
     private handleMouseDown(clickEvent: TileClickEvent): void {
         if (clickEvent.button === MouseButton.LEFT) {
             this.handleLeftClick(clickEvent);
+        } if (clickEvent.button === MouseButton.RIGHT) {
+            this.warpRequest(clickEvent.coords);
         }
+    }
+
+    private warpRequest(coords: Coords) {
+        if (this.isDebug) this.socketService.emit(SocketEvent.warpPlayer, coords);
     }
 
     private handleLeftClick(clickEvent: TileClickEvent): void {
@@ -215,6 +230,12 @@ export class GameplayManagerService implements TileInteractionService {
     private warpPlayer(avatarWarp: AvatarWarp) {
         this.boardService.moveAvatar(this.playerCoords[avatarWarp.avatar], avatarWarp.coords, avatarWarp.avatar);
         this.playerCoords[avatarWarp.avatar] = avatarWarp.coords;
+
+        this.removeValidMoves();
+        this.updateValidActions(false);
+        this.validMovesArray = [];
+        this.currentPath = [];
+        this.turnData = {};
     }
 
     private removeValidMoves(): void {
@@ -268,6 +289,7 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private gameStarted(game: GameStartResponse) {
+        this.isDebug = game.isDebug;
         this.boardService.loadBoard(game.board, game.boardSize, game.gameMode);
         game.avatarPos.forEach(([avatar, coords]) => {
             this.playerCoords[avatar] = coords;

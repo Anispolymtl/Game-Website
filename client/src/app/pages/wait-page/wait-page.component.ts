@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
@@ -90,6 +90,13 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.socketService.off(SocketEvent.roomLocked, this.lockRoomListener);
         this.socketService.off(SocketEvent.roomUnlocked, this.unlockRoomListener);
         this.socketService.off(SocketEvent.playerRemoved, this.hasBeenKickedListener);
+    }
+
+    @HostListener('document:keydown', ['$event'])
+    handleKeyboardEvent(event: KeyboardEvent) {
+        if (event.key === 'd' || event.key === 'D') {
+            this.gameplayService.enableDebug();
+        }
     }
 
     configureSockets(): void {

@@ -123,6 +123,7 @@ export interface GameStartResponse {
     avatarPos: [number, Coords][],
     boardSize: BoardSizeKey,
     gameMode: GameMode,
+    isDebug: boolean,
 }
 
 export interface AvatarMoves {
