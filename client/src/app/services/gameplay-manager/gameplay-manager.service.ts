@@ -19,6 +19,8 @@ export class GameplayManagerService implements TileInteractionService {
     isTurn: boolean;
     currentPlayerName: string;
 
+    private readonly playerService: PlayerService;
+    private readonly errorPopupService: ErrorPopupService;
     private readonly socketService: SocketClientService;
     private readonly boardService: BoardService;
     private readonly errorService: ErrorPopupService;
