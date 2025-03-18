@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
-import { BehaviorSubject, of } from 'rxjs';
-import { ErrorPopupComponent } from './error-popup.component';
-import { Log, Player } from '@common/interfaces';
-import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { Router } from '@angular/router';
+import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { DiceOption } from '@common/constants';
+import { Log, Player } from '@common/interfaces';
+import { BehaviorSubject, of } from 'rxjs';
+import { NotificationPopupComponent } from './notification-popup.component';
 
 const playerMock: Player = {
     id: 'someId',
@@ -33,10 +33,10 @@ const playerMock: Player = {
         d6: DiceOption.NONE,
     },
 };
-describe('ErrorPopupComponent', () => {
-    let component: ErrorPopupComponent;
-    let fixture: ComponentFixture<ErrorPopupComponent>;
-    let errorPopupService: ErrorPopupService;
+describe('NotificationPopupComponent', () => {
+    let component: NotificationPopupComponent;
+    let fixture: ComponentFixture<NotificationPopupComponent>;
+    let notificationPopupService: NotificationPopupService;
     let errorLogSubject: BehaviorSubject<Log>;
     let routerSpy: jasmine.SpyObj<Router>;
     let socketSpy: jasmine.SpyObj<SocketClientService>;
@@ -49,7 +49,7 @@ describe('ErrorPopupComponent', () => {
         routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
         socketSpy = jasmine.createSpyObj<SocketClientService>('SocketClientService', ['on', 'joinRoom', 'off', 'emit', 'disconnect', 'connect']);
         errorLogSubject = new BehaviorSubject<Log>({ title: 'Test Error', errors: ['Test error message'] });
-        const errorPopupServiceMock = {
+        const notificationPopupServiceMock = {
             errorLog$: errorLogSubject.asObservable(),
             isLockError$: of(false),
             clearError: jasmine.createSpy('clearError').and.callFake(() => {
@@ -59,18 +59,18 @@ describe('ErrorPopupComponent', () => {
             closePopup: jasmine.createSpy('closePopup'),
         };
         await TestBed.configureTestingModule({
-            imports: [ErrorPopupComponent],
+            imports: [NotificationPopupComponent],
             providers: [
-                { provide: ErrorPopupService, useValue: errorPopupServiceMock },
+                { provide: NotificationPopupService, useValue: notificationPopupServiceMock },
                 { provide: Router, useValue: routerSpy },
                 { provide: SocketClientService, useValue: socketSpy },
                 { provide: PlayerService, useValue: playerServiceSpy },
             ],
         }).compileComponents();
 
-        fixture = TestBed.createComponent(ErrorPopupComponent);
+        fixture = TestBed.createComponent(NotificationPopupComponent);
         component = fixture.componentInstance;
-        errorPopupService = TestBed.inject(ErrorPopupService);
+        notificationPopupService = TestBed.inject(NotificationPopupService);
         fixture.detectChanges();
     });
 
@@ -105,7 +105,7 @@ describe('ErrorPopupComponent', () => {
 
     it('should call clearError when closePopup is called', () => {
         component.closePopup();
-        expect(errorPopupService.clearError).toHaveBeenCalled();
+        expect(notificationPopupService.clearError).toHaveBeenCalled();
     });
 
     it('should hide the popup when clearError is called', () => {
@@ -155,7 +155,7 @@ describe('ErrorPopupComponent', () => {
         it('should fail if response.success is false', async () => {
             socketSpy.joinRoom.and.returnValue(Promise.resolve({ success: false, roomId: '123', error: 'Test error' }));
             await component.retryToConnect();
-            expect(errorPopupService.showLockError).toHaveBeenCalled();
+            expect(notificationPopupService.showLockError).toHaveBeenCalled();
         });
         it('should call closePopup if response.success is true', async () => {
             socketSpy.joinRoom.and.returnValue(Promise.resolve({ success: true, roomId: '123', error: 'Test error' }));

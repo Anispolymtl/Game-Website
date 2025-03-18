@@ -15,11 +15,19 @@
     gap: 7px;
     min-height: calc(100vh - 80px);
     width: 100%;
-    background-image: URL('/assets/admin-view3.png');
+    background-image: URL('../../../assets/admin-view3.png');
     background-size: 100%, 100%;
     background-position: center;
     background-repeat: repeat;
     background-color: black;
+}
+
+.notification-popup-top {
+    position: absolute;
+    top: 100px; 
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
 }
 
 .custom-button {

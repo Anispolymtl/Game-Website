@@ -2,8 +2,8 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
-import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
+import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
+import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { DiceOption, KICK_REDIRECT_DELAY } from '@common/constants';
@@ -18,7 +18,7 @@ describe('CreationFormPageComponent', () => {
     let playerService: jasmine.SpyObj<PlayerService>;
     let socketService: jasmine.SpyObj<SocketClientService>;
     let routerSpy: jasmine.SpyObj<Router>;
-    let errorPopupService: jasmine.SpyObj<ErrorPopupService>;
+    let errorPopupService: jasmine.SpyObj<NotificationPopupService>;
     const VALUE_ATTR = 4;
     const BONUS_ATTR = 6;
     const fakePlayer: Player = {
@@ -68,7 +68,7 @@ describe('CreationFormPageComponent', () => {
         playerService.checkAvatarAvailability.and.callFake((images) => images);
 
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-        errorPopupService = jasmine.createSpyObj('ErrorPopupService', ['showError', 'clearError', 'showLockError'], {
+        errorPopupService = jasmine.createSpyObj('NotificationPopupService', ['showError', 'clearError', 'showLockError'], {
             errorLog$: of({ title: '', errors: [] }),
             isLockError$: of(false),
         });
@@ -81,12 +81,12 @@ describe('CreationFormPageComponent', () => {
         });
 
         await TestBed.configureTestingModule({
-            imports: [CreationFormPageComponent, ErrorPopupComponent, ReactiveFormsModule],
+            imports: [CreationFormPageComponent, NotificationPopupComponent, ReactiveFormsModule],
             providers: [
                 { provide: PlayerService, useValue: playerService },
                 { provide: ActivatedRoute, useValue: { queryParams: of({ playerName: 'Test Player', avatar: 'test-avatar.png' }) } },
                 { provide: Router, useValue: routerSpy },
-                { provide: ErrorPopupService, useValue: errorPopupService },
+                { provide: NotificationPopupService, useValue: errorPopupService },
                 { provide: SocketClientService, useValue: socketService },
                 FormBuilder,
             ],

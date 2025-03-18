@@ -2,21 +2,21 @@ import { CommonModule } from '@angular/common';
 import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
+import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
 import { WaitRoomPlayerComponent } from '@app/components/wait-room-player/wait-room-player.component';
-import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
 import { ImageService } from '@app/services/image/image.service';
+import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { KICK_REDIRECT_DELAY, MAX_ROOM_PLAYERS, MIN_ROOM_PLAYERS } from '@common/constants';
+import { KICK_REDIRECT_DELAY, MIN_ROOM_PLAYERS } from '@common/constants';
 import { Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-wait-page',
-    imports: [CommonModule, FormsModule, ErrorPopupComponent, WaitRoomPlayerComponent],
+    imports: [CommonModule, FormsModule, NotificationPopupComponent, WaitRoomPlayerComponent],
     templateUrl: './wait-page.component.html',
     styleUrls: ['./wait-page.component.scss'],
 })
@@ -25,11 +25,10 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     playersList: Player[];
     messages: { user: string; text: string; time: string }[];
     newMessage: string;
+    maxPlayers: number;
     isRoomLocked: boolean;
     organizerId: string;
     isOrganizer: boolean;
-    minPlayers: number;
-    maxPlayers: number;
     id: number;
 
     readonly imageService: ImageService;
@@ -40,14 +39,14 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
     private readonly playerService: PlayerService;
     private readonly socketService: SocketClientService;
-    private readonly errorService: ErrorPopupService;
+    private readonly errorService: NotificationPopupService;
     private readonly router: Router;
 
     constructor() {
         this.imageService = inject(ImageService);
         this.playerService = inject(PlayerService);
         this.socketService = inject(SocketClientService);
-        this.errorService = inject(ErrorPopupService);
+        this.errorService = inject(NotificationPopupService);
         this.router = inject(Router);
         this.gameplayService = inject(GameplayManagerService);
 
@@ -55,8 +54,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.messages = [];
         this.newMessage = '';
         this.isRoomLocked = false;
-        this.minPlayers = MIN_ROOM_PLAYERS;
-        this.maxPlayers = MAX_ROOM_PLAYERS;
         this.currentPlayer = this.playerService.getPlayer;
         this.isOrganizer = this.currentPlayer.isOrganizer;
 
@@ -65,11 +62,20 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         }
 
         this.configureSockets();
+
+        if (!sessionStorage.getItem('waitPageVisited')) {
+            sessionStorage.setItem('waitPageVisited', 'true');
+        } else {
+            this.router.navigate(['/home']);
+        }
     }
 
     @HostListener('document:keydown', ['$event'])
     handleKeyboardEvent(event: KeyboardEvent) {
-        if (event.key === 'd' || event.key === 'D') {
+        const activeElement = document.activeElement as HTMLElement;
+        const isTextInput = activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA';
+
+        if (!isTextInput && (event.key === 'd' || event.key === 'D')) {
             this.gameplayService.enableDebug();
         }
     }
@@ -107,7 +113,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     }
 
     lockRoom(): void {
-        if (this.playersList.length >= this.minPlayers) {
+        if (this.playersList.length >= MIN_ROOM_PLAYERS) {
             this.socketService.emit(SocketEvent.toggleRoomLock);
         } else {
             const errors: string[] = [];
@@ -121,11 +127,11 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     }
 
     unlockRoom(): void {
-        if (this.playersList.length < this.maxPlayers) {
+        if (this.playersList.length < this.playerService.maxPlayers) {
             this.socketService.emit(SocketEvent.toggleRoomLock);
         } else {
             const errors: string[] = [];
-            errors.push('Il faut avoir 5 joueurs ou moins pour pouvoir débarrer la salle.');
+            errors.push(`Il faut avoir moins de ${this.playerService.maxPlayers} pour pouvoir débarrer la salle.`);
             const errorLog: Log = {
                 title: "Il n'est pas possible de débarré la salle.",
                 errors,
@@ -189,6 +195,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
             title = 'Vous allez être redirigé vers le menu.';
             errors.push('Raison: Vous avez été exclu de la partie.');
+
             setTimeout(() => {
                 this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);
@@ -200,6 +207,9 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             setTimeout(() => {
                 this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);
+        } else {
+            this.playerService.setPlayerList(this.playerService.getPlayerList.filter((player: Player) => player.id !== playerId));
+            if (this.playersList.length < MIN_ROOM_PLAYERS) this.isRoomLocked = false;
         }
         const errorLog: Log = {
             title,

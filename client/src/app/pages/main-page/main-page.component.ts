@@ -15,6 +15,10 @@ export class MainPageComponent {
     private readonly cdr: ChangeDetectorRef;
 
     constructor() {
+        sessionStorage.removeItem('waitPageVisited');
+        sessionStorage.removeItem('creationFormVisited');
+        sessionStorage.removeItem('gamePageVisited');
+
         this.router = inject(Router);
         this.showJoinGamePopup = false;
         this.cdr = inject(ChangeDetectorRef);
