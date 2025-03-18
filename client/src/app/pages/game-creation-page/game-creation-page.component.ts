@@ -58,7 +58,9 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     }
 
     createGame(game: GameInfo): void {
-        this.socketService.emit(SocketEvent.createRoom, game._id);
+        this.socketService.emit(SocketEvent.createRoom, game._id, (maxPlayers: number) => {
+            if (maxPlayers) this.playerService.maxPlayers = maxPlayers;
+        });
         // send the game info emit to set the board with selected-game
     }
 
