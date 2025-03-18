@@ -195,6 +195,7 @@ export class GameplayManagerService implements TileInteractionService {
     private gameStarted(game: GameStartResponse) {
         this.isDebug = game.isDebug;
         this.boardService.loadBoard(game.board, game.boardSize, game.gameMode);
+        this.playerService.setPlayerList(game.playerList);
         this.gameActionsService.placeAvatars(game.avatarPos);
         this.router.navigate(['/game']);
         this.socketService.emit(SocketEvent.playerJoined);

@@ -38,13 +38,15 @@ export class GameplayService {
         this.findTurnOrder(roomInfo);
         const avatarPos = this.selectStartingPos(roomInfo);
 
+        const playerList = roomInfo.turnOrder.map((playerId: string) => roomInfo.getPlayer(playerId));
+
         const board = roomInfo.board.map((row) => row.map((tile) => {
             const newTile = { ...tile };
             delete newTile.playerId;
             return newTile;
         }));
 
-        return { board, avatarPos, boardSize: roomInfo.boardSize, gameMode: roomInfo.gameMode, isDebug: roomInfo.isDebug };
+        return { board, avatarPos, boardSize: roomInfo.boardSize, gameMode: roomInfo.gameMode, isDebug: roomInfo.isDebug, playerList };
     }
 
     doAction(roomId: string, playerId: string, coords: Coords): boolean {
@@ -163,7 +165,7 @@ export class GameplayService {
         const HALF_CHANCE = 0.5;
 
         roomInfo.turnOrder = Object.entries(roomInfo.players)
-            .sort(([, p1], [, p2]) => p1.player.attributes.speed - p2.player.attributes.speed || Math.random() - HALF_CHANCE)
+            .sort(([, p1], [, p2]) => p2.player.attributes.speed - p1.player.attributes.speed || Math.random() - HALF_CHANCE)
             .map(([id]) => id);
     }
 
