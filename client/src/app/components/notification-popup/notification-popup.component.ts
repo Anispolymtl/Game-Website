@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, inject, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -16,18 +16,25 @@ export class NotificationPopupComponent implements OnDestroy {
     errorLog$: Observable<Log>;
     isVisible: boolean;
     isLockError: boolean;
-    errorLog: Log = { title: '', errors: [] };
+    errorLog: Log;
 
     private isLockErrorSubscription: Subscription;
 
-    constructor(
-        private readonly notificationService: NotificationPopupService,
-        private readonly router: Router,
-        private readonly socketService: SocketClientService,
-        private readonly playerService: PlayerService,
-    ) {
+    private readonly notificationService: NotificationPopupService;
+    private readonly router: Router;
+    private readonly socketService: SocketClientService;
+    private readonly playerService: PlayerService;
+
+    constructor() {
+        this.notificationService = inject(NotificationPopupService);
+        this.router = inject(Router);
+        this.socketService = inject(SocketClientService);
+        this.playerService = inject(PlayerService);
+
         this.isVisible = false;
         this.isLockError = false;
+        this.errorLog = { title: '', errors: [] };
+
         this.errorLog$ = this.notificationService.errorLog$;
         this.errorLog$.subscribe((log) => {
             this.isVisible = log.errors.length > 0;
