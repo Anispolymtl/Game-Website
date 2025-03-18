@@ -17,30 +17,30 @@ describe('NotificationPopupService', () => {
 
     it('should show error', () => {
         const testLog: Log = { title: 'Test Error', errors: ['Test error message'] };
+        service.showError(testLog);
         service.errorLog$.subscribe((log) => {
             expect(log).toEqual(testLog);
         });
-        service.showError(testLog);
     });
 
     it('should show lock error', () => {
         const testLog: Log = { title: 'Test Error', errors: ['Test error message'] };
+        service.showLockError(testLog);
         service.isLockError$.subscribe((isLocked) => {
             expect(isLocked).toBeTrue();
         });
         service.errorLog$.subscribe((log) => {
             expect(log).toEqual(testLog);
         });
-        service.showLockError(testLog);
     });
 
     it('should clear error', () => {
         const testLog: Log = { title: 'Test Error', errors: ['Test error message'] };
         service.showError(testLog);
+        service.clearError();
         service.errorLog$.subscribe((log) => {
             expect(log).toEqual({ title: '', errors: [] });
         });
-        service.clearError();
     });
 
     it('should automatically clear the error message after the delay', fakeAsync(() => {

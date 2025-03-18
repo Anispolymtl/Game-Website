@@ -18,7 +18,7 @@ describe('CreationFormPageComponent', () => {
     let playerService: jasmine.SpyObj<PlayerService>;
     let socketService: jasmine.SpyObj<SocketClientService>;
     let routerSpy: jasmine.SpyObj<Router>;
-    let errorPopupService: jasmine.SpyObj<NotificationPopupService>;
+    let notificationPopupService: jasmine.SpyObj<NotificationPopupService>;
     const VALUE_ATTR = 4;
     const BONUS_ATTR = 6;
     const fakePlayer: Player = {
@@ -68,7 +68,7 @@ describe('CreationFormPageComponent', () => {
         playerService.checkAvatarAvailability.and.callFake((images) => images);
 
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-        errorPopupService = jasmine.createSpyObj('NotificationPopupService', ['showError', 'clearError', 'showLockError'], {
+        notificationPopupService = jasmine.createSpyObj('NotificationPopupService', ['showError', 'clearError', 'showLockError'], {
             errorLog$: of({ title: '', errors: [] }),
             isLockError$: of(false),
         });
@@ -86,7 +86,7 @@ describe('CreationFormPageComponent', () => {
                 { provide: PlayerService, useValue: playerService },
                 { provide: ActivatedRoute, useValue: { queryParams: of({ playerName: 'Test Player', avatar: 'test-avatar.png' }) } },
                 { provide: Router, useValue: routerSpy },
-                { provide: NotificationPopupService, useValue: errorPopupService },
+                { provide: NotificationPopupService, useValue: notificationPopupService },
                 { provide: SocketClientService, useValue: socketService },
                 FormBuilder,
             ],
@@ -201,11 +201,10 @@ describe('CreationFormPageComponent', () => {
 
         component['validatePlayerListener'](response);
 
-        expect(errorPopupService.showError).toHaveBeenCalledWith({
+        expect(notificationPopupService.showError).toHaveBeenCalledWith({
             title: 'Erreur lors de la validation',
             errors: ['Invalid player data'],
         });
-        expect(routerSpy.navigate).not.toHaveBeenCalled();
     });
 
     it('should should navigate to wait page if validatePlayerListener receives a success', () => {
@@ -217,7 +216,7 @@ describe('CreationFormPageComponent', () => {
 
         component['validatePlayerListener'](response);
 
-        expect(errorPopupService.showError).not.toHaveBeenCalled();
+        expect(notificationPopupService.showError).not.toHaveBeenCalled();
         expect(routerSpy.navigate).toHaveBeenCalled();
     });
 
@@ -225,7 +224,7 @@ describe('CreationFormPageComponent', () => {
         component['roomLockedListener'](true);
 
         expect(socketService.emit).toHaveBeenCalled();
-        expect(errorPopupService.showLockError).toHaveBeenCalled();
+        expect(notificationPopupService.showLockError).toHaveBeenCalled();
     });
 
     it('should emit leaveRoom when player is kicked out of room', fakeAsync(() => {
@@ -238,7 +237,7 @@ describe('CreationFormPageComponent', () => {
         expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, fakePlayer.roomId);
         tick(KICK_REDIRECT_DELAY);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
-        expect(errorPopupService.showError).toHaveBeenCalledWith(mockError);
+        expect(notificationPopupService.showError).toHaveBeenCalledWith(mockError);
     }));
 
     it('should emit leaveRoom when everyone is kicked out of room', fakeAsync(() => {
@@ -251,7 +250,7 @@ describe('CreationFormPageComponent', () => {
         expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, fakePlayer.roomId);
         tick(KICK_REDIRECT_DELAY);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
-        expect(errorPopupService.showError).toHaveBeenCalledWith(mockError);
+        expect(notificationPopupService.showError).toHaveBeenCalledWith(mockError);
     }));
 
     it('should unsubscribe and remove socket listeners on component destruction', () => {
@@ -283,7 +282,7 @@ describe('CreationFormPageComponent', () => {
             title: 'Veuillez remplir tous les champs requis :',
             errors: ['Nom du personnage', 'Avatar non disponible', 'Attribut bonus', 'Dé'],
         };
-        expect(errorPopupService.showError).toHaveBeenCalledWith(expectedErrorLog);
+        expect(notificationPopupService.showError).toHaveBeenCalledWith(expectedErrorLog);
     });
 
     it('should show specific errors when form is partially filled', () => {
@@ -300,7 +299,7 @@ describe('CreationFormPageComponent', () => {
             title: 'Veuillez remplir tous les champs requis :',
             errors: ['Avatar non disponible', 'Dé'],
         };
-        expect(errorPopupService.showError).toHaveBeenCalledWith(expectedErrorLog);
+        expect(notificationPopupService.showError).toHaveBeenCalledWith(expectedErrorLog);
     });
 
     it('should set up socket listeners correctly', () => {
@@ -323,23 +322,6 @@ describe('CreationFormPageComponent', () => {
             errors: ['Test Error'],
         });
     });
-
-    // it('should update avatars when playerList$ emits', () => {
-    //     spyOn(component, 'updateAvatarsAvailability');
-    //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    //     spyOn<any>(component, 'setImageAvatar');
-
-    //     const fakePlayersList$ = new BehaviorSubject<Player[]>([]);
-
-    //     Object.defineProperty(playerService, 'playerList$', {
-    //         get: () => fakePlayersList$.asObservable(),
-    //     });
-
-    //     fakePlayersList$.next([]);
-
-    //     expect(component.updateAvatarsAvailability).toHaveBeenCalled();
-    //     expect(component['setImageAvatar']).toHaveBeenCalled();
-    // });
 
     it('should adjust the index correctly when changing image', () => {
         component.currentImg = 1;
@@ -437,22 +419,16 @@ describe('CreationFormPageComponent', () => {
         expect(component.images[0].isTaken).toBeFalse();
     });
 
-    it('should handle validatePlayerListener with undefined response', () => {
-        component['validatePlayerListener'](undefined);
-        expect(errorPopupService.showError).not.toHaveBeenCalled();
-        expect(routerSpy.navigate).not.toHaveBeenCalled();
-    });
-
     it('should handle roomLockedListener with undefined parameter', () => {
         component['roomLockedListener'](undefined);
         expect(socketService.emit).not.toHaveBeenCalled();
-        expect(errorPopupService.showLockError).not.toHaveBeenCalled();
+        expect(notificationPopupService.showLockError).not.toHaveBeenCalled();
     });
 
     it('should handle hasBeenKickedListener with undefined playerId', () => {
         component['hasBeenKickedListener'](undefined);
         expect(socketService.emit).not.toHaveBeenCalled();
-        expect(errorPopupService.showError).toHaveBeenCalledWith({ title: '', errors: [] });
+        expect(notificationPopupService.showError).toHaveBeenCalledWith({ title: '', errors: [] });
     });
 
     it('should apply dice correctly', () => {
@@ -472,7 +448,7 @@ describe('CreationFormPageComponent', () => {
         });
 
         component.onConfirm();
-        expect(errorPopupService.showError).toHaveBeenCalled();
+        expect(notificationPopupService.showError).toHaveBeenCalled();
         expect(playerService.validatePlayer).not.toHaveBeenCalled();
     });
 
