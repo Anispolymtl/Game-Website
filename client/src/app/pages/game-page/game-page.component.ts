@@ -63,7 +63,6 @@ export class GamePageComponent implements OnDestroy {
         const isTextInput = activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA';
 
         if (!isTextInput && (event.key === 'd' || event.key === 'D')) {
-            console.log('debug activation');
             this.gameplayService.enableDebug();
         }
     }
