@@ -44,7 +44,7 @@
 }
 
 .notification-popup h3 {
-    color: #d9534f; /* Bootstrap danger color */
+    color: #d9534f;
     margin: 0 0 10px;
     font-size: 1.5em;
 }
@@ -75,11 +75,11 @@
 }
 
 .notification-popup .close-button:hover {
-    color: #c9302c; /* Darker shade on hover */
+    color: #c9302c; 
 }
 
 .notification-popup button {
-    background-color: #d9534f; /* Bootstrap danger color */
+    background-color: #d9534f; 
     color: white;
     border: none;
     border-radius: 5px;
@@ -90,5 +90,5 @@
 }
 
 .notification-popup button:hover {
-    background-color: #c9302c; /* Darker shade on hover */
+    background-color: #c9302c; 
 }
