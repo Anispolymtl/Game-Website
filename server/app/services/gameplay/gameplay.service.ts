@@ -1,5 +1,6 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
-import { GameBoardTile } from '@app-server/constants/interfaces';
+import { GameEvents } from '@app-server/constants/game-events';
+import { GameBoardTile, GameIds } from '@app-server/constants/interfaces';
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
@@ -8,6 +9,7 @@ import { ItemType } from '@common/constants';
 import { Coords, GameStartResponse, Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter';
 import { Server, Socket } from 'socket.io';
 
 @Injectable()
@@ -122,6 +124,19 @@ export class GameplayService {
         this.roomService.deleteRoom(roomId);
     }
 
+    @OnEvent(GameEvents.playerDied)
+    killPlayer(ids: GameIds) {
+        console.log('kill player');
+        console.log('roomid: ' + ids.room);
+        const roomInfo = this.roomService.getRoomInfo(ids.room);
+        console.log('roominfo' + roomInfo);
+        const player = roomInfo.getPlayer(ids.player);
+
+        if (roomInfo.turnOrder[roomInfo.currentTurn] === ids.player) this.invalidatePlayerTurn(player);
+
+        this.movementService.returnPlayerToSpawn(roomInfo, ids.player);
+    }
+
     private findTurnOrder(roomInfo: RoomInfo): void {
         const HALF_CHANCE = 0.5;
 
@@ -159,5 +174,10 @@ export class GameplayService {
         });
 
         return startingPositions;
+    }
+
+    private invalidatePlayerTurn(player: Player) {
+        player.attributes.action = 0;
+        player.attributes.movement = 0;
     }
 }

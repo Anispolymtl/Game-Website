@@ -2,7 +2,7 @@ import { RoomInfo } from '@app-server/classes/roomInfo';
 import { directions, TILE_COST } from '@app-server/constants/constants';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { Coords, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
+import { AvatarWarp, Coords, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 // Getting naming convention error even if it is a class
@@ -94,6 +94,17 @@ export class CharacterMovementService {
         return actions;
     }
 
+    returnPlayerToSpawn(roomInfo: RoomInfo, playerId: string): void {
+        const playerData = roomInfo.getPlayerData(playerId);
+
+        const nearestFreeCoords = this.findNearestFreeSpot(roomInfo, playerData.coords.init, playerId);
+        delete roomInfo.getBoardTile(playerData.coords.current).playerId;
+        playerData.coords.current = nearestFreeCoords;
+
+        roomInfo.getBoardTile(nearestFreeCoords).playerId = playerId;
+        roomInfo.emitToRoom(SocketEvent.warpPlayer, { avatar: playerData.player.avatar, coords: nearestFreeCoords } as AvatarWarp);
+    }
+
     private updateRemainingMovement(roomInfo: RoomInfo, playerId: string, cost: number) {
         const attributes = roomInfo.getPlayerAttributes(playerId);
         attributes.movement = attributes.movement - cost;
@@ -145,7 +156,7 @@ export class CharacterMovementService {
         return isValid ? { coords: { ...newCoords }, cost: newMoveCost, previous: { ...current.coords } } : null;
     }
 
-    private findNearestFreeSpot(roomInfo: RoomInfo, coords: Coords): Coords {
+    private findNearestFreeSpot(roomInfo: RoomInfo, coords: Coords, playerId: string): Coords {
         const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
         const visited = new Set<string>();
         pq.add({ coords, cost: 0 });
@@ -158,7 +169,7 @@ export class CharacterMovementService {
 
             visited.add(posKey);
 
-            if (this.helper.isGameTileFree(roomInfo.getBoardTile(position.coords))) return position.coords;
+            if (this.helper.isGameTileFree(roomInfo.getBoardTile(position.coords), playerId)) return position.coords;
 
             for (const direction of Object.values(directions)) {
                 const newCoords = this.helper.addCoords(position.coords, direction);

@@ -65,8 +65,9 @@ export class HelperService {
         return type === TileType.DOOR ? TileType.OPENED_DOOR : TileType.DOOR;
     }
 
-    isGameTileFree(tile: GameBoardTile) {
-        return !tile.playerId && this.isTileTypeStructure(tile.type);
+    isGameTileFree(tile: GameBoardTile, playerId?: string) {
+        const isFree = !tile.playerId || (playerId && playerId === tile.playerId);
+        return isFree && this.isTileTypeStructure(tile.type);
     }
 
     private isTileTypeStructure(type: TileType) {

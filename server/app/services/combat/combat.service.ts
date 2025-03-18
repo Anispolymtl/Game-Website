@@ -1,7 +1,7 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
 import { EVADE_CHANCE, ICE_DEBUFF, WINNING_SCORE } from '@app-server/constants/constants';
 import { GameEvents } from '@app-server/constants/game-events';
-import { PlayerData } from '@app-server/constants/interfaces';
+import { GameIds, PlayerData } from '@app-server/constants/interfaces';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { CombatOption, DiceOption, DiceSides, TileType } from '@common/constants';
 import { AttackResult, CombatResponse, Player, PlayerAttributes } from '@common/interfaces';
@@ -39,7 +39,6 @@ export class CombatService {
     }
 
     evadeAttempt(roomId: string, playerId: string): void {
-        console.log('evade attempt');
         const roomInfo = this.roomService.getRoomInfo(roomId);
 
         if (roomInfo.combatOrder[roomInfo.currentAttacker] !== playerId) return;
@@ -48,12 +47,10 @@ export class CombatService {
 
         if (playerAttr.evade <= 0) return;
 
-        console.log('evade going through!');
         roomInfo.timer.end(CombatOption.EVADE);
     }
 
     attackAttempt(roomId: string, playerId: string): void {
-        console.log('attack attempt');
         const roomInfo = this.roomService.getRoomInfo(roomId);
 
         if (roomInfo.combatOrder[roomInfo.currentAttacker] !== playerId) return;
@@ -89,6 +86,8 @@ export class CombatService {
                 this.initiateAttack(roomInfo);
             } else {
                 roomInfo.emitToCombat(SocketEvent.combatDone, combatDoneMessage);
+                delete roomInfo.combatOrder;
+                delete roomInfo.currentAttacker;
                 roomInfo.timer.loadPrimary();
                 this.eventEmitter.emit(GameEvents.combatEnded, { player: roomInfo.turnOrder[roomInfo.currentTurn], room: roomInfo.id });
             }
@@ -124,7 +123,6 @@ export class CombatService {
             roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, player.id);
             roomInfo.emitToCombat(SocketEvent.combatInfo, `${player.name} a tenté s'évader, mais a échoué!`);
         } else {
-            console.log('actually evaded');
             evadeMessage = `${player.name} s'est évadé!`;
             roomInfo.emitToCombat(SocketEvent.combatInfo, evadeMessage);
         }
@@ -133,25 +131,23 @@ export class CombatService {
     }
 
     private attack(roomInfo: RoomInfo): string {
-        console.log('attacking');
         const turnDefenderIndex = roomInfo.currentAttacker === 0 ? 1 : 0;
         const turnAttacker = roomInfo.getPlayerData(roomInfo.combatOrder[roomInfo.currentAttacker]);
         const turnDefender = roomInfo.getPlayerData(roomInfo.combatOrder[turnDefenderIndex]);
 
         const attackResult = this.calculateAttack(roomInfo, turnAttacker, turnDefender);
-        const resultDifference = attackResult.defenderRoll - attackResult.attackerRoll;
-        console.log('resultats: ' + attackResult);
+        const resultDifference = attackResult.attackerRoll - attackResult.defenderRoll;
 
         let endMessage = '';
 
         if (resultDifference > 0) {
-            const isDead = this.damagePlayer(roomInfo, turnDefender.player, resultDifference);
+            const isDead = this.damagePlayer(turnDefender.player, resultDifference);
 
             if (isDead) {
                 endMessage = `${turnAttacker.player.name} remporte le combat!`;
                 this.increaseScore(roomInfo, turnAttacker.player);
                 roomInfo.emitToCombat(SocketEvent.combatInfo, endMessage);
-                // this.eventEmitter.emit()
+                this.eventEmitter.emit(GameEvents.playerDied, { player: turnDefender.player.id, room: roomInfo.id } as GameIds);
             } else {
                 roomInfo.emitToCombat(SocketEvent.combatInfo, `${turnAttacker.player.name} attaque ${turnDefender.player.name} et réussit!`);
             }
@@ -167,20 +163,23 @@ export class CombatService {
         const attackDiceSidess = attackerData.player.attributes.d4 === DiceOption.ATTACK ? DiceSides.D4 : DiceSides.D6;
         const defendDiceSidess = defenderData.player.attributes.d4 === DiceOption.DEFENSE ? DiceSides.D4 : DiceSides.D6;
 
-        const attackerAdjustment = roomInfo.getBoardTile(attackerData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
-        const defenderAdjustment = roomInfo.getBoardTile(defenderData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
+        let attackerBonus = roomInfo.getBoardTile(attackerData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
+        let defenderBonus = roomInfo.getBoardTile(defenderData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
 
-        const attackerRoll = this.rollDie(attackDiceSidess, attackerAdjustment, roomInfo.isDebug);
-        const defenderRoll = this.rollDie(defendDiceSidess, defenderAdjustment, roomInfo.isDebug);
+        attackerBonus += attackerData.player.attributes.attack;
+        defenderBonus += defenderData.player.attributes.defense;
+
+        const attackerRoll = this.rollDie(attackDiceSidess, attackerBonus, roomInfo.isDebug);
+        const defenderRoll = this.rollDie(defendDiceSidess, defenderBonus, roomInfo.isDebug);
 
         return { attackerRoll, defenderRoll };
     }
 
-    private rollDie(faces: DiceSides, adjustment: number, isDebug: boolean = false): number {
-        return isDebug ? faces : Math.ceil(Math.random() * faces) + adjustment;
+    private rollDie(faces: DiceSides, bonus: number, isDebug: boolean = false): number {
+        return isDebug ? faces : Math.ceil(Math.random() * faces) + bonus;
     }
 
-    private damagePlayer(roomInfo: RoomInfo, player: Player, amount: number): boolean {
+    private damagePlayer(player: Player, amount: number): boolean {
         player.attributes.health = Math.max(player.attributes.health - amount, 0)
         return player.attributes.health === 0;
     }

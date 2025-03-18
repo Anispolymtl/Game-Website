@@ -1,4 +1,4 @@
 export enum GameEvents {
     combatEnded = 'combat-ended',
-    playerDead = '',
+    playerDied = 'player-died',
 }
