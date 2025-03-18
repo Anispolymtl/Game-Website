@@ -1,260 +1,138 @@
-// import { TestBed } from '@angular/core/testing';
-// import { SERVER_TIMEOUT_DELAY, SERVER_URL } from '@common/constants';
-// import { JoinRoomResponse } from '@common/interfaces';
-// import { SocketEvent } from '@common/socket-events';
-// import { io, Socket } from 'socket.io-client';
-// import { SocketClientService } from './socket-client.service';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { SocketClientService } from './socket-client.service';
 
-// describe('SocketClientService', () => {
-//     let service: SocketClientService;
-//     let mockSocket: jasmine.SpyObj<Socket>;
+describe('SocketClientService', () => {
+    let service: SocketClientService;
+    let mockRouter: jasmine.SpyObj<Router>;
 
-//     beforeEach(() => {
-//         mockSocket = jasmine.createSpyObj('service.socket', ['on', 'off', 'emit', 'disconnect']);
-//         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//         spyOn<any>(io, 'io').and.returnValue(mockSocket);
-//         Object.defineProperty(mockSocket, 'id', { value: 'mock-socket-id' });
-//         Object.defineProperty(mockSocket, 'connected', { value: true, writable: true });
+    beforeEach(() => {
+        mockRouter = jasmine.createSpyObj('Router', ['navigate']);
+        TestBed.configureTestingModule({
+            providers: [SocketClientService, { provide: Router, useValue: mockRouter }],
+        });
 
-//         TestBed.configureTestingModule({
-//             providers: [SocketClientService],
-//         });
+        service = TestBed.inject(SocketClientService);
+    });
 
-//         service = TestBed.inject(SocketClientService);
-//     });
+    it('should be created', () => {
+        expect(service).toBeTruthy();
+    });
 
-//     it('should be created', () => {
-//         expect(service).toBeTruthy();
-//     });
+    describe('getClientId', () => {
+        it('should return the socket id', () => {
+            service['socket'].id = 'mock-socket-id';
+            expect(service.getClientId).toBe('mock-socket-id');
+        });
+    });
 
-//     it('should initialize socket connection on construction', () => {
-//         expect(service.connect).toHaveBeenCalled();
-//     });
+    describe('joinRoom', () => {
+        it('should emit joinRoom event', () => {
+            const accessCode = '1234';
 
-//     describe('getClientId', () => {
-//         it('should return the socket id', () => {
-//             expect(service.getClientId).toBe('mock-socket-id');
-//         });
-//     });
+            const emitSpy = spyOn(service['socket'], 'emit');
 
-//     describe('joinRoom', () => {
-//         it('should emit joinRoom event and resolve with response on success', (done) => {
-//             const mockResponse: JoinRoomResponse = {
-//                 success: true,
-//                 roomId: 'room-123',
-//                 error: '',
-//             };
+            service.joinRoom(accessCode);
 
-//             // Setup emit to call the callback with success response
-//             mockSocket.emit.and.callFake((event: string, code: string, callback: unknown) => {
-//                 if (callback && typeof callback === 'function') {
-//                     callback(mockResponse);
-//                 }
-//                 return mockSocket;
-//             });
+            expect(emitSpy).toHaveBeenCalled();
+        });
 
-//             service.joinRoom('ABC123').then((result) => {
-//                 expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvent.joinRoom, 'ABC123', jasmine.any(Function));
-//                 expect(result).toEqual(mockResponse);
-//                 done();
-//             });
-//         });
+        // it('should reject with error when response is not successful', (done) => {
+        //     const mockResponse: JoinRoomResponse = {
+        //         success: false,
+        //         roomId: '',
+        //         error: 'Room not found',
+        //     };
+        //     service['socket'].emit.and.callFake((event: string, code: string, callback: unknown) => {
+        //         if (callback && typeof callback === 'function') {
+        //             callback(mockResponse);
+        //         }
+        //         return service['socket'];
+        //     });
+        //     service.joinRoom('WRONG123').then(
+        //         () => done.fail('Promise should not be resolved'),
+        //         (error) => {
+        //             expect(error.message).toBe('Room not found');
+        //             expect(service['socket'].emit).toHaveBeenCalledWith(SocketEvent.joinRoom, 'WRONG123', jasmine.any(Function));
+        //             done();
+        //         },
+        //     );
+        // });
+        it('should reject with timeout error if server does not respond', (done) => {
+            const errorMessage = 'Invalid room code';
 
-//         it('should reject with error when response is not successful', (done) => {
-//             const mockResponse: JoinRoomResponse = {
-//                 success: false,
-//                 roomId: '',
-//                 error: 'Room not found',
-//             };
+            spyOn(service['socket'], 'emit').and.callFake((callback) => {
+                callback({
+                    success: false,
+                    roomId: '',
+                    error: errorMessage,
+                });
+            });
+        });
+        // it('should reject with error if emit throws an exception', (done) => {
+        //     service['socket'].emit.and.throwError('Socket error');
+        //     service.joinRoom('ERROR123').then(
+        //         () => done.fail('Promise should not be resolved'),
+        //         (error) => {
+        //             expect(error.message).toBe('Failed to connect to server');
+        //             done();
+        //         },
+        //     );
+        // });
+    });
 
-//             // Setup emit to call the callback with error response
-//             mockSocket.emit.and.callFake((event: string, code: string, callback: unknown) => {
-//                 if (callback && typeof callback === 'function') {
-//                     callback(mockResponse);
-//                 }
-//                 return mockSocket;
-//             });
+    describe('disconnect', () => {
+        it('should disconnect socket if connected', () => {
+            const disconnectSpy = spyOn(service['socket'], 'disconnect');
 
-//             service.joinRoom('WRONG123').then(
-//                 () => done.fail('Promise should not be resolved'),
-//                 (error) => {
-//                     expect(error.message).toBe('Room not found');
-//                     expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvent.joinRoom, 'WRONG123', jasmine.any(Function));
-//                     done();
-//                 },
-//             );
-//         });
+            service['socket']['connected'] = true;
+            service.disconnect();
+            expect(disconnectSpy).toHaveBeenCalled();
+        });
 
-//         it('should reject with timeout error if server does not respond', (done) => {
-//             const SERVER_TIMEOUT_BUFFER = 100;
-//             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-//             mockSocket.emit.and.returnValue(mockSocket as any);
+        it('should not try to disconnect if not connected', () => {
+            const disconnectSpy = spyOn(service['socket'], 'disconnect');
 
-//             jasmine.clock().install();
+            service['socket']['connected'] = false;
+            service.disconnect();
+            expect(disconnectSpy).not.toHaveBeenCalled();
+        });
+    });
 
-//             service.joinRoom('TIMEOUT123').then(
-//                 () => done.fail('Promise should not be resolved'),
-//                 (error) => {
-//                     expect(error.message).toBe('Server connection timeout - no response received');
-//                     done();
-//                 },
-//             );
+    it('should set refresh flag correctly', () => {
+        service.setRefreshFlag();
 
-//             // Advance time to trigger timeout
-//             jasmine.clock().tick(SERVER_TIMEOUT_DELAY + SERVER_TIMEOUT_BUFFER);
-//             jasmine.clock().uninstall();
-//         });
+        const result = sessionStorage.getItem('pageRefreshing');
+        expect(result).toEqual('true');
+    });
 
-//         it('should reject with error if emit throws an exception', (done) => {
-//             // Setup emit to throw an error
-//             mockSocket.emit.and.throwError('Socket error');
+    describe('emit', () => {
+        it('should emit event with data and callback if connected', () => {
+            service['socket']['connected'] = true;
+            const testData = { test: 'data' };
+            const testCallback = () => void 0;
+            spyOn(service['socket'], 'emit');
+            service.emit('test-event', testData, testCallback);
+            expect(service['socket'].emit).toHaveBeenCalledWith('test-event', testData, testCallback);
+        });
+    });
 
-//             service.joinRoom('ERROR123').then(
-//                 () => done.fail('Promise should not be resolved'),
-//                 (error) => {
-//                     expect(error.message).toBe('Failed to connect to server');
-//                     done();
-//                 },
-//             );
-//         });
-//     });
+    describe('isConnected', () => {
+        it('should consider socket connected when connected property is true', () => {
+            service['socket']['connected'] = true;
 
-//     describe('connect', () => {
-//         it('should create a new socket connection if not connected', () => {
-//             mockSocket.connect.calls.reset();
+            const isConnected = service['isConnected']();
 
-//             // Simulate disconnected state
-//             Object.defineProperty(mockSocket, 'connected', { value: false });
+            expect(isConnected).toBeTrue();
+        });
 
-//             service.connect();
+        it('should consider socket not connected when connected property is false', () => {
+            service['socket']['connected'] = false;
 
-//             expect(io).toHaveBeenCalledWith(SERVER_URL, {
-//                 transports: ['websocket'],
-//                 upgrade: false,
-//                 reconnection: true,
-//                 forceNew: false,
-//             });
-//         });
+            const isConnected = service['isConnected']();
 
-//         it('should not create a new socket if already connected', () => {
-//             // Reset previous calls to createSocket
-//             mockSocket.connect.calls.reset();
-
-//             // Ensure connected is true
-//             Object.defineProperty(mockSocket, 'connected', { value: true });
-
-//             service.connect();
-
-//             // Should not call createSocket() again
-//             expect(io).not.toHaveBeenCalled();
-//         });
-//     });
-
-//     describe('disconnect', () => {
-//         it('should disconnect socket if connected', () => {
-//             Object.defineProperty(mockSocket, 'connected', { value: true });
-
-//             service.disconnect();
-
-//             expect(mockSocket.disconnect).toHaveBeenCalled();
-//         });
-
-//         it('should not try to disconnect if not connected', () => {
-//             Object.defineProperty(mockSocket, 'connected', { value: false });
-
-//             service.disconnect();
-
-//             expect(mockSocket.disconnect).not.toHaveBeenCalled();
-//         });
-//     });
-
-//     describe('on', () => {
-//         it('should register event listener on socket', () => {
-//             const testCallback = () => void 0;
-
-//             service.on('test-event', testCallback);
-
-//             expect(mockSocket.on).toHaveBeenCalledWith('test-event', testCallback);
-//         });
-//     });
-
-//     describe('off', () => {
-//         it('should remove event listener from socket', () => {
-//             const testCallback = () => void 0;
-
-//             service.off('test-event', testCallback);
-
-//             expect(mockSocket.off).toHaveBeenCalledWith('test-event', testCallback);
-//         });
-//     });
-
-//     describe('emit', () => {
-//         it('should emit event with data if connected', () => {
-//             Object.defineProperty(mockSocket, 'connected', { value: true });
-//             const testData = { test: 'data' };
-
-//             service.emit('test-event', testData);
-
-//             expect(mockSocket.emit).toHaveBeenCalledWith('test-event', testData);
-//         });
-
-//         it('should emit event with data and callback if connected', () => {
-//             Object.defineProperty(mockSocket, 'connected', { value: true });
-//             const testData = { test: 'data' };
-//             const testCallback = () => void 0;
-
-//             service.emit('test-event', testData, testCallback);
-
-//             expect(mockSocket.emit).toHaveBeenCalledWith('test-event', testData, testCallback);
-//         });
-
-//         it('should emit event with callback only if connected', () => {
-//             Object.defineProperty(mockSocket, 'connected', { value: true });
-//             const testCallback = () => void 0;
-
-//             service.emit('test-event', undefined, testCallback);
-
-//             expect(mockSocket.emit).toHaveBeenCalledWith('test-event', testCallback);
-//         });
-
-//         it('should not emit if not connected', () => {
-//             Object.defineProperty(mockSocket, 'connected', { value: false });
-
-//             service.emit('test-event', { test: 'data' });
-
-//             expect(mockSocket.emit).not.toHaveBeenCalled();
-//         });
-//     });
-
-//     // The isConnected tests need to be updated since it's a private method
-//     // We can test it indirectly through the public methods that use it
-//     describe('isConnected', () => {
-//         it('should consider socket connected when connected property is true', () => {
-//             // Reset emit calls
-//             mockSocket.emit.calls.reset();
-
-//             // Set connected to true
-//             Object.defineProperty(mockSocket, 'connected', { value: true });
-
-//             // Try to emit to see if isConnected returns true
-//             service.emit('test-event', {});
-
-//             // Should have emitted if isConnected returned true
-//             expect(mockSocket.emit).toHaveBeenCalled();
-//         });
-
-//         it('should consider socket not connected when connected property is false', () => {
-//             // Reset emit calls
-//             mockSocket.emit.calls.reset();
-
-//             // Set connected to false
-//             Object.defineProperty(mockSocket, 'connected', { value: false });
-
-//             // Try to emit to see if isConnected returns false
-//             service.emit('test-event', {});
-
-//             // Should not have emitted if isConnected returned false
-//             expect(mockSocket.emit).not.toHaveBeenCalled();
-//         });
-//     });
-// });
+            expect(isConnected).toBeFalse();
+        });
+    });
+});
