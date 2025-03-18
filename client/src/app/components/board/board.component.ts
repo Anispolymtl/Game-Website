@@ -30,13 +30,16 @@ export class BoardComponent implements OnInit, OnDestroy {
 
     readonly boardService = inject(BoardService);
 
+    isEditMode: boolean;
     private screenshotSubscription: Subscription;
     private handlingService: TileInteractionService;
 
     constructor(@Inject(Router) private router: Router) {
         if (this.router.url.includes('/edit')) {
+            this.isEditMode = true;
             this.handlingService = inject(PaintingToolService);
         } else if (this.router.url.includes('/game')) {
+            this.isEditMode = false;
             this.handlingService = inject(GameplayManagerService);
         }
 
