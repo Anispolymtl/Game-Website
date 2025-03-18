@@ -137,7 +137,6 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         try {
             const roomId = socket.data.roomId;
             this.server.to(roomId).emit(SocketEvent.playerRemoved, playerId);
-
         } catch (error) {
             throw new Error(`Error while kicking player :  ${playerId}`);
         }

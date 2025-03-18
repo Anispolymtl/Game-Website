@@ -189,6 +189,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
             title = 'Vous allez être redirigé vers le menu.';
             errors.push('Raison: Vous avez été exclu de la partie.');
+
             setTimeout(() => {
                 this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);
@@ -200,6 +201,9 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             setTimeout(() => {
                 this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);
+        } else {
+            this.playerService.setPlayerList(this.playerService.getPlayerList.filter((player: Player) => player.id !== playerId));
+            if (this.playersList.length < MIN_ROOM_PLAYERS) this.isRoomLocked = false;
         }
         const errorLog: Log = {
             title,
