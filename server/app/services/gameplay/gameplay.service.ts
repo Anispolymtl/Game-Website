@@ -93,7 +93,7 @@ export class GameplayService {
             const activePlayers = roomInfo.getActivePlayerIds();
 
             if (activePlayers[0]) {
-                this.kickLastPlayer(roomInfo, activePlayers[0], server)
+                this.kickLastPlayer(roomInfo, activePlayers[0], server);
             }
         } else {
             this.updatePlayerLeaving(roomInfo, leavingPlayerData);
@@ -144,8 +144,7 @@ export class GameplayService {
             name: leavingPlayerData.player.name
         } as PlayerLeftResponse);
         delete leavingPlayerData.coords;
-        console.log('emitting: ', leavingPlayerData.player.isActive);
-        this.eventEmitter.emit(GameEvents.PlayerLeft, { room: roomInfo.id, player: roomInfo.turnOrder[roomInfo.currentTurn] } as GameIds);
+        this.eventEmitter.emit(GameEvents.SendData, { room: roomInfo.id, player: roomInfo.turnOrder[roomInfo.currentTurn] } as GameIds);
     }
 
     private kickLastPlayer(roomInfo: RoomInfo, playerId: string, server: Server) {

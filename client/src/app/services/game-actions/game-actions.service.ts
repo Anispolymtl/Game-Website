@@ -2,12 +2,12 @@ import { inject, Injectable } from '@angular/core';
 import { AvatarMoves, AvatarWarp, Coords, turnData, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
-import { BoardService } from '../board/board.service';
-import { GameplayHelperService } from '../gameplay-helper/gameplay-helper.service';
-import { SocketClientService } from '../socket-client/socket-client.service';
+import { BoardService } from '@app/services//board/board.service';
+import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class GameActionsService {
     isMoving: boolean;
@@ -15,7 +15,7 @@ export class GameActionsService {
     private currentPath: Coords[];
     private turnData: turnData;
     private validMovesArray: Coords[];
-    private avatarCoords: Record<number, Coords>
+    private avatarCoords: Record<number, Coords>;
 
     private readonly socketService: SocketClientService;
     private readonly boardService: BoardService;
@@ -112,10 +112,10 @@ export class GameActionsService {
         }
     }
 
-    removePath(coords: Coords) {
+    removePath() {
         this.currentPath.forEach((path: Coords) => {
             this.boardService.updateIsPath(path, false);
-        })
+        });
     }
 
     warpPlayer(avatarWarp: AvatarWarp) {

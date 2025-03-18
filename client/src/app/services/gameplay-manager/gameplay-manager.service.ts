@@ -4,13 +4,23 @@ import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board/board.service';
 import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
+import { GameActionsService } from '@app/services/game-actions/game-actions.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ClickType, ItemType, MouseButton } from '@common/constants';
-import { AvatarMoves, AvatarWarp, Coords, GameStartResponse, Log, Player, PlayerLeftResponse, turnData, UpdateTileTypeResponse } from '@common/interfaces';
+import {
+    AvatarMoves,
+    AvatarWarp,
+    Coords,
+    GameStartResponse,
+    Log,
+    Player,
+    PlayerLeftResponse,
+    turnData,
+    UpdateTileTypeResponse,
+} from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject } from 'rxjs';
-import { GameActionsService } from '../game-actions/game-actions.service';
 
 @Injectable({
     providedIn: 'root',
@@ -56,7 +66,7 @@ export class GameplayManagerService implements TileInteractionService {
         } else if (clickEvent.type === ClickType.ENTER) {
             this.handleMouseEnter(clickEvent);
         } else if (clickEvent.type === ClickType.LEAVE) {
-            this.handleMouseLeave(clickEvent);
+            this.handleMouseLeave();
         }
     }
 
@@ -101,7 +111,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.on(SocketEvent.kickedFromGame, (kickedLog: Log) => this.kicked(kickedLog));
         this.socketService.on(SocketEvent.warpPlayer, (avatarWarp: AvatarWarp) => this.gameActionsService.warpPlayer(avatarWarp));
         this.socketService.on(SocketEvent.nextTurn, (playerName: string) => this.updateCurrentPlayer(playerName));
-        this.socketService.on(SocketEvent.updateDebugMode, (isDebug: boolean) => this.isDebug = isDebug);
+        this.socketService.on(SocketEvent.updateDebugMode, (isDebug: boolean) => (this.isDebug = isDebug));
         this.socketService.on(SocketEvent.playerLeft, (leftResponse: PlayerLeftResponse) => this.removePlayer(leftResponse));
     }
 
@@ -109,7 +119,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.boardService.removeAvatar(leftResponse.playerCoords.current);
         this.boardService.updateTileItem(leftResponse.playerCoords.init, ItemType.NONE);
         this.gameActionsService.removeAvatarCoords(leftResponse.avatar);
-        const leavingPlayer = this.playerService.getPlayerList.find((leavingPlayer: Player) => leavingPlayer.name === leftResponse.name);
+        const leavingPlayer = this.playerService.getPlayerList.find((player: Player) => player.name === leftResponse.name);
 
         if (leavingPlayer) {
             leavingPlayer.isActive = false;
@@ -154,7 +164,8 @@ export class GameplayManagerService implements TileInteractionService {
     private handleMouseDown(clickEvent: TileClickEvent): void {
         if (clickEvent.button === MouseButton.LEFT) {
             this.handleLeftClick(clickEvent);
-        } if (clickEvent.button === MouseButton.RIGHT) {
+        }
+        if (clickEvent.button === MouseButton.RIGHT) {
             this.warpRequest(clickEvent.coords);
         }
     }
@@ -177,8 +188,8 @@ export class GameplayManagerService implements TileInteractionService {
         if (!this.isActionMode.value) this.gameActionsService.renderPath(clickEvent.coords);
     }
 
-    private handleMouseLeave(clickEvent: TileClickEvent): void {
-        this.gameActionsService.removePath(clickEvent.coords);
+    private handleMouseLeave(): void {
+        this.gameActionsService.removePath();
     }
 
     private gameStarted(game: GameStartResponse) {

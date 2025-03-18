@@ -125,7 +125,7 @@ export class CharacterMovementService {
 
             roomInfo.emitToRoom(SocketEvent.warpPlayer, {
                 avatar: roomInfo.getPlayer(ids.player).avatar,
-                coords: coords
+                coords
             } as AvatarWarp);
         }
 

@@ -67,6 +67,13 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.configureSockets();
     }
 
+    @HostListener('document:keydown', ['$event'])
+    handleKeyboardEvent(event: KeyboardEvent) {
+        if (event.key === 'd' || event.key === 'D') {
+            this.gameplayService.enableDebug();
+        }
+    }
+
     ngOnInit(): void {
         if (!this.accessCode) {
             this.loadAccessCode();
@@ -90,13 +97,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.socketService.off(SocketEvent.roomLocked, this.lockRoomListener);
         this.socketService.off(SocketEvent.roomUnlocked, this.unlockRoomListener);
         this.socketService.off(SocketEvent.playerRemoved, this.hasBeenKickedListener);
-    }
-
-    @HostListener('document:keydown', ['$event'])
-    handleKeyboardEvent(event: KeyboardEvent) {
-        if (event.key === 'd' || event.key === 'D') {
-            this.gameplayService.enableDebug();
-        }
     }
 
     configureSockets(): void {
