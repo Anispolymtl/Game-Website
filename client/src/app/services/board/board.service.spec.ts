@@ -338,7 +338,7 @@ describe('BoardService', () => {
         const removeTileAvatarSpy = spyOn(service['currentBoard'], 'removeTileAvatar');
         const getTileAvatarSpy = spyOn(service['currentBoard'], 'getTileAvatar').and.returnValue(1);
 
-        service.moveAvatar(startCoords, endCoords);
+        service.moveAvatar(startCoords, endCoords, 1);
         expect(getTileAvatarSpy).toHaveBeenCalledWith(startCoords);
         expect(updateTileAvatarSpy).toHaveBeenCalledWith(endCoords, 1);
         expect(removeTileAvatarSpy).toHaveBeenCalledWith(startCoords);

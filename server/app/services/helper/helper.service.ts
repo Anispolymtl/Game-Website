@@ -1,3 +1,4 @@
+import { GameBoardTile } from '@app-server/constants/interfaces';
 import { BoardTile } from '@app-server/model/database/board-tile.schema';
 import { BoardSizeKey, ItemType, TileType, ValidBoardSizes } from '@common/constants';
 import { Coords, ValidMove } from '@common/interfaces';
@@ -62,5 +63,14 @@ export class HelperService {
 
     reverseDoorState(type: TileType) {
         return type === TileType.DOOR ? TileType.OPENED_DOOR : TileType.DOOR;
+    }
+
+    isGameTileFree(tile: GameBoardTile, playerId?: string) {
+        const isFree = !tile.playerId || (playerId && playerId === tile.playerId);
+        return isFree && this.isTileTypeStructure(tile.type);
+    }
+
+    private isTileTypeStructure(type: TileType) {
+        return type !== TileType.WALL && !this.isTileDoor(type);
     }
 }

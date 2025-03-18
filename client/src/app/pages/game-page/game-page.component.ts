@@ -1,4 +1,5 @@
 import { Component, inject, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
 import { BoardContainerComponent } from '@app/components/board-container/board-container.component';
 import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
 import { PlayerChatComponent } from '@app/components/player-chat/player-chat.component';
@@ -30,17 +31,16 @@ export class GamePageComponent implements OnDestroy {
     readonly actionTextDefault: string;
     readonly movementTextDefault: string;
 
-    isInCombat: boolean;
-
     actionModeSubscription: Subscription;
     actionButtonText: string;
-    private readonly gameplayService: GameplayManagerService;
+
+    readonly gameplayService: GameplayManagerService;
+    private readonly router: Router;
 
     constructor() {
+        this.router = inject(Router);
         this.actionTextDefault = 'Action';
         this.movementTextDefault = 'Movement';
-
-        this.isInCombat = false;
 
         this.actionButtonText = this.actionTextDefault;
 
@@ -49,6 +49,12 @@ export class GamePageComponent implements OnDestroy {
         this.actionModeSubscription = this.gameplayService
             .getActionModeObservable()
             .subscribe((isActionMode: boolean) => this.updateActionMode(isActionMode));
+
+        if (!sessionStorage.getItem('gamePageVisited')) {
+            sessionStorage.setItem('gamePageVisited', 'true');
+        } else {
+            this.router.navigate(['/home']);
+        }
     }
 
     ngOnDestroy(): void {
@@ -61,9 +67,5 @@ export class GamePageComponent implements OnDestroy {
 
     onAction(event: MouseEvent) {
         if (event.button === MouseButton.LEFT) this.gameplayService.updateActionMode();
-    }
-
-    toggleCombatView() {
-        this.isInCombat = true;
     }
 }
