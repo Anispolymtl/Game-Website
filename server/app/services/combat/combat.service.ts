@@ -1,5 +1,11 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
-import { COMBAT_TURN_INTERMISSION_SEC, EVADE_CHANCE, EVADE_COMBAT_TURN_TIME_SEC, ICE_DEBUFF, NON_EVADE_COMBAT_TURN_TIME_SEC, WINNING_SCORE } from '@app-server/constants/constants';
+import {
+    COMBAT_TURN_INTERMISSION_SEC,
+    EVADE_CHANCE, EVADE_COMBAT_TURN_TIME_SEC,
+    ICE_DEBUFF,
+    NON_EVADE_COMBAT_TURN_TIME_SEC,
+    WINNING_SCORE
+} from '@app-server/constants/constants';
 import { GameEvents } from '@app-server/constants/game-events';
 import { GameIds, PlayerData } from '@app-server/constants/interfaces';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
