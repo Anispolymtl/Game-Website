@@ -18,6 +18,7 @@ const playerMock: Player = {
     isVirtual: false,
     isReady: false,
     isPlaying: false,
+    isActive: false,
     isWinner: false,
     attributes: {
         attack: 0,

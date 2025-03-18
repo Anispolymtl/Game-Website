@@ -42,6 +42,7 @@ describe('CreationFormPageComponent', () => {
         isVirtual: false,
         isReady: false,
         isPlaying: false,
+        isActive: false,
         isWinner: false,
         score: 0,
     };

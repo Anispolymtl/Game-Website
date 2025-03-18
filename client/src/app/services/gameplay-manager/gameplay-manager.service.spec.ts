@@ -5,10 +5,11 @@ import { Router } from '@angular/router';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { BoardService } from '@app/services/board/board.service';
 import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
-import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
+import { GameActionsService } from '@app/services/game-actions/game-actions.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ClickType, GameMode, MouseButton } from '@common/constants';
-import { Coords, GameStartResponse, Log, turnData, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
+import { ClickType, GameMode, ItemType, MouseButton } from '@common/constants';
+import { GameStartResponse, Log, Player, PlayerLeftResponse, turnData, UpdateTileTypeResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject } from 'rxjs';
 import { GameplayManagerService } from './gameplay-manager.service';
@@ -18,40 +19,36 @@ describe('GameplayManagerService', () => {
     let socketServiceSpy: jasmine.SpyObj<SocketClientService>;
     let boardServiceSpy: jasmine.SpyObj<BoardService>;
     let errorServiceSpy: jasmine.SpyObj<ErrorPopupService>;
-    let helperServiceSpy: jasmine.SpyObj<GameplayHelperService>;
+    let gameActionsServiceSpy: jasmine.SpyObj<GameActionsService>;
+    let playerServiceSpy: jasmine.SpyObj<PlayerService>;
     let routerSpy: jasmine.SpyObj<Router>;
     const mockSocketCallbacks: Record<string, any> = {};
 
     beforeEach(() => {
-        socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'emit']);
-        boardServiceSpy = jasmine.createSpyObj('BoardService', [
-            'updateTileType',
-            'moveAvatar',
-            'updateIsPath',
-            'updateIsHighlighted',
-            'updateIsAction',
-            'loadBoard',
-            'updateAvatar',
+        socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'off', 'emit']);
+        boardServiceSpy = jasmine.createSpyObj('BoardService', ['updateTileType', 'loadBoard', 'removeAvatar', 'updateTileItem']);
+        errorServiceSpy = jasmine.createSpyObj('ErrorPopupService', ['showError', 'showTurnNotification']);
+        gameActionsServiceSpy = jasmine.createSpyObj('GameActionsService', [
+            'processTurnData',
+            'updateMoveAction',
+            'endTurn',
+            'requestAction',
+            'requestMove',
+            'renderPath',
+            'removePath',
+            'warpPlayer',
+            'placeAvatars',
+            'removeAvatarCoords',
+            'moveSequence',
         ]);
-        errorServiceSpy = jasmine.createSpyObj('ErrorPopupService', ['showError']);
-        helperServiceSpy = jasmine.createSpyObj('GameplayHelperService', ['getValidMovesArray', 'toString', 'isEqual']);
+        playerServiceSpy = jasmine.createSpyObj('PlayerService', ['getPlayerList', 'setPlayerList'], {
+            getPlayer: { isOrganizer: true },
+        });
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
         socketServiceSpy.on.and.callFake((event: string, callback: any) => {
             mockSocketCallbacks[event] = callback;
             return socketServiceSpy;
-        });
-
-        helperServiceSpy.getValidMovesArray.and.callFake((moves: Record<string, ValidMove>) => {
-            return Object.values(moves).map((move) => move.coords);
-        });
-
-        helperServiceSpy.toString.and.callFake((coords: Coords) => {
-            return `${coords.x}-${coords.y}`;
-        });
-
-        helperServiceSpy.isEqual.and.callFake((a: Coords, b: Coords) => {
-            return a.x === b.x && a.y === b.y;
         });
 
         TestBed.configureTestingModule({
@@ -60,12 +57,15 @@ describe('GameplayManagerService', () => {
                 { provide: SocketClientService, useValue: socketServiceSpy },
                 { provide: BoardService, useValue: boardServiceSpy },
                 { provide: ErrorPopupService, useValue: errorServiceSpy },
-                { provide: GameplayHelperService, useValue: helperServiceSpy },
+                { provide: GameActionsService, useValue: gameActionsServiceSpy },
+                { provide: PlayerService, useValue: playerServiceSpy },
                 { provide: Router, useValue: routerSpy },
             ],
         });
 
         service = TestBed.inject(GameplayManagerService);
+        // Mock the BehaviorSubject
+        (service as any).isActionMode = new BehaviorSubject<boolean>(false);
     });
 
     it('should be created', () => {
@@ -76,11 +76,15 @@ describe('GameplayManagerService', () => {
         expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.startGame, jasmine.any(Function));
         expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.endTurn, jasmine.any(Function));
         expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.kickedFromGame, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.warpPlayer, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.nextTurn, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.updateDebugMode, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.playerLeft, jasmine.any(Function));
     });
 
     it('should handle startGame', () => {
         service.startGame();
-        expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.startGame);
+        expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.startGame, false);
     });
 
     it('should return action mode observable', () => {
@@ -89,11 +93,34 @@ describe('GameplayManagerService', () => {
     });
 
     it('should update action mode when it is player turn', () => {
-        const updateMoveActionSpy = spyOn<any>(service, 'updateMoveAction');
-        const newTurnData: turnData = { moves: {} };
-        mockSocketCallbacks[SocketEvent.sendTurnData](newTurnData);
+        service.isTurn = true;
         service.updateActionMode();
-        expect(updateMoveActionSpy).toHaveBeenCalled();
+        expect(gameActionsServiceSpy.updateMoveAction).toHaveBeenCalled();
+    });
+
+    it('should not update action mode when it is not player turn', () => {
+        service.isTurn = false;
+        service.updateActionMode();
+        expect(gameActionsServiceSpy.updateMoveAction).not.toHaveBeenCalled();
+    });
+
+    it('should emit endTurn when calling endTurnRequest during player turn', () => {
+        service.isTurn = true;
+        service.endTurnRequest();
+        expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.endTurn);
+    });
+
+    it('should not emit endTurn when calling endTurnRequest outside player turn', () => {
+        service.isTurn = false;
+        service.endTurnRequest();
+        expect(socketServiceSpy.emit).not.toHaveBeenCalled();
+    });
+
+    it('should toggle debug mode when user is organizer', () => {
+        service.enableDebug();
+        expect(service.isDebug).toBeTrue();
+        service.enableDebug();
+        expect(service.isDebug).toBeFalse();
     });
 
     describe('Socket event handlers', () => {
@@ -107,10 +134,9 @@ describe('GameplayManagerService', () => {
         });
 
         it('should handle movePlayer event', () => {
-            spyOn<any>(service, 'moveSequence');
             const moveData = { avatar: 1, moves: [{ x: 1, y: 1 }] };
             mockSocketCallbacks[SocketEvent.movePlayer](moveData);
-            expect((service as any).moveSequence).toHaveBeenCalledWith(moveData);
+            expect(gameActionsServiceSpy.moveSequence).toHaveBeenCalledWith(moveData);
         });
 
         it('should handle sendTurnData event', () => {
@@ -120,42 +146,31 @@ describe('GameplayManagerService', () => {
                 },
             };
 
-            spyOn<any>(service, 'updateValidMoves');
             mockSocketCallbacks[SocketEvent.sendTurnData](newTurnData);
 
-            expect((service as any).turnData).toEqual(newTurnData);
-            expect((service as any).isTurn).toBeTrue();
-            expect((service as any).updateValidMoves).toHaveBeenCalledWith(newTurnData.moves);
+            expect(service.isTurn).toBeTrue();
+            expect(gameActionsServiceSpy.processTurnData).toHaveBeenCalledWith(newTurnData);
         });
 
         it('should handle endTurn event', () => {
-            spyOn<any>(service, 'updateValidActions');
-            spyOn<any>(service, 'removeValidMoves');
-
             mockSocketCallbacks[SocketEvent.endTurn]();
 
-            expect((service as any).isTurn).toBeFalse();
-            expect((service as any).updateValidActions).toHaveBeenCalledWith(false);
-            expect((service as any).removeValidMoves).toHaveBeenCalled();
-            expect((service as any).validMovesArray).toEqual([]);
-            expect((service as any).turnData).toEqual({});
+            expect(service.isTurn).toBeFalse();
+            expect(gameActionsServiceSpy.endTurn).toHaveBeenCalled();
         });
 
         it('should handle kickedFromGame event', () => {
             jasmine.clock().install();
             const TICK_DELAY = 5000;
-            spyOn<any>(service, 'endTurn');
-            // spyOn<any>(service, 'updateValidActions');
-            // spyOn<any>(service, 'removeValidMoves');
-
-            mockSocketCallbacks[SocketEvent.kickedFromGame]();
-
-            const expectedLog: Log = {
+            const kickedLog: Log = {
                 title: "Vous serez redirigé à la page d'acceuil,",
                 errors: ['il ne reste pas assez de joueurs pour continuer la partie'],
             };
-            expect(errorServiceSpy.showError).toHaveBeenCalledWith(expectedLog);
-            expect((service as any).endTurn).toHaveBeenCalled();
+
+            mockSocketCallbacks[SocketEvent.kickedFromGame](kickedLog);
+
+            expect(errorServiceSpy.showError).toHaveBeenCalledWith(kickedLog);
+            expect(service.isDebug).toBeFalse();
             jasmine.clock().tick(TICK_DELAY);
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
 
@@ -168,41 +183,71 @@ describe('GameplayManagerService', () => {
                 avatarPos: [[1, { x: 0, y: 0 }]],
                 boardSize: 'SMALL',
                 gameMode: GameMode.NORMAL,
+                isDebug: false,
             };
 
             mockSocketCallbacks[SocketEvent.startGame](gameStartData);
 
+            expect(service.isDebug).toBeFalse();
             expect(boardServiceSpy.loadBoard).toHaveBeenCalledWith(gameStartData.board, gameStartData.boardSize, gameStartData.gameMode);
-            expect(boardServiceSpy.updateAvatar).toHaveBeenCalledWith({ x: 0, y: 0 }, 1);
+            expect(gameActionsServiceSpy.placeAvatars).toHaveBeenCalledWith(gameStartData.avatarPos);
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/game']);
             expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.playerJoined);
+        });
+
+        it('should handle warpPlayer event', () => {
+            const avatarWarp = { avatar: 1, coords: { x: 10, y: 10 } };
+            mockSocketCallbacks[SocketEvent.warpPlayer](avatarWarp);
+            expect(gameActionsServiceSpy.warpPlayer).toHaveBeenCalledWith(avatarWarp);
+        });
+
+        it('should handle updateDebugMode event', () => {
+            mockSocketCallbacks[SocketEvent.updateDebugMode](true);
+            expect(service.isDebug).toBeTrue();
+        });
+
+        it('should handle nextTurn event', () => {
+            const playerName = 'PlayerA';
+            const mockPlayerList = [
+                { name: 'PlayerA', isPlaying: false },
+                { name: 'PlayerB', isPlaying: true },
+            ];
+            Object.defineProperty(playerServiceSpy, 'getPlayerList', { get: () => mockPlayerList });
+            // const response: JoinRoomResponse = { success: true, roomId: '1234', error: '' };
+            mockSocketCallbacks[SocketEvent.nextTurn](playerName);
+
+            expect(service.currentPlayerName).toBe(playerName);
+            expect(mockPlayerList[0].isPlaying).toBeTrue();
+            expect(mockPlayerList[1].isPlaying).toBeFalse();
+            expect(errorServiceSpy.showTurnNotification).toHaveBeenCalledWith(`C'est au tour de ${playerName}`);
+        });
+
+        it('should handle playerLeft event', () => {
+            const leftResponse: PlayerLeftResponse = {
+                playerCoords: {
+                    current: { x: 5, y: 5 },
+                    init: { x: 0, y: 0 },
+                },
+                avatar: 1,
+                name: 'PlayerA',
+            };
+            const mockPlayerList = [
+                { name: 'PlayerA', isActive: true },
+                { name: 'PlayerB', isActive: true },
+            ] as Partial<Player[]> as Player[];
+            Object.defineProperty(playerServiceSpy, 'getPlayerList', { get: () => mockPlayerList });
+
+            mockSocketCallbacks[SocketEvent.playerLeft](leftResponse);
+
+            expect(boardServiceSpy.removeAvatar).toHaveBeenCalledWith(leftResponse.playerCoords.current);
+            expect(boardServiceSpy.updateTileItem).toHaveBeenCalledWith(leftResponse.playerCoords.init, ItemType.NONE);
+            expect(gameActionsServiceSpy.removeAvatarCoords).toHaveBeenCalledWith(leftResponse.avatar);
+            expect(mockPlayerList[0].isActive).toBeFalse();
+            expect(playerServiceSpy.setPlayerList).toHaveBeenCalledWith(mockPlayerList);
         });
     });
 
     describe('Tile interactions', () => {
-        let mockValidMoves: Record<string, ValidMove>;
-        let mockTurnData: turnData;
-
-        beforeEach(() => {
-            mockValidMoves = {
-                coord1: { coords: { x: 1, y: 1 }, cost: 1 },
-                coord2: { coords: { x: 1, y: 2 }, cost: 1, previous: { x: 1, y: 1 } },
-            };
-
-            mockTurnData = {
-                moves: mockValidMoves,
-                actions: [{ x: 2, y: 2 }],
-            };
-
-            // Set up initial state
-            mockSocketCallbacks[SocketEvent.sendTurnData](mockTurnData);
-
-            // Reset spies
-            boardServiceSpy.updateIsHighlighted.calls.reset();
-            boardServiceSpy.updateIsAction.calls.reset();
-            socketServiceSpy.emit.calls.reset();
-        });
-
         describe('handleTileAction', () => {
             it('should handle mouse down events', () => {
                 spyOn<any>(service, 'handleMouseDown');
@@ -237,7 +282,7 @@ describe('GameplayManagerService', () => {
                 };
 
                 service.handleTileAction(clickEvent);
-                expect((service as any).handleMouseLeave).toHaveBeenCalledWith(clickEvent);
+                expect((service as any).handleMouseLeave).toHaveBeenCalled();
             });
         });
 
@@ -254,8 +299,8 @@ describe('GameplayManagerService', () => {
                 expect((service as any).handleLeftClick).toHaveBeenCalledWith(clickEvent);
             });
 
-            it('should not handle non-left clicks', () => {
-                spyOn<any>(service, 'handleLeftClick');
+            it('should handle right click for warp request', () => {
+                spyOn<any>(service, 'warpRequest');
                 const clickEvent: TileClickEvent = {
                     coords: { x: 1, y: 1 },
                     type: ClickType.DOWN,
@@ -263,7 +308,39 @@ describe('GameplayManagerService', () => {
                 };
 
                 (service as any).handleMouseDown(clickEvent);
-                expect((service as any).handleLeftClick).not.toHaveBeenCalled();
+                expect((service as any).warpRequest).toHaveBeenCalledWith(clickEvent.coords);
+            });
+        });
+
+        describe('warpRequest', () => {
+            it('should emit warpPlayer event when in debug mode and not moving', () => {
+                const coords = { x: 10, y: 10 };
+                service.isDebug = true;
+                gameActionsServiceSpy.isMoving = false;
+
+                (service as any).warpRequest(coords);
+
+                expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.warpPlayer, coords);
+            });
+
+            it('should not emit warpPlayer event when not in debug mode', () => {
+                const coords = { x: 10, y: 10 };
+                service.isDebug = false;
+                gameActionsServiceSpy.isMoving = false;
+
+                (service as any).warpRequest(coords);
+
+                expect(socketServiceSpy.emit).not.toHaveBeenCalled();
+            });
+
+            it('should not emit warpPlayer event when player is moving', () => {
+                const coords = { x: 10, y: 10 };
+                service.isDebug = true;
+                gameActionsServiceSpy.isMoving = true;
+
+                (service as any).warpRequest(coords);
+
+                expect(socketServiceSpy.emit).not.toHaveBeenCalled();
             });
         });
 
@@ -275,362 +352,69 @@ describe('GameplayManagerService', () => {
             };
 
             it('should not do anything if not player turn and not moving', () => {
-                spyOn<any>(service, 'requestAction');
-                spyOn<any>(service, 'requestMove');
-                (service as any).isTurn = false;
-                (service as any).isMoving = false;
+                service.isTurn = false;
+                gameActionsServiceSpy.isMoving = false;
 
                 (service as any).handleLeftClick(clickEvent);
 
-                expect((service as any).requestAction).not.toHaveBeenCalled();
-                expect((service as any).requestMove).not.toHaveBeenCalled();
+                expect(gameActionsServiceSpy.requestAction).not.toHaveBeenCalled();
+                expect(gameActionsServiceSpy.requestMove).not.toHaveBeenCalled();
             });
 
             it('should request action when in action mode', () => {
-                spyOn<any>(service, 'requestAction');
                 (service as any).isActionMode = new BehaviorSubject<boolean>(true);
+                service.isTurn = true;
 
                 (service as any).handleLeftClick(clickEvent);
-                expect((service as any).requestAction).toHaveBeenCalledWith(clickEvent.coords);
+                expect(gameActionsServiceSpy.requestAction).toHaveBeenCalledWith(clickEvent.coords);
             });
 
             it('should request move when not in action mode', () => {
-                spyOn<any>(service, 'requestMove');
                 (service as any).isActionMode = new BehaviorSubject<boolean>(false);
+                service.isTurn = true;
 
                 (service as any).handleLeftClick(clickEvent);
-                expect((service as any).requestMove).toHaveBeenCalledWith(clickEvent.coords);
+                expect(gameActionsServiceSpy.requestMove).toHaveBeenCalledWith(clickEvent.coords);
             });
         });
 
         describe('handleMouseEnter', () => {
-            let clickEvent: TileClickEvent;
-            beforeEach(() => {
-                clickEvent = {
+            it('should call renderPath when not in action mode', () => {
+                const clickEvent: TileClickEvent = {
                     coords: { x: 1, y: 1 },
                     type: ClickType.ENTER,
                     button: MouseButton.LEFT,
                 };
-            });
-
-            it('should update path when hovering over valid move in move mode', () => {
-                spyOn<any>(service, 'updatePath');
                 (service as any).isActionMode = new BehaviorSubject<boolean>(false);
-                (service as any).validMovesArray = [{ x: 1, y: 1 }];
 
                 (service as any).handleMouseEnter(clickEvent);
-                expect((service as any).updatePath).toHaveBeenCalledWith(clickEvent.coords, true);
+                expect(gameActionsServiceSpy.renderPath).toHaveBeenCalledWith(clickEvent.coords);
             });
 
-            it('should not update path when in action mode', () => {
-                spyOn<any>(service, 'updatePath');
+            it('should not call renderPath when in action mode', () => {
+                const clickEvent: TileClickEvent = {
+                    coords: { x: 1, y: 1 },
+                    type: ClickType.ENTER,
+                    button: MouseButton.LEFT,
+                };
                 (service as any).isActionMode = new BehaviorSubject<boolean>(true);
 
                 (service as any).handleMouseEnter(clickEvent);
-                expect((service as any).updatePath).not.toHaveBeenCalled();
-            });
-
-            it('should not update path for invalid move coordinates', () => {
-                spyOn<any>(service, 'updatePath');
-
-                clickEvent.coords = { x: 5, y: 5 };
-
-                (service as any).handleMouseEnter(clickEvent);
-                expect((service as any).updatePath).not.toHaveBeenCalled();
+                expect(gameActionsServiceSpy.renderPath).not.toHaveBeenCalled();
             });
         });
 
         describe('handleMouseLeave', () => {
-            let clickEvent: TileClickEvent;
-            beforeEach(() => {
-                clickEvent = {
-                    coords: { x: 1, y: 1 },
-                    type: ClickType.ENTER,
-                    button: MouseButton.LEFT,
-                };
-            });
-
-            it('should update path when leaving valid move tile', () => {
-                spyOn<any>(service, 'updatePath');
-                (service as any).handleMouseLeave(clickEvent);
-                expect((service as any).updatePath).toHaveBeenCalledWith(clickEvent.coords, false);
-            });
-
-            it('should not update path for invalid move coordinates', () => {
-                spyOn<any>(service, 'updatePath');
-
-                clickEvent.coords = { x: 5, y: 5 };
-
-                (service as any).handleMouseLeave(clickEvent);
-                expect((service as any).updatePath).not.toHaveBeenCalled();
+            it('should call removePath', () => {
+                (service as any).handleMouseLeave();
+                expect(gameActionsServiceSpy.removePath).toHaveBeenCalled();
             });
         });
+    });
 
-        describe('requestAction', () => {
-            it('should emit action request for valid action coordinates', () => {
-                const actionCoords = { x: 2, y: 2 };
-
-                (service as any).requestAction(actionCoords);
-
-                expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.requestAction, actionCoords);
-                expect(boardServiceSpy.updateIsAction).toHaveBeenCalledWith(actionCoords, false);
-            });
-
-            it('should not emit action request for invalid action coordinates', () => {
-                const invalidCoords = { x: 5, y: 5 };
-
-                (service as any).requestAction(invalidCoords);
-
-                expect(socketServiceSpy.emit).not.toHaveBeenCalled();
-            });
-
-            it('should not emit when turnData actions is undefined', () => {
-                (service as any).turnData = { moves: {} };
-
-                const actionCoords = { x: 2, y: 2 };
-                (service as any).requestAction(actionCoords);
-
-                expect(socketServiceSpy.emit).not.toHaveBeenCalled();
-            });
-        });
-
-        describe('requestMove', () => {
-            it('should emit move request for valid move coordinates', () => {
-                const moveCoords = { x: 1, y: 1 };
-
-                socketServiceSpy.emit.and.callFake((event, coords, callback) => {
-                    if (event === SocketEvent.movePlayer && callback) {
-                        callback(true);
-                    }
-                    return undefined;
-                });
-
-                spyOn<any>(service, 'removeValidMoves');
-
-                (service as any).requestMove(moveCoords);
-
-                expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.movePlayer, moveCoords, jasmine.any(Function));
-                expect((service as any).removeValidMoves).toHaveBeenCalled();
-                expect((service as any).validMovesArray).toEqual([]);
-            });
-        });
-
-        describe('moveSequence', () => {
-            it('should update player positions for each move in sequence', (done) => {
-                jasmine.clock().install();
-                const AVATAR_NUMBER = 1;
-                const avatarMoves = {
-                    avatar: AVATAR_NUMBER,
-                    moves: [
-                        { x: 1, y: 1 },
-                        { x: 2, y: 2 },
-                    ],
-                };
-                const TICK_DELAY = 150;
-                // we have to disable naming conventions as our avatars are identified by numbers
-                // eslint-disable-next-line @typescript-eslint/naming-convention
-                (service as any).playerCoords = { 1: { x: 0, y: 0 } };
-
-                (service as any).moveSequence(avatarMoves);
-
-                expect((service as any).isMoving).toBeTrue();
-
-                jasmine.clock().tick(TICK_DELAY);
-                expect(boardServiceSpy.moveAvatar).toHaveBeenCalledWith({ x: 0, y: 0 }, { x: 1, y: 1 });
-                expect((service as any).playerCoords[1]).toEqual({ x: 1, y: 1 });
-                expect(boardServiceSpy.updateIsPath).toHaveBeenCalledWith({ x: 1, y: 1 }, false);
-
-                jasmine.clock().tick(TICK_DELAY);
-                expect(boardServiceSpy.moveAvatar).toHaveBeenCalledWith({ x: 1, y: 1 }, { x: 2, y: 2 });
-                expect((service as any).playerCoords[1]).toEqual({ x: 2, y: 2 });
-                expect(boardServiceSpy.updateIsPath).toHaveBeenCalledWith({ x: 2, y: 2 }, false);
-
-                expect((service as any).isMoving).toBeFalse();
-
-                jasmine.clock().uninstall();
-                done();
-            });
-
-            it('should handle empty or undefined moves', () => {
-                (service as any).moveSequence();
-                expect((service as any).isMoving).toBeTrue();
-            });
-        });
-
-        describe('removeValidMoves', () => {
-            it('should remove highlighting from valid moves and paths', () => {
-                (service as any).validMovesArray = [
-                    { x: 1, y: 1 },
-                    { x: 1, y: 2 },
-                ];
-                (service as any).currentPath = [
-                    { x: 1, y: 1 },
-                    { x: 1, y: 2 },
-                ];
-
-                (service as any).removeValidMoves();
-
-                expect(boardServiceSpy.updateIsHighlighted).toHaveBeenCalledWith({ x: 1, y: 1 }, false);
-                expect(boardServiceSpy.updateIsHighlighted).toHaveBeenCalledWith({ x: 1, y: 2 }, false);
-                expect(boardServiceSpy.updateIsPath).toHaveBeenCalledWith({ x: 1, y: 1 }, false);
-                expect(boardServiceSpy.updateIsPath).toHaveBeenCalledWith({ x: 1, y: 2 }, false);
-                expect((service as any).currentPath).toEqual([]);
-            });
-        });
-
-        describe('updateValidMoves', () => {
-            it('should highlight all valid move coordinates', () => {
-                const validMoves: Record<string, ValidMove> = {
-                    coord1: { coords: { x: 1, y: 1 }, cost: 1 },
-                    coord2: { coords: { x: 2, y: 2 }, cost: 1 },
-                };
-
-                (service as any).updateValidMoves(validMoves);
-
-                expect(boardServiceSpy.updateIsHighlighted).toHaveBeenCalledWith({ x: 1, y: 1 }, true);
-                expect(boardServiceSpy.updateIsHighlighted).toHaveBeenCalledWith({ x: 2, y: 2 }, true);
-                expect((service as any).validMovesArray).toEqual([
-                    { x: 1, y: 1 },
-                    { x: 2, y: 2 },
-                ]);
-            });
-        });
-
-        describe('updateValidActions', () => {
-            it('should update action status for all valid action coordinates', () => {
-                (service as any).turnData = {
-                    actions: [
-                        { x: 1, y: 1 },
-                        { x: 2, y: 2 },
-                    ],
-                };
-
-                (service as any).updateValidActions(true);
-
-                expect(boardServiceSpy.updateIsAction).toHaveBeenCalledWith({ x: 1, y: 1 }, true);
-                expect(boardServiceSpy.updateIsAction).toHaveBeenCalledWith({ x: 2, y: 2 }, true);
-            });
-
-            it('should not update when turnData actions is undefined', () => {
-                (service as any).turnData = { moves: {} };
-
-                (service as any).updateValidActions(true);
-
-                expect(boardServiceSpy.updateIsAction).not.toHaveBeenCalled();
-            });
-        });
-
-        describe('updatePath', () => {
-            it('should update path visualization for a valid destination', () => {
-                const validMoves: Record<string, ValidMove> = {
-                    coord1: { coords: { x: 1, y: 1 }, cost: 1 },
-                    coord2: { coords: { x: 1, y: 2 }, cost: 2, previous: { x: 1, y: 1 } },
-                };
-
-                (service as any).turnData = { moves: validMoves };
-
-                spyOn<any>(service, 'reconstructPath').and.returnValue([
-                    { x: 1, y: 1 },
-                    { x: 1, y: 2 },
-                ]);
-
-                (service as any).updatePath({ x: 1, y: 2 }, true);
-
-                expect((service as any).reconstructPath).toHaveBeenCalledWith({ x: 1, y: 2 }, validMoves);
-                expect(boardServiceSpy.updateIsPath).toHaveBeenCalledWith({ x: 1, y: 1 }, true);
-                expect(boardServiceSpy.updateIsPath).toHaveBeenCalledWith({ x: 1, y: 2 }, true);
-            });
-
-            it('should not update path when turnData moves is undefined', () => {
-                (service as any).turnData = { actions: [] };
-
-                spyOn<any>(service, 'reconstructPath');
-
-                (service as any).updatePath({ x: 1, y: 2 }, true);
-
-                expect((service as any).reconstructPath).not.toHaveBeenCalled();
-                expect(boardServiceSpy.updateIsPath).not.toHaveBeenCalled();
-            });
-        });
-
-        describe('reconstructPath', () => {
-            it('should create a path from end to start using previous pointers', () => {
-                const validMoves: Record<string, ValidMove> = {
-                    // on a beoin d'utiliser des noms non-conform car c'est le format utilisé dans l'implémentation
-                    // eslint-disable-next-line @typescript-eslint/naming-convention
-                    '1-1': { coords: { x: 1, y: 1 }, cost: 1 },
-                    // eslint-disable-next-line @typescript-eslint/naming-convention
-                    '1-2': { coords: { x: 1, y: 2 }, cost: 2, previous: { x: 1, y: 1 } },
-                    // eslint-disable-next-line @typescript-eslint/naming-convention
-                    '1-3': { coords: { x: 1, y: 3 }, cost: 3, previous: { x: 1, y: 2 } },
-                };
-
-                const path = (service as any).reconstructPath({ x: 1, y: 3 }, validMoves);
-
-                expect(path).toEqual([
-                    { x: 1, y: 3 },
-                    { x: 1, y: 2 },
-                    { x: 1, y: 1 },
-                ]);
-                expect((service as any).currentPath).toEqual(path);
-            });
-
-            it('should handle path with only one coordinate', () => {
-                const validMoves: Record<string, ValidMove> = {
-                    // eslint-disable-next-line @typescript-eslint/naming-convention
-                    '1-1': { coords: { x: 1, y: 1 }, cost: 1 },
-                };
-                const path = (service as any).reconstructPath({ x: 1, y: 1 }, validMoves);
-
-                expect(path).toEqual([{ x: 1, y: 1 }]);
-                expect((service as any).currentPath).toEqual(path);
-            });
-        });
-
-        describe('updateMoveAction', () => {
-            it('should update valid moves when switching to move mode', () => {
-                spyOn<any>(service, 'updateValidActions');
-                spyOn<any>(service, 'updateValidMoves');
-
-                (service as any).isActionMode = new BehaviorSubject<boolean>(false);
-                (service as any).turnData = {
-                    moves: { coord1: { coords: { x: 1, y: 1 }, cost: 1 } },
-                };
-
-                (service as any).updateMoveAction();
-
-                expect((service as any).updateValidActions).toHaveBeenCalledWith(false);
-                expect((service as any).updateValidMoves).toHaveBeenCalledWith((service as any).turnData.moves);
-            });
-
-            it('should update valid actions when switching to action mode', () => {
-                spyOn<any>(service, 'updateValidActions');
-                spyOn<any>(service, 'removeValidMoves');
-
-                (service as any).isActionMode = new BehaviorSubject<boolean>(true);
-                (service as any).turnData = {
-                    moves: { coord1: { coords: { x: 1, y: 1 }, cost: 1 } },
-                    actions: [{ x: 2, y: 2 }],
-                };
-
-                (service as any).updateMoveAction();
-
-                expect((service as any).removeValidMoves).toHaveBeenCalled();
-                expect((service as any).updateValidActions).toHaveBeenCalledWith(true);
-            });
-
-            it('should not update in move mode if no valid moves exist', () => {
-                spyOn<any>(service, 'updateValidActions');
-                spyOn<any>(service, 'updateValidMoves');
-
-                (service as any).isActionMode = new BehaviorSubject<boolean>(false);
-                (service as any).turnData = { actions: [{ x: 2, y: 2 }] }; // No moves
-
-                (service as any).updateMoveAction();
-
-                expect((service as any).updateValidActions).not.toHaveBeenCalled();
-                expect((service as any).updateValidMoves).not.toHaveBeenCalled();
-            });
-        });
+    it('should handle leaveGame', () => {
+        service.leaveGame();
+        expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
     });
 });
