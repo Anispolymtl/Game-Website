@@ -159,7 +159,7 @@ export class CombatService {
         if (!isEvaded) {
             turnAttacker.attributes.evade--;
             roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, turnAttacker, turnAttacker.id);
-            this.emitEvadeFailedMessage(roomInfo, turnAttacker, turnDefender)
+            this.emitEvadeFailedMessage(roomInfo, turnAttacker, turnDefender);
         } else {
             this.emitEvadeSuccessMessage(roomInfo, turnAttacker, turnDefender);
             evadeMessage = `${turnAttacker.name} s'évade!`;
@@ -270,6 +270,6 @@ export class CombatService {
 
     private emitCombatEndMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player) {
         roomInfo.emitToPlayer(SocketEvent.combatInfo, 'Vous remportez le combat! :)))))', turnAttacker.id);
-        roomInfo.emitToPlayer(SocketEvent.combatInfo, `Vous avez perdu le combat! :(((((`, turnDefender.id);
+        roomInfo.emitToPlayer(SocketEvent.combatInfo, 'Vous avez perdu le combat! :(((((', turnDefender.id);
     }
 }
