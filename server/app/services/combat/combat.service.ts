@@ -206,8 +206,8 @@ export class CombatService {
         attackerBonus += attackerData.player.attributes.attack;
         defenderBonus += defenderData.player.attributes.defense;
 
-        const attackerRoll = this.rollDie(attackDiceSidess, attackerBonus, roomInfo.isDebug);
-        const defenderRoll = this.rollDie(defendDiceSidess, defenderBonus, roomInfo.isDebug);
+        const attackerRoll = this.rollDie(attackDiceSidess, attackerBonus, roomInfo.isDebug, DiceOption.ATTACK);
+        const defenderRoll = this.rollDie(defendDiceSidess, defenderBonus, roomInfo.isDebug, DiceOption.DEFENSE);
 
         const attackResult = { attackerRoll, defenderRoll } as AttackResult;
         this.emitDiceResults(roomInfo, attackResult);
@@ -215,8 +215,9 @@ export class CombatService {
         return attackResult;
     }
 
-    private rollDie(faces: DiceSides, bonus: number, isDebug: boolean = false): number {
-        return isDebug ? faces + bonus : Math.ceil(Math.random() * faces) + bonus;
+    private rollDie(faces: DiceSides, bonus: number, isDebug: boolean = false, diceOption?: DiceOption): number {
+        if (isDebug && diceOption) return diceOption === DiceOption.ATTACK ? faces + bonus : 1 + bonus;
+        return Math.ceil(Math.random() * faces) + bonus;
     }
 
     private damagePlayer(player: Player, amount: number): boolean {
