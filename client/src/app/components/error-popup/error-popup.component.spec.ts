@@ -151,7 +151,7 @@ describe('ErrorPopupComponent', () => {
 
             await expectAsync(component.retryToConnect()).toBeRejectedWithError(Error, 'Error while reconnecting in creationForm');
         });
-        it('shold fail if respeonse.success is false', async () => {
+        it('should fail if response.success is false', async () => {
             socketSpy.joinRoom.and.returnValue(Promise.resolve({ success: false, roomId: '123', error: 'Test error' }));
             await component.retryToConnect();
             expect(errorPopupService.showLockError).toHaveBeenCalled();
