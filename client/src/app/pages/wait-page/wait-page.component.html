@@ -11,9 +11,10 @@
                 <h3>Player list</h3>
                 @if (isOrganizer) {
                 <button class="add-virtual-player-button">+ Virtual player</button>
-                <button class="lock-room" (click)="isRoomLocked? unlockRoom() : lockRoom()">{{isRoomLocked? 'Unlock Room' : 'Lock Room'}}</button>
+                <button class="lock-room" (click)="isRoomLocked ? unlockRoom() : lockRoom()">{{ isRoomLocked ? 'Unlock Room' : 'Lock Room' }}</button>
+                @if(isRoomLocked){
                 <button class="start-game-button" (click)="startGame()">Start game</button>
-                }
+                } }
             </div>
             <ul class="player-list">
                 @for (player of playersList; track player.name) {
@@ -21,10 +22,10 @@
                 }
             </ul>
         </div>
-        
+
         @if (isOrganizer) {
-            <h3 class="debug-mode">Debug Mode: {{ gameplayService.isDebug ? 'activated' : 'deactivated' }}</h3>
-        } 
+        <h3 class="debug-mode">Debug Mode: {{ gameplayService.isDebug ? 'activated' : 'deactivated' }}</h3>
+        }
 
         <div class="chat-container">
             <h3>Chat</h3>
@@ -43,5 +44,5 @@
             </div>
         </div>
     </div>
-    <app-error-popup></app-error-popup>
+    <app-notification-popup></app-notification-popup>
 </div>

@@ -1,4 +1,4 @@
-.error-popup-container {
+.notification-popup-container {
     position: fixed;
     top: 0;
     left: 0;
@@ -8,7 +8,7 @@
     background-color: rgba(0, 0, 0, 0.19);
 }
 
-.error-popup {
+.notification-popup {
     position: fixed;
     top: 50%;
     left: 50%;
@@ -35,26 +35,26 @@
     }
 }
 
-.error-popup h3 {
-    color: #d9534f;
+.notification-popup h3 {
+    color: #d9534f; /* Bootstrap danger color */
     margin: 0 0 10px;
     font-size: 1.5em;
 }
 
-.error-popup ul {
+.notification-popup ul {
     list-style-type: disc;
     padding-left: 20px;
     text-align: left;
     margin: 0 0 15px;
 }
 
-.error-popup li {
+.notification-popup li {
     margin-bottom: 5px;
     font-size: 1.2em;
     color: #333;
 }
 
-.error-popup .close-button {
+.notification-popup .close-button {
     position: absolute;
     top: 10px;
     right: 10px;
@@ -66,12 +66,12 @@
     transition: color 0.3s ease;
 }
 
-.error-popup .close-button:hover {
-    color: #c9302c;
+.notification-popup .close-button:hover {
+    color: #c9302c; /* Darker shade on hover */
 }
 
-.error-popup button {
-    background-color: #d9534f; 
+.notification-popup button {
+    background-color: #d9534f; /* Bootstrap danger color */
     color: white;
     border: none;
     border-radius: 5px;
@@ -81,6 +81,6 @@
     transition: background-color 0.3s ease;
 }
 
-.error-popup button:hover {
-    background-color: #c9302c;
+.notification-popup button:hover {
+    background-color: #c9302c; /* Darker shade on hover */
 }

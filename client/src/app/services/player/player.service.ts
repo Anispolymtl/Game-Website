@@ -9,6 +9,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class PlayerService {
+    maxPlayers: number;
     playerList$: Observable<Player[]>;
     currentPlayer$: Observable<Player>;
 

@@ -6,7 +6,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 @Injectable({
     providedIn: 'root',
 })
-export class ErrorPopupService {
+export class NotificationPopupService {
     errorLog$: Observable<Log>;
     isLockError$: Observable<boolean>;
     private errorLogSubject = new BehaviorSubject<Log>({ title: '', errors: [] });

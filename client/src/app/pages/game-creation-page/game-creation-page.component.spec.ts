@@ -6,7 +6,7 @@
 // import { GameInfo, Log } from '@common/interfaces';
 // import { of, BehaviorSubject } from 'rxjs';
 // import { GameCreationPageComponent } from './game-creation-page.component';
-// import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
+// import { ErrorPopupService } from '@app/services/notification-popup/notification-popup.service';
 
 // describe('GameCreationPageComponent', () => {
 //     let component: GameCreationPageComponent;
