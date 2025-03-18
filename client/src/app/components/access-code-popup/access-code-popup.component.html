@@ -3,7 +3,7 @@
         <button class="close-button" (click)="closePopup()">X</button>
         <div class="popup-content">
             <h2>Entrez le code d'accès</h2>
-            <input type="text" placeholder="Code d'accès" [(ngModel)]="accessCode" />
+            <input type="text" maxlength="4" placeholder="Code d'accès" [(ngModel)]="accessCode" />
             <div class="button-container">
                 <button class="custom-button" (click)="joinGame()">Joindre</button>
             </div>

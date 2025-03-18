@@ -148,17 +148,21 @@ export class CombatService {
     }
 
     private evade(roomInfo: RoomInfo): string {
-        let evadeMessage = '';
+        const turnDefenderIndex = roomInfo.currentAttacker === 0 ? 1 : 0;
+        const turnAttacker = roomInfo.getPlayer(roomInfo.combatOrder[roomInfo.currentAttacker]);
+        const turnDefender = roomInfo.getPlayer(roomInfo.combatOrder[turnDefenderIndex]);
+
         const isEvaded = Math.random() < EVADE_CHANCE;
-        const player = roomInfo.getPlayer(roomInfo.combatOrder[roomInfo.currentAttacker]);
+
+        let evadeMessage = '';
 
         if (!isEvaded) {
-            player.attributes.evade--;
-            roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, player.id);
-            roomInfo.emitToCombat(SocketEvent.combatInfo, `${player.name} a tenté s'évader, mais a échoué!`);
+            turnAttacker.attributes.evade--;
+            roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, turnAttacker, turnAttacker.id);
+            this.emitEvadeFailedMessage(roomInfo, turnAttacker, turnDefender);
         } else {
-            evadeMessage = `${player.name} s'est évadé!`;
-            roomInfo.emitToCombat(SocketEvent.combatInfo, evadeMessage);
+            this.emitEvadeSuccessMessage(roomInfo, turnAttacker, turnDefender);
+            evadeMessage = `${turnAttacker.name} s'évade!`;
         }
 
         return evadeMessage;
@@ -180,14 +184,13 @@ export class CombatService {
             if (isDead) {
                 endMessage = `${turnAttacker.player.name} remporte le combat!`;
                 this.increaseScore(roomInfo, turnAttacker.player);
-                roomInfo.emitToCombat(SocketEvent.combatInfo, endMessage);
+                this.emitCombatEndMessage(roomInfo, turnAttacker.player, turnDefender.player);
                 this.eventEmitter.emit(GameEvents.PlayerDied, { player: turnDefender.player.id, room: roomInfo.id } as GameIds);
             } else {
-                roomInfo.emitToCombat(SocketEvent.combatInfo, `${turnAttacker.player.name} attaque ${turnDefender.player.name} et réussit!`);
+                this.emitAttackSuccessMessage(roomInfo, turnAttacker.player, turnDefender.player);
             }
         } else {
-            const failedMessage = `${turnAttacker.player.name} attaque ${turnDefender.player.name}, mais ${turnDefender.player.name} se défend!`;
-            roomInfo.emitToCombat(SocketEvent.combatInfo, failedMessage);
+            this.emitAttackFailedMessage(roomInfo, turnAttacker.player, turnDefender.player);
         }
 
         return endMessage;
@@ -243,5 +246,30 @@ export class CombatService {
 
     private isTurnAttackerCombatInitiator(roomInfo: RoomInfo) {
         return roomInfo.currentAttacker === 0;
+    }
+
+    private emitAttackSuccessMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player) {
+        roomInfo.emitToPlayer(SocketEvent.combatInfo, `Votre attaque contre ${turnDefender.name} a réussit!`, turnAttacker.id);
+        roomInfo.emitToPlayer(SocketEvent.combatInfo, `${turnAttacker.name} vous attaque et réussit!`, turnDefender.id);
+    }
+
+    private emitAttackFailedMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player) {
+        roomInfo.emitToPlayer(SocketEvent.combatInfo, `${turnDefender.name} évite votre attaque!`, turnAttacker.id);
+        roomInfo.emitToPlayer(SocketEvent.combatInfo, `${turnAttacker.name} vous attaque, mais il manque son coup!`, turnDefender.id);
+    }
+
+    private emitEvadeSuccessMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player) {
+        roomInfo.emitToPlayer(SocketEvent.combatInfo, 'Votre tentative d\'évasion réussit!', turnAttacker.id);
+        roomInfo.emitToPlayer(SocketEvent.combatInfo, `${turnAttacker.name} s'évade!`, turnDefender.id);
+    }
+
+    private emitEvadeFailedMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player) {
+        roomInfo.emitToPlayer(SocketEvent.combatInfo, 'Votre tentative d\'évasion échoue!', turnAttacker.id);
+        roomInfo.emitToPlayer(SocketEvent.combatInfo, `${turnAttacker.name} tente s'évader, mais échoue!`, turnDefender.id);
+    }
+
+    private emitCombatEndMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player) {
+        roomInfo.emitToPlayer(SocketEvent.combatInfo, 'Vous remportez le combat! :)))))', turnAttacker.id);
+        roomInfo.emitToPlayer(SocketEvent.combatInfo, 'Vous avez perdu le combat! :(((((', turnDefender.id);
     }
 }
