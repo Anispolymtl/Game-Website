@@ -69,7 +69,10 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
     @HostListener('document:keydown', ['$event'])
     handleKeyboardEvent(event: KeyboardEvent) {
-        if (event.key === 'd' || event.key === 'D') {
+        const activeElement = document.activeElement as HTMLElement;
+        const isTextInput = activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA';
+
+        if (!isTextInput && (event.key === 'd' || event.key === 'D')) {
             this.gameplayService.enableDebug();
         }
     }
