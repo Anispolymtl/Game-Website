@@ -1,2 +1,10 @@
 <label for="name" class="name-label">Nom du personnage :</label>
-<input id="name" type="text" class="input-box" placeholder="Entrez le nom de votre personnage" [formControl]="nameControl" maxlength="{{ nameLength }}"/>
+<input
+    id="name"
+    type="text"
+    class="input-box"
+    placeholder="Entrez le nom de votre personnage"
+    [formControl]="nameControl"
+    (keydown)="preventSpace($event)"
+    maxlength="{{ nameLength }}"
+/>

@@ -1,0 +1,47 @@
+li {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    justify-content: space-between;
+
+    &.organizer {
+        background-color: #e0f7fa;
+    }
+
+    &.isready {
+        border-style: solid;
+        border-color: green;
+        border-radius: 5px;
+        border-width: 3px;
+    }
+
+    .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin-right: 10px;
+    }
+
+    span {
+        font-size: 16px;
+    }
+}
+
+.player-info {
+    display: flex;
+    align-items: center;
+    gap: 10px; /* Ensures spacing between avatar and name*/
+}
+
+.remove-player-button {
+    background: red;
+    color: white;
+    border: none;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 5px;
+    margin-left: auto; /* Pushes the button as far right as possible */
+}

@@ -1,6 +1,7 @@
 import { HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Board } from '@app/classes/board';
+import { VisualBoardTile } from '@app/interfaces/interfaces';
 import { CommunicationService } from '@app/services/communication/communication.service';
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
@@ -14,7 +15,6 @@ import { Observable, Subject } from 'rxjs';
 export class BoardService {
     gameInfo: GameInfo;
     sizeConfig: GameSize;
-
     private currentBoard: Board;
 
     private initialGameInfo: GameInfo;
@@ -72,6 +72,12 @@ export class BoardService {
         this.gameInfo._id = id;
     }
 
+    moveAvatar(start: Coords, end: Coords, avatar: number): void {
+        const avatarAtTile = this.currentBoard.getTileAvatar(start);
+        if (avatarAtTile === avatar) this.currentBoard.removeTileAvatar(start);
+        this.currentBoard.updateTileAvatar(end, avatar);
+    }
+
     screenshotBoard(): void {
         this.screenshotSubject.next();
     }
@@ -100,18 +106,26 @@ export class BoardService {
         return this.screenshotSubject.asObservable();
     }
 
-    loadBoard(gameInfo: GameInfo): void {
+    loadGameInfo(gameInfo: GameInfo): void {
         this.gameInfo = gameInfo;
         this.initializeConfig();
         const items = this.currentBoard.loadBoard(gameInfo.board);
         this.postConfig(items);
     }
 
-    loadEmptyBoard(size: BoardSizeKey, gamemode: GameMode): void {
-        this.gameInfo = this.genericTypeGenerator.getGenericGameInfo(size, gamemode);
+    loadEmptyGameInfo(size: BoardSizeKey, gameMode: GameMode): void {
+        this.gameInfo = this.genericTypeGenerator.getGenericGameInfo(size, gameMode);
         this.initializeConfig();
         this.gameInfo.board = this.currentBoard.board;
         this.postConfig();
+    }
+
+    loadBoard(board: BoardTile[][], size: BoardSizeKey, gameMode: GameMode) {
+        this.gameInfo = this.genericTypeGenerator.getGenericGameInfo(size, gameMode);
+        this.initializeConfig();
+        this.gameInfo.board = board;
+        const items = this.currentBoard.loadBoard(board);
+        this.postConfig(items);
     }
 
     updateTileItem(coords: Coords, item: ItemType): void {
@@ -122,7 +136,27 @@ export class BoardService {
         this.currentBoard.updateTileType(coords, type);
     }
 
-    getTileObservable(coords: Coords): Observable<BoardTile> {
+    updateAvatar(coords: Coords, avatar: number): void {
+        this.currentBoard.updateTileAvatar(coords, avatar);
+    }
+
+    removeAvatar(coords: Coords): void {
+        this.currentBoard.removeTileAvatar(coords);
+    }
+
+    updateIsHighlighted(coords: Coords, isHighlighted: boolean): void {
+        this.currentBoard.updateTileIsHighlighted(coords, isHighlighted);
+    }
+
+    updateIsPath(coords: Coords, isPath: boolean): void {
+        this.currentBoard.updateTileIsPath(coords, isPath);
+    }
+
+    updateIsAction(coords: Coords, isAction: boolean): void {
+        this.currentBoard.updateTileIsAction(coords, isAction);
+    }
+
+    getTileObservable(coords: Coords): Observable<VisualBoardTile> {
         return this.currentBoard.getObservable(coords);
     }
 
@@ -132,6 +166,18 @@ export class BoardService {
 
     getTileItem(coords: Coords): ItemType {
         return this.currentBoard.getTileItem(coords);
+    }
+
+    getIsHighlighted(coords: Coords): boolean {
+        return this.currentBoard.getTileIsHighlighted(coords);
+    }
+
+    getIsPath(coords: Coords): boolean {
+        return this.currentBoard.getTileIsPath(coords);
+    }
+
+    getIsAction(coords: Coords): boolean {
+        return this.currentBoard.getTileIsAction(coords);
     }
 
     private initializeConfig(): void {

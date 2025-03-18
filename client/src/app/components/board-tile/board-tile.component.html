@@ -5,6 +5,7 @@
         width: 'calc(' + tileVisualSize[0] + ')',
         height: 'calc(' + tileVisualSize[1] + ')'
     }"
+    [ngClass]="{ highlighted: isHighlighted, action: isAction }"
     (mousedown)="onMouseDown($event)"
     (mouseenter)="onMouseEnter()"
     (mouseup)="onMouseUp()"
@@ -13,12 +14,29 @@
     (drop)="onDrop($event)"
 >
     @if (itemImage) {
-    <img #itemImageElem [ngClass]="imageStyle" draggable="true" (dragstart)="onDragStart($event)" (dragend)="onDragEnd()" [src]="itemImage" />
-        @if (hoveredItemId === currentItem && !isBeingDragged) {
-            <div class="description-popup">
-                <p class="item-title">{{ itemTitle }}</p>
-                <p>{{ itemDescription }}</p>
-            </div>
-        }
+    <img
+        class="item"
+        #itemImageElem
+        [ngClass]="imageStyle"
+        draggable="true"
+        (dragstart)="onDragStart($event)"
+        (dragend)="onDragEnd()"
+        [src]="itemImage"
+    />
+
+    @if ((hoveredItemId === currentItem && !isBeingDragged)) {
+    <div class="description-popup">
+        <p class="item-title">{{ itemTitle }}</p>
+        <p>{{ itemDescription }}</p>
+    </div>
+    } } @else if (hoveredTileId === currentTile && !isBeingDragged && rightClickTile && !itemIsPresent) {
+    <div class="description-popup">
+        <p class="item-title">{{ itemTitle }}</p>
+        <p>{{ itemDescription }}</p>
+    </div>
+    } @if (isPath) {
+    <span class="path"></span>
+    } @if (avatarImage) {
+    <img class="avatar" [src]="avatarImage" draggable="false" />
     }
 </div>

@@ -1,0 +1,30 @@
+import { TileType } from '@common/constants';
+
+export const TIMER_REFRESH_MS = 1000;
+export const PLAYER_JOIN_WAIT_MS = 10000;
+
+export const ROUND_TIMER_SEC = 30;
+export const ROUND_CHANGE_TIMER_SEC = 3;
+
+export const EVADE_CHANCE = 0.3;
+export const ICE_DEBUFF = -2;
+export const WINNING_SCORE = 3;
+
+export const EVADE_COMBAT_TURN_TIME_SEC = 5;
+export const NON_EVADE_COMBAT_TURN_TIME_SEC = 3;
+
+export const directions = {
+    up: { x: 0, y: -1 },
+    right: { x: 1, y: 0 },
+    down: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+};
+
+export const TILE_COST: Record<TileType, number> = {
+    [TileType.ICE]: 0,
+    [TileType.BASE]: 1,
+    [TileType.OPENED_DOOR]: 1,
+    [TileType.WATER]: 2,
+    [TileType.WALL]: Infinity,
+    [TileType.DOOR]: Infinity,
+};

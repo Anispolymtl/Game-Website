@@ -1,0 +1,27 @@
+import { Component, inject } from '@angular/core';
+import { TimerComponent } from '@app/components/timer/timer.component';
+import { CombatService } from '@app/services/combat/combat.service';
+import { ImageService } from '@app/services/image/image.service';
+import { PlayerService } from '@app/services/player/player.service';
+
+@Component({
+    selector: 'app-player-combat',
+    imports: [TimerComponent],
+    templateUrl: './player-combat.component.html',
+    styleUrl: './player-combat.component.scss',
+})
+export class PlayerCombatComponent {
+    readonly imageService: ImageService;
+    readonly combatService: CombatService;
+    readonly playerService: PlayerService;
+
+    constructor() {
+        this.imageService = inject(ImageService);
+        this.combatService = inject(CombatService);
+        this.playerService = inject(PlayerService);
+    }
+
+    isEvade(): boolean {
+        return this.playerService.getPlayer.attributes.evade > 0;
+    }
+}

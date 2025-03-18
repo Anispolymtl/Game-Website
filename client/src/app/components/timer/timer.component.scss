@@ -1,0 +1,21 @@
+.timer-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: center;
+
+    margin: 0px;
+    padding: 0px;
+
+     & h1 {
+        margin: 0px;
+        padding: 5px;
+        font-size: medium;
+     }
+     
+     & p {
+      margin: 0px;
+      padding: 5px;
+      font-size: medium;
+     }
+}

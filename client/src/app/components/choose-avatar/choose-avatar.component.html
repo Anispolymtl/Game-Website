@@ -1,7 +1,10 @@
-@for(image of images; track image.index){
-<div class="image">
+@for(image of images; track image.index) {
+<div class="image" [ngClass]="{ 'avatar-taken': image.isTaken && !(currentPlayer.id === image.ownerId) }">
     <a [href]="image.link">
         <img [src]="image.link" alt="image avatar" style="width: 150px; height: 150px" [ngStyle]="{ display: image.visible ? 'flex' : 'none' }" />
     </a>
+    @if(image.isTaken && image.visible && !(currentPlayer.id === image.ownerId)) {
+    <p class="unavailable-text">Indisponible</p>
+    }
 </div>
 }

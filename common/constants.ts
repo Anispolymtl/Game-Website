@@ -1,4 +1,4 @@
-import { GameSize } from "@common/interfaces";
+import { GameSize, Player } from "@common/interfaces";
 
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
@@ -12,8 +12,14 @@ export const MIN_DESCRIPTION_CHARACTERS = 10;
 export const MAX_NAME_CHARACTERS = 30;
 export const MIN_NAME_CHARACTERS = 4;
 
-export const MAX_LENGTH_NAME = 14;
+export const MAX_LENGTH_NAME = 25;
 export const MIN_LENGTH_NAME = 1;
+
+export const MAX_ROOM_CHARACTERS = 4;
+export const MAX_ROOM_NUMBER = 9999;
+
+export const COMBAT_INFO_TIMER_MS = 3000;
+export const ACCESS_CODE_LENGTH = 4;
 
 export const SERVER_URL = 'http://ec2-99-79-59-173.ca-central-1.compute.amazonaws.com:3000';
 
@@ -21,13 +27,33 @@ export const API_URL = `${SERVER_URL}/api/game-info`;
 export const API_IMAGE_URL = `${SERVER_URL}/api/public`;
 export const API_URL_TEMP = `${SERVER_URL}/api/upload`;
 
+export const SECONDS_PER_MINUTE = 60;
+export const TIMER_30_SECONDS = 30;
+
+export const CLOSE_POPUP_DELAY = 6000;
+export const CLOSE_POPUP_DELAY_TURN = 3000;
+export const VALIDATION_ERROR_DELAY = 2000;
+export const SERVER_TIMEOUT_DELAY = 5000;
+export const KICK_REDIRECT_DELAY = 2000;
+
+export const MAX_ROOM_PLAYERS = 6;
+export const MIN_ROOM_PLAYERS = 2;
+
+export const DEFAULT_ATTRIBUTE_VALUE = 4;
+export const BONUS_ATTRIBUTE_VALUE = 6;
+export const DEFAULT_IMAGE_INDEX = 0;
+
+export const DEFAULT_VIRTUAL_ID = 1;
+
+
 export enum ClickType {
     UP = 0,
     DOWN = 1,
-    SWIPE = 2,
+    ENTER = 2,
     DRAG = 3,
     DROP = 4,
     DRAGEND = 5,
+    LEAVE = 6,
 }
 
 export enum GameMode {
@@ -42,6 +68,22 @@ export enum TileType {
     OPENED_DOOR = 3,
     WALL = 4,
     DOOR = 5,
+}
+
+export enum DiceOption {
+    NONE = 'None',
+    ATTACK = 'Attack',
+    DEFENSE = 'Defense',
+}
+
+export enum DiceSides {
+    D4 = 4,
+    D6 = 6,
+}
+
+export enum CombatOption {
+    EVADE = 'evade',
+    ATTACK = 'attack',
 }
 
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
@@ -76,7 +118,7 @@ export enum ItemType {
 }
 
 export const ITEM_TYPE_DESCRIPTIONS: Record<ItemType, string> = {
-    0: 'Aucun item: Aucun effet.',
+    0: 'Vous ne posséder pas d\'item dans cet inventaire pour le moment.',
     1: 'Donne +2 de dégâts et +1 de vitesse.',
     2: 'Donne +4 de dégat et -1 de vitesse.',
     3: 'Donne +3 de dégat et +1 de vitesse. Donne un débuff de -1 de vitesse à l\'adversaire.',
@@ -101,7 +143,6 @@ export const ITEM_TYPE_TITLE: Record<ItemType, string> = {
     9: 'Flag',
 }
 
-
 export const GAMEPLAY_ITEMS = [
     ItemType.ATTR1,
     ItemType.ATTR2,
@@ -111,7 +152,6 @@ export const GAMEPLAY_ITEMS = [
     ItemType.FONC2,
     ItemType.RAND,
 ];
-
 
 export const TERRAIN_TILES = [
     TileType.BASE,
@@ -143,3 +183,40 @@ export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
     MEDIUM: { size: [15, 15], maxItems: 4, maxPlayers: 4 },
     LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6 },
 } as const;
+
+export const emptyPlayer: Player = {
+    id: '',
+    name: 'EmptyPlayer',
+    avatar: 1,
+    score: 0,
+    roomId: '',
+    isActive: true,
+    isOrganizer: false,
+    isVirtual: false,
+    isReady: false,
+    isPlaying: false,
+    isWinner: false,
+    attributes: { health: 4, attack: 4, defense: 4, speed: 4, maxHealth: 8, movement: 5, action: 2, evade: 2, d4: DiceOption.NONE, d6: DiceOption.NONE }
+}
+
+export const initialImages = [
+    { index: 0, link: 'assets/avatars/0.png', visible: true, isTaken: false, ownerId: '' },
+    { index: 1, link: 'assets/avatars/1.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 2, link: 'assets/avatars/2.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 3, link: 'assets/avatars/3.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 4, link: 'assets/avatars/4.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 5, link: 'assets/avatars/5.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 6, link: 'assets/avatars/6.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 7, link: 'assets/avatars/7.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 8, link: 'assets/avatars/8.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 9, link: 'assets/avatars/9.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 10, link: 'assets/avatars/10.png', visible: false, isTaken: false, ownerId: '' },
+    { index: 11, link: 'assets/avatars/11.png', visible: false, isTaken: false, ownerId: '' },
+];
+
+export const initialAttributes = [
+    { name: 'vie', key: 'vie', description: "description de l'attribut vie" },
+    { name: 'rapidite', key: 'rapidite', description: "description de l'attribut rapidité" },
+    { name: 'attaque', key: 'attaque', description: "description de l'attribut attaque" },
+    { name: 'defense', key: 'defense', description: "description de l'attribut défense" },
+];

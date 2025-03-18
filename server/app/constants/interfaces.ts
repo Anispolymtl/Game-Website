@@ -1,0 +1,20 @@
+import { BoardTile, Player, PlayerCoords } from '@common/interfaces';
+
+export interface PlayerData {
+    player: Player;
+    coords?: PlayerCoords;
+}
+
+export interface GameBoardTile extends BoardTile {
+    playerId?: string;
+}
+
+export interface IsPlayerOrganizer {
+    isOrganizer: boolean;
+    roomId?: string;
+}
+
+export interface GameIds {
+    player: string;
+    room: string;
+}

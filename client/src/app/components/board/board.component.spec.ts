@@ -50,6 +50,7 @@ describe('BoardComponent', () => {
                 },
             } as HTMLCanvasElement) as never,
         );
+        spyOn(console, 'debug');
 
         fixture.detectChanges();
     });

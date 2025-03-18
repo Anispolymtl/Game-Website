@@ -1,43 +1,46 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { HttpClient, HttpHandler } from '@angular/common/http';
-import { BoardService } from '@app/services/board/board.service';
-import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
-import { GameMode, ItemType, TileType } from '@common/constants';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { BoardComponent } from '@app/components/board/board.component';
+import { ItemsContainerComponent } from '@app/components/items-container/items-container.component';
 import { BoardContainerComponent } from './board-container.component';
 
-describe('BoardContainerComponent', () => {
-    const SIZE = 10;
+@Component({
+    selector: 'app-items-container',
+    standalone: true,
+    template: '',
+})
+class MockItemsContainerComponent {}
 
+@Component({
+    selector: 'app-board',
+    standalone: true,
+    template: '',
+})
+class MockBoardComponent {}
+
+describe('BoardContainerComponent', () => {
     let component: BoardContainerComponent;
     let fixture: ComponentFixture<BoardContainerComponent>;
-    let boardService: BoardService;
-    let genericObjectGenerator: GenericObjectGeneratorService;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [BoardContainerComponent],
-            providers: [BoardService, HttpClient, HttpHandler, GenericObjectGeneratorService],
+            imports: [BoardContainerComponent, ItemsContainerComponent, BoardComponent],
+            providers: [HttpClient, HttpHandler],
         }).compileComponents();
+
+        TestBed.overrideComponent(BoardContainerComponent, {
+            add: { imports: [MockItemsContainerComponent] },
+            remove: { imports: [ItemsContainerComponent] },
+        });
+        TestBed.overrideComponent(BoardContainerComponent, {
+            add: { imports: [MockBoardComponent] },
+            remove: { imports: [BoardComponent] },
+        });
 
         fixture = TestBed.createComponent(BoardContainerComponent);
         component = fixture.componentInstance;
 
-        boardService = TestBed.inject(BoardService);
-        genericObjectGenerator = TestBed.inject(GenericObjectGeneratorService);
-
-        const gameInfo = genericObjectGenerator.getGenericGameInfo('SMALL', GameMode.NORMAL);
-        gameInfo.board = Array(SIZE)
-            .fill(null)
-            .map(() =>
-                Array(SIZE)
-                    .fill(null)
-                    .map(() => {
-                        return { type: TileType.BASE, item: ItemType.NONE };
-                    }),
-            );
-
-        boardService.loadBoard(gameInfo);
         fixture.detectChanges();
     });
 

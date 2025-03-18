@@ -1,12 +1,13 @@
 import { HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { Observable, of } from 'rxjs';
 import { Board } from '@app/classes/board';
+import { VisualBoardTile } from '@app/interfaces/interfaces';
 import { CommunicationService } from '@app/services/communication/communication.service';
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { BoardSizeKey, GameMode, ItemType, TileType } from '@common/constants';
 import { BoardTile, Coords, GameInfo } from '@common/interfaces';
+import { Observable, of } from 'rxjs';
 import { BoardService } from './board.service';
 
 describe('BoardService', () => {
@@ -38,7 +39,7 @@ describe('BoardService', () => {
             name: 'Test Game',
             visibility: false,
             description: 'Test Description',
-            board: [],
+            board: [[]],
             gameMode: GameMode.NORMAL,
             modifDate: new Date(),
             size: 'SMALL',
@@ -140,9 +141,36 @@ describe('BoardService', () => {
         expect(updateTileTypeSpy).toHaveBeenCalledWith(coords, type);
     });
 
+    it('should update avatar', () => {
+        const coords: Coords = { x: 0, y: 0 };
+        const AVATAR = 3;
+        const updateTileAvatarSpy = spyOn(service['currentBoard'], 'updateTileAvatar');
+
+        service.updateAvatar(coords, AVATAR);
+        expect(updateTileAvatarSpy).toHaveBeenCalledWith(coords, AVATAR);
+    });
+
+    it('should update highlighted', () => {
+        const coords: Coords = { x: 0, y: 0 };
+        const isHighlighted = true;
+        const updateTileAvatarSpy = spyOn(service['currentBoard'], 'updateTileIsHighlighted');
+
+        service.updateIsHighlighted(coords, isHighlighted);
+        expect(updateTileAvatarSpy).toHaveBeenCalledWith(coords, isHighlighted);
+    });
+
+    it('should update path', () => {
+        const coords: Coords = { x: 0, y: 0 };
+        const isPath = true;
+        const updateTileIsPathSpy = spyOn(service['currentBoard'], 'updateTileIsPath');
+
+        service.updateIsPath(coords, isPath);
+        expect(updateTileIsPathSpy).toHaveBeenCalledWith(coords, isPath);
+    });
+
     it('should get tile observable', () => {
         const coords: Coords = { x: 0, y: 0 };
-        const getObservableSpy = spyOn(service['currentBoard'], 'getObservable').and.returnValue(of({} as BoardTile));
+        const getObservableSpy = spyOn(service['currentBoard'], 'getObservable').and.returnValue(of({} as VisualBoardTile));
 
         const observable = service.getTileObservable(coords);
         expect(getObservableSpy).toHaveBeenCalledWith(coords);
@@ -167,13 +195,29 @@ describe('BoardService', () => {
         expect(tileItem).toBe(ItemType.ATTR1);
     });
 
-    describe('initialize config', () => {
-        it('should initialize config', () => {
-            service['initializeConfig']();
-            expect(service['currentBoard']).toBeDefined();
-            expect(service['sizeConfig']).toBeDefined();
-            expect(service['itemStateService'].initialize).toHaveBeenCalledWith(service.maxPlayers, service.maxItems, service.gameMode);
-        });
+    it('should get isHighlighted', () => {
+        const coords: Coords = { x: 0, y: 0 };
+        const getIsHighlightedSpy = spyOn(service['currentBoard'], 'getTileIsHighlighted').and.returnValue(true);
+
+        const isHighlighted = service.getIsHighlighted(coords);
+        expect(getIsHighlightedSpy).toHaveBeenCalledWith(coords);
+        expect(isHighlighted).toBe(true);
+    });
+
+    it('should get path', () => {
+        const coords: Coords = { x: 0, y: 0 };
+        const getIsPathSpy = spyOn(service['currentBoard'], 'getTileIsPath').and.returnValue(true);
+
+        const isPath = service.getIsPath(coords);
+        expect(getIsPathSpy).toHaveBeenCalledWith(coords);
+        expect(isPath).toBe(true);
+    });
+
+    it('should initialize config', () => {
+        service['initializeConfig']();
+        expect(service['currentBoard']).toBeDefined();
+        expect(service['sizeConfig']).toBeDefined();
+        expect(service['itemStateService'].initialize).toHaveBeenCalledWith(service.maxPlayers, service.maxItems, service.gameMode);
     });
 
     it('should reset board', () => {
@@ -193,7 +237,7 @@ describe('BoardService', () => {
         expect(mockItemStateService.loadItems).toHaveBeenCalled();
     });
 
-    it('should load board', () => {
+    it('should load game info', () => {
         const gameInfo: GameInfo = {
             _id: '123',
             name: 'Test Game',
@@ -204,12 +248,12 @@ describe('BoardService', () => {
             modifDate: new Date(),
             size: 'SMALL',
         };
-        service.loadBoard(gameInfo);
+        service.loadGameInfo(gameInfo);
         expect(mockItemStateService.loadItems).toHaveBeenCalled();
         expect(mockGenericObjectGeneratorService.cloneGameInfo).toHaveBeenCalledWith(gameInfo);
     });
 
-    it('should load empty board', () => {
+    it('should load empty game info', () => {
         const size: BoardSizeKey = 'SMALL';
         const gameMode: GameMode = GameMode.NORMAL;
         mockGenericObjectGeneratorService.getGenericGameInfo.and.returnValue({
@@ -222,9 +266,31 @@ describe('BoardService', () => {
             modifDate: new Date(),
             size,
         });
-        service.loadEmptyBoard(size, gameMode);
+        service.loadEmptyGameInfo(size, gameMode);
         expect(mockGenericObjectGeneratorService.getGenericGameInfo).toHaveBeenCalledWith(size, gameMode);
         expect(mockItemStateService.loadItems).toHaveBeenCalled();
+    });
+
+    it('should load board', () => {
+        const size: BoardSizeKey = 'SMALL';
+        const gameMode: GameMode = GameMode.NORMAL;
+        const board: BoardTile[][] = [[]];
+        mockGenericObjectGeneratorService.getGenericGameInfo.and.returnValue({
+            _id: '',
+            name: '',
+            visibility: false,
+            description: '',
+            board: [[]],
+            gameMode,
+            modifDate: new Date(),
+            size,
+        });
+
+        service.loadBoard(board, size, gameMode);
+
+        expect(mockGenericObjectGeneratorService.getGenericGameInfo).toHaveBeenCalledWith(size, gameMode);
+        expect(mockItemStateService.loadItems).toHaveBeenCalled();
+        expect(service.gameInfo.board).toBe(board);
     });
 
     it('should get name', () => {
@@ -263,5 +329,18 @@ describe('BoardService', () => {
 
     it('should get game mode', () => {
         expect(service.gameMode).toBe(GameMode.NORMAL);
+    });
+
+    it('should move Avatar', () => {
+        const startCoords: Coords = { x: 0, y: 0 };
+        const endCoords: Coords = { x: 2, y: 3 };
+        const updateTileAvatarSpy = spyOn(service['currentBoard'], 'updateTileAvatar');
+        const removeTileAvatarSpy = spyOn(service['currentBoard'], 'removeTileAvatar');
+        const getTileAvatarSpy = spyOn(service['currentBoard'], 'getTileAvatar').and.returnValue(1);
+
+        service.moveAvatar(startCoords, endCoords, 1);
+        expect(getTileAvatarSpy).toHaveBeenCalledWith(startCoords);
+        expect(updateTileAvatarSpy).toHaveBeenCalledWith(endCoords, 1);
+        expect(removeTileAvatarSpy).toHaveBeenCalledWith(startCoords);
     });
 });

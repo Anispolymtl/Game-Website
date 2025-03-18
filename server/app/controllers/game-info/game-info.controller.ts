@@ -66,7 +66,7 @@ export class GameInfoController {
 
     @Get('/:id')
     @ApiOperation({ summary: ' Fetch one board by its id ' })
-    async getGameInfoById(@Param('id') id: string | undefined, @Res() res: Response) {
+    async getGameInfoById(@Param('id') id: string, @Res() res: Response) {
         try {
             const board = await this.gameInfoService.getGameInfoById(id);
 
@@ -77,5 +77,3 @@ export class GameInfoController {
         }
     }
 }
-
-

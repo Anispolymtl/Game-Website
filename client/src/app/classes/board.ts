@@ -1,9 +1,10 @@
+import { VisualBoardTile } from '@app/interfaces/interfaces';
 import { ItemType, TileType, ValidBoardSizes } from '@common/constants';
 import { BoardTile, Coords } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 export class Board {
-    private _board: BehaviorSubject<BoardTile>[][] = [];
+    private _board: BehaviorSubject<VisualBoardTile>[][] = [];
     private _size: [number, number];
 
     constructor(size: readonly [number, number]) {
@@ -12,7 +13,7 @@ export class Board {
     }
 
     get board(): BoardTile[][] {
-        return this._board.map((row) => row.map((cell) => cell.value));
+        return this._board.map((row) => row.map((cell) => ({ ...cell.value.boardTile })));
     }
 
     get size(): [number, number] {
@@ -33,8 +34,11 @@ export class Board {
             if (this._size[0] === board2Load[0].length && this._size[1] === board2Load.length) {
                 board2Load.forEach((row, y) => {
                     row.forEach((cell, x) => {
-                        this._board[y][x].next({ type: cell.type, item: cell.item });
-                        if (cell.item !== ItemType.NONE) items.push(cell.item);
+                        const tile: VisualBoardTile = { boardTile: { ...cell }, isHighlighted: false, isPath: false, isAction: false };
+                        this._board[y][x].next(tile);
+                        if (cell.item !== ItemType.NONE) {
+                            items.push(cell.item);
+                        }
                     });
                 });
             }
@@ -42,28 +46,91 @@ export class Board {
         return items;
     }
 
-    updateTileType(coords: Coords, type: TileType): void {
-        const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
-        tile.value.type = type;
-        this._board[coords.y][coords.x].next(tile.value);
-    }
-
-    updateTileItem(coords: Coords, item: ItemType): void {
-        const tile: BehaviorSubject<BoardTile> = this._board[coords.y][coords.x];
-        tile.value.item = item;
-        this._board[coords.y][coords.x].next(tile.value);
-    }
-
-    getObservable(coords: Coords): Observable<BoardTile> {
-        return this._board[coords.y][coords.x].asObservable();
-    }
-
     getTileType(coords: Coords): TileType {
-        return this._board[coords.y][coords.x].value.type;
+        return this._board[coords.y][coords.x].value.boardTile.type;
     }
 
     getTileItem(coords: Coords): ItemType {
-        return this._board[coords.y][coords.x].value.item;
+        return this._board[coords.y][coords.x].value.boardTile.item;
+    }
+
+    getTileAvatar(coords: Coords): number | undefined {
+        return this._board[coords.y][coords.x].value.avatar;
+    }
+
+    getTileIsHighlighted(coords: Coords): boolean {
+        return this._board[coords.y][coords.x].value.isHighlighted;
+    }
+
+    getTileIsPath(coords: Coords): boolean {
+        return this._board[coords.y][coords.x].value.isPath;
+    }
+
+    getTileIsAction(coords: Coords): boolean {
+        return this._board[coords.y][coords.x].value.isAction;
+    }
+
+    updateTileType(coords: Coords, type: TileType): void {
+        const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
+        tile.next({
+            ...tile.value,
+            boardTile: { ...tile.value.boardTile, type },
+        });
+    }
+
+    updateTileItem(coords: Coords, item: ItemType): void {
+        const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
+        tile.next({
+            ...tile.value,
+            boardTile: { ...tile.value.boardTile, item },
+        });
+    }
+
+    updateTileAvatar(coords: Coords, avatar: number): void {
+        const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
+        tile.next({
+            ...tile.value,
+            boardTile: { ...tile.value.boardTile },
+            avatar,
+        });
+    }
+
+    updateTileIsHighlighted(coords: Coords, isHighlighted: boolean): void {
+        const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
+        tile.next({
+            ...tile.value,
+            boardTile: { ...tile.value.boardTile },
+            isHighlighted,
+        });
+    }
+
+    updateTileIsPath(coords: Coords, isPath: boolean): void {
+        const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
+        tile.next({
+            ...tile.value,
+            boardTile: { ...tile.value.boardTile },
+            isPath,
+        });
+    }
+
+    updateTileIsAction(coords: Coords, isAction: boolean): void {
+        const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
+        tile.next({
+            ...tile.value,
+            boardTile: { ...tile.value.boardTile },
+            isAction,
+        });
+    }
+
+    removeTileAvatar(coords: Coords): void {
+        const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
+        const visualBoardTile = { ...tile.value, boardTile: { ...tile.value.boardTile } };
+        delete visualBoardTile.avatar;
+        tile.next({ ...visualBoardTile });
+    }
+
+    getObservable(coords: Coords): Observable<VisualBoardTile> {
+        return this._board[coords.y][coords.x].asObservable();
     }
 
     private initializeBoard(size: readonly [x: number, y: number]): void {
@@ -71,7 +138,13 @@ export class Board {
         if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y)) {
             this._board = Array.from({ length: x }, () =>
                 Array.from({ length: y }, () => {
-                    return new BehaviorSubject<BoardTile>({ type: TileType.BASE, item: ItemType.NONE });
+                    const tile: VisualBoardTile = {
+                        boardTile: { type: TileType.BASE, item: ItemType.NONE },
+                        isHighlighted: false,
+                        isPath: false,
+                        isAction: false,
+                    };
+                    return new BehaviorSubject<VisualBoardTile>(tile);
                 }),
             );
         } else {

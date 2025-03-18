@@ -15,12 +15,13 @@
 }
 
 .tool img {
-    position:relative;
+    position: relative;
     border: 0.2em solid black;
-    max-width: 4em;
-    max-height: 4em;
+    width: 4em;
+    height: 4em;
     margin: 1em 1em 0em 1em;
     padding: 0px;
+    image-rendering: pixelated;
 }
 
 .description-popup {
@@ -45,7 +46,7 @@
 .tile-title {
     display: block;
     margin: 2px;
-    font-style:italic;
+    font-style: italic;
     font-size: normal;
     text-decoration: underline;
     text-align: center;

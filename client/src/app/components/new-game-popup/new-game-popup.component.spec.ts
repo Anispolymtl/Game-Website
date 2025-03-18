@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board/board.service';
 import { GameMode } from '@common/constants';
@@ -12,7 +12,7 @@ describe('NewGamePopupComponent', () => {
 
     beforeEach(async () => {
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
-        mockBoardService = jasmine.createSpyObj('BoardService', ['loadEmptyBoard']);
+        mockBoardService = jasmine.createSpyObj('BoardService', ['loadEmptyGameInfo']);
 
         await TestBed.configureTestingModule({
             imports: [NewGamePopupComponent],
@@ -136,7 +136,7 @@ describe('NewGamePopupComponent', () => {
             component.onSubmit(event);
             tick();
 
-            expect(mockBoardService.loadEmptyBoard).toHaveBeenCalledWith(component.size, component.selectedMode);
+            expect(mockBoardService.loadEmptyGameInfo).toHaveBeenCalledWith(component.size, component.selectedMode);
         }));
 
         it('should navigate to edit route on successful board load', fakeAsync(() => {
@@ -179,7 +179,7 @@ describe('NewGamePopupComponent', () => {
             try {
                 await component.onSubmit(event);
                 fail('Expected onSubmit to throw an error, but it did not.');
-            } catch (error: unknown) {
+            } catch (error) {
                 if (error instanceof Error) {
                     expect(error.message).toBe('Error while navigating to board');
                 } else {

@@ -1,14 +1,23 @@
 .wait-page-container {
-    max-width: 600px;
     margin: auto;
     font-family: Arial, sans-serif;
     display: flex;
     flex-direction: column;
     padding: 20px;
-    background-color: #f9f9f9;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     text-align: center;
+}
+
+.containers,
+.chat-container {
+    margin: 0 5% 0 10%;
+}
+
+.containers {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    height: 50vh;
 }
 
 .form-group {
@@ -25,16 +34,11 @@
 .title {
     display: flex;
     justify-content: center;
-    margin: 20px;
-}
-
-h2,
-h3 {
-    margin-bottom: 20px;
 }
 
 p {
     font-size: 18px;
+    margin: 0;
 }
 
 strong {
@@ -42,34 +46,60 @@ strong {
     color: #007bff;
 }
 
+.lock-room,
+.start-game-button {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    padding: 10px 20px;
+    background-color: #dc3545;
+    color: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s;
+}
+
+.lock-room:hover,
+.start-game-button {
+    background-color: #c82333;
+}
+
+.start-game-button {
+    transform: translateX(350%);
+}
+
+.remove-player-button {
+    background: red;
+    color: white;
+    border: none;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 5px;
+    margin-left: auto;
+}
+
+.player-container {
+    width: 30%;
+}
+
+.player-header {
+    display: flex;
+    justify-content: space-between;
+}
+
+.player-info{
+    display: flex;
+    align-items: center;
+    gap: 10px; 
+}
+
 .player-list {
     list-style: none;
     padding: 0;
     margin-bottom: 20px;
-
-    li {
-        display: flex;
-        align-items: center;
-        padding: 10px;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        margin-bottom: 10px;
-
-        &.organizer {
-            background-color: #e0f7fa;
-        }
-
-        .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            margin-right: 10px;
-        }
-
-        span {
-            font-size: 16px;
-        }
-    }
 }
 
 .chat-container {
@@ -78,10 +108,16 @@ strong {
     border-radius: 8px;
     padding: 10px;
     background-color: #fff;
+    height: 100%;
+    width: 30%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
 .chat-messages {
-    max-height: 200px;
+    flex-grow: 1;
+    max-height: 100%;
     overflow-y: auto;
     margin-bottom: 10px;
 }
@@ -135,6 +171,7 @@ strong {
 }
 
 .add-virtual-player-button {
+    width: 200px;
     padding: 10px 20px;
     background-color: #007bff;
     color: #fff;

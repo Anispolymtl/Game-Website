@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import * as fs from 'fs';
+import fs from 'fs';
 import { join } from 'path';
 import { PreviewImageService } from './preview-image.service';
 

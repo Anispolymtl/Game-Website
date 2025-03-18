@@ -5,6 +5,7 @@ import { BoardTileComponent } from '@app/components/board-tile/board-tile.compon
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board/board.service';
+import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
 import { PaintingToolService } from '@app/services/painting/painting-tool.service';
 import { BOARD_VISUAL_HEIGHT, BOARD_VISUAL_WIDTH } from '@common/constants';
 import { GameInfo } from '@common/interfaces';
@@ -33,7 +34,11 @@ export class BoardComponent implements OnInit, OnDestroy {
     private handlingService: TileInteractionService;
 
     constructor(@Inject(Router) private router: Router) {
-        if (this.router.url.includes('/edit')) this.handlingService = inject(PaintingToolService);
+        if (this.router.url.includes('/edit')) {
+            this.handlingService = inject(PaintingToolService);
+        } else if (this.router.url.includes('/game')) {
+            this.handlingService = inject(GameplayManagerService);
+        }
 
         this.handlePreLoad();
         this.boardVisualHeight = BOARD_VISUAL_HEIGHT;
@@ -79,6 +84,7 @@ export class BoardComponent implements OnInit, OnDestroy {
             );
         });
     }
+
     private handlePreLoad(): void {
         try {
             void this.boardService.board;
@@ -88,7 +94,7 @@ export class BoardComponent implements OnInit, OnDestroy {
             if (!gameInfo) {
                 this.router.navigate(['/admin-page']);
             } else {
-                this.boardService.loadBoard(JSON.parse(gameInfo) as GameInfo);
+                this.boardService.loadGameInfo(JSON.parse(gameInfo) as GameInfo);
             }
         }
     }

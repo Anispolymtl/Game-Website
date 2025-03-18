@@ -4,9 +4,10 @@ import { Router } from '@angular/router';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
 import { BoardService } from '@app/services/board/board.service';
 import { CommunicationService } from '@app/services/communication/communication.service';
+import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
 import { ImageService } from '@app/services/image/image.service';
 import { ValidBoardSizes } from '@common/constants';
-import { GameInfo } from '@common/interfaces';
+import { GameInfo, Log } from '@common/interfaces';
 
 @Component({
     selector: 'app-game-info-tile',
@@ -25,15 +26,25 @@ export class GameInfoTileComponent implements OnInit {
     @Output() gameSelected = new EventEmitter<GameInfo>();
     @Output() gameSelectedInvalid = new EventEmitter<void>();
 
-    imageUrl = signal('');
-    router = inject(Router);
-    boardService = inject(BoardService);
-    imageService = inject(ImageService);
-    communicationService = inject(CommunicationService);
-    adminService = inject(AdminPageService);
-
     validBoardSizes = ValidBoardSizes;
     hoveredGameName: string | null = null;
+
+    imageUrl = signal('');
+    private readonly router: Router;
+    private readonly boardService: BoardService;
+    private readonly imageService: ImageService;
+    private readonly communicationService: CommunicationService;
+    private readonly adminService: AdminPageService;
+    private readonly errorService: ErrorPopupService;
+
+    constructor() {
+        this.router = inject(Router);
+        this.boardService = inject(BoardService);
+        this.imageService = inject(ImageService);
+        this.communicationService = inject(CommunicationService);
+        this.adminService = inject(AdminPageService);
+        this.errorService = inject(ErrorPopupService);
+    }
 
     ngOnInit() {
         const url = this.imageService.getGamePreviewImage(this.game._id);
@@ -41,16 +52,19 @@ export class GameInfoTileComponent implements OnInit {
     }
 
     onGameSelect(): void {
+        if (!this.game._id) {
+            return;
+        }
+
         this.communicationService.getGame(this.game._id).subscribe({
             next: (res) => {
-                if (res.visibility === true) this.gameSelected.emit(this.game);
-                else {
-                    this.gameSelectedInvalid.emit();
-                    alert("Le jeux que vous avez choisi n'est plus disponnible.");
-                }
+                void (res.visibility ? this.gameSelected.emit(this.game) : this.gameSelectedInvalid.emit());
             },
-            error: (err) => {
-                alert(`Erreur: ${err}`);
+            error: () => {
+                this.errorService.showError(
+                    this.setError('Erreur lors de la sélection du jeux', 'Le jeu a été effacé. veuillez en choisir un autre.'),
+                );
+                this.adminService.loadGames();
             },
         });
     }
@@ -64,12 +78,21 @@ export class GameInfoTileComponent implements OnInit {
     }
 
     onDeletedGame(id: string | undefined): void {
+        if (!id) {
+            return;
+        }
+
         this.communicationService.getGame(id).subscribe({
             next: () => {
                 this.deletedGame.emit(id);
             },
             error: () => {
-                alert('Le jeux que vous voulez supprimer a été supprimé par un autre utilisateur.');
+                this.errorService.showError(
+                    this.setError(
+                        'Erreur lors de la suppression du jeux',
+                        'Le jeux que vous voulez supprimer a été supprimé par un autre utilisateur.',
+                    ),
+                );
                 this.adminService.loadGames();
             },
         });
@@ -84,12 +107,27 @@ export class GameInfoTileComponent implements OnInit {
     }
 
     navigateToBoard(game: GameInfo): void {
-        this.boardService.loadBoard(game);
+        this.boardService.loadGameInfo(game);
         this.router.navigate(['/edit']);
     }
 
     getSizeAsString(): string {
         const size = ValidBoardSizes[this.game.size];
         return `${size[0]} x ${size[1]}`;
+    }
+
+    getDateAsString(): string {
+        const date = new Date(this.game.modifDate).toLocaleString();
+        return `\n ${date}`;
+    }
+
+    private setError(title: string, error: string): Log {
+        const errors: string[] = [];
+        errors.push(error);
+        const errorLog: Log = {
+            title,
+            errors,
+        };
+        return errorLog;
     }
 }

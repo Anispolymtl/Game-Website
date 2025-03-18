@@ -1,0 +1,14 @@
+<div class="inventory-tile" (mouseleave)="onMouseLeave()" (mouseenter)="onHover(type)">
+    @if (hoveredItemType=== type) {
+    <div class="description-popup">
+        <p class="item-title">{{ itemTitle }}</p>
+        <p>{{ itemDescription }}</p>
+    </div>
+    } @if (type !== itemType.NONE) {
+    <img class="image" [src]="'../../../assets/items/' + type + '.webp'" />
+    <span class="item-type">{{ itemTitle }}</span>
+    } @else {
+    <div class="empty-tile"></div>
+    <span class="item-type">{{ itemTitle }}</span>
+    }
+</div>

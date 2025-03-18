@@ -1,16 +1,33 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avatar.component';
 import { ChooseBonusComponent } from '@app/components/choose-bonus/choose-bonus.component';
+import { ErrorPopupComponent } from '@app/components/error-popup/error-popup.component';
 import { InitialAttributesComponent } from '@app/components/initial-attributes/initial-attributes.component';
 import { InputNameComponent } from '@app/components/input-name/input-name.component';
-import { PlayerService } from '@app/services/player.service';
-import { MAX_LENGTH_NAME, MIN_LENGTH_NAME } from '@common/constants';
+import { ErrorPopupService } from '@app/services/error-popup/error-popup.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import {
+    BONUS_ATTRIBUTE_VALUE,
+    DEFAULT_ATTRIBUTE_VALUE,
+    DEFAULT_IMAGE_INDEX,
+    DiceOption,
+    initialAttributes,
+    initialImages,
+    KICK_REDIRECT_DELAY,
+    MAX_LENGTH_NAME,
+    MIN_LENGTH_NAME,
+} from '@common/constants';
+import { AvatarImage, JoinRoomResponse, Log, Player } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-creation-form-page',
+    standalone: true,
     imports: [
         RouterLink,
         ReactiveFormsModule,
@@ -20,54 +37,50 @@ import { MAX_LENGTH_NAME, MIN_LENGTH_NAME } from '@common/constants';
         ChooseAvatarComponent,
         InitialAttributesComponent,
         ChooseBonusComponent,
+        ErrorPopupComponent,
     ],
     templateUrl: './creation-form-page.component.html',
     styleUrls: ['./creation-form-page.component.scss'],
 })
-export class CreationFormPageComponent implements OnInit {
+export class CreationFormPageComponent implements OnInit, OnDestroy {
     characterForm: FormGroup;
     currentImg: number;
-    images: { index: number; link: string; visible: boolean; isTaken: boolean }[];
+    images: AvatarImage[];
     attributes: { name: string; key: string; description: string }[];
-    private readonly router = inject(Router);
-    private fb: FormBuilder;
-    private playerService = inject(PlayerService);
+    currentPlayer: Player;
+    isValidated: boolean;
 
-    constructor() {
-        this.currentImg = 0;
-        this.images = [
-            { index: 0, link: 'assets/avatar1.png', visible: true, isTaken: false },
-            { index: 1, link: 'assets/avatar2.png', visible: false, isTaken: false },
-            { index: 2, link: 'assets/avatar3.png', visible: false, isTaken: false },
-            { index: 3, link: 'assets/avatar4.png', visible: false, isTaken: false },
-            { index: 4, link: 'assets/avatar5.png', visible: false, isTaken: false },
-            { index: 5, link: 'assets/avatar6.png', visible: false, isTaken: false },
-            { index: 6, link: 'assets/avatar7.png', visible: false, isTaken: false },
-            { index: 7, link: 'assets/avatar8.png', visible: false, isTaken: false },
-            { index: 8, link: 'assets/avatar9.png', visible: false, isTaken: false },
-            { index: 9, link: 'assets/avatar10.png', visible: false, isTaken: false },
-            { index: 10, link: 'assets/avatar11.png', visible: false, isTaken: false },
-            { index: 11, link: 'assets/avatar12.png', visible: false, isTaken: false },
-        ];
+    private playerListSubscription: Subscription;
 
-        this.attributes = [
-            { name: 'vie', key: 'vie', description: "description de l'attribut vie" },
-            { name: 'rapidite', key: 'rapidite', description: "description de l'attribut rapidité" },
-            { name: 'attaque', key: 'attaque', description: "description de l'attribut attaque" },
-            { name: 'defense', key: 'defense', description: "description de l'attribut défense" },
-        ];
-        this.fb = inject(FormBuilder);
+    constructor(
+        private fb: FormBuilder,
+        private router: Router,
+        private playerService: PlayerService,
+        private errorService: ErrorPopupService,
+        private socketService: SocketClientService,
+    ) {
+        this.isValidated = false;
+        this.currentImg = DEFAULT_IMAGE_INDEX;
+        this.images = initialImages;
+        this.attributes = initialAttributes;
+        this.currentPlayer = this.playerService.getPlayer;
+        this.setupSocketListener();
     }
 
     get nameControl(): FormControl {
         return this.characterForm.get('name') as FormControl;
     }
 
+    @HostListener('window:beforeunload', ['$event'])
+    beforeUnloadHandler() {
+        this.socketService.setRefreshFlag();
+    }
+
     ngOnInit(): void {
         const attributes = this.playerService.getAttributes();
         this.characterForm = this.fb.group({
             name: ['', [Validators.required, Validators.maxLength(MAX_LENGTH_NAME), Validators.minLength(MIN_LENGTH_NAME)]],
-            avatar: ['', Validators.required],
+            avatar: ['', [Validators.required]],
             vie: [attributes.vie],
             rapidite: [attributes.rapidite],
             attaque: [attributes.attaque],
@@ -76,27 +89,61 @@ export class CreationFormPageComponent implements OnInit {
             selectedDiceAttribute: ['', Validators.required],
             selectedD4: [''],
         });
-        this.setImageAvatar();
+
+        this.resetAttributes();
+
+        if (!this.playerListSubscription) {
+            this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
+                this.updateAvatarsAvailability();
+                if (/* this.currentPlayer.avatar !== undefined  && */ !this.images[this.currentImg].isTaken) {
+                    this.setImageAvatar();
+                }
+            });
+        }
+    }
+
+    ngOnDestroy(): void {
+        if (this.playerListSubscription) {
+            this.playerListSubscription.unsubscribe();
+        }
+        // console.log('ONdestroy in creation form');
+        this.socketService.off(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
+        this.socketService.off(SocketEvent.roomLocked, this.roomLockedListener);
+        this.socketService.off(SocketEvent.playerRemoved, this.hasBeenKickedListener);
+    }
+
+    resetAttributes(): void {
+        this.characterForm.patchValue({
+            vie: DEFAULT_ATTRIBUTE_VALUE,
+            rapidite: DEFAULT_ATTRIBUTE_VALUE,
+            attaque: DEFAULT_ATTRIBUTE_VALUE,
+            defense: DEFAULT_ATTRIBUTE_VALUE,
+            selectedBonusAttribute: '',
+            selectedDiceAttribute: '',
+            selectedD4: '',
+        });
     }
 
     changeImg(index: number): void {
         this.images[this.currentImg].visible = false;
-        this.currentImg += index;
+        if (this.images[this.currentImg].ownerId === this.currentPlayer.id) {
+            this.images[this.currentImg].ownerId = '';
+            this.images[this.currentImg].isTaken = false;
+        }
+        this.currentImg = (this.currentImg + index + this.images.length) % this.images.length;
 
-        if (this.currentImg > this.images.length - 1) {
-            this.currentImg = 0;
-        }
-        if (this.currentImg < 0) {
-            this.currentImg = this.images.length - 1;
-        }
         this.images[this.currentImg].visible = true;
         this.setImageAvatar(this.currentImg);
     }
 
+    updateAvatarsAvailability(): void {
+        this.images = this.playerService.checkAvatarAvailability(this.images);
+    }
+
     onChange(): void {
         const selectedAttribute = this.characterForm.get('selectedBonusAttribute')?.value;
-        this.characterForm.patchValue({ [selectedAttribute === 'vie' ? 'rapidite' : 'vie']: 4 });
-        this.changeAttributeValue(selectedAttribute, 2);
+        this.characterForm.patchValue({ [selectedAttribute === 'vie' ? 'rapidite' : 'vie']: DEFAULT_ATTRIBUTE_VALUE });
+        this.changeAttributeValue(selectedAttribute);
     }
 
     applyDice(): void {
@@ -106,32 +153,135 @@ export class CreationFormPageComponent implements OnInit {
 
     onConfirm(): void {
         if (this.characterForm.valid) {
-            const playerName = this.characterForm.get('name')?.value;
-            const avatar = this.characterForm.get('avatar')?.value;
-            const attributes = {
-                vie: this.characterForm.get('vie')?.value,
-                rapidite: this.characterForm.get('rapidite')?.value,
-                attaque: this.characterForm.get('attaque')?.value,
-                defense: this.characterForm.get('defense')?.value,
+            this.setCurrentPlayerAttributes();
+            this.playerService.validatePlayer(this.currentPlayer);
+        } else {
+            const errors: string[] = [];
+            if (!this.characterForm.get('name')?.value) {
+                errors.push('Nom du personnage');
+            }
+            if (!this.characterForm.get('avatar')?.value) {
+                errors.push(' Avatar non disponible');
+            }
+            if (!this.characterForm.get('selectedBonusAttribute')?.value) {
+                errors.push('Attribut bonus');
+            }
+            if (!this.characterForm.get('selectedDiceAttribute')?.value) {
+                errors.push('Dé');
+            }
+            const errorLog: Log = {
+                title: 'Veuillez remplir tous les champs requis :',
+                errors,
             };
-            this.playerService.setPlayer(playerName, avatar);
-            this.playerService.setAttributes(attributes);
-            this.router.navigate(['/wait'], { queryParams: { playerName, avatar } });
+            this.errorService.showError(errorLog);
         }
     }
 
-    private changeAttributeValue(attribute: string, value: number): void {
+    private setupSocketListener(): void {
+        this.socketService.off(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
+        this.socketService.off(SocketEvent.roomLocked, this.roomLockedListener);
+        this.socketService.off(SocketEvent.playerRemoved, this.hasBeenKickedListener);
+
+        this.socketService.on(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
+        this.socketService.on(SocketEvent.roomLocked, this.roomLockedListener);
+        this.socketService.on(SocketEvent.playerRemoved, this.hasBeenKickedListener);
+    }
+
+    private setError(title: string, error: string): Log {
+        const errors: string[] = [];
+        errors.push(error);
+        const errorLog: Log = {
+            title,
+            errors,
+        };
+        return errorLog;
+    }
+
+    private changeAttributeValue(attribute: string): void {
         if (attribute) {
-            const currentValue = this.characterForm.value[attribute];
             this.characterForm.patchValue({
-                [attribute]: currentValue + value,
+                [attribute]: BONUS_ATTRIBUTE_VALUE,
             });
         }
     }
 
+    private validatePlayerListener = (response?: JoinRoomResponse) => {
+        if (response && response.error) {
+            this.errorService.showError(this.setError('Erreur lors de la validation', response.error));
+        }
+        if (response && response.success) {
+            this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
+        }
+    };
+
+    private roomLockedListener = (isLocked?: boolean) => {
+        if (isLocked) {
+            if (this.playerService.getRoomPlayerCount > 2) {
+                this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+                this.errorService.showLockError(this.setError('La salle a été vérouillé.', 'Veuillez réessayer ou quitter vers le menu.'));
+            }
+        }
+    };
+
+    private hasBeenKickedListener = (playerId?: string) => {
+        let errorLog: Log = { title: '', errors: [] };
+        if (playerId && playerId === this.currentPlayer.id) {
+            // console.log("Receiving kick: ", this.currentPlayer.name)
+            this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+            errorLog = this.setError('Vous allez être redirigé vers le menu.', 'Raison: Vous avez été exclu de la partie.');
+            setTimeout(() => {
+                this.router.navigate(['/home']);
+            }, KICK_REDIRECT_DELAY);
+        } else if (playerId && playerId === 'allPlayers') {
+            // console.log("Receiving kick all players: ", this.currentPlayer.name)
+            this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+            errorLog = this.setError('Vous allez être redirigé vers le menu.', "Raison: L'hôte s'est déconnecté de la partie.");
+            setTimeout(() => {
+                this.router.navigate(['/home']);
+            }, KICK_REDIRECT_DELAY);
+        }
+        this.errorService.showError(errorLog);
+    };
+
+    private setCurrentPlayerAttributes() {
+        const playerName = this.characterForm.get('name')?.value;
+        // const avatar = this.characterForm.get('avatar')?.value;
+        // console.log(avatar);
+        const attributes = {
+            vie: this.characterForm.get('vie')?.value,
+            rapidite: this.characterForm.get('rapidite')?.value,
+            attaque: this.characterForm.get('attaque')?.value,
+            defense: this.characterForm.get('defense')?.value,
+        };
+        const dice6 = this.characterForm.get('selectedDiceAttribute')?.value === 'attaque' ? DiceOption.ATTACK : DiceOption.DEFENSE;
+        const dice4 = dice6 === DiceOption.ATTACK ? DiceOption.DEFENSE : DiceOption.ATTACK;
+        this.currentPlayer.name = playerName;
+        // this.currentPlayer.avatar = avatar;
+        this.currentPlayer.attributes = {
+            ...this.currentPlayer.attributes,
+            health: attributes.vie,
+            maxHealth: attributes.vie,
+            speed: attributes.rapidite,
+            attack: attributes.attaque,
+            defense: attributes.defense,
+            d6: dice6,
+            d4: dice4,
+        };
+    }
+
     private setImageAvatar(index: number = 0): void {
-        if (this.images[index].isTaken === false) {
+        if (this.images[this.currentImg].ownerId === '' && !this.images[this.currentImg].isTaken && this.currentPlayer.id) {
+            this.images[this.currentImg].ownerId = this.currentPlayer.id;
             this.characterForm.patchValue({ avatar: this.images[index].link });
+            this.currentPlayer.avatar = this.images[this.currentImg].index;
+            this.images[this.currentImg].isTaken = true;
+
+            this.playerService.updateAvatar(this.currentPlayer);
+        } else if (this.images[this.currentImg].ownerId !== this.currentPlayer.id && this.images[this.currentImg].isTaken) {
+            this.characterForm.patchValue({ avatar: '' });
+            delete this.currentPlayer.avatar;
+
+            this.playerService.updateAvatar(this.currentPlayer);
         }
     }
 }

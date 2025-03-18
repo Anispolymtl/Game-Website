@@ -1,12 +1,13 @@
 <div class="container">
-    <div class="background">
+    <div class="game-container">
         @for(game of games; track game.name) {
-            <app-game-info-tile 
-            [game]="game" 
-            [showAdminButtons]="true" 
-            (visibilityChanged)="handleVisibilityChange($event)" 
-            (deletedGame)="handleDeleteGame($event)">
-            </app-game-info-tile>
+        <app-game-info-tile
+            [game]="game"
+            [showAdminButtons]="true"
+            (visibilityChanged)="handleVisibilityChange($event)"
+            (deletedGame)="handleDeleteGame($event)"
+        >
+        </app-game-info-tile>
         }
     </div>
     <footer class="new-game-button">
@@ -14,5 +15,6 @@
         @if (showNewGamePopup) {
         <app-new-game-popup (cancelled)="cancelNewGame($event)"> </app-new-game-popup>
         }
+        <button class="custom-button" routerLink="/game-creation">Commencer une partie</button>
     </footer>
 </div>

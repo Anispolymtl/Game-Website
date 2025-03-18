@@ -1,321 +1,324 @@
-import { GameInfoSchema, gameInfoSchema } from '@app-server/model/database/game-info.schema';
-import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
-import { BoardValidationLoggerService } from '@app-server/services/board-validation-logger/board-validation-logger.service';
-import { BoardValidationService } from '@app-server/services/board-validation/board-validation.service';
-import { GameInfoService } from '@app-server/services/game-info/game-info.service';
-import { HelperService } from '@app-server/services/helper/helper.service';
-import { PreviewImageService } from '@app-server/services/preview-image/preview-image.service';
-import { GameMode, ItemType, TileType } from '@common/constants';
-import { getModelToken, MongooseModule } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
-import { MongoMemoryServer } from 'mongodb-memory-server';
-import { connect, Connection, Model, Query } from 'mongoose';
+import { GameInfoService } from './game-info.service';
+import { BoardValidationService } from '@app-server/services/board-validation/board-validation.service';
+import { PreviewImageService } from '@app-server/services/preview-image/preview-image.service';
+import { GameInfoSchema } from '@app-server/model/database/game-info.schema';
+import { getModelToken } from '@nestjs/mongoose';
+import { Types } from 'mongoose';
+import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
+import { GameMode } from '@common/constants';
 
-import * as fs from 'fs';
-import * as path from 'path';
+describe('GameInfoService', () => {
+    let service: GameInfoService;
+    
+    const mockGameInfoModel = {
+        findOne: jest.fn().mockReturnValue({
+            exec: jest.fn().mockResolvedValue({ _id: '123', name: 'Test Game' }),
+        }),
+        create: jest.fn(),
+        findById: jest.fn(),
+        findByIdAndUpdate: jest.fn(),
+        findByIdAndDelete: jest.fn(),
+        find: jest.fn(),
+    };
 
-const PUBLIC_FOLDER = path.join(__dirname, 'test-public');
-if (!fs.existsSync(PUBLIC_FOLDER)) {
-    fs.mkdirSync(PUBLIC_FOLDER);
-}
-const mockHelperService = {
-    isBoardEmpty: jest.fn().mockReturnValue(false),
-    getInitializedItemRecord: jest.fn().mockImplementation(() => ({
-        [ItemType.NONE]: 0, [ItemType.FLAG]: 0, [ItemType.START]: 0, [ItemType.RAND]: 0,
-    })),
-};
+    const mockValidationService = {
+        validateGame: jest.fn(),
+    };
 
-const mockPreviewService = {
-    deleteImage: jest.fn((id: string) => {
-        const imagePath = path.join(PUBLIC_FOLDER, `${id}.png`);
-        if (fs.existsSync(imagePath)) {
-            fs.unlinkSync(imagePath);
-        }
-    }),
-};
+    const mockPreviewService = {
+        deleteImage: jest.fn(),
+    };
 
-function createBoardNormal() {
-    const board = [];
-    const cols = 10;
-    const rows = 10;
-    board.push([
-        { type: TileType.BASE, item: ItemType.NONE }, { type: TileType.BASE, item: ItemType.NONE },
-        { type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.START },
-        { type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.START },
-        { type: TileType.BASE, item: ItemType.NONE }, { type: TileType.BASE, item: ItemType.NONE },
-        { type: TileType.BASE, item: ItemType.NONE }, { type: TileType.BASE, item: ItemType.NONE },
-    ]);
-    for (let i = 1; i < cols; i++) {
-        const row = [];
-        for (let j = 0; j < rows; j++) {
-            row.push({ type: TileType.BASE, item: ItemType.NONE });
-        }
-        board.push(row);
+    beforeEach(async () => {
+        const module: TestingModule = await Test.createTestingModule({
+        providers: [
+            GameInfoService,
+            {
+              provide: getModelToken(GameInfoSchema.name),
+              useValue: mockGameInfoModel,
+            },
+            {
+              provide: BoardValidationService,
+              useValue: mockValidationService,
+            },
+            {
+              provide: PreviewImageService,
+              useValue: mockPreviewService,
+            },
+        ],
+        }).compile();
+
+        service = module.get<GameInfoService>(GameInfoService);
+    });
+
+    afterEach(() => {
+        jest.clearAllMocks();
+    });
+
+    afterEach(async () => {
+        await Promise.resolve();
+    });    
+
+    function createGameInfoDto(overrides = {}): GameInfoDto {
+        return {
+            name: 'New Game',
+            description: 'A new game',
+            gameMode: GameMode.NORMAL,
+            modifDate: new Date(),
+            visibility: true,
+            size: 'SMALL',
+            board: [],
+            ...overrides,
+        };
     }
 
-    return board;
-}
+    describe('isNameTaken', () => {
+        it('should return true if the game name is taken', async () => {
+            mockGameInfoModel.findOne.mockReturnValueOnce({
+                exec: jest.fn().mockResolvedValue({ _id: '123', name: 'Test Game' }),
+            });
 
-describe('GameInfoService (MongoDB in-memory)', () => {
-    let service: GameInfoService;
-    let mongod: MongoMemoryServer;
-    let mongoConnection: Connection;
-    let gameInfoModel: Model<GameInfoSchema>;
-    let testingModule: TestingModule;
-    let uri: string;
-    const boardNormal = createBoardNormal();
-
-    beforeAll(async () => {
-        mongod = await MongoMemoryServer.create();
-        uri = mongod.getUri();
-        mongoConnection = (await connect(uri)).connection;
-        testingModule = await Test.createTestingModule({
-            imports: [
-                MongooseModule.forRoot(uri),
-                MongooseModule.forFeature([{ name: GameInfoSchema.name, schema: gameInfoSchema }]),
-            ],
-            providers: [
-                GameInfoService,
-                BoardValidationLoggerService,
-                BoardValidationService,
-                { provide: HelperService, useValue: mockHelperService },
-                { provide: PreviewImageService, useValue: mockPreviewService },
-            ],
-        }).compile();
-        service = testingModule.get<GameInfoService>(GameInfoService);
-        gameInfoModel = testingModule.get<Model<GameInfoSchema>>(getModelToken(GameInfoSchema.name));
-    });
-
-    afterAll(async () => {
-        await testingModule.close();
-        await mongoConnection.dropDatabase();
-        await mongoConnection.close();
-        await mongod.stop();
-
-        if (fs.existsSync(PUBLIC_FOLDER)) {
-            fs.rmSync(PUBLIC_FOLDER, { recursive: true, force: true });
-        }
-        jest.clearAllTimers();
-    });
-
-    it('should throw an error if isNameTaken fails', async () => {
-        jest.spyOn(gameInfoModel, 'findOne').mockReturnValueOnce({
-            exec: async () => Promise.reject(new Error('Database error')),
-        } as unknown as Query<GameInfoSchema | null, GameInfoSchema>);
-        await expect(service.isNameTaken('test-name')).rejects.toThrow(
-            'Impossible de trouver le nom: Database error'
-        );
-    });
-
-    it('should throw an error if addGameInfo fails', async () => {
-        jest.spyOn(service, 'isNameTaken').mockRejectedValueOnce(new Error('Database error'));
-        await expect(service.addGameInfo({ name: 'test', board: [] } as GameInfoDto)).rejects.toThrow(
-            'Impossible de trouver le jeux: Database error'
-        );
-    });
-
-    it('should throw an error if updateGameInfo fails', async () => {
-        jest.spyOn(service, 'isNameTaken').mockRejectedValueOnce(new Error('Database error'));
-        await expect(service.updateGameInfo({ _id: 'fake-id', name: 'test' } as GameInfoDto)).rejects.toThrow(
-            'Impossible de sauvegarder le jeux: Database error'
-        );
-    });
-
-    it('should throw an error if removeBoard fails', async () => {
-        jest.spyOn(gameInfoModel, 'findByIdAndDelete').mockRejectedValueOnce(new Error('Database error'));
-        await expect(service.removeGameInfo('507f1f77bcf86cd799439012')).rejects.toThrow(
-            'Impossible de supprimer le jeux: Database error'
-        );
-    });
-
-    it('should throw an error if getAllGames fails', async () => {
-        jest.spyOn(gameInfoModel, 'find').mockReturnValueOnce({
-            sort: () => ({
-                lean: () => ({
-                    select: () => ({
-                        exec: jest.fn().mockRejectedValueOnce(new Error('Database error')),
-                    }),
-                }),
-            }),
-        } as unknown as Query<GameInfoSchema[], GameInfoSchema>);
-        await expect(service.getAllGames(true)).rejects.toThrow(
-            'Impossible de trouver le jeux: Database error'
-        );
-    });
-
-    it('should throw an error if getBoardById fails', async () => {
-        jest.spyOn(gameInfoModel, 'findById').mockReturnValueOnce({
-            lean: () => ({
-                select: () => ({
-                    exec: jest.fn().mockRejectedValueOnce(new Error('Database error')),
-                }),
-            }),
-        } as unknown as Query<GameInfoSchema | null, GameInfoSchema>);
-        await expect(service.getGameInfoById('507f1f77bcf86cd799439011')).rejects.toThrow(
-            'Impossible de trouver le jeux: Database error'
-        );
-    });
-
-    it('should return true if the name is already taken', async () => {
-        await service.addGameInfo({
-            name: 'test-game',
-            description: 'A test board',
-            gameMode: GameMode.NORMAL,
-            imageLink: 'fake_path',
-            modifDate: new Date(),
-            visibility: true,
-            size: 'SMALL',
-            board: boardNormal
-        } as GameInfoDto);
-        const isTaken = await service.isNameTaken('test-game');
-        expect(isTaken).toBe(true);
-    });
-
-    it('should return false if the name is available', async () => {
-        const isTaken = await service.isNameTaken('new-game');
-        expect(isTaken).toBe(false);
-    });
-
-    it('should add a board', async () => {
-
-        const gameInfoDto: GameInfoDto = {
-            name: 'test-board',
-            description: 'A test board',
-            gameMode: GameMode.NORMAL,
-            modifDate: new Date(),
-            visibility: true,
-            size: 'SMALL',
-            board: boardNormal
-        };
-
-        const result = await service.addGameInfo(gameInfoDto);
-
-        expect(result.id).toBeDefined();
-        expect(result.logs).toEqual([]);
-    });
-
-    it('should update a board', async () => {
-        const newBoard = await service.addGameInfo({
-            name: 'update-test-board',
-            description: 'Original description',
-            gameMode: GameMode.NORMAL,
-            imageLink: 'fake-path',
-            modifDate: new Date(),
-            visibility: true,
-            size: 'SMALL',
-            board: boardNormal,
-        } as GameInfoDto);
-
-        expect(newBoard.id).toBeDefined();
-
-        const updatedBoard = await service.updateGameInfo({
-            _id: newBoard.id,
-            name: 'updated-test-board',
-            description: 'Updated description',
-            gameMode: GameMode.NORMAL,
-            modifDate: new Date(),
-            visibility: true,
-            size: 'SMALL',
-            board: boardNormal,
+            const result = await service.isNameTaken('Test Game');
+            expect(result).toBe(true);
         });
 
-        expect(updatedBoard.id).toEqual(newBoard.id);
-        expect(updatedBoard.logs).toEqual([]);
-    });
+        it('should return false if the game name is not taken', async () => {
+            mockGameInfoModel.findOne.mockReturnValueOnce({
+                exec: jest.fn().mockResolvedValueOnce(null),
+            });
 
-    it('should create a new board if updateGameInfo finds no existing board and imageLink is provided', async () => {
-        const fakeId = '507f1f77bcf86cd799439099';
-        const response = await service.updateGameInfo({
-            _id: '507f1f77bcf86cd799439088',
-            name: 'new-board',
-            description: 'test description',
-            gameMode: GameMode.NORMAL,
-            imageLink: 'valid-image-path',
-            modifDate: new Date(),
-            visibility: true,
-            size: 'SMALL',
-            board: createBoardNormal(),
-        } as GameInfoDto);
-        expect(response.id).not.toEqual(fakeId);
-    });
-
-    it('should delete a board and its associated image', async () => {
-        const newBoard = await service.addGameInfo({
-            name: 'to-delete',
-            description: 'Temporary board',
-            gameMode: GameMode.NORMAL,
-            imageLink: 'fake_path',
-            modifDate: new Date(),
-            visibility: true,
-            size: 'SMALL',
-            board: boardNormal,
-        } as GameInfoDto);
-
-        expect(newBoard.id).toBeDefined();
-
-        const boardImagePath = path.join(PUBLIC_FOLDER, `${newBoard.id}.png`);
-        fs.writeFileSync(boardImagePath, `${newBoard.id}.png`);
-
-        expect(fs.existsSync(boardImagePath)).toBe(true);
-
-        mockPreviewService.deleteImage.mockClear();
-
-        const deleted = await service.removeGameInfo(newBoard.id);
-        expect(deleted).toBe(true);
-
-        expect(mockPreviewService.deleteImage).toHaveBeenCalledTimes(1);
-        expect(mockPreviewService.deleteImage).toHaveBeenCalledWith(newBoard.id);
-        expect(fs.existsSync(boardImagePath)).toBe(false);
-    });
-
-    it('should return false when deleting a non-existent board', async () => {
-        const deleted = await service.removeGameInfo('67ab522e4d1253130c9bcffc');
-        expect(deleted).toBe(false);
-    });
-
-    describe('GameInfoService - getter Methods', () => {
-        it('should return all games when visibilityParsing is false', async () => {
-            await service.addGameInfo({
-                name: 'Game Visible',
-                description: 'Un jeu visible',
-                gameMode: GameMode.NORMAL,
-                imageLink: 'fake-path',
-                modifDate: new Date(),
-                visibility: true,
-                size: 'SMALL',
-                board: boardNormal,
-            } as GameInfoDto);
-
-            await service.addGameInfo({
-                name: 'Game Invisible', description: 'Un jeu invisible',
-                gameMode: GameMode.NORMAL, imageLink: 'fake-path',
-                modifDate: new Date(), visibility: false,
-                size: 'SMALL', board: boardNormal,
-            } as GameInfoDto);
-            const allGames = await service.getAllGames(false);
-            expect(allGames.length).toBeGreaterThanOrEqual(2);
-            const names = allGames.map((game) => game.name);
-            expect(names).toEqual(expect.arrayContaining(['Game Visible', 'Game Invisible']));
+            const result = await service.isNameTaken('New Game');
+            expect(result).toBe(false);
         });
 
+        it('should throw an error if an error occurs', async () => {
+            const errorMessage = 'Error message';
+            mockGameInfoModel.findOne.mockReturnValueOnce({
+                exec: jest.fn().mockRejectedValueOnce(new Error(errorMessage)),
+            });
+            await expect(service.isNameTaken('Test Game')).rejects.toThrowError(`Impossible de trouver le nom: ${errorMessage}`);
+        });
+    });
+
+    describe('addGameInfo', () => {
+        it('should create a new game if the name is not taken and validation passes', async () => {
+            const gameInfoDto = createGameInfoDto();
+  
+            mockValidationService.validateGame.mockReturnValue([]);
+            mockGameInfoModel.create.mockResolvedValueOnce({ _id: '123', ...gameInfoDto });
+
+            const response = await service.addGameInfo(gameInfoDto);
+  
+            expect(response.id).toBe('123');
+            expect(response.logs).toEqual([]);
+            expect(mockGameInfoModel.create).toHaveBeenCalledWith(gameInfoDto);
+        });
+  
+        it('should return validation logs if validation fails', async () => {
+            const gameInfoDto = createGameInfoDto();
+  
+            const mockLogs = [{ message: 'Validation failed' }];
+            mockValidationService.validateGame.mockReturnValue(mockLogs);
+  
+            const response = await service.addGameInfo(gameInfoDto);
+  
+            expect(response.logs).toEqual(mockLogs);
+            expect(mockGameInfoModel.create).not.toHaveBeenCalled();
+        });
+  
+        it('should throw an error if an error occurs during game creation', async () => {
+            const errorMessage = 'Database error';
+            const gameInfoDto = createGameInfoDto();
+    
+            mockValidationService.validateGame.mockReturnValue([]);
+            mockGameInfoModel.create.mockRejectedValueOnce(new Error(errorMessage));
+  
+            await expect(service.addGameInfo(gameInfoDto)).rejects.toThrowError(`Impossible de trouver le jeux: ${errorMessage}`);
+        });
+    });
+  
+    describe('updateGameInfo', () => {
+        it('should update the game info if validation passes and the game exists', async () => {
+            const gameInfoDto = createGameInfoDto({_id: '123', name: 'Updated Game'});
+      
+            mockValidationService.validateGame.mockReturnValue([]);
+            mockGameInfoModel.findByIdAndUpdate.mockResolvedValueOnce({ _id: '123', ...gameInfoDto });
+        
+            const response = await service.updateGameInfo(gameInfoDto);
+      
+            expect(response.id).toBe('123');
+            expect(response.logs).toEqual([]);
+            expect(mockGameInfoModel.findByIdAndUpdate).toHaveBeenCalledWith(
+                '123',
+                gameInfoDto,
+                { new: true }
+            );
+        });
+      
+        it('should create a new game if the update fails and validation passes', async () => {
+            const gameInfoDto = createGameInfoDto({_id: '123'});
+        
+            mockValidationService.validateGame.mockReturnValue([]);
+            mockGameInfoModel.findByIdAndUpdate.mockResolvedValueOnce(null);
+            mockGameInfoModel.create.mockResolvedValueOnce({ ...gameInfoDto, _id: '456' });
+        
+            const response = await service.updateGameInfo(gameInfoDto);
+        
+            expect(response.id).toBe('456');
+            expect(response.logs).toEqual([]);
+            expect(mockGameInfoModel.create).toHaveBeenCalledWith(gameInfoDto);
+        });
+      
+        it('should return validation logs if validation fails', async () => {
+            const gameInfoDto = createGameInfoDto();
+      
+            const mockLogs = [{ message: 'Validation failed' }];
+            mockValidationService.validateGame.mockReturnValue(mockLogs);
+        
+            const response = await service.updateGameInfo(gameInfoDto);
+        
+            expect(response.logs).toEqual(mockLogs);
+            expect(mockGameInfoModel.findByIdAndUpdate).not.toHaveBeenCalled();
+        });
+      
+        it('should throw an error if an error occurs during game update or creation', async () => {
+            const errorMessage = 'Database error';
+            const gameInfoDto = createGameInfoDto();
+        
+            mockValidationService.validateGame.mockReturnValue([]);
+            mockGameInfoModel.findByIdAndUpdate.mockRejectedValueOnce(new Error(errorMessage));
+        
+            await expect(service.updateGameInfo(gameInfoDto)).rejects.toThrowError(`Impossible de sauvegarder le jeux: ${errorMessage}`);
+        });
+    });
+    
+    describe('removeGameInfo', () => {
+        it('should delete the game and call the preview service', async () => {
+            const gameId = '507f1f77bcf86cd799439011';
+            const objectId = new Types.ObjectId(gameId);
+            
+            mockGameInfoModel.findByIdAndDelete.mockResolvedValueOnce({ _id: gameId });
+            mockPreviewService.deleteImage.mockResolvedValueOnce(undefined);
+            
+            const result = await service.removeGameInfo(gameId);
+    
+            expect(result).toBe(true);
+            expect(mockGameInfoModel.findByIdAndDelete).toHaveBeenCalledWith(objectId);
+            expect(mockPreviewService.deleteImage).toHaveBeenCalledWith(gameId);
+        });
+    
+        it('should return false if the game does not exist', async () => {
+            const gameId = '507f1f77bcf86cd799439011';
+            const objectId = new Types.ObjectId(gameId);
+    
+            mockGameInfoModel.findByIdAndDelete.mockResolvedValueOnce(null);
+            
+            const result = await service.removeGameInfo(gameId);
+    
+            expect(result).toBe(false);
+            expect(mockGameInfoModel.findByIdAndDelete).toHaveBeenCalledWith(objectId);
+            expect(mockPreviewService.deleteImage).not.toHaveBeenCalled();
+        });
+    
+        it('should throw an error if the deletion fails', async () => {
+            const gameId = '507f1f77bcf86cd799439011';
+            const errorMessage = 'Error deleting game';
+    
+            mockGameInfoModel.findByIdAndDelete.mockRejectedValueOnce(new Error(errorMessage));
+    
+            await expect(service.removeGameInfo(gameId)).rejects.toThrowError(`Impossible de supprimer le jeux: ${errorMessage}`);
+        });
+    });
+
+    describe('getAllGames', () => {
+        it('should return all games', async () => {
+            const mockGames = [{ _id: '507f1f77bcf86cd799439011', name: 'Game 1' }, { _id: '507f1f77bcf86cd799439011', name: 'Game 2' }];
+
+            const mockFind = jest.fn().mockReturnValue({
+                sort: jest.fn().mockReturnThis(),
+                lean: jest.fn().mockReturnThis(),
+                select: jest.fn().mockReturnThis(),
+                exec: jest.fn().mockResolvedValueOnce(mockGames),
+            });
+            
+            mockGameInfoModel.find = mockFind;
+    
+            const result = await service.getAllGames(false);
+    
+            expect(result.length).toBe(2);
+            expect(result[0].name).toBe('Game 1');
+            expect(mockFind).toHaveBeenCalled();
+            expect(mockFind().exec).toHaveBeenCalled();
+        });
+    
         it('should return only visible games when visibilityParsing is true', async () => {
-            await service.addGameInfo({
-                name: 'VisibleGameOnly', description: 'Jeu visible',
-                gameMode: GameMode.NORMAL, imageLink: 'fake-path',
-                modifDate: new Date(), visibility: true,
-                size: 'SMALL', board: boardNormal,
-            } as GameInfoDto);
+            const mockGames = [{ _id: '507f1f77bcf86cd799439011', name: 'Visible Game', visibility: true }];
+            
+            const mockFind = jest.fn().mockReturnValue({
+                sort: jest.fn().mockReturnThis(),
+                lean: jest.fn().mockReturnThis(),
+                select: jest.fn().mockReturnThis(),
+                exec: jest.fn().mockResolvedValueOnce(mockGames),
+            });
+    
+            mockGameInfoModel.find = mockFind;
+    
+            const result = await service.getAllGames(true);
+    
+            expect(result.length).toBe(1);
+            expect(result[0].name).toBe('Visible Game');
+        });
 
-            await service.addGameInfo({
-                name: 'InvisibleGameOnly', description: 'Jeu invisible',
-                gameMode: GameMode.NORMAL, imageLink: 'fake-path',
-                modifDate: new Date(), visibility: false,
-                size: 'SMALL', board: boardNormal,
-            } as GameInfoDto);
-            const visibleGames = await service.getAllGames(true);
-            const names = visibleGames.map((game) => game.name);
-            expect(names).toEqual(expect.arrayContaining(['VisibleGameOnly']));
-            expect(names).not.toEqual(expect.arrayContaining(['InvisibleGameOnly']));
+        it('should throw an error if unable to find games', async () => {
+            const mockFind = jest.fn().mockReturnValue({
+                sort: jest.fn().mockReturnThis(),
+                lean: jest.fn().mockReturnThis(),
+                select: jest.fn().mockReturnThis(),
+                exec: jest.fn().mockRejectedValueOnce(new Error('Database error')),
+            });
+    
+            mockGameInfoModel.find = mockFind;
+    
+            try {
+                await service.getAllGames(false);
+            } catch (error) {
+                expect(error).toBeInstanceOf(Error);
+                expect(error.message).toBe('Impossible de trouver le jeux: Database error');
+            }
+        });
+    });
+    
+    describe('getGameInfoById', () => {
+        it('should return the game information when the game exists', async () => {
+            const gameId = '507f1f77bcf86cd799439011';
+            const mockGame = { _id: gameId, name: 'Test Game', description: 'A test game' };
+        
+            mockGameInfoModel.findById.mockReturnValue({
+                select: jest.fn().mockReturnThis(),
+                lean: jest.fn().mockReturnThis(),
+                exec: jest.fn().mockResolvedValueOnce(mockGame),
+            });
+        
+            const result = await service.getGameInfoById(gameId);
+        
+            expect(result).toEqual(mockGame);
+            expect(mockGameInfoModel.findById).toHaveBeenCalledWith(gameId);
+        });
+        
+        it('should throw an error when the database query fails', async () => {
+            const gameId = '507f1f77bcf86cd799439011';
+            const errorMessage = 'Database error';
+        
+            mockGameInfoModel.findById.mockReturnValue({
+                select: jest.fn().mockReturnThis(),
+                lean: jest.fn().mockReturnThis(),
+                exec: jest.fn().mockRejectedValueOnce(new Error(errorMessage)),
+            });
+        
+            await expect(service.getGameInfoById(gameId)).rejects.toThrow(`Impossible de trouver le jeux: ${errorMessage}`);
+        
+            expect(mockGameInfoModel.findById).toHaveBeenCalledWith(gameId);
         });
     });
 });

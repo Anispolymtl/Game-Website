@@ -1,0 +1,54 @@
+.player-chat-container {
+    position: absolute;
+    top: 400px;
+    right: 0px;
+    margin: 20px;
+    padding: 10px;
+
+    background-color: rgba(40, 40, 40, 0.7);
+    border-radius: 8px;
+    border-color: red;
+    color: orange;
+
+    width: 325px;
+    height: 350px;
+}
+
+.chat-title {
+    text-align: center;
+    font-size: larger;
+    margin: 0px;
+    padding: 5px;
+}
+
+.chat-messages-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+
+    margin: 0px;
+    padding: 5px;
+
+    height: 75%;
+    overflow-y: auto;
+
+    border-width: 3px;
+    border-color: black;
+    border-style: solid;
+    border-radius: 8px;
+
+    background-color: white;
+}
+
+.chat-input {
+    width: 70%;
+    height: 22px;
+    margin: 5px;
+}
+
+.chat-button {
+    width: 20%;
+    height: 22px;
+    margin: 5px;
+}
