@@ -179,7 +179,7 @@ export class CombatService {
     }
 
     private rollDie(faces: DiceSides, bonus: number, isDebug: boolean = false): number {
-        return isDebug ? faces : Math.ceil(Math.random() * faces) + bonus;
+        return isDebug ? faces + bonus : Math.ceil(Math.random() * faces) + bonus;
     }
 
     private damagePlayer(player: Player, amount: number): boolean {
