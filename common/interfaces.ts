@@ -69,7 +69,7 @@ export interface Player {
     isReady: boolean;
     isPlaying: boolean;
     isWinner: boolean;
-    hasLeft?: boolean;
+    isActive: boolean;
     isInCombat?: boolean;
     attributes: PlayerAttributes;
 }
@@ -126,6 +126,21 @@ export interface GameStartResponse {
 }
 
 export interface AvatarMoves {
-    avatar: number;
-    moves: Coords[];
+    avatar: number,
+    moves: Coords[],
+}
+
+export interface AvatarWarp {
+    avatar: number,
+    coords: Coords,
+}
+
+export interface CombatResponse {
+    attacker: Player,
+    defender: Player,
+}
+
+export interface AttackResult {
+    attackerRoll: number,
+    defenderRoll: number,
 }

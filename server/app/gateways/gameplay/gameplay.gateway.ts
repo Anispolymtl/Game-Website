@@ -1,9 +1,12 @@
 import { Timer } from '@app-server/classes/timer';
 import { PLAYER_JOIN_WAIT_MS, ROUND_CHANGE_TIMER_SEC, ROUND_TIMER_SEC } from '@app-server/constants/constants';
+import { GameEvents } from '@app-server/constants/game-events';
+import { GameIds } from '@app-server/constants/interfaces';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { Coords } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
+import { OnEvent } from '@nestjs/event-emitter';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 
@@ -12,6 +15,21 @@ export class GameplayGateway {
     @WebSocketServer() private server: Server;
 
     constructor(private readonly gameplayService: GameplayService, private readonly roomService: RoomStateService) {}
+
+    @OnEvent(GameEvents.CombatEnded)
+    sendTurnData(ids: GameIds) {
+        const roomInfo = this.roomService.getRoomInfo(ids.room);
+
+        if (roomInfo.winner) {
+            this.gameplayService.finishGame(ids.room);
+            return;
+        }
+
+        this.gameplayService.processValidMoves(ids.room, ids.player, roomInfo.getPlayerAttributes(ids.player).movement);
+
+        if (!this.roomService.getRoomInfo(ids.room).isTurnDone())
+            this.server.to(ids.player).emit(SocketEvent.sendTurnData, roomInfo.turnData);
+    }
 
     @SubscribeMessage(SocketEvent.movePlayer)
     movePlayer(socket: Socket, coords: Coords) {
@@ -28,7 +46,7 @@ export class GameplayGateway {
                 moves: path,
             });
             setTimeout(() => {
-                if (!roomInfo.timer.unhold()) this.sendTurnData(socket.id, roomId);
+                if (!roomInfo.timer.unhold()) this.sendTurnData({ player: socket.id, room: roomId });
             }, path.length * MOVE_INTERVAL_MS);
         }
 
@@ -54,7 +72,7 @@ export class GameplayGateway {
     joinedGame(socket: Socket) {
         const roomId = socket.data.roomId;
         const roomInfo = this.roomService.getRoomInfo(roomId);
-        roomInfo.getPlayer(socket.id).isPlaying = true;
+        roomInfo.getPlayer(socket.id).isActive = true;
 
         if (!roomInfo.isStarted && ++roomInfo.joinedPlayers === roomInfo.playerCount) {
             roomInfo.isStarted = true;
@@ -66,17 +84,46 @@ export class GameplayGateway {
     requestAction(socket: Socket, coords: Coords) {
         const roomId = socket.data.roomId;
         const isAction = this.gameplayService.doAction(roomId, socket.id, coords);
-        if (isAction) this.sendTurnData(socket.id, roomId);
+        if (isAction) this.sendTurnData({ player: socket.id, room: roomId });
+    }
+
+    @SubscribeMessage(SocketEvent.evadeAttempt)
+    evadeAttempt(socket: Socket) {
+        const roomId = socket.data.roomId;
+        if (!roomId) return;
+
+        this.gameplayService.evadeAttempt(roomId, socket.id);
+    }
+
+    @SubscribeMessage(SocketEvent.attackAttempt)
+    attackAttempt(socket: Socket) {
+        const roomId = socket.data.roomId;
+        if (!roomId) return;
+
+        this.gameplayService.attackAttempt(roomId, socket.id);
+    }
+
+    @SubscribeMessage(SocketEvent.endTurn)
+    endTurnRequest(socket: Socket) {
+        const roomId = socket.data.roomId;
+        if (!roomId) return;
+
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        if (roomInfo.turnOrder[roomInfo.currentTurn] === socket.id) roomInfo.timer.end();
     }
 
     nextTurn(roomId: string) {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
         const playerId = this.gameplayService.beginTurn(roomId);
-        this.server.to(roomId).emit(SocketEvent.nextTurn, this.roomService.getPlayer(playerId, roomId).name);
+        const player = roomInfo.getPlayer(playerId);
 
-        const timer: Timer = this.roomService.getRoomInfo(roomId).timer;
+        this.server.to(roomId).emit(SocketEvent.nextTurn, player.name);
+        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, playerId);
+
+        const timer: Timer = roomInfo.timer;
 
         timer.set(() => {
-            this.sendTurnData(playerId, roomId);
+            this.sendTurnData({ player: playerId, room: roomId });
 
             timer.set(() => {
                 this.endTurn(playerId);
@@ -87,12 +134,5 @@ export class GameplayGateway {
 
     endTurn(playerId: string) {
         this.server.to(playerId).emit(SocketEvent.endTurn);
-    }
-
-    sendTurnData(playerId: string, roomId: string) {
-        this.gameplayService.processValidMoves(roomId, playerId, this.roomService.getPlayerAttributes(playerId, roomId).movement);
-
-        if (!this.roomService.getRoomInfo(roomId).isTurnDone())
-            this.server.to(playerId).emit(SocketEvent.sendTurnData, this.roomService.getRoomInfo(roomId).turnData);
     }
 }

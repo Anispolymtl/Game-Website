@@ -54,7 +54,6 @@ export class PlayerService {
 
     setCurrentPlayer(player: Player): void {
         this.currentPlayer = player;
-        this.currentPlayerSubject.next(player);
     }
 
     setPlayerList(players: Player[]): void {
@@ -93,9 +92,11 @@ export class PlayerService {
     private setupSocketListeners() {
         this.socketService.off(SocketEvent.updatePlayersList, this.updatedPlayerListListener);
         this.socketService.off(SocketEvent.updateCurrentPlayer, this.updateCurrentPlayerListener);
+        this.socketService.off(SocketEvent.scoreIncreased, this.increaseScoreListener);
 
         this.socketService.on(SocketEvent.updatePlayersList, this.updatedPlayerListListener);
         this.socketService.on(SocketEvent.updateCurrentPlayer, this.updateCurrentPlayerListener);
+        this.socketService.on(SocketEvent.scoreIncreased, this.increaseScoreListener);
     }
 
     private updatedPlayerListListener = (players?: Player[]) => {
@@ -109,6 +110,15 @@ export class PlayerService {
         if (player) {
             this.currentPlayer = player;
             this.currentPlayerSubject.next(player);
+        }
+    };
+
+    private increaseScoreListener = (playerName: string) => {
+        const scoringPlayer = this.playersList.find((player: Player) => player.name === playerName);
+
+        if (scoringPlayer) {
+            scoringPlayer.score++;
+            this.playerListSubject.next(this.playersList);
         }
     };
 }

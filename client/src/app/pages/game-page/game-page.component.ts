@@ -30,17 +30,14 @@ export class GamePageComponent implements OnDestroy {
     readonly actionTextDefault: string;
     readonly movementTextDefault: string;
 
-    isInCombat: boolean;
-
     actionModeSubscription: Subscription;
     actionButtonText: string;
-    private readonly gameplayService: GameplayManagerService;
+
+    readonly gameplayService: GameplayManagerService;
 
     constructor() {
         this.actionTextDefault = 'Action';
         this.movementTextDefault = 'Movement';
-
-        this.isInCombat = false;
 
         this.actionButtonText = this.actionTextDefault;
 
@@ -61,9 +58,5 @@ export class GamePageComponent implements OnDestroy {
 
     onAction(event: MouseEvent) {
         if (event.button === MouseButton.LEFT) this.gameplayService.updateActionMode();
-    }
-
-    toggleCombatView() {
-        this.isInCombat = true;
     }
 }
