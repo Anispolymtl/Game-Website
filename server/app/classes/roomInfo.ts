@@ -18,7 +18,9 @@ export class RoomInfo {
     turnData: turnData;
     players: Record<string, PlayerData>;
     board: GameBoardTile[][];
+    winner?: string;
 
+    isDebug: boolean;
     combatOrder?: string[];
     currentAttacker?: number;
 
@@ -31,6 +33,7 @@ export class RoomInfo {
         this.turnData = {};
         this.isStarted = false;
         this.isLocked = false;
+        this.isDebug = false;
         this.joinedPlayers = 0;
         this.currentTurn = -1;
         this.timer = new Timer(server, roomId);

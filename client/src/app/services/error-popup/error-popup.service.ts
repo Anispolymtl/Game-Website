@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CLOSE_POPUP_DELAY } from '@common/constants';
-import { BehaviorSubject, Observable } from 'rxjs';
 import { Log } from '@common/interfaces';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -27,6 +27,7 @@ export class ErrorPopupService {
         setTimeout(() => {
             this.clearError();
         }, CLOSE_POPUP_DELAY);
+
     }
 
     clearError(): void {

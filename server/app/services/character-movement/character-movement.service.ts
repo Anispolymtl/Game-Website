@@ -26,18 +26,20 @@ export class CharacterMovementService {
         if (!roomInfo.turnData.actions.some((validAction: Coords) => coords.x === validAction.x && coords.y === validAction.y)) return true;
 
         const tile = roomInfo.getBoardTile(coords);
+        const player = roomInfo.getPlayer(playerId);
 
         let isAction = false;
         if (tile.playerId) {
             this.combatService.startCombat(roomId, playerId, tile.playerId);
-            roomInfo.getPlayerAttributes(playerId).action--;
+            player.attributes.action--;
         } else if (this.helper.isTileDoor(tile.type)) {
             tile.type = this.helper.reverseDoorState(tile.type);
             roomInfo.emitToRoom(SocketEvent.updateTileType, { coords, type: tile.type } as UpdateTileTypeResponse);
-            roomInfo.getPlayerAttributes(playerId).action--;
+            player.attributes.action--;
             isAction = true;
         }
 
+        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, playerId);
         return isAction;
     }
 
@@ -55,6 +57,7 @@ export class CharacterMovementService {
             this.updatePlayerBoardPos(roomInfo, playerId, path[path.length - 1]);
         }
 
+        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
         return path;
     }
 

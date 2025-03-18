@@ -50,9 +50,15 @@ export class CombatService {
     evade() {
         console.log('trying to evade');
         console.log('can evade?: ' + (this.playerService.getPlayer.attributes.evade >= 0));
-        if (this.playerService.getPlayer.attributes.evade <= 0) return;
+        if (!this.isTurn || this.playerService.getPlayer.attributes.evade <= 0) return;
 
-        this.socketService.emit(SocketEvent.evadeAttempt)
+        this.socketService.emit(SocketEvent.evadeAttempt);
+    }
+
+    attack() {
+        if (!this.isTurn) return;
+
+        this.socketService.emit(SocketEvent.attackAttempt);
     }
 
     private startCombat(combattants: CombatResponse) {

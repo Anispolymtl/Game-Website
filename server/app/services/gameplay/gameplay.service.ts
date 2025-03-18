@@ -5,7 +5,7 @@ import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { ItemType } from '@common/constants';
-import { Coords, GameStartResponse, Player } from '@common/interfaces';
+import { Coords, GameStartResponse, Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
@@ -84,7 +84,11 @@ export class GameplayService {
             const activePlayers = roomInfo.getActivePlayerIds();
 
             if (activePlayers[0]) {
-                server.to(activePlayers[0]).emit(SocketEvent.kickedFromGame);
+                const kickedLog: Log = {
+                    title: 'Vous allez être redirigé à l\'accueil',
+                    errors: ['Il ne reste plus assez de joueurs pour continuer la partie']
+                }
+                roomInfo.emitToPlayer(SocketEvent.kickedFromGame, kickedLog, activePlayers[0]);
                 const lastPlayerSocket = server.sockets.sockets.get(activePlayers[0]);
                 lastPlayerSocket.leave(roomId);
                 delete lastPlayerSocket.data.roomId;
@@ -96,6 +100,26 @@ export class GameplayService {
 
     evadeAttempt(roomId: string, playerId: string) {
         this.combatService.evadeAttempt(roomId, playerId);
+    }
+
+    attackAttempt(roomId: string, playerId: string) {
+        this.combatService.attackAttempt(roomId, playerId);
+    }
+
+    finishGame(roomId: string) {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        const winner = roomInfo.winner;
+
+        const endGameLog: Log = {
+            title: `${roomInfo.getPlayer(winner).name} remporte la partie!`,
+            errors: ['Vous serez maintenant redirigé au menu principal.'],
+        }
+
+        roomInfo.getPlayerList().forEach((player: Player) => {
+            if (player.isActive) roomInfo.emitToPlayer(SocketEvent.kickedFromGame, endGameLog, player.id);
+        })
+
+        this.roomService.deleteRoom(roomId);
     }
 
     private findTurnOrder(roomInfo: RoomInfo): void {

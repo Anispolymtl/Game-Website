@@ -92,9 +92,11 @@ export class PlayerService {
     private setupSocketListeners() {
         this.socketService.off(SocketEvent.updatePlayersList, this.updatedPlayerListListener);
         this.socketService.off(SocketEvent.updateCurrentPlayer, this.updateCurrentPlayerListener);
+        this.socketService.off(SocketEvent.scoreIncreased, this.increaseScoreListener);
 
         this.socketService.on(SocketEvent.updatePlayersList, this.updatedPlayerListListener);
         this.socketService.on(SocketEvent.updateCurrentPlayer, this.updateCurrentPlayerListener);
+        this.socketService.on(SocketEvent.scoreIncreased, this.increaseScoreListener);
     }
 
     private updatedPlayerListListener = (players?: Player[]) => {
@@ -105,9 +107,19 @@ export class PlayerService {
     };
 
     private updateCurrentPlayerListener = (player?: Player) => {
+        console.log(JSON.stringify(player));
         if (player) {
             this.currentPlayer = player;
             this.currentPlayerSubject.next(player);
         }
     };
+
+    private increaseScoreListener = (playerName: string) => {
+        const player = this.playersList.find((player: Player) => player.name === playerName);
+
+        if (player) {
+            player.score++;
+            this.playerListSubject.next(this.playersList);
+        }
+    }
 }

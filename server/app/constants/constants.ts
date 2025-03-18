@@ -8,6 +8,7 @@ export const ROUND_CHANGE_TIMER_SEC = 3;
 
 export const EVADE_CHANCE = 0.3;
 export const ICE_DEBUFF = -2;
+export const WINNING_SCORE = 1;
 
 export const directions = {
     up: { x: 0, y: -1 },

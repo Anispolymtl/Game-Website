@@ -45,7 +45,7 @@
                 <app-timer></app-timer>
             </div>
             @if (combatService.isTurn) {
-                <button type="button" class="custom-button attack">Attaquer</button>
+                <button type="button" class="custom-button attack" (click)="combatService.attack()">Attaquer</button>
                 <button type="button" class="custom-button evade" [disabled]="!isEvade()" (click)="combatService.evade()">Évader ({{playerService.getPlayer.attributes.evade}})</button>
             }
         </div>

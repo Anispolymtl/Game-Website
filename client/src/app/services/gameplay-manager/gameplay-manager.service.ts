@@ -79,7 +79,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.on(SocketEvent.sendTurnData, (data: turnData) => this.processTurnData(data));
         this.socketService.on(SocketEvent.startGame, (game: GameStartResponse) => this.gameStarted(game));
         this.socketService.on(SocketEvent.endTurn, () => this.endTurn());
-        this.socketService.on(SocketEvent.kickedFromGame, () => this.kicked());
+        this.socketService.on(SocketEvent.kickedFromGame, (kickedLog: Log) => this.kicked(kickedLog));
     }
 
     private updateMoveAction() {
@@ -110,17 +110,14 @@ export class GameplayManagerService implements TileInteractionService {
         this.isActionMode.next(false);
     }
 
-    private kicked() {
+    private kicked(kickedLog: Log) {
         const WAIT_TIME_MS = 5000;
+
+        console.log(kickedLog);
 
         this.endTurn();
 
-        const log: Log = {
-            title: "Vous serez redirigé à la page d'acceuil,",
-            errors: ['il ne reste pas assez de joueurs pour continuer la partie'],
-        };
-
-        this.errorService.showError(log);
+        this.errorService.showError(kickedLog);
         setTimeout(() => {
             this.router.navigate(['/home']);
         }, WAIT_TIME_MS);
@@ -188,9 +185,12 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private removeValidMoves(): void {
+        if (!this.validMovesArray) return;
         this.validMovesArray.forEach((move: Coords) => {
             this.boardService.updateIsHighlighted(move, false);
         });
+
+        if (!this.currentPath) return;
         this.currentPath.forEach((path: Coords) => {
             this.boardService.updateIsPath(path, false);
         });
@@ -206,7 +206,7 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private updateValidActions(isAction: boolean) {
-        if (!this.turnData.actions) return;
+        if (!this.turnData || !this.turnData.actions) return;
 
         this.turnData.actions.forEach((coords: Coords) => {
             this.boardService.updateIsAction(coords, isAction);

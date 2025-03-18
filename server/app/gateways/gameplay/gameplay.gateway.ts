@@ -81,14 +81,26 @@ export class GameplayGateway {
         this.gameplayService.evadeAttempt(roomId, socket.id);
     }
 
-    nextTurn(roomId: string) {
-        const playerId = this.gameplayService.beginTurn(roomId);
-        this.server.to(roomId).emit(SocketEvent.nextTurn, this.roomService.getPlayer(playerId, roomId).name);
+    @SubscribeMessage(SocketEvent.attackAttempt)
+    attackAttempt(socket: Socket) {
+        const roomId = socket.data.roomId;
+        console.log('attack request: ' + roomId);
+        if (!roomId) return;
 
-        const timer: Timer = this.roomService.getRoomInfo(roomId).timer;
+        this.gameplayService.attackAttempt(roomId, socket.id);
+    }
+
+    nextTurn(roomId: string) {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        const playerId = this.gameplayService.beginTurn(roomId);
+        const player = roomInfo.getPlayer(playerId);
+
+        this.server.to(roomId).emit(SocketEvent.nextTurn, player.name);
+        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, playerId);
+
+        const timer: Timer = roomInfo.timer;
 
         timer.set(() => {
-            this.server.to(roomId).emit(SocketEvent.beginTurn);
             this.sendTurnData({ player: playerId, room: roomId });
 
             timer.set(() => {
@@ -104,10 +116,16 @@ export class GameplayGateway {
 
     @OnEvent(GameEvents.combatEnded)
     sendTurnData(ids: GameIds) {
-        console.log('sending');
-        this.gameplayService.processValidMoves(ids.room, ids.player, this.roomService.getPlayerAttributes(ids.player, ids.room).movement);
+        const roomInfo = this.roomService.getRoomInfo(ids.room);
+
+        if (roomInfo.winner) {
+            this.gameplayService.finishGame(ids.room);
+            return;
+        }
+
+        this.gameplayService.processValidMoves(ids.room, ids.player, roomInfo.getPlayerAttributes(ids.player).movement);
 
         if (!this.roomService.getRoomInfo(ids.room).isTurnDone())
-            this.server.to(ids.player).emit(SocketEvent.sendTurnData, this.roomService.getRoomInfo(ids.room).turnData);
+            this.server.to(ids.player).emit(SocketEvent.sendTurnData, roomInfo.turnData);
     }
 }
