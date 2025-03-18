@@ -1,9 +1,4 @@
-import { BoardTile, Coords, Player } from '@common/interfaces';
-
-export interface PlayerCoords {
-    init: Coords;
-    current: Coords;
-}
+import { BoardTile, Player, PlayerCoords } from '@common/interfaces';
 
 export interface PlayerData {
     player: Player;

@@ -71,6 +71,6 @@ export class HelperService {
     }
 
     private isTileTypeStructure(type: TileType) {
-        return type !== TileType.DOOR && !this.isTileDoor(type);
+        return type !== TileType.WALL && !this.isTileDoor(type);
     }
 }

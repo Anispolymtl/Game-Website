@@ -1,5 +1,6 @@
 import { RoomInfo } from '@app-server/classes/roomInfo';
 import { directions, TILE_COST } from '@app-server/constants/constants';
+import { GameIds } from '@app-server/constants/interfaces';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
@@ -105,12 +106,38 @@ export class CharacterMovementService {
         roomInfo.emitToRoom(SocketEvent.warpPlayer, { avatar: playerData.player.avatar, coords: nearestFreeCoords } as AvatarWarp);
     }
 
-    private updateRemainingMovement(roomInfo: RoomInfo, playerId: string, cost: number) {
+    warpRequest(ids: GameIds, coords: Coords): boolean {
+        let isValid = false;
+
+        const roomInfo = this.roomService.getRoomInfo(ids.room);
+        if (!roomInfo.isDebug) return isValid;
+
+        if (roomInfo.turnOrder[roomInfo.currentTurn] !== ids.player) return isValid;
+
+        const tile = roomInfo.getBoardTile(coords);
+        if (this.helper.isGameTileFree(tile)) {
+            isValid = true;
+            const playerCoords = roomInfo.getPlayerCoords(ids.player);
+
+            delete roomInfo.getBoardTile(playerCoords.current).playerId;
+            tile.playerId = ids.player;
+            playerCoords.current = coords;
+
+            roomInfo.emitToRoom(SocketEvent.warpPlayer, {
+                avatar: roomInfo.getPlayer(ids.player).avatar,
+                coords
+            } as AvatarWarp);
+        }
+
+        return isValid;
+    }
+
+    private updateRemainingMovement(roomInfo: RoomInfo, playerId: string, cost: number): void {
         const attributes = roomInfo.getPlayerAttributes(playerId);
         attributes.movement = attributes.movement - cost;
     }
 
-    private updatePlayerBoardPos(roomInfo: RoomInfo, playerId: string, newPos: Coords) {
+    private updatePlayerBoardPos(roomInfo: RoomInfo, playerId: string, newPos: Coords): void {
         const playerCoords = roomInfo.getPlayerCoords(playerId);
         delete roomInfo.getBoardTile(playerCoords.current).playerId;
 

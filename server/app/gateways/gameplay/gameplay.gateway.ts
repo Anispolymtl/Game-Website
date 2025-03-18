@@ -16,9 +16,14 @@ export class GameplayGateway {
 
     constructor(private readonly gameplayService: GameplayService, private readonly roomService: RoomStateService) {}
 
-    @OnEvent(GameEvents.CombatEnded)
+    @OnEvent(GameEvents.SendData)
     sendTurnData(ids: GameIds) {
         const roomInfo = this.roomService.getRoomInfo(ids.room);
+
+        if (!roomInfo.getPlayer(ids.player).isActive) {
+            roomInfo.timer.end();
+            return;
+        }
 
         if (roomInfo.winner) {
             this.gameplayService.finishGame(ids.room);
@@ -54,9 +59,9 @@ export class GameplayGateway {
     }
 
     @SubscribeMessage(SocketEvent.startGame)
-    startGame(socket: Socket) {
+    startGame(socket: Socket, isDebug: boolean) {
         const roomId = socket.data.roomId;
-        const gameData = this.gameplayService.startGame(roomId);
+        const gameData = this.gameplayService.startGame(roomId, isDebug);
         this.server.to(roomId).emit(SocketEvent.startGame, gameData);
 
         setTimeout(() => {
@@ -110,6 +115,16 @@ export class GameplayGateway {
 
         const roomInfo = this.roomService.getRoomInfo(roomId);
         if (roomInfo.turnOrder[roomInfo.currentTurn] === socket.id) roomInfo.timer.end();
+    }
+
+    @SubscribeMessage(SocketEvent.warpPlayer)
+    warpRequest(socket: Socket, coords: Coords) {
+        const roomId = socket.data.roomId;
+        if (!roomId) return;
+
+        const ids = { player: socket.id, room: roomId };
+        const isValid = this.gameplayService.warpRequest(ids, coords);
+        if (isValid) this.sendTurnData(ids);
     }
 
     nextTurn(roomId: string) {

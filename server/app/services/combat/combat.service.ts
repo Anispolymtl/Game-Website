@@ -89,7 +89,7 @@ export class CombatService {
                 delete roomInfo.combatOrder;
                 delete roomInfo.currentAttacker;
                 roomInfo.timer.loadPrimary();
-                this.eventEmitter.emit(GameEvents.CombatEnded, { player: roomInfo.turnOrder[roomInfo.currentTurn], room: roomInfo.id });
+                this.eventEmitter.emit(GameEvents.SendData, { player: roomInfo.turnOrder[roomInfo.currentTurn], room: roomInfo.id });
             }
         }, 2, roomInfo.combatOrder);
     }
@@ -179,7 +179,7 @@ export class CombatService {
     }
 
     private rollDie(faces: DiceSides, bonus: number, isDebug: boolean = false): number {
-        return isDebug ? faces : Math.ceil(Math.random() * faces) + bonus;
+        return isDebug ? faces + bonus : Math.ceil(Math.random() * faces) + bonus;
     }
 
     private damagePlayer(player: Player, amount: number): boolean {
