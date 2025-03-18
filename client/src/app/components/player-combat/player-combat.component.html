@@ -1,50 +1,54 @@
+@if(combatService.isInCombat) {
 <div class="container">
     <div class="combat-popup-view"> 
         <div class="combat-container">
-            <p class="title-text"> {{ title }}</p>
+            <p class="title-text"> Combat initié entre {{ combatService.attacker.name }} et {{ combatService.defender.name }}</p>
             <div class="current-player"> 
-                <p class="name-text">{{this.currentPlayer.name}} </p>
+                <p class="name-text">{{combatService.attacker.name}} </p>
                 <label for="life-bar">Vie</label>
                 <div class="life-bar">  
-                    <progress id="life-bar" class="progress-health" max="{{currentPlayer.attributes.maxHealth}}" value="{{currentPlayer.attributes.health}}"></progress>
-                    <p>{{ currentPlayer.attributes.health }} / {{ currentPlayer.attributes.maxHealth }}</p>
+                    <progress id="life-bar" class="progress-health" max="{{combatService.attacker.attributes.maxHealth}}" value="{{combatService.attacker.attributes.health}}"></progress>
+                    <p>{{ combatService.attacker.attributes.health }} / {{ combatService.attacker.attributes.maxHealth }}</p>
                 </div>
                 <div class="avatar-container">
-                    <img id="currentPlayerAvatar" class="player-images" alt="player1 avatar" src="{{getCurrentPlayerAvatar()}}">
+                    <img id="combatService.attackerAvatar" class="player-images" alt="player1 avatar" [src]="imageService.getAvatarImage(combatService.attacker.avatar)">
                 </div>
             </div>
             <div class="enemy-player">
-                <p class="name-text">{{this.enemyPlayer.name}} </p>
+                <p class="name-text">{{combatService.defender.name}} </p>
                 <label for="life-bar">Vie</label>
-                <div class="life-bar">  
-                    <progress id="life-bar" class="progress-health" max="{{enemyPlayer.attributes.maxHealth}}" value="{{enemyPlayer.attributes.health}}"></progress>
-                    <p>{{ enemyPlayer.attributes.health }} / {{ enemyPlayer.attributes.maxHealth }}</p>
+                <div class="life-bar">
+                    <progress id="life-bar" class="progress-health" max="{{combatService.defender.attributes.maxHealth}}" value="{{combatService.defender.attributes.health}}"></progress>
+                    <p>{{ combatService.defender.attributes.health }} / {{ combatService.defender.attributes.maxHealth }}</p>
                 </div>
                 <div class="avatar-container">
-                    <img id="enemyPlayerAvatar" class="player-images" alt="player2 avatar" src="{{getEnemyPlayerAvatar()}}">
+                    <img id="combatService.defenderAvatar" class="player-images" alt="player2 avatar" [src]="imageService.getAvatarImage(combatService.defender.avatar)">
                 </div>
             </div>
-            @if(diceRolled) {
+            @if(combatService.diceRolled) {
                 <div class="dice-container current"> 
-                    <p class="dice-text"> Résultat du dé: {{ currentPlayer.name }} </p>
-                    <span class="dice-result">{{ diceResult }}</span>
+                    <p class="dice-text"> Résultat du dé: {{ combatService.attacker.name }} </p>
+                    <span class="dice-result">{{ combatService.attackerRoll }}</span>
                 </div>
                 <div class="dice-container enemy"> 
-                    <p class="dice-text"> Résultat du dé: {{ enemyPlayer.name }}</p>
-                    <span class="dice-result">{{ diceResult }}</span>
+                    <p class="dice-text"> Résultat du dé: {{ combatService.defender.name }}</p>
+                    <span class="dice-result">{{ combatService.defenderRoll }}</span>
                 </div>
             }
-            @if (attackResult) {
+            @if (combatService.combatInfo) {
                 <div class="attack-container">
-                    <p>Résultat de l'attaque: </p>
-                    <span>{{attackResult}}</span>
+                    <p>Résultat du tour: </p>
+                    <span>{{ combatService.combatInfo }}</span>
                 </div>
             }
             <div class="combat-timer">
                 <app-timer></app-timer>
             </div>
-            <button type="button" class="custom-button attack">Attaquer</button>
-            <button type="button" class="custom-button evade" [disabled]="cantBeEvaded()">Évader ({{this.currentPlayer.attributes.evade}})</button>
+            @if (combatService.isTurn) {
+                <button type="button" class="custom-button attack" (click)="combatService.attack()">Attaquer</button>
+                <button type="button" class="custom-button evade" [disabled]="!isEvade()" (click)="combatService.evade()">Évader ({{playerService.getPlayer.attributes.evade}})</button>
+            }
         </div>
     </div>
 </div>
+}

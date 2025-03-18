@@ -1,6 +1,6 @@
 @font-face {
     font-family: 'joystick';
-    src: url('/assets/fonts/joystix/joystix monospace.otf');
+    src: url('../src/assets/fonts/joystix/joystix monospace.otf');
 }
 
 .pixelated-font {
@@ -22,7 +22,7 @@ body {
     font-style: italic;
     font-size: 2vh;
     color: rgb(185, 170, 170);
-    background-image: url('/assets/button3.jpg');
+    background-image: url('../src/assets/button3.jpg');
     background-size: 100%, 100%;
     background-position: center;
     background-repeat: no-repeat;
