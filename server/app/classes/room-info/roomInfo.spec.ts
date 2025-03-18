@@ -25,7 +25,7 @@ describe('RoomInfo', () => {
                 { type: 'tile12' }as unknown  as GameBoardTile
             ]
         ];
-        // (alias) class Server<ListenEvents extends EventsMap = DefaultEventsMap, EmitEvents extends EventsMap = ListenEvents, ServerSideEvents extends EventsMap = DefaultEventsMap, SocketData = any>
+    
         mockServer = {
             to: jest.fn().mockReturnThis(),
             emit: jest.fn(),
@@ -65,9 +65,7 @@ describe('RoomInfo', () => {
             expect(roomInfo.isFull()).toBe(false);
         });
     });
-    //    emitToRoom(event: SocketEvent, data) {
-    //         this.server.to(this.roomId).emit(event, data);
-    //     }
+
     describe ('emitToRoom', () => {
         it ('should call the server.to method with the correct roomId', () => {
             roomInfo.emitToRoom(SocketEvent.endTurn, roomInfo);
@@ -75,9 +73,7 @@ describe('RoomInfo', () => {
             expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.endTurn, roomInfo);
         });
     });
-    // get activePlayerCount(): number {
-    //     return this.getActivePlayerIds().length;
-    // }
+
     describe('getActivePlayerCount', () => {
         it('should return the number of active players', () => {
             const mockPlayers : Player[] = [{isPlaying : true}as unknown as Player,{isPlaying: true}as unknown as Player];
@@ -89,9 +85,7 @@ describe('RoomInfo', () => {
             expect(roomInfo.activePlayerCount).toBe(0);
         });
     });
-    // isTurnDone(): boolean {
-    //     return Object.keys(this.turnData.moves).length === 0 && this.turnData.actions.length === 0;
-    // }
+  
     describe('isTurnDone', () => {
         it('should return true when all moves and actions have been made', () => {
             const turnDataMock = {moves: [], actions: []}as unknown as turnData;
@@ -105,9 +99,7 @@ describe('RoomInfo', () => {
             expect(roomInfo.isTurnDone()).toBe(false);
         });
     });
-    // getActivePlayerIds(): string[] {
-    //     return Object.keys(this.players).filter((playerId) => this.players[playerId].isPlaying);
-    // }
+
     describe('getActivePlayerIds', () => {
         it('should return the active playerIds', () => {
             const mockPlayers : Player[] = [
@@ -122,9 +114,7 @@ describe('RoomInfo', () => {
             expect(roomInfo.getActivePlayerIds()).toEqual([]);
         });
     });
-    // hasMinPlayers(): boolean {
-    //     return this.playerCount >= MIN_ROOM_PLAYERS
-    // }
+
     describe('hasMinPlayers', () => {
         it('should return true when the player count is equal to or greater than the minimum players', () => {
             const mockPlayers : Player[] = [
@@ -140,9 +130,6 @@ describe('RoomInfo', () => {
         });
     });
 
-    // setPlayer(id: string, player: Player): void {
-    //     this.players[id] = player;
-    // }
     describe('setPlayer', () => {
         it('should add the player to the players object', () => {
             const mockPlayer: Player = {
@@ -238,6 +225,7 @@ describe('RoomInfo', () => {
 
     describe('getPlayerAttributes', () => {
         it('should return the player attributes if they exist', () => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const mockAttributes = { speed: 10, strength: 5 } as any; 
             roomInfo.setPlayer('player1', {
                 id: 'player1',
