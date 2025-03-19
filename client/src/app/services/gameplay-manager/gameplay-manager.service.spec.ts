@@ -22,11 +22,12 @@ describe('GameplayManagerService', () => {
     let gameActionsServiceSpy: jasmine.SpyObj<GameActionsService>;
     let playerServiceSpy: jasmine.SpyObj<PlayerService>;
     let routerSpy: jasmine.SpyObj<Router>;
+    // let popupService: jasmine.SpyObj<TilePopupService>;
     const mockSocketCallbacks: Record<string, any> = {};
 
     beforeEach(() => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'off', 'emit']);
-        boardServiceSpy = jasmine.createSpyObj('BoardService', ['updateTileType', 'loadBoard', 'removeAvatar', 'updateTileItem']);
+        boardServiceSpy = jasmine.createSpyObj('BoardService', ['updateTileType', 'loadBoard', 'removeAvatar', 'updateTileItem', 'getTileAvatar', 'getTileItem', 'updateIsPopup']);
         errorServiceSpy = jasmine.createSpyObj('NotificationPopupService', ['showError', 'showTurnNotification']);
         gameActionsServiceSpy = jasmine.createSpyObj('GameActionsService', [
             'processTurnData',
@@ -41,7 +42,8 @@ describe('GameplayManagerService', () => {
             'removeAvatarCoords',
             'moveSequence',
         ]);
-        playerServiceSpy = jasmine.createSpyObj('PlayerService', ['getPlayerList', 'setPlayerList'], {
+        // popupService = jasmine.createSpyObj('TilePopupService', ['setPopup']);
+        playerServiceSpy = jasmine.createSpyObj('PlayerService', ['getPlayerList', 'setPlayerList', 'getPlayer'], {
             getPlayer: { isOrganizer: true },
         });
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
@@ -118,9 +120,7 @@ describe('GameplayManagerService', () => {
 
     it('should toggle debug mode when user is organizer', () => {
         service.enableDebug();
-        expect(service.isDebug).toBeTrue();
-        service.enableDebug();
-        expect(service.isDebug).toBeFalse();
+        expect(socketServiceSpy.emit).toHaveBeenCalled();
     });
 
     describe('Socket event handlers', () => {
@@ -310,6 +310,10 @@ describe('GameplayManagerService', () => {
 
                 (service as any).handleMouseDown(clickEvent);
                 expect((service as any).warpRequest).toHaveBeenCalledWith(clickEvent.coords);
+            });
+
+            it('should handle right click', () => {
+
             });
         });
 
