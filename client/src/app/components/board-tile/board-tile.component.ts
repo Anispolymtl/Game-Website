@@ -1,17 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, EventEmitter, inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { TilePopupComponent } from '@app/components/tile-popup/tile-popup.component';
 import { VisualBoardTile } from '@app/interfaces/interfaces';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ClickEventService } from '@app/services/click-event/click-event.service';
 import { ImageService } from '@app/services/image/image.service';
-import {
-    ClickType,
-    ItemType,
-    MouseButton,
-    TileType
-} from '@common/constants';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
 import { Observable, Subscription } from 'rxjs';
-import { TilePopupComponent } from "../tile-popup/tile-popup.component";
 
 @Component({
     selector: 'app-board-tile',
@@ -61,7 +56,6 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         this.tileSubscription = this.tile$.subscribe((updatedTile: VisualBoardTile) => {
             this.isPopup = updatedTile.isPopup;
-            console.log(`updating popup at x:${this.x} y:${this.y} to ${updatedTile.isPopup}`);
             this.updateType(updatedTile.boardTile.type);
             this.updateItem(updatedTile.boardTile.item);
             this.updateAvatar(updatedTile.avatar);

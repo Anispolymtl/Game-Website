@@ -3,12 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ClickEventService } from '@app/services/click-event/click-event.service';
 import { ImageService } from '@app/services/image/image.service';
-import {
-    ClickType,
-    ItemType,
-    MouseButton,
-    TileType
-} from '@common/constants';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
 import { of } from 'rxjs';
 import { BoardTileComponent } from './board-tile.component';
 
@@ -127,23 +122,24 @@ describe('BoardTileComponent', () => {
 
     it('should not emit click event on mouse down if target is image, button is not right and is editing', () => {
         component.isEditMode = true;
-        spyOn(component.clickEvent, 'emit');
+        const emitSpy = spyOn(component.clickEvent, 'emit');
         const event = new MouseEvent('mousedown', { button: MouseButton.LEFT });
         Object.defineProperty(event, 'target', { value: document.createElement('img') });
         component.onMouseDown(event);
-        expect(component.clickEvent.emit).not.toHaveBeenCalled();
+        expect(emitSpy).not.toHaveBeenCalled();
     });
-
 
     it('should correctly treat a right click on mouse down', () => {
         component.isEditMode = true;
+        const emitSpy = spyOn(component.clickEvent, 'emit');
+
         const mockRightClickEvent = {
             button: MouseButton.RIGHT,
             preventDefault: jasmine.createSpy('preventDefault'),
         } as Partial<MouseEvent> as MouseEvent;
         component.onMouseDown(mockRightClickEvent);
 
-        expect(component.clickEvent.emit).toHaveBeenCalled();
+        expect(emitSpy).toHaveBeenCalled();
     });
 
     it('should emit click event on mouse up', () => {
