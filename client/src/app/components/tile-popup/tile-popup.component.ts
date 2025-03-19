@@ -13,6 +13,4 @@ export class TilePopupComponent {
     constructor() {
         this.popupService = inject(TilePopupService);
     }
-
-
 }
