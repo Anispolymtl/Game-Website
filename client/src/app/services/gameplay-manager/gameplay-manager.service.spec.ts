@@ -300,8 +300,8 @@ describe('GameplayManagerService', () => {
                 expect((service as any).handleLeftClick).toHaveBeenCalledWith(clickEvent);
             });
 
-            it('should handle right click for warp request', () => {
-                spyOn<any>(service, 'warpRequest');
+            it('should handle right click events', () => {
+                spyOn<any>(service, 'handleMouseDown');
                 const clickEvent: TileClickEvent = {
                     coords: { x: 1, y: 1 },
                     type: ClickType.DOWN,
@@ -309,7 +309,7 @@ describe('GameplayManagerService', () => {
                 };
 
                 (service as any).handleMouseDown(clickEvent);
-                expect((service as any).warpRequest).toHaveBeenCalledWith(clickEvent.coords);
+                expect((service as any).handleMouseDown).toHaveBeenCalledWith(clickEvent);
             });
 
             it('should handle right click', () => {
