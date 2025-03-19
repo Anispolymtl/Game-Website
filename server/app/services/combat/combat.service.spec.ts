@@ -908,7 +908,7 @@ describe('CombatService', () => {
     
             mockRoomInfo.getBoardTile = jest.fn().mockImplementation((tileIndex) => {
                 if (tileIndex === 1) return { type: TileType.ICE };
-                return { type: TileType.BASE }
+                return { type: TileType.BASE };
             });
         
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
