@@ -27,7 +27,15 @@ describe('GameplayManagerService', () => {
 
     beforeEach(() => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'off', 'emit']);
-        boardServiceSpy = jasmine.createSpyObj('BoardService', ['updateTileType', 'loadBoard', 'removeAvatar', 'updateTileItem', 'getTileAvatar', 'getTileItem', 'updateIsPopup']);
+        boardServiceSpy = jasmine.createSpyObj('BoardService', [
+            'updateTileType',
+            'loadBoard',
+            'removeAvatar',
+            'updateTileItem',
+            'getTileAvatar',
+            'getTileItem',
+            'updateIsPopup',
+        ]);
         errorServiceSpy = jasmine.createSpyObj('NotificationPopupService', ['showError', 'showTurnNotification']);
         gameActionsServiceSpy = jasmine.createSpyObj('GameActionsService', [
             'processTurnData',
@@ -312,9 +320,7 @@ describe('GameplayManagerService', () => {
                 expect((service as any).handleMouseDown).toHaveBeenCalledWith(clickEvent);
             });
 
-            it('should handle right click', () => {
-
-            });
+            it('should handle right click', () => {});
         });
 
         describe('warpRequest', () => {

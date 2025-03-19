@@ -129,6 +129,16 @@ describe('BoardTileComponent', () => {
         expect(emitSpy).not.toHaveBeenCalled();
     });
 
+    it('should emit click event on mouse enter', () => {
+        const expectedCoords = { x: component.x, y: component.y };
+        mockClickEvent.type = ClickType.ENTER;
+        mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
+        const emitSpy = spyOn(component.clickEvent, 'emit');
+        component.onMouseEnter();
+        expect(mockClickEventService.generateClickEvent).toHaveBeenCalledWith(ClickType.ENTER, expectedCoords);
+        expect(emitSpy).toHaveBeenCalledWith(mockClickEvent);
+    });
+
     it('should correctly treat a right click on mouse down', () => {
         component.isEditMode = true;
         const emitSpy = spyOn(component.clickEvent, 'emit');
@@ -200,5 +210,15 @@ describe('BoardTileComponent', () => {
         spyOn(component.clickEvent, 'emit');
         component.onDragEnd();
         expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DRAGEND }));
+    });
+
+    it('should emit click event on mouse leave', () => {
+        const expectedCoords = { x: component.x, y: component.y };
+        mockClickEvent.type = ClickType.LEAVE;
+        mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
+        const emitSpy = spyOn(component.clickEvent, 'emit');
+        component.onMouseLeave();
+        expect(mockClickEventService.generateClickEvent).toHaveBeenCalledWith(ClickType.LEAVE, expectedCoords);
+        expect(emitSpy).toHaveBeenCalledWith(mockClickEvent);
     });
 });

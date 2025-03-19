@@ -60,7 +60,7 @@ describe('CombatService', () => {
     });
 
     it('combat end should open snackbar', () => {
-        service["combatDone"]('combatDone');
+        service['combatDone']('combatDone');
 
         expect(snackBarMock.open).toHaveBeenCalled();
     });

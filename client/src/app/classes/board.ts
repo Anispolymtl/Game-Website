@@ -39,7 +39,7 @@ export class Board {
                             isHighlighted: false,
                             isPath: false,
                             isAction: false,
-                            isPopup: false
+                            isPopup: false,
                         };
                         this._board[y][x].next(tile);
                         if (cell.item !== ItemType.NONE) {

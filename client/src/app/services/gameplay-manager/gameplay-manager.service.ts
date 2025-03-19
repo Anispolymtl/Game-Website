@@ -7,7 +7,16 @@ import { GameActionsService } from '@app/services/game-actions/game-actions.serv
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE, TileType } from '@common/constants';
+import {
+    ClickType,
+    ITEM_TYPE_DESCRIPTIONS,
+    ITEM_TYPE_TITLE,
+    ItemType,
+    MouseButton,
+    TILE_TYPE_DESCRIPTIONS,
+    TILE_TYPE_TITLE,
+    TileType,
+} from '@common/constants';
 import {
     AvatarMoves,
     AvatarWarp,
