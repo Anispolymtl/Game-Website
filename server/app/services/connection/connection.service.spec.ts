@@ -57,6 +57,17 @@ describe('Connection service', () => {
         serverMock = {to: jest.fn() } as unknown as jest.Mocked<Server>;
     });
 
+    it('should generate a room ID and join the room', () => {
+        const roomId = 'mock-room-id';
+        connectionService['generateAccessCode'] = jest.fn().mockReturnValue(roomId);
+        const socketMock2 = { join: jest.fn() } as unknown as Socket;
+
+        const result = connectionService.createRoom(socketMock2);
+
+        expect(result).toBe(roomId);
+        expect(socketMock2.join).toHaveBeenCalledWith(roomId);
+    });
+
     it('should return error if room does not exist', () => {
         const roomId = 'mock-room-id';
         roomServiceMock.has.mockReturnValue(false);
