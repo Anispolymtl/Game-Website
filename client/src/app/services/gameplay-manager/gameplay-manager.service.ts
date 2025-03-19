@@ -207,7 +207,7 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private warpRequest(coords: Coords) {
-        if (!this.gameActionsService.isMoving) this.socketService.emit(SocketEvent.warpPlayer, coords);
+        if (!this.gameActionsService.isMoving && this.isDebug) this.socketService.emit(SocketEvent.warpPlayer, coords);
     }
 
     private handleLeftClick(clickEvent: TileClickEvent): void {
