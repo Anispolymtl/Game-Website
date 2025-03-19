@@ -40,22 +40,9 @@ export class PlayerService {
         return playerRemoved;
     }
 
-    // NEVER USED
-
-    // replacePlayer(player: Player): void {
-    //     const roomInfo = this.roomService.getRoomInfo(player.roomId);
-    //     if (!roomInfo) {
-    //         return;
-    //     }
-    //     roomInfo.players = roomInfo.players.filter((players) => players.id !== player.id);
-    //     roomInfo.players.push(player);
-    //     this.currentRooms.set(player.roomId, roomInfo);
-    // }
-
     updatePlayer(playerUpdate: Partial<Player>, playerId: string, roomId: string): Player {
         const roomInfo = this.roomService.getRoomInfo(roomId);
 
-        // SEE THIS AGAIN
         if (!roomInfo) return null;
 
         const playerData = roomInfo.getPlayerData(playerId);
