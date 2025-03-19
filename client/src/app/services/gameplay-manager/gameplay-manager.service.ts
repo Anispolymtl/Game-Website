@@ -4,10 +4,21 @@ import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board/board.service';
 import { GameActionsService } from '@app/services/game-actions/game-actions.service';
+import { ImageService } from '@app/services/image/image.service';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE, TileType } from '@common/constants';
+import { TilePopupService } from '@app/services/tile-popup/tile-popup.service';
+import {
+    ClickType,
+    ITEM_TYPE_DESCRIPTIONS,
+    ITEM_TYPE_TITLE,
+    ItemType,
+    MouseButton,
+    TILE_TYPE_DESCRIPTIONS,
+    TILE_TYPE_TITLE,
+    TileType,
+} from '@common/constants';
 import {
     AvatarMoves,
     AvatarWarp,
@@ -21,8 +32,6 @@ import {
 } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject } from 'rxjs';
-import { ImageService } from '../image/image.service';
-import { TilePopupService } from '../tile-popup/tile-popup.service';
 
 @Injectable({
     providedIn: 'root',
@@ -191,9 +200,9 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private updateAvatarPopup(avatar: number): void {
-        const player = this.playerService.getPlayerList.find((player: Player) => player.avatar === avatar);
-        if (player) {
-            this.popupService.setPopup(player.name, null, this.imageService.getAvatarImage(avatar));
+        const avatarPlayer = this.playerService.getPlayerList.find((player: Player) => player.avatar === avatar);
+        if (avatarPlayer) {
+            this.popupService.setPopup(avatarPlayer.name, null, this.imageService.getAvatarImage(avatar));
         }
     }
 
