@@ -30,7 +30,7 @@ export enum SocketEvent {
     combatInfo = 'combat-event',
     combatDone = 'combat-done',
     evadeAttempt = 'evade-attempt',
-    updateCombattants = 'update-combattants',
+    updateCombatants = 'update-combatants',
     beginAttackTurn = 'begin-attack-turn',
     scoreIncreased = 'score-increased',
     attackAttempt = 'attack-attempt',

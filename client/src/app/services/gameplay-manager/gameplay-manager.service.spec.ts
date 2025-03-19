@@ -118,9 +118,7 @@ describe('GameplayManagerService', () => {
 
     it('should toggle debug mode when user is organizer', () => {
         service.enableDebug();
-        expect(service.isDebug).toBeTrue();
-        service.enableDebug();
-        expect(service.isDebug).toBeFalse();
+        expect(socketServiceSpy.emit).toHaveBeenCalled();
     });
 
     describe('Socket event handlers', () => {

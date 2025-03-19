@@ -139,7 +139,7 @@ export class CombatService {
             defender.isInCombat = false;
         }
 
-        roomInfo.emitToCombat(SocketEvent.updateCombattants, {
+        roomInfo.emitToCombat(SocketEvent.updateCombatants, {
             attacker,
             defender,
         } as CombatResponse);

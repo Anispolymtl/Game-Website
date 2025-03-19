@@ -129,6 +129,7 @@ describe('BoardTileComponent', () => {
     });
 
     it('should not emit click event on mouse down if target is image and button is not right', () => {
+        component.isEditMode = true;
         spyOn(component.clickEvent, 'emit');
         const event = new MouseEvent('mousedown', { button: MouseButton.LEFT });
         Object.defineProperty(event, 'target', { value: document.createElement('img') });
