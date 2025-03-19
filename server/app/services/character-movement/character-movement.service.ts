@@ -1,4 +1,4 @@
-import { RoomInfo } from '@app-server/classes/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import { directions, TILE_COST } from '@app-server/constants/constants';
 import { GameIds } from '@app-server/constants/interfaces';
 import { CombatService } from '@app-server/services/combat/combat.service';

@@ -4,7 +4,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { CharacterMovementService } from './character-movement.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
-import { RoomInfo } from '@app-server/classes/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import { Coords, Player, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import fastPriorityQueue from 'fastpriorityqueue';
