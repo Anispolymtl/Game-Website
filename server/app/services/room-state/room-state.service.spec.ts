@@ -5,7 +5,7 @@ import { GameInfo, Player } from '@common/interfaces';
 import { DiceOption, GameMode } from '@common/constants';
 import { Server } from 'socket.io';
 import { Timer } from '@app-server/classes/timer';
-import { RoomInfo } from '@app-server/classes/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 
 const ROOM_ID = '8888';
 const WRONG_ROOM_ID = '9999';

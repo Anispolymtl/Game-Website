@@ -8,12 +8,11 @@ import { PLAYER_JOIN_WAIT_MS, ROUND_CHANGE_TIMER_SEC, ROUND_TIMER_SEC } from '@a
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { SocketEvent } from '@common/socket-events';
-import { PLAYER_JOIN_WAIT_MS, ROUND_CHANGE_TIMER_SEC, ROUND_TIMER_SEC } from '@app-server/constants/constants';
 import { Coords, GameStartResponse, Player, PlayerAttributes } from '@common/interfaces';
-import { Timer } from '@app-server/classes/timer';
-import { RoomInfo } from '@app-server/classes/roomInfo';
 import { GameIds } from '@app-server/constants/interfaces';
-
+import { GameplayGateway } from './gameplay.gateway';
+import {Server, Socket} from 'socket.io';
+import { Test, TestingModule } from '@nestjs/testing';
 
 describe('GameplayGateway unit tests', () => {
   let gateway: GameplayGateway;

@@ -25,7 +25,7 @@ describe('RoomInfo', () => {
                 { type: 'tile12' }as unknown  as GameBoardTile
             ]
         ];
-    
+
         mockServer = {
             to: jest.fn().mockReturnThis(),
             emit: jest.fn(),
@@ -76,7 +76,7 @@ describe('RoomInfo', () => {
 
     describe('getActivePlayerCount', () => {
         it('should return the number of active players', () => {
-            const mockPlayers : Player[] = [{isPlaying : true}as unknown as Player,{isPlaying: true}as unknown as Player];
+            const mockPlayers : Player[] = [{isActive: true}as unknown as Player,{isActive: true}as unknown as Player];
             roomInfo.setPlayer('player1', mockPlayers[0]);
             roomInfo.setPlayer('player2', mockPlayers[1]);
             expect(roomInfo.activePlayerCount).toBe(2);
@@ -85,7 +85,7 @@ describe('RoomInfo', () => {
             expect(roomInfo.activePlayerCount).toBe(0);
         });
     });
-  
+
     describe('isTurnDone', () => {
         it('should return true when all moves and actions have been made', () => {
             const turnDataMock = {moves: [], actions: []}as unknown as turnData;
@@ -103,8 +103,8 @@ describe('RoomInfo', () => {
     describe('getActivePlayerIds', () => {
         it('should return the active playerIds', () => {
             const mockPlayers : Player[] = [
-                {id: 'player1', isPlaying : true}as unknown as Player,
-                {id: 'player2', isPlaying: true}as unknown as Player
+                {id: 'player1', isActive: true}as unknown as Player,
+                {id: 'player2', isActive: true}as unknown as Player
             ];
             roomInfo.setPlayer('player1', mockPlayers[0]);
             roomInfo.setPlayer('player2', mockPlayers[1]);
@@ -140,7 +140,8 @@ describe('RoomInfo', () => {
                 isVirtual: false,
                 isReady: false,
                 isWinner: false,
-                attributes: undefined
+                attributes: undefined,
+                isActive: false,
             };
             roomInfo.setPlayer('player1', mockPlayer);
             expect(roomInfo.players['player1'].player).toBe(mockPlayer);
@@ -179,6 +180,30 @@ describe('RoomInfo', () => {
             expect(playerList).toEqual([]);
         });
     });
+describe('isPreStartEmpty', () => {
+    it('should return true when the room is not started and has no players', () => {
+        roomInfo.isStarted = false;
+        // No need to add players
+        expect(roomInfo.isPreStartEmpty()).toBe(true);
+    });
+
+    it('should return false when the room is started', () => {
+        roomInfo.isStarted = true;
+        expect(roomInfo.isPreStartEmpty()).toBe(false);
+    });
+
+    it('should return false when the room has players', () => {
+        roomInfo.isStarted = false;
+        const mockPlayer: Player = { id: 'player1' } as Player;
+        roomInfo.setPlayer('player1', mockPlayer);
+        expect(roomInfo.isPreStartEmpty()).toBe(false);
+    });
+});
+describe('id getter', () => {
+    it('should return the roomId', () => {
+        expect(roomInfo.id).toBe(roomId);
+    });
+});
 
     describe('getBoardTile', () => {
         it('should return the correct board tile based on coords', () => {
@@ -261,4 +286,71 @@ describe('RoomInfo', () => {
             expect(roomInfo.getPlayerData('invalid')).toBeUndefined();
         });
     });
-});    
+    describe('emitToCombat', () => {
+        it('should emit an event to each player in the combat order', () => {
+            const playerIds = ['player1', 'player2', 'player3'];
+            roomInfo.combatOrder = playerIds;
+            roomInfo.emitToCombat(SocketEvent.combatInfo, 'combat data');
+            playerIds.forEach((playerId) => {
+                expect(mockServer.to).toHaveBeenCalledWith(playerId);
+            });
+            expect(mockServer.emit).toHaveBeenCalledTimes(playerIds.length);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.combatInfo, 'combat data');
+        });
+    });
+    describe('isPostStartEmpty', () => {
+        const mockPlayer1: Player = { id: 'player1', isActive: true } as Player;
+        const mockPlayer2: Player = { id: 'player2', isActive: true } as Player;
+        it('should return true when the room is started and has one active player', () => {
+            roomInfo.isStarted = true;
+            roomInfo.setPlayer('player1', mockPlayer1);
+            expect(roomInfo.isPostStartEmpty()).toBe(true);
+        });
+        
+        it('should return true when the room is started and has no active players', () => {
+            roomInfo.isStarted = true;
+            const mockPlayer: Player = { id: 'player1', isActive: false } as Player;
+            roomInfo.setPlayer('player1', mockPlayer);
+            
+            expect(roomInfo.isPostStartEmpty()).toBe(true);
+        });
+        
+        it('should return false when the room is started and has more than one active player', () => {
+            roomInfo.isStarted = true;
+            
+            roomInfo.setPlayer('player1', mockPlayer1);
+            roomInfo.setPlayer('player2', mockPlayer2);
+            
+            expect(roomInfo.isPostStartEmpty()).toBe(false);
+        });
+        
+        it('should return false when the room is not started, regardless of player count', () => {
+            roomInfo.isStarted = false;
+            roomInfo.setPlayer('player1', mockPlayer1);
+            roomInfo.setPlayer('player2', mockPlayer2);
+    
+            expect(roomInfo.isPostStartEmpty()).toBe(false);
+        });
+    });
+    describe('emitToPlayer', () => {
+        it('should emit an event to a specific player', () => {
+            const playerId = 'player123';
+            const testData = { message: 'test message' };
+            
+            roomInfo.emitToPlayer(SocketEvent.endTurn, testData, playerId);
+            
+            expect(mockServer.to).toHaveBeenCalledWith(playerId);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.endTurn, testData);
+        });
+        
+        it('should work with different event types and data', () => {
+            const playerId = 'player456';
+            const testData = 'string data';
+            
+            roomInfo.emitToPlayer(SocketEvent.kickedFromGame, testData, playerId);
+            
+            expect(mockServer.to).toHaveBeenCalledWith(playerId);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.kickedFromGame, testData);
+        });
+    });
+});
