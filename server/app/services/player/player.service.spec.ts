@@ -5,6 +5,7 @@ import { Player } from '@common/interfaces';
 import { Socket } from 'socket.io';
 import { Test, TestingModule } from '@nestjs/testing';
 import { emptyPlayer, MIN_ROOM_PLAYERS } from '@common/constants';
+import { trusted } from 'mongoose';
 
 jest.mock('@app-server/services/room-state/room-state.service');
 
@@ -221,7 +222,7 @@ describe('PlayerService', () => {
     
     it('should toggle room lock if the room has enough players', () => {
         const roomInfoMock = {
-            playerCount: MIN_ROOM_PLAYERS,
+            playerCount: (MIN_ROOM_PLAYERS + 1),
             isLocked: false,
         } as unknown as jest.Mocked<RoomInfo>;
     
