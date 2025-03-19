@@ -113,7 +113,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         if (this.playerListSubscription) {
             this.playerListSubscription.unsubscribe();
         }
-        // console.log('ONdestroy in creation form');
         this.socketService.off(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
         this.socketService.off(SocketEvent.roomLocked, this.roomLockedListener);
         this.socketService.off(SocketEvent.playerRemoved, this.hasBeenKickedListener);
@@ -168,7 +167,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
                 errors.push('Nom du personnage');
             }
             if (!this.characterForm.get('avatar')?.value) {
-                errors.push(' Avatar non disponible');
+                errors.push('Avatar non disponible');
             }
             if (!this.characterForm.get('selectedBonusAttribute')?.value) {
                 errors.push('Attribut bonus');
@@ -252,8 +251,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     private setCurrentPlayerAttributes() {
         const playerName = this.characterForm.get('name')?.value;
-        // const avatar = this.characterForm.get('avatar')?.value;
-        // console.log(avatar);
+
         const attributes = {
             vie: this.characterForm.get('vie')?.value,
             rapidite: this.characterForm.get('rapidite')?.value,
@@ -263,7 +261,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         const dice6 = this.characterForm.get('selectedDiceAttribute')?.value === 'attaque' ? DiceOption.ATTACK : DiceOption.DEFENSE;
         const dice4 = dice6 === DiceOption.ATTACK ? DiceOption.DEFENSE : DiceOption.ATTACK;
         this.currentPlayer.name = playerName;
-        // this.currentPlayer.avatar = avatar;
         this.currentPlayer.attributes = {
             ...this.currentPlayer.attributes,
             health: attributes.vie,
