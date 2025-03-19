@@ -8,7 +8,7 @@ import { GameActionsService } from '@app/services/game-actions/game-actions.serv
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ClickType, GameMode, ItemType, MouseButton } from '@common/constants';
+import { ClickType, GameMode, ItemType, MouseButton, TileType } from '@common/constants';
 import { GameStartResponse, Log, Player, PlayerLeftResponse, turnData, UpdateTileTypeResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject } from 'rxjs';
@@ -22,12 +22,20 @@ describe('GameplayManagerService', () => {
     let gameActionsServiceSpy: jasmine.SpyObj<GameActionsService>;
     let playerServiceSpy: jasmine.SpyObj<PlayerService>;
     let routerSpy: jasmine.SpyObj<Router>;
-    // let popupService: jasmine.SpyObj<TilePopupService>;
     const mockSocketCallbacks: Record<string, any> = {};
 
     beforeEach(() => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'off', 'emit']);
-        boardServiceSpy = jasmine.createSpyObj('BoardService', ['updateTileType', 'loadBoard', 'removeAvatar', 'updateTileItem', 'getTileAvatar', 'getTileItem', 'updateIsPopup']);
+        boardServiceSpy = jasmine.createSpyObj('BoardService', [
+            'updateTileType',
+            'loadBoard',
+            'removeAvatar',
+            'updateTileItem',
+            'getTileAvatar',
+            'getTileItem',
+            'getTileType',
+            'updateIsPopup',
+        ]);
         errorServiceSpy = jasmine.createSpyObj('NotificationPopupService', ['showError', 'showTurnNotification']);
         gameActionsServiceSpy = jasmine.createSpyObj('GameActionsService', [
             'processTurnData',
@@ -42,7 +50,6 @@ describe('GameplayManagerService', () => {
             'removeAvatarCoords',
             'moveSequence',
         ]);
-        // popupService = jasmine.createSpyObj('TilePopupService', ['setPopup']);
         playerServiceSpy = jasmine.createSpyObj('PlayerService', ['getPlayerList', 'setPlayerList', 'getPlayer'], {
             getPlayer: { isOrganizer: true },
         });
@@ -66,7 +73,6 @@ describe('GameplayManagerService', () => {
         });
 
         service = TestBed.inject(GameplayManagerService);
-        // Mock the BehaviorSubject
         (service as any).isActionMode = new BehaviorSubject<boolean>(false);
     });
 
@@ -214,7 +220,6 @@ describe('GameplayManagerService', () => {
                 { name: 'PlayerB', isPlaying: true },
             ];
             Object.defineProperty(playerServiceSpy, 'getPlayerList', { get: () => mockPlayerList });
-            // const response: JoinRoomResponse = { success: true, roomId: '1234', error: '' };
             mockSocketCallbacks[SocketEvent.nextTurn](playerName);
 
             expect(service.currentPlayerName).toBe(playerName);
@@ -300,8 +305,8 @@ describe('GameplayManagerService', () => {
                 expect((service as any).handleLeftClick).toHaveBeenCalledWith(clickEvent);
             });
 
-            it('should handle right click events', () => {
-                spyOn<any>(service, 'handleMouseDown');
+            it('should handle right click', () => {
+                spyOn<any>(service, 'handleRightClick');
                 const clickEvent: TileClickEvent = {
                     coords: { x: 1, y: 1 },
                     type: ClickType.DOWN,
@@ -309,12 +314,111 @@ describe('GameplayManagerService', () => {
                 };
 
                 (service as any).handleMouseDown(clickEvent);
-                expect((service as any).handleMouseDown).toHaveBeenCalledWith(clickEvent);
+                expect((service as any).handleRightClick).toHaveBeenCalledWith(clickEvent);
             });
 
-            it('should handle right click', () => {
-
+            it('should handle right click in debug mode', () => {
+                spyOn<any>(service, 'warpRequest');
+                const clickEvent: TileClickEvent = {
+                    coords: { x: 1, y: 1 },
+                    type: ClickType.DOWN,
+                    button: MouseButton.RIGHT,
+                };
+                service.isDebug = true;
+                (service as any).handleRightClick(clickEvent);
+                expect(service['warpRequest']).toHaveBeenCalledWith(clickEvent.coords);
             });
+
+            it('should handle right click out of debug mode', () => {
+                spyOn<any>(service, 'handlePopup');
+                const clickEvent: TileClickEvent = {
+                    coords: { x: 1, y: 1 },
+                    type: ClickType.DOWN,
+                    button: MouseButton.RIGHT,
+                };
+                service.isDebug = false;
+                (service as any).handleRightClick(clickEvent);
+                expect(service['handlePopup']).toHaveBeenCalledWith(clickEvent);
+            });
+        });
+
+        it('should handle avatar popup when avatar is present', () => {
+            const clickEvent: TileClickEvent = {
+                coords: { x: 1, y: 1 },
+                type: ClickType.DOWN,
+                button: MouseButton.RIGHT,
+            };
+            const AVATAR_NUMBER = 1;
+
+            boardServiceSpy.getTileAvatar.and.returnValue(AVATAR_NUMBER);
+
+            spyOn<any>(service, 'updateAvatarPopup');
+
+            service['handlePopup'](clickEvent);
+
+            expect(boardServiceSpy.getTileAvatar).toHaveBeenCalledWith(clickEvent.coords);
+            expect(service['updateAvatarPopup']).toHaveBeenCalledWith(AVATAR_NUMBER);
+            expect(boardServiceSpy.updateIsPopup).toHaveBeenCalledWith(clickEvent.coords, true);
+        });
+
+        it('should handle avatar popup when avatar is not present but item is', () => {
+            const clickEvent: TileClickEvent = {
+                coords: { x: 1, y: 1 },
+                type: ClickType.DOWN,
+                button: MouseButton.RIGHT,
+            };
+
+            boardServiceSpy.getTileAvatar.and.returnValue(undefined);
+            boardServiceSpy.getTileItem.and.returnValue(ItemType.ATTR1);
+
+            spyOn<any>(service, 'updateAvatarPopup');
+            spyOn<any>(service, 'updateItemPopup');
+
+            service['handlePopup'](clickEvent);
+
+            expect(service['updateAvatarPopup']).not.toHaveBeenCalled();
+            expect(service['updateItemPopup']).toHaveBeenCalledWith(ItemType.ATTR1);
+
+            expect(boardServiceSpy.updateIsPopup).toHaveBeenCalledWith(clickEvent.coords, true);
+        });
+
+        it('should handle avatar popup when avatar and item are not present', () => {
+            const clickEvent: TileClickEvent = {
+                coords: { x: 1, y: 1 },
+                type: ClickType.DOWN,
+                button: MouseButton.RIGHT,
+            };
+
+            boardServiceSpy.getTileAvatar.and.returnValue(undefined);
+            boardServiceSpy.getTileItem.and.returnValue(ItemType.NONE);
+            boardServiceSpy.getTileType.and.returnValue(TileType.BASE);
+
+            spyOn<any>(service, 'updateTilePopup');
+            spyOn<any>(service, 'updateItemPopup');
+            spyOn<any>(service, 'updateAvatarPopup');
+
+            service['handlePopup'](clickEvent);
+
+            expect(boardServiceSpy.getTileAvatar).toHaveBeenCalledWith(clickEvent.coords);
+            expect(service['updateAvatarPopup']).not.toHaveBeenCalled();
+            expect(service['updateItemPopup']).not.toHaveBeenCalled();
+            expect(service['updateTilePopup']).toHaveBeenCalledWith(TileType.BASE);
+
+            expect(boardServiceSpy.updateIsPopup).toHaveBeenCalledWith(clickEvent.coords, true);
+        });
+
+        it('should update Item popup correctly', () => {
+            spyOn<any>(service['popupService'], 'setPopup');
+            service['updateItemPopup'](ItemType.START);
+
+            expect(service['popupService']['setPopup']).toHaveBeenCalled();
+        });
+
+        it('should update Tile popup correctly', () => {
+            spyOn<any>(service['popupService'], 'setPopup');
+            service['updateTilePopup'](TileType.BASE);
+
+            expect(service['popupService']['setPopup']).toHaveBeenCalled();
         });
 
         describe('warpRequest', () => {
