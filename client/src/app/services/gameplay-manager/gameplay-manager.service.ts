@@ -171,7 +171,6 @@ export class GameplayManagerService implements TileInteractionService {
         }
         if (clickEvent.button === MouseButton.RIGHT) {
             this.handleRightClick(clickEvent);
-
         }
     }
 

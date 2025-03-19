@@ -411,7 +411,12 @@ describe('GameplayManagerService', () => {
 
         describe('handleMouseLeave', () => {
             it('should call removePath', () => {
-                (service as any).handleMouseLeave();
+                const clickEvent: TileClickEvent = {
+                    coords: { x: 1, y: 1 },
+                    type: ClickType.LEAVE,
+                    button: MouseButton.LEFT,
+                };
+                (service as any).handleMouseLeave(clickEvent);
                 expect(gameActionsServiceSpy.removePath).toHaveBeenCalled();
             });
         });
