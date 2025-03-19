@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import { RoomInfo } from '@app-server/classes/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import {
     COMBAT_TURN_INTERMISSION_SEC,
     EVADE_CHANCE,
@@ -474,7 +474,7 @@ describe('CombatService', () => {
             testPrivateMethod(combatService, 'combatTurn', mockRoomInfo, CombatOption.ATTACK);
 
             expect(mockRoomInfo.emitToCombat).toHaveBeenCalledWith(
-                SocketEvent.updateCombattants,
+                SocketEvent.updateCombatants,
                 {
                     attacker: mockAttacker,
                     defender: mockDefender,
