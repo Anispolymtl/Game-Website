@@ -1,4 +1,4 @@
-import { RoomInfo } from '@app-server/classes/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import { PlayerService } from './player.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { Player } from '@common/interfaces';
@@ -221,7 +221,7 @@ describe('PlayerService', () => {
     
     it('should toggle room lock if the room has enough players', () => {
         const roomInfoMock = {
-            playerCount: MIN_ROOM_PLAYERS,
+            playerCount: (MIN_ROOM_PLAYERS + 1),
             isLocked: false,
         } as unknown as jest.Mocked<RoomInfo>;
     

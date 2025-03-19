@@ -8,7 +8,7 @@ import { Server, Socket } from 'socket.io';
 import { ConnectionGateway } from './connection.gateway';
 import { JoinRoomResponse, Player } from '@common/interfaces';
 import { emptyPlayer } from '@common/constants';
-import { RoomInfo } from '@app-server/classes/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import { SocketEvent } from '@common/socket-events';
 
 describe('ConnectionGateway', () => {

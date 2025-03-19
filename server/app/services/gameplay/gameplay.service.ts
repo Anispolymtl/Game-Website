@@ -1,4 +1,4 @@
-import { RoomInfo } from '@app-server/classes/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import { GameEvents } from '@app-server/constants/game-events';
 import { GameBoardTile, GameIds, PlayerData } from '@app-server/constants/interfaces';
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';

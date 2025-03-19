@@ -2,18 +2,17 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable no-unused-vars */
-import { Test, TestingModule } from '@nestjs/testing';
-import { Socket, Server } from 'socket.io';
-import { GameplayGateway } from './gameplay.gateway';
+import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
+import { Timer } from '@app-server/classes/timer';
+import { PLAYER_JOIN_WAIT_MS, ROUND_CHANGE_TIMER_SEC, ROUND_TIMER_SEC } from '@app-server/constants/constants';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { SocketEvent } from '@common/socket-events';
-import { PLAYER_JOIN_WAIT_MS, ROUND_CHANGE_TIMER_SEC, ROUND_TIMER_SEC } from '@app-server/constants/constants';
 import { Coords, GameStartResponse, Player, PlayerAttributes } from '@common/interfaces';
-import { Timer } from '@app-server/classes/timer';
-import { RoomInfo } from '@app-server/classes/roomInfo';
 import { GameIds } from '@app-server/constants/interfaces';
-
+import { GameplayGateway } from './gameplay.gateway';
+import {Server, Socket} from 'socket.io';
+import { Test, TestingModule } from '@nestjs/testing';
 
 describe('GameplayGateway unit tests', () => {
   let gateway: GameplayGateway;
@@ -69,28 +68,28 @@ describe('GameplayGateway unit tests', () => {
       getPlayerAttributes: jest.fn(),
     } as unknown as jest.Mocked<RoomStateService>;
 
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        GameplayGateway,
-        { provide: GameplayService, useValue: gameplayServiceMock },
-        { provide: RoomStateService, useValue: roomStateServiceMock },
-      ],
-    }).compile();
+        const module: TestingModule = await Test.createTestingModule({
+            providers: [
+                GameplayGateway,
+                { provide: GameplayService, useValue: gameplayServiceMock },
+                { provide: RoomStateService, useValue: roomStateServiceMock },
+            ],
+        }).compile();
 
-    gateway = module.get<GameplayGateway>(GameplayGateway);
+        gateway = module.get<GameplayGateway>(GameplayGateway);
 
-    mockServer = {
-      to: jest.fn().mockReturnThis(),
-      emit: jest.fn(),
-    } as unknown as jest.Mocked<Server>;
+        mockServer = {
+            to: jest.fn().mockReturnThis(),
+            emit: jest.fn(),
+        } as unknown as jest.Mocked<Server>;
 
-    (gateway as any).server = mockServer;
+        (gateway as any).server = mockServer;
 
-    clientSocket = {
-      id: 'client1',
-      data: { roomId: 'roomA' },
-      emit: jest.fn(),
-    } as unknown as jest.Mocked<Socket>;
+        clientSocket = {
+            id: 'client1',
+            data: { roomId: 'roomA' },
+            emit: jest.fn(),
+        } as unknown as jest.Mocked<Socket>;
 
     jest.useFakeTimers();
   });

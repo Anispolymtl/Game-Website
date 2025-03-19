@@ -1,4 +1,4 @@
-import { RoomInfo } from '@app-server/classes/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import {
     COMBAT_TURN_INTERMISSION_SEC,
     EVADE_CHANCE, EVADE_COMBAT_TURN_TIME_SEC,
@@ -139,7 +139,7 @@ export class CombatService {
             defender.isInCombat = false;
         }
 
-        roomInfo.emitToCombat(SocketEvent.updateCombattants, {
+        roomInfo.emitToCombat(SocketEvent.updateCombatants, {
             attacker,
             defender,
         } as CombatResponse);
