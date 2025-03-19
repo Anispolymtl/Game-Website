@@ -5,7 +5,6 @@ import { Player } from '@common/interfaces';
 import { Socket } from 'socket.io';
 import { Test, TestingModule } from '@nestjs/testing';
 import { emptyPlayer, MIN_ROOM_PLAYERS } from '@common/constants';
-import { trusted } from 'mongoose';
 
 jest.mock('@app-server/services/room-state/room-state.service');
 
