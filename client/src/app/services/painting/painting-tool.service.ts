@@ -4,10 +4,10 @@ import { TileInteractionService } from '@app/interfaces/tile-interaction-service
 import { BoardHelperService } from '@app/services/board-helper/board-helper.service';
 import { BoardService } from '@app/services/board/board.service';
 import { ItemService } from '@app/services/item/item.service';
+import { TilePopupService } from '@app/services/tile-popup/tile-popup.service';
 import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TERRAIN_TILES, TileType } from '@common/constants';
 import { Coords } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { TilePopupService } from '../tile-popup/tile-popup.service';
 
 @Injectable({
     providedIn: 'root',

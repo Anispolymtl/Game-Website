@@ -1,20 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable max-lines */
-import { Test, TestingModule } from '@nestjs/testing';
-import { GameplayService } from './gameplay.service';
-import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { HelperService } from '@app-server/services/helper/helper.service';
-import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
-import { Server, Socket } from 'socket.io';
-import { Coords, Player } from '@common/interfaces';
-import { DiceOption, GameMode, ItemType, TileType } from '@common/constants';
+import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import { Timer } from '@app-server/classes/timer';
-import { RoomInfo } from '@app-server/classes/roomInfo';
-import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
-import { CombatService } from '@app-server/services/combat/combat.service';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { SocketEvent } from '@common/socket-events';
 import { GameEvents } from '@app-server/constants/game-events';
+import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
+import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
+import { CombatService } from '@app-server/services/combat/combat.service';
+import { HelperService } from '@app-server/services/helper/helper.service';
+import { RoomStateService } from '@app-server/services/room-state/room-state.service';
+import { DiceOption, GameMode, ItemType, TileType } from '@common/constants';
+import { Coords, Player } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Server, Socket } from 'socket.io';
+import { GameplayService } from './gameplay.service';
 
 describe('GameplayService', () => {
     let gameplayService: GameplayService;
@@ -35,14 +35,14 @@ describe('GameplayService', () => {
         isWinner: false,
         isActive: false
     };
-    
+
     const baseAttributes: Omit<Player['attributes'], 'attack' | 'defense' | 'speed' | 'movement' | 'action' | 'evade'> = {
         health: 100,
         maxHealth: 100,
         d4: DiceOption.ATTACK,
         d6: DiceOption.DEFENSE,
     };
-    
+
     const player: Player = {
         ...basePlayer,
         name: 'Player1',
@@ -58,7 +58,7 @@ describe('GameplayService', () => {
             evade: 1,
         },
     };
-    
+
     const player2: Player = {
         ...basePlayer,
         name: 'Player2',
@@ -75,7 +75,7 @@ describe('GameplayService', () => {
             evade: 2,
         },
     };
-    
+
     const player3: Player = {
         ...basePlayer,
         name: 'Player3',
@@ -151,7 +151,7 @@ describe('GameplayService', () => {
         players: {
             player1: { player },
             player2: { player: player2 },
-            player3: { player: player3}
+            player3: { player: player3 }
         },
         isFull: jest.fn().mockReturnValue(false),
         hasMinPlayers: jest.fn().mockReturnValue(true),
@@ -167,7 +167,7 @@ describe('GameplayService', () => {
         }),
     } as unknown as RoomInfo;
 
-    jest.mock('@app-server/classes/roomInfo', () => ({
+    jest.mock('@app-server/classes/room-info/roomInfo', () => ({
         roomInfo: jest.fn().mockImplementation(() => roomInfoMock2),
     }));
 
@@ -277,7 +277,7 @@ describe('GameplayService', () => {
             await gameplayService.killPlayer(ids);
             expect(invalidatePlayerTurnMock).toHaveBeenCalledWith(roomInfoMock.getPlayer('player1'));
         });
-    
+
         it('ne devrait pas invalider le tour du joueur si ce n\'est pas son tour', async () => {
             const ids = { room: 'room1', player: 'player2' };
             const roomInfoMock = {
@@ -294,15 +294,15 @@ describe('GameplayService', () => {
 
     describe('kickLastPlayer', () => {
         it('devrait envoyer un message au joueur et le retirer de la salle', () => {
-            const roomInfo = { 
-                id: 'room1', 
-                emitToPlayer: jest.fn() 
+            const roomInfo = {
+                id: 'room1',
+                emitToPlayer: jest.fn()
             } as unknown as RoomInfo;
-            
+
             const server4 = { sockets: { sockets: new Map([['player1', { leave: jest.fn(), data: { roomId: 'room1' } }]]) } } as unknown as Server;
-            
+
             gameplayService['kickLastPlayer'](roomInfo, 'player1', server4);
-    
+
             expect(roomInfo.emitToPlayer).toHaveBeenCalledWith(
                 SocketEvent.kickedFromGame,
                 expect.objectContaining({ title: expect.any(String), errors: expect.any(Array) }),
@@ -315,24 +315,24 @@ describe('GameplayService', () => {
 
     describe('updatePlayerLeaving', () => {
         it('devrait gérer le départ d’un joueur correctement', () => {
-            const roomInfo = { 
-                id: 'room1', 
+            const roomInfo = {
+                id: 'room1',
                 isDebug: true,
-                emitToRoom: jest.fn(), 
-                getBoardTile: jest.fn(() => ({})), 
-                turnOrder: ['player1'], 
-                currentTurn: 0 
+                emitToRoom: jest.fn(),
+                getBoardTile: jest.fn(() => ({})),
+                turnOrder: ['player1'],
+                currentTurn: 0
             } as unknown as RoomInfo;
-            
-            const leavingPlayerData = { 
-                player: { isOrganizer: true, avatar: 1, name: 'Player1' }, 
-                coords: { current: { x: 0, y: 0 }, init: { x: 1, y: 1 } } 
+
+            const leavingPlayerData = {
+                player: { isOrganizer: true, avatar: 1, name: 'Player1' },
+                coords: { current: { x: 0, y: 0 }, init: { x: 1, y: 1 } }
             } as unknown as PlayerData;
-    
+
             const emitSpy = jest.spyOn(gameplayService['eventEmitter'], 'emit');
-    
+
             gameplayService['updatePlayerLeaving'](roomInfo, leavingPlayerData);
-    
+
             expect(roomInfo.isDebug).toBe(false);
             expect(roomInfo.emitToRoom).toHaveBeenCalledTimes(2);
             expect(roomInfo.getBoardTile).toHaveBeenCalledTimes(2);
@@ -348,27 +348,27 @@ describe('GameplayService', () => {
                 getPlayerList: jest.fn(() => [{ id: 'player1', isActive: true }]),
                 emitToPlayer: jest.fn(),
             } as unknown as RoomInfo;
-    
+
             jest.spyOn(roomService, 'getRoomInfo').mockReturnValue(roomInfo);
             jest.spyOn(roomService, 'deleteRoom').mockImplementation();
-    
+
             gameplayService.finishGame('room1');
-    
+
             expect(roomInfo.emitToPlayer).toHaveBeenCalledWith(SocketEvent.kickedFromGame, expect.any(Object), 'player1');
             expect(roomService.deleteRoom).toHaveBeenCalledWith('room1');
         });
-    });    
-    
+    });
+
     describe('warpRequest, evadeAttempt and attackAttempt', () => {
         it('devrait déléguer les appels aux services correspondants', () => {
             jest.spyOn(movementService, 'warpRequest').mockReturnValue(true);
             jest.spyOn(combatService, 'evadeAttempt').mockImplementation();
             jest.spyOn(combatService, 'attackAttempt').mockImplementation();
-    
+
             expect(gameplayService.warpRequest({ room: 'room1', player: 'player1' }, { x: 1, y: 1 })).toBe(true);
             gameplayService.evadeAttempt('room1', 'player1');
             gameplayService.attackAttempt('room1', 'player1');
-    
+
             expect(movementService.warpRequest).toHaveBeenCalledWith({ room: 'room1', player: 'player1' }, { x: 1, y: 1 });
             expect(combatService.evadeAttempt).toHaveBeenCalledWith('room1', 'player1');
             expect(combatService.attackAttempt).toHaveBeenCalledWith('room1', 'player1');
@@ -378,18 +378,18 @@ describe('GameplayService', () => {
     describe('handleDisconnect', () => {
         let socket: Socket;
         let server2: Server;
-    
+
         beforeEach(() => {
             socket = { id: 'player1', data: { roomId: 'room1' }, leave: jest.fn() } as unknown as Socket;
             server2 = { sockets: { sockets: new Map().set('player1', socket) } } as unknown as Server;
-    
+
             jest.spyOn(roomService, 'getRoomInfo').mockReturnValue(roomInfoMock2);
             jest.spyOn(roomService, 'deleteRoomCheck').mockReturnValue(false);
             jest.spyOn(gameplayService, 'updatePlayerLeaving' as any).mockImplementation();
             jest.spyOn(combatService, 'combattantLeft').mockImplementation();
             jest.spyOn(gameplayService, 'kickLastPlayer' as any).mockImplementation();
         });
-    
+
         it('should return false if the game has not started', () => {
             roomInfoMock2.isStarted = false;
             const result = gameplayService.handleDisconnect(socket, 'room1', server2);
@@ -399,8 +399,8 @@ describe('GameplayService', () => {
         it('should call combattantLeft if the player is in combat', () => {
             roomInfoMock2.isStarted = true;
             jest.spyOn(roomInfoMock2, 'getPlayerData').mockReturnValue(
-                { 
-                    player: { isActive: true, isInCombat: true }, 
+                {
+                    player: { isActive: true, isInCombat: true },
                     coords: { current: { x: 0, y: 0 }, init: { x: 0, y: 0 } }
                 } as any);
             gameplayService.handleDisconnect(socket, 'room1', server2);
@@ -417,40 +417,40 @@ describe('GameplayService', () => {
                 getPlayerData: jest.fn().mockReturnValue({ player: { isActive: true, isInCombat: false } }),
             } as unknown as RoomInfo;
             const kickLastPlayerMock = jest.spyOn(gameplayService, 'kickLastPlayer' as any).mockImplementation(jest.fn());
-        
+
             jest.spyOn(roomService, 'getRoomInfo').mockReturnValue(roomInfoMock);
-            jest.spyOn(roomService, 'deleteRoomCheck').mockReturnValue(true);        
+            jest.spyOn(roomService, 'deleteRoomCheck').mockReturnValue(true);
             const result = gameplayService.handleDisconnect(socket2, roomId, server3);
             expect(result).toBe(true);
             expect(socket2.leave).toHaveBeenCalledWith(roomId);
             expect(roomInfoMock.getActivePlayerIds).toHaveBeenCalled();
             expect(kickLastPlayerMock).toHaveBeenCalledWith(roomInfoMock, 'player1', server3);
-        });  
+        });
     });
 
     it('should skip inactive players and begin the turn for an active player', () => {
         const roomId = 'room1';
         roomInfoMock2.turnOrder = ['player1', 'player2', 'player3'];
         roomInfoMock2.currentTurn = 0;
-    
+
         const playersState = {
             player1: { isActive: false, attributes: { movement: 0, speed: 5, action: 0 } },
             player2: { isActive: false, attributes: { movement: 0, speed: 5, action: 0 } },
             player3: { isActive: true, attributes: { movement: 0, speed: 5, action: 0 } },
         };
-    
+
         roomInfoMock2.getPlayer = jest.fn().mockImplementation((id: string) => {
             return playersState[id] || null;
         });
-    
+
         jest.spyOn(roomService, 'getRoomInfo').mockReturnValue(roomInfoMock2);
-    
+
         const result = gameplayService.beginTurn(roomId);
         expect(result).toBe('player3');
         expect(playersState['player1'].attributes.movement).toBe(0);
         expect(playersState['player2'].attributes.movement).toBe(0);
         expect(playersState['player3'].attributes.movement).toBe(SPEED);
-    
+
         expect(playersState['player3'].attributes.movement).toBe(SPEED);
         expect(playersState['player3'].attributes.action).toBe(1);
     });
@@ -459,24 +459,24 @@ describe('GameplayService', () => {
         const roomId = 'room1';
         roomInfoMock2.turnOrder = ['player1', 'player2'];
         roomInfoMock2.currentTurn = 0;
-    
+
         const playersState = {
             player1: { isActive: true, attributes: { movement: 0, speed: 5, action: 0 } },
             player2: { isActive: true, attributes: { movement: 0, speed: 5, action: 0 } },
         };
-    
+
         roomInfoMock2.getPlayer = jest.fn().mockImplementation((id: string) => {
             return playersState[id] || null;
         });
-    
+
         jest.spyOn(roomService, 'getRoomInfo').mockReturnValue(roomInfoMock2);
         const result = gameplayService.beginTurn(roomId);
-    
+
         expect(result).toBe('player2');
         expect(playersState['player2'].attributes.movement).toBe(SPEED);
         expect(playersState['player2'].attributes.action).toBe(1);
     });
-    
+
     it('should start the game and return the correct game state', () => {
         const roomId = 'room1';
         jest.spyOn(gameplayService, 'findTurnOrder' as any).mockImplementation(() => ['player1', 'player2']);
@@ -499,28 +499,28 @@ describe('GameplayService', () => {
         const socketId = 'socket123';
         const coords: Coords = { x: 2, y: 3 };
         const expectedResult: Coords[] = [{ x: 3, y: 3 }, { x: 2, y: 4 }];
-    
+
         movementService.movePlayer.mockReturnValue(expectedResult);
         const result = gameplayService.movePlayer(roomId, socketId, coords);
-    
+
         expect(movementService.movePlayer).toHaveBeenCalledWith(roomId, socketId, coords);
         expect(result).toEqual(expectedResult);
     });
-    
+
     it('should call movementService.processValidMoves with the correct parameters', () => {
         const roomId = 'room1';
         const playerId = 'player1';
         const speed = 5;
-    
+
         gameplayService.processValidMoves(roomId, playerId, speed);
         expect(movementService.processValidMoves).toHaveBeenCalledWith(roomId, playerId, speed);
     });
 
     it('should sort players by speed and randomize order for equal speed', () => {
         roomService.getRoomInfo.mockReturnValue(roomInfoMock3);
-        const randomSpy = jest.spyOn(Math, 'random').mockReturnValue(RANDOM_VALUE); 
+        const randomSpy = jest.spyOn(Math, 'random').mockReturnValue(RANDOM_VALUE);
         (gameplayService as any).findTurnOrder(roomInfoMock3);
-    
+
         expect(roomInfoMock3.turnOrder[0]).toBe('player1');
         expect(roomInfoMock3.turnOrder).toEqual(['player1', 'player2', 'player3']);
         randomSpy.mockRestore();
@@ -560,11 +560,11 @@ describe('GameplayService', () => {
             )),
             getPlayerAttributes: jest.fn(),
             getPlayerData: jest.fn((id) => ({
-                player: id === 'player1' ? player : id === 'player2' ? player2 : player3 ,
+                player: id === 'player1' ? player : id === 'player2' ? player2 : player3,
                 coords: playerPositions[id],
             })),
         } as unknown as RoomInfo;
-    
+
         const shuffledMock = jest.spyOn(helperService, 'shuffleArray').mockImplementation((arr) => arr.reverse());
         const findStartingPosMock = jest.spyOn(gameplayService, 'findStartingPos' as any).mockReturnValue([
             { x: 1, y: 1 },
@@ -589,26 +589,26 @@ describe('GameplayService', () => {
         expect(roomInfoMock4.getPlayerData('player1').coords).toEqual({ current: { x: 3, y: 3 }, init: { x: 3, y: 3 } });
         expect(roomInfoMock4.getPlayerData('player2').coords).toEqual({ current: { x: 2, y: 2 }, init: { x: 2, y: 2 } });
         expect(roomInfoMock4.getPlayerData('player3').coords).toEqual({ current: { x: 1, y: 1 }, init: { x: 1, y: 1 } });
-    
+
         shuffledMock.mockRestore();
         findStartingPosMock.mockRestore();
     });
-    
+
     it('should return the coordinates of all START tiles on the board', () => {
         const boardMock: GameBoardTile[][] = [
             [
-                { type: TileType.BASE, item: ItemType.NONE }, 
-                { type: TileType.BASE, item: ItemType.START }, 
+                { type: TileType.BASE, item: ItemType.NONE },
+                { type: TileType.BASE, item: ItemType.START },
                 { type: TileType.BASE, item: ItemType.NONE }
             ],
             [
-                { type: TileType.BASE, item: ItemType.NONE }, 
-                { type: TileType.BASE, item: ItemType.NONE }, 
+                { type: TileType.BASE, item: ItemType.NONE },
+                { type: TileType.BASE, item: ItemType.NONE },
                 { type: TileType.BASE, item: ItemType.START }
             ],
             [
-                { type: TileType.BASE, item: ItemType.START }, 
-                { type: TileType.BASE, item: ItemType.NONE }, 
+                { type: TileType.BASE, item: ItemType.START },
+                { type: TileType.BASE, item: ItemType.NONE },
                 { type: TileType.BASE, item: ItemType.NONE }
             ],
         ];
@@ -623,26 +623,26 @@ describe('GameplayService', () => {
     it('should invalidate the player turn by setting action and movement to 0', () => {
         // Création d'un joueur de test avec des valeurs non nulles pour action et movement.
         const testPlayer: Player = {
-          id: 'test-id',
-          roomId: 'room1',
-          name: 'TestPlayer',
-          attributes: {
-            action: 5,
-            movement: 10,
-            attack: 10,
-            defense: 5,
-            speed: 7,
-            health: 50,
-            maxHealth: 50,
-            evade: 3,
-            d4: DiceOption.ATTACK,
-            d6: DiceOption.DEFENSE,
-          },
+            id: 'test-id',
+            roomId: 'room1',
+            name: 'TestPlayer',
+            attributes: {
+                action: 5,
+                movement: 10,
+                attack: 10,
+                defense: 5,
+                speed: 7,
+                health: 50,
+                maxHealth: 50,
+                evade: 3,
+                d4: DiceOption.ATTACK,
+                d6: DiceOption.DEFENSE,
+            },
         } as unknown as Player;
-      
+
         // Appel de la méthode privée via la notation par crochets.
         (gameplayService as any)['invalidatePlayerTurn'](testPlayer);
-      
+
         // Vérifier que les attributs action et movement ont bien été mis à 0.
         expect(testPlayer.attributes.action).toBe(0);
         expect(testPlayer.attributes.movement).toBe(0);
@@ -659,7 +659,7 @@ describe('GameplayService', () => {
             expect(movementService.doAction).toHaveBeenCalledWith(roomId, playerId, coords);
             expect(result).toBe(expectedResult);
         });
-    
+
         it('should return false if movementService.doAction returns false', () => {
             movementService.doAction.mockReturnValue(false);
             const result = gameplayService.doAction('room1', 'player1', { x: 1, y: 1 });
