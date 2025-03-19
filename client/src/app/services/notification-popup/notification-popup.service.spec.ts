@@ -3,7 +3,7 @@ import { CLOSE_POPUP_DELAY } from '@common/constants';
 import { Log } from '@common/interfaces';
 import { NotificationPopupService } from './notification-popup.service';
 
-describe('ErrorPopupService', () => {
+describe('NotificationPopupService', () => {
     let service: NotificationPopupService;
 
     beforeEach(() => {
@@ -27,7 +27,7 @@ describe('ErrorPopupService', () => {
         const testLog: Log = { title: 'Test Error', errors: ['Test error message'] };
         service.showLockError(testLog);
         service.isLockError$.subscribe((isLocked) => {
-            expect(isLocked).toEqual(true);
+            expect(isLocked).toBeTrue();
         });
         service.errorLog$.subscribe((log) => {
             expect(log).toEqual(testLog);
