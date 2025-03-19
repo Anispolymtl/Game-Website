@@ -279,7 +279,7 @@ describe('GameInfoController', () => {
 
             await controller.getGameInfoById('', res);
         });
-        it('shold send a not found error if game not found', async () => {
+        it('should send a not found error if game not found', async () => {
             mockGameInfoService.getGameInfoById.resolves(null);
 
             res.status = (code: HttpStatus) => {
