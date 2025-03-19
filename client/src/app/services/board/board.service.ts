@@ -148,6 +148,10 @@ export class BoardService {
         this.currentBoard.updateTileIsHighlighted(coords, isHighlighted);
     }
 
+    updateIsPopup(coords: Coords, isPopup: boolean) {
+        this.currentBoard.updateTileIsPopup(coords, isPopup);
+    }
+
     updateIsPath(coords: Coords, isPath: boolean): void {
         this.currentBoard.updateTileIsPath(coords, isPath);
     }
@@ -162,6 +166,10 @@ export class BoardService {
 
     getTileType(coords: Coords): TileType {
         return this.currentBoard.getTileType(coords);
+    }
+
+    getTileAvatar(coords: Coords): number | undefined {
+        return this.currentBoard.getTileAvatar(coords);
     }
 
     getTileItem(coords: Coords): ItemType {

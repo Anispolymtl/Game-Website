@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { COMBAT_INFO_TIMER_MS, emptyPlayer } from '@common/constants';
@@ -10,24 +12,26 @@ describe('CombatService', () => {
     let service: CombatService;
     let socketServiceMock: jasmine.SpyObj<SocketClientService>;
     let playerServiceMock: jasmine.SpyObj<PlayerService>;
+    let snackBarMock: jasmine.SpyObj<MatSnackBar>;
     let mockPlayer: Player;
 
     beforeEach(() => {
-        // Create mock for socket service
+        snackBarMock = jasmine.createSpyObj('MatSnackBar', ['open']);
         socketServiceMock = jasmine.createSpyObj('SocketClientService', ['on', 'emit']);
         socketServiceMock.on.and.returnValue(); // Mock the on method to do nothing
 
-        // Create mock for player service with a getter
         mockPlayer = { ...emptyPlayer, attributes: { evade: 5 } } as Player;
         playerServiceMock = jasmine.createSpyObj('PlayerService', [], {
             getPlayer: mockPlayer,
         });
 
         TestBed.configureTestingModule({
+            imports: [NoopAnimationsModule],
             providers: [
                 CombatService,
                 { provide: SocketClientService, useValue: socketServiceMock },
                 { provide: PlayerService, useValue: playerServiceMock },
+                { provide: MatSnackBar, useValue: snackBarMock },
             ],
         });
 
@@ -53,6 +57,12 @@ describe('CombatService', () => {
         expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.combatDone, jasmine.any(Function));
         expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.kickedFromGame, jasmine.any(Function));
         expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.updateDiceResults, jasmine.any(Function));
+    });
+
+    it('combat end should open snackbar', () => {
+        service['combatDone']('combatDone');
+
+        expect(snackBarMock.open).toHaveBeenCalled();
     });
 
     it('should handle combat started event', () => {

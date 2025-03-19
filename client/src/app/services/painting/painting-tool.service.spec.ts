@@ -15,7 +15,7 @@ describe('PaintingServiceService', () => {
     let helperServiceMock: jasmine.SpyObj<BoardHelperService>;
 
     beforeEach(() => {
-        boardServiceMock = jasmine.createSpyObj('BoardService', ['getTileType', 'updateTileType', 'getTileItem']);
+        boardServiceMock = jasmine.createSpyObj('BoardService', ['getTileType', 'updateTileType', 'getTileItem', 'updateIsPopup']);
         itemServiceMock = jasmine.createSpyObj('ItemService', ['updateTileItem', 'moveItem']);
         helperServiceMock = jasmine.createSpyObj('BoardHelperService', ['hasTileObject', 'isToolAndTileDoor']);
         TestBed.configureTestingModule({

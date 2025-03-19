@@ -4,7 +4,8 @@ import { TileInteractionService } from '@app/interfaces/tile-interaction-service
 import { BoardHelperService } from '@app/services/board-helper/board-helper.service';
 import { BoardService } from '@app/services/board/board.service';
 import { ItemService } from '@app/services/item/item.service';
-import { ClickType, ItemType, MouseButton, TERRAIN_TILES, TileType } from '@common/constants';
+import { TilePopupService } from '@app/services/tile-popup/tile-popup.service';
+import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TERRAIN_TILES, TileType } from '@common/constants';
 import { Coords } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -22,10 +23,13 @@ export class PaintingToolService implements TileInteractionService {
     private readonly boardService: BoardService;
     private readonly itemService: ItemService;
     private readonly helper: BoardHelperService;
+    private readonly popupService: TilePopupService;
 
     constructor() {
         this.boardService = inject(BoardService);
         this.itemService = inject(ItemService);
+        this.popupService = inject(TilePopupService);
+
         this.helper = inject(BoardHelperService);
         this.selectedItem = ItemType.NONE;
         this.isSwipeEnabled = true;
@@ -81,6 +85,8 @@ export class PaintingToolService implements TileInteractionService {
             this.handleSwipe(clickEvent);
         } else if (clickEvent.type === ClickType.UP) {
             this.handleMouseUp();
+        } else if (clickEvent.type === ClickType.LEAVE) {
+            this.boardService.updateIsPopup(clickEvent.coords, false);
         }
     }
 
@@ -115,6 +121,7 @@ export class PaintingToolService implements TileInteractionService {
     private handleRightDown(coords: Coords): void {
         if (this.helper.hasTileObject(coords)) {
             this.itemService.updateTileItem(coords, ItemType.NONE);
+            this.boardService.updateIsPopup(coords, false);
             this.isSwipeEnabled = false;
         } else {
             this.updateTile(coords, TileType.BASE);
@@ -122,6 +129,12 @@ export class PaintingToolService implements TileInteractionService {
     }
 
     private handleSwipe(clickEvent: TileClickEvent): void {
+        const item = this.boardService.getTileItem(clickEvent.coords);
+        if (this.boardService.getTileItem(clickEvent.coords) !== ItemType.NONE) {
+            this.popupService.setPopup(ITEM_TYPE_TITLE[item], ITEM_TYPE_DESCRIPTIONS[item], null);
+            this.boardService.updateIsPopup(clickEvent.coords, true);
+        }
+
         if (!this.isSwipeEnabled) return;
 
         if (clickEvent.button === MouseButton.LEFT) {
