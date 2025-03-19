@@ -221,7 +221,7 @@ describe('PlayerService', () => {
     
     it('should toggle room lock if the room has enough players', () => {
         const roomInfoMock = {
-            playerCount: MIN_ROOM_PLAYERS,
+            playerCount: (MIN_ROOM_PLAYERS + 1),
             isLocked: false,
         } as unknown as jest.Mocked<RoomInfo>;
     
