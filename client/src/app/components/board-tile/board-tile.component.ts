@@ -6,19 +6,16 @@ import { ClickEventService } from '@app/services/click-event/click-event.service
 import { ImageService } from '@app/services/image/image.service';
 import {
     ClickType,
-    ITEM_TYPE_DESCRIPTIONS,
-    ITEM_TYPE_TITLE,
     ItemType,
     MouseButton,
-    TILE_TYPE_DESCRIPTIONS,
-    TILE_TYPE_TITLE,
-    TileType,
+    TileType
 } from '@common/constants';
 import { Observable, Subscription } from 'rxjs';
+import { TilePopupComponent } from "../tile-popup/tile-popup.component";
 
 @Component({
     selector: 'app-board-tile',
-    imports: [CommonModule],
+    imports: [CommonModule, TilePopupComponent],
     templateUrl: './board-tile.component.html',
     styleUrl: './board-tile.component.scss',
     standalone: true,
@@ -35,19 +32,11 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
     tileSubscription: Subscription;
 
+    isPopup: boolean;
     isBeingDragged: boolean;
-    itemDescription: string;
-    itemTitle: string;
-    hoveredItemId: number | null;
-    currentItem: ItemType;
     isHighlighted: boolean;
     isPath: boolean;
     isAction: boolean;
-
-    hoveredTileId: number | null;
-    currentTile: TileType;
-    rightClickTile: boolean;
-    itemIsPresent: boolean;
 
     imageStyle: string;
     itemImage: string;
@@ -57,20 +46,13 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     private readonly clickEventService: ClickEventService;
 
     constructor() {
+        this.isPopup = false;
         this.itemImage = '';
         this.tileImage = '';
         this.avatarImage = '';
 
-        this.hoveredItemId = null;
         this.isBeingDragged = false;
-        this.itemDescription = '';
-        this.itemTitle = '';
         this.imageStyle = '';
-
-        this.rightClickTile = false;
-        this.currentTile = TileType.BASE;
-        this.hoveredTileId = null;
-        this.itemIsPresent = false;
 
         this.imageService = inject(ImageService);
         this.clickEventService = inject(ClickEventService);
@@ -78,6 +60,8 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.tileSubscription = this.tile$.subscribe((updatedTile: VisualBoardTile) => {
+            this.isPopup = updatedTile.isPopup;
+            console.log(`updating popup at x:${this.x} y:${this.y} to ${updatedTile.isPopup}`);
             this.updateType(updatedTile.boardTile.type);
             this.updateItem(updatedTile.boardTile.item);
             this.updateAvatar(updatedTile.avatar);
@@ -93,9 +77,6 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     onMouseDown(event: MouseEvent): void {
         if (event.target instanceof HTMLImageElement && event.button !== MouseButton.RIGHT && this.isEditMode) return;
-        if (event.button === MouseButton.RIGHT) {
-            this.rightClickTile = true;
-        }
 
         event.preventDefault();
         this.clickEventService.pressedMouseButton = event.button;
@@ -104,28 +85,10 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     onMouseEnter(): void {
         this.clickEvent.emit(this.clickEventService.generateClickEvent(ClickType.ENTER, { x: this.x, y: this.y }));
-
-        this.hoveredItemId = this.currentItem;
-        this.hoveredTileId = this.currentTile;
-        this.itemTitle = ITEM_TYPE_TITLE[this.currentItem];
-        if (this.itemTitle === 'Aucun item') {
-            this.itemIsPresent = false;
-            this.itemTitle = TILE_TYPE_TITLE[this.currentTile];
-            this.itemDescription = TILE_TYPE_DESCRIPTIONS[this.currentTile];
-        } else {
-            this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.currentItem];
-            this.itemIsPresent = true;
-        }
     }
 
     onMouseLeave(): void {
         this.clickEvent.emit(this.clickEventService.generateClickEvent(ClickType.LEAVE, { x: this.x, y: this.y }));
-
-        this.hoveredItemId = null;
-        this.hoveredTileId = null;
-        this.itemDescription = '';
-        this.itemTitle = '';
-        this.rightClickTile = false;
     }
 
     onMouseUp(): void {
@@ -159,12 +122,10 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
     private updateItem(item: ItemType): void {
         this.itemImage = this.imageService.getItemImage(item);
-        this.currentItem = item;
     }
 
     private updateType(type: TileType): void {
         this.tileImage = this.imageService.getTileImage(type);
-        this.currentTile = type;
     }
 
     private updateAvatar(avatar: number | undefined): void {

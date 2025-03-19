@@ -34,7 +34,13 @@ export class Board {
             if (this._size[0] === board2Load[0].length && this._size[1] === board2Load.length) {
                 board2Load.forEach((row, y) => {
                     row.forEach((cell, x) => {
-                        const tile: VisualBoardTile = { boardTile: { ...cell }, isHighlighted: false, isPath: false, isAction: false };
+                        const tile: VisualBoardTile = {
+                            boardTile: { ...cell },
+                            isHighlighted: false,
+                            isPath: false,
+                            isAction: false,
+                            isPopup: false
+                        };
                         this._board[y][x].next(tile);
                         if (cell.item !== ItemType.NONE) {
                             items.push(cell.item);
@@ -104,6 +110,15 @@ export class Board {
         });
     }
 
+    updateTileIsPopup(coords: Coords, isPopup: boolean) {
+        const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
+        tile.next({
+            ...tile.value,
+            boardTile: { ...tile.value.boardTile },
+            isPopup,
+        });
+    }
+
     updateTileIsPath(coords: Coords, isPath: boolean): void {
         const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
         tile.next({
@@ -143,6 +158,7 @@ export class Board {
                         isHighlighted: false,
                         isPath: false,
                         isAction: false,
+                        isPopup: false,
                     };
                     return new BehaviorSubject<VisualBoardTile>(tile);
                 }),

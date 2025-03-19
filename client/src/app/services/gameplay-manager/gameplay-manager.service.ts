@@ -7,7 +7,7 @@ import { GameActionsService } from '@app/services/game-actions/game-actions.serv
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ClickType, ItemType, MouseButton } from '@common/constants';
+import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE, TileType } from '@common/constants';
 import {
     AvatarMoves,
     AvatarWarp,
@@ -21,6 +21,8 @@ import {
 } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject } from 'rxjs';
+import { ImageService } from '../image/image.service';
+import { TilePopupService } from '../tile-popup/tile-popup.service';
 
 @Injectable({
     providedIn: 'root',
@@ -37,6 +39,8 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly notificationService: NotificationPopupService;
     private readonly gameActionsService: GameActionsService;
     private readonly router: Router;
+    private readonly popupService: TilePopupService;
+    private readonly imageService: ImageService;
 
     private isActionMode: BehaviorSubject<boolean>;
 
@@ -47,6 +51,8 @@ export class GameplayManagerService implements TileInteractionService {
         this.router = inject(Router);
         this.playerService = inject(PlayerService);
         this.gameActionsService = inject(GameActionsService);
+        this.imageService = inject(ImageService);
+        this.popupService = inject(TilePopupService);
 
         this.isActionMode = new BehaviorSubject<boolean>(false);
 
@@ -64,7 +70,7 @@ export class GameplayManagerService implements TileInteractionService {
         } else if (clickEvent.type === ClickType.ENTER) {
             this.handleMouseEnter(clickEvent);
         } else if (clickEvent.type === ClickType.LEAVE) {
-            this.handleMouseLeave();
+            this.handleMouseLeave(clickEvent);
         }
     }
 
@@ -164,12 +170,44 @@ export class GameplayManagerService implements TileInteractionService {
             this.handleLeftClick(clickEvent);
         }
         if (clickEvent.button === MouseButton.RIGHT) {
-            this.warpRequest(clickEvent.coords);
+            this.handleRightClick(clickEvent);
+
         }
     }
 
+    private handleRightClick(clickEvent: TileClickEvent): void {
+        if (this.isDebug) this.warpRequest(clickEvent.coords);
+        else this.handlePopup(clickEvent);
+    }
+
+    private handlePopup(clickEvent: TileClickEvent): void {
+        const avatar = this.boardService.getTileAvatar(clickEvent.coords);
+        const item = this.boardService.getTileItem(clickEvent.coords);
+
+        if (avatar !== undefined) this.updateAvatarPopup(avatar);
+        else if (item !== ItemType.NONE) this.updateItemPopup(item);
+        else this.updateTilePopup(this.boardService.getTileType(clickEvent.coords));
+
+        this.boardService.updateIsPopup(clickEvent.coords, true);
+    }
+
+    private updateAvatarPopup(avatar: number): void {
+        const player = this.playerService.getPlayerList.find((player: Player) => player.avatar === avatar);
+        if (player) {
+            this.popupService.setPopup(player.name, null, this.imageService.getAvatarImage(avatar));
+        }
+    }
+
+    private updateItemPopup(item: ItemType) {
+        this.popupService.setPopup(ITEM_TYPE_TITLE[item], ITEM_TYPE_DESCRIPTIONS[item], null);
+    }
+
+    private updateTilePopup(type: TileType) {
+        this.popupService.setPopup(TILE_TYPE_TITLE[type], TILE_TYPE_DESCRIPTIONS[type], null);
+    }
+
     private warpRequest(coords: Coords) {
-        if (this.isDebug && !this.gameActionsService.isMoving) this.socketService.emit(SocketEvent.warpPlayer, coords);
+        if (!this.gameActionsService.isMoving) this.socketService.emit(SocketEvent.warpPlayer, coords);
     }
 
     private handleLeftClick(clickEvent: TileClickEvent): void {
@@ -186,7 +224,8 @@ export class GameplayManagerService implements TileInteractionService {
         if (!this.isActionMode.value) this.gameActionsService.renderPath(clickEvent.coords);
     }
 
-    private handleMouseLeave(): void {
+    private handleMouseLeave(clickEvent: TileClickEvent): void {
+        this.boardService.updateIsPopup(clickEvent.coords, false);
         this.gameActionsService.removePath();
     }
 
