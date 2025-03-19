@@ -30,6 +30,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     @Input() x: number;
     @Input() y: number;
     @Input() tileVisualSize: [string, string];
+    @Input() isEditMode: boolean;
 
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
     tileSubscription: Subscription;
@@ -91,7 +92,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     }
 
     onMouseDown(event: MouseEvent): void {
-        if (event.target instanceof HTMLImageElement && event.button !== MouseButton.RIGHT) return;
+        if (event.target instanceof HTMLImageElement && event.button !== MouseButton.RIGHT && this.isEditMode) return;
         if (event.button === MouseButton.RIGHT) {
             this.rightClickTile = true;
         }
@@ -110,7 +111,6 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         if (this.itemTitle === 'Aucun item') {
             this.itemIsPresent = false;
             this.itemTitle = TILE_TYPE_TITLE[this.currentTile];
-            // console.log('ItemTile: tile', this.itemTitle);
             this.itemDescription = TILE_TYPE_DESCRIPTIONS[this.currentTile];
         } else {
             this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.currentItem];

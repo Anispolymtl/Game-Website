@@ -10,10 +10,11 @@
             <div class="player-header">
                 <h3>Player list</h3>
                 @if (isOrganizer) {
-                <button class="add-virtual-player-button" (click)="addVirtualPlayer()">+ Virtual player</button>
-                <button class="lock-room" (click)="isRoomLocked? unlockRoom() : lockRoom()">{{isRoomLocked? 'Unlock Room' : 'Lock Room'}}</button>
+                <button class="add-virtual-player-button">+ Virtual player</button>
+                <button class="lock-room" (click)="isRoomLocked ? unlockRoom() : lockRoom()">{{ isRoomLocked ? 'Unlock Room' : 'Lock Room' }}</button>
+                @if(isRoomLocked){
                 <button class="start-game-button" (click)="startGame()">Start game</button>
-                }
+                } }
             </div>
             <ul class="player-list">
                 @for (player of playersList; track player.name) {
@@ -39,5 +40,5 @@
             </div>
         </div>
     </div>
-    <app-error-popup></app-error-popup>
+    <app-notification-popup></app-notification-popup>
 </div>

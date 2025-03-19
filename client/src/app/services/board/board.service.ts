@@ -72,12 +72,10 @@ export class BoardService {
         this.gameInfo._id = id;
     }
 
-    moveAvatar(start: Coords, end: Coords): void {
-        const avatar = this.currentBoard.getTileAvatar(start);
-        if (avatar !== undefined) {
-            this.currentBoard.updateTileAvatar(end, avatar);
-            this.currentBoard.removeTileAvatar(start);
-        }
+    moveAvatar(start: Coords, end: Coords, avatar: number): void {
+        const avatarAtTile = this.currentBoard.getTileAvatar(start);
+        if (avatarAtTile === avatar) this.currentBoard.removeTileAvatar(start);
+        this.currentBoard.updateTileAvatar(end, avatar);
     }
 
     screenshotBoard(): void {
@@ -140,6 +138,10 @@ export class BoardService {
 
     updateAvatar(coords: Coords, avatar: number): void {
         this.currentBoard.updateTileAvatar(coords, avatar);
+    }
+
+    removeAvatar(coords: Coords): void {
+        this.currentBoard.removeTileAvatar(coords);
     }
 
     updateIsHighlighted(coords: Coords, isHighlighted: boolean): void {

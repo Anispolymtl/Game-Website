@@ -1,6 +1,6 @@
-import { GameBoardTile, PlayerCoords, PlayerData } from '@app-server/constants/interfaces';
+import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
 import { BoardSizeKey, GameMode, GameSizeConfig, MIN_ROOM_PLAYERS } from '@common/constants';
-import { Coords, GameInfo, Player, PlayerAttributes, turnData } from '@common/interfaces';
+import { Coords, GameInfo, Player, PlayerAttributes, PlayerCoords, turnData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Server } from 'socket.io';
 import { Timer } from '@app-server/classes/timer';
@@ -18,6 +18,11 @@ export class RoomInfo {
     turnData: turnData;
     players: Record<string, PlayerData>;
     board: GameBoardTile[][];
+    winner?: string;
+
+    isDebug: boolean;
+    combatOrder?: string[];
+    currentAttacker?: number;
 
     private roomId: string;
     private server: Server;
@@ -28,6 +33,7 @@ export class RoomInfo {
         this.turnData = {};
         this.isStarted = false;
         this.isLocked = false;
+        this.isDebug = false;
         this.joinedPlayers = 0;
         this.currentTurn = -1;
         this.timer = new Timer(server, roomId);
@@ -38,6 +44,10 @@ export class RoomInfo {
         this.players = {};
     }
 
+    get id(): string {
+        return this.roomId;
+    }
+
     get playerCount(): number {
         return Object.keys(this.players).length;
     }
@@ -46,8 +56,24 @@ export class RoomInfo {
         return this.getActivePlayerIds().length;
     }
 
+    isPreStartEmpty(): boolean {
+        return !this.isStarted && this.playerCount === 0;
+    }
+
+    isPostStartEmpty(): boolean {
+        return this.isStarted && this.activePlayerCount <= 1;
+    }
+
     emitToRoom(event: SocketEvent, data) {
         this.server.to(this.roomId).emit(event, data);
+    }
+
+    emitToCombat(event: SocketEvent, data) {
+        this.combatOrder.forEach((playerId: string) => this.server.to(playerId).emit(event, data));
+    }
+
+    emitToPlayer(event: SocketEvent, data, playerId: string) {
+        this.server.to(playerId).emit(event, data);
     }
 
     isFull(): boolean {
@@ -55,12 +81,12 @@ export class RoomInfo {
     }
 
     isTurnDone(): boolean {
-        return Object.keys(this.turnData.moves).length === 0 && this.turnData.actions.length === 0;
+        return Object.keys(this.turnData.moves).length === 0 && this.turnData.actions.length === 0 && !this.isDebug;
     }
 
     getActivePlayerIds(): string[] {
         return Object.entries(this.players)
-            .filter(([, playerData]) => playerData.player.isPlaying)
+            .filter(([, playerData]) => playerData.player.isActive)
             .map(([playerId]) => playerId);
     }
 
