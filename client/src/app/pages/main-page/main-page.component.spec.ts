@@ -54,4 +54,14 @@ describe('MainPageComponent', () => {
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/game-creation']);
         });
     });
+
+    it('should navigate to join page', () => {
+        component.navigateToJoinPage();
+        expect(component.showJoinGamePopup).toBeTrue();
+    });
+
+    it('should cancel join page', () => {
+        component.cancelJoinGame({ isCanceled: true });
+        expect(component.showJoinGamePopup).toBeFalse();
+    });
 });

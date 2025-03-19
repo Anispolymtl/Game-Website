@@ -4,7 +4,7 @@
             <img class="logo" src="assets/logo.png" alt="Logo Projet" />
         </section>
         <section id="menu" class="justified">
-            <button class="custom-button" (mousedown)="naviguateToJoinPage()">Joindre une partie</button>
+            <button class="custom-button" (mousedown)="navigateToJoinPage()">Joindre une partie</button>
             @if (showJoinGamePopup) {
             <app-access-code-popup (cancelled)="cancelJoinGame($event)"> </app-access-code-popup>
             }
