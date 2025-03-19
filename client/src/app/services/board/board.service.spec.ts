@@ -141,6 +141,16 @@ describe('BoardService', () => {
         expect(updateTileTypeSpy).toHaveBeenCalledWith(coords, type);
     });
 
+    it('should remove avatar', () => {
+        const coords: Coords = { x: 0, y: 0 };
+        const AVATAR = 3;
+        const removeTileAvatarSpy = spyOn(service['currentBoard'], 'removeTileAvatar');
+
+        service.updateAvatar(coords, AVATAR);
+        service.removeAvatar(coords);
+        expect(removeTileAvatarSpy).toHaveBeenCalledWith(coords);
+    });
+
     it('should update avatar', () => {
         const coords: Coords = { x: 0, y: 0 };
         const AVATAR = 3;
@@ -166,6 +176,15 @@ describe('BoardService', () => {
 
         service.updateIsPath(coords, isPath);
         expect(updateTileIsPathSpy).toHaveBeenCalledWith(coords, isPath);
+    });
+
+    it('should update isAction', () => {
+        const coords: Coords = { x: 0, y: 0 };
+        const isAction = true;
+        const updateTileIsActionSpy = spyOn(service['currentBoard'], 'updateTileIsAction');
+
+        service.updateIsAction(coords, isAction);
+        expect(updateTileIsActionSpy).toHaveBeenCalledWith(coords, isAction);
     });
 
     it('should get tile observable', () => {
@@ -211,6 +230,15 @@ describe('BoardService', () => {
         const isPath = service.getIsPath(coords);
         expect(getIsPathSpy).toHaveBeenCalledWith(coords);
         expect(isPath).toBe(true);
+    });
+
+    it('should get isAction', () => {
+        const coords: Coords = { x: 0, y: 0 };
+        const getIsActionSpy = spyOn(service['currentBoard'], 'getTileIsAction').and.returnValue(true);
+
+        const isAction = service.getIsAction(coords);
+        expect(getIsActionSpy).toHaveBeenCalledWith(coords);
+        expect(isAction).toBe(true);
     });
 
     it('should initialize config', () => {
