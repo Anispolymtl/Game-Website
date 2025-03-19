@@ -1,65 +1,43 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { SocketEvent } from '@common/socket-events';
 import { TimerComponent } from './timer.component';
 
 describe('TimerComponent', () => {
     let component: TimerComponent;
     let fixture: ComponentFixture<TimerComponent>;
-
-    // const NUMBER_THREE = 3;
-    // const NUMBER_FOOR = 4;
-    // const NUMBER_SIX = 6;
-    // const NUMBER_TEN = 10;
+    let socketServiceSpy: jasmine.SpyObj<SocketClientService>;
 
     beforeEach(async () => {
+        socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'off']);
+
         await TestBed.configureTestingModule({
-            imports: [TimerComponent],
+            imports: [TimerComponent], // ✅ Import standalone component
+            providers: [{ provide: SocketClientService, useValue: socketServiceSpy }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(TimerComponent);
         component = fixture.componentInstance;
-        fixture.detectChanges();
     });
 
     it('should create', () => {
         expect(component).toBeTruthy();
     });
 
-    // it('should initialize timer correctly on start', () => {
-    //     const initialTime = TIMER_30_SECONDS * NUMBER_THREE;
-    //     component.setTimer(initialTime);
-    //     expect(component.minutes).toBe(Math.floor(initialTime / SECONDS_PER_MINUTE));
-    //     expect(component.seconds).toBe(initialTime % SECONDS_PER_MINUTE);
-    // });
+    it('should subscribe to timerUpdate event on init', () => {
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.timerUpdate, jasmine.any(Function));
+    });
 
-    // it('should decrease seconds correctly over time', fakeAsync(() => {
-    //     const initialTime = TIMER_30_SECONDS / NUMBER_THREE;
-    //     component.setTimer(initialTime);
-    //     tick(POLLRATE_INTERVAL_1_SECOND * (TIMER_30_SECONDS / NUMBER_SIX));
-    //     expect(component.minutes).toBe(Math.floor((initialTime - TIMER_30_SECONDS / NUMBER_SIX) / SECONDS_PER_MINUTE));
-    //     expect(component.seconds).toBe((initialTime - TIMER_30_SECONDS / NUMBER_SIX) % SECONDS_PER_MINUTE);
-    // }));
+    it('should unsubscribe from timerUpdate event on destroy', () => {
+        component.ngOnDestroy();
+        expect(socketServiceSpy.off).toHaveBeenCalledWith(SocketEvent.timerUpdate, jasmine.any(Function));
+    });
 
-    // it('should stop at 0 seconds', fakeAsync(() => {
-    //     const initialTime = TIMER_30_SECONDS / NUMBER_TEN;
-    //     component.setTimer(initialTime);
-    //     tick(POLLRATE_INTERVAL_1_SECOND * (TIMER_30_SECONDS / NUMBER_SIX));
-    //     expect(component.minutes).toBe(0);
-    //     expect(component.seconds).toBe(0);
-    // }));
+    it('should update seconds when refreshTimer is called', () => {
+        const TIMER_DELAY = 30;
+        const timerCallback = socketServiceSpy.on.calls.mostRecent().args[1];
+        timerCallback(TIMER_DELAY);
 
-    // it('should unsubscribe from timer on component destroy', () => {
-    //     spyOn(component['timerSubscription'], 'unsubscribe');
-    //     component.ngOnDestroy();
-    //     expect(component['timerSubscription'].unsubscribe).toHaveBeenCalled();
-    // });
-
-    // it('should restart timer when setTimer is called', fakeAsync(() => {
-    //     const initialTime = TIMER_30_SECONDS * 2;
-    //     const newTime = TIMER_30_SECONDS * NUMBER_FOOR;
-    //     component.setTimer(initialTime);
-    //     tick(POLLRATE_INTERVAL_1_SECOND * (TIMER_30_SECONDS / 2));
-    //     component.setTimer(newTime);
-    //     expect(component.minutes).toBe(Math.floor(newTime / SECONDS_PER_MINUTE));
-    //     expect(component.seconds).toBe(newTime % SECONDS_PER_MINUTE);
-    // }));
+        expect(component.seconds).toBe(TIMER_DELAY);
+    });
 });
