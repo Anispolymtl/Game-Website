@@ -187,6 +187,7 @@ describe('Board', () => {
                     isPath: true,
                     isHighlighted: true,
                     avatar: TEST_AVATAR_ID,
+                    isPopup: false,
                 });
                 done();
             });
@@ -212,6 +213,7 @@ describe('Board', () => {
                         isAction: false,
                         isPath: false,
                         isHighlighted: false,
+                        isPopup: false,
                     });
 
                     board.updateTileType(ORIGIN_COORDS, TileType.WATER);
@@ -221,6 +223,7 @@ describe('Board', () => {
                         isAction: false,
                         isPath: false,
                         isHighlighted: false,
+                        isPopup: false,
                     });
 
                     board.updateTileItem(ORIGIN_COORDS, ItemType.FLAG);
@@ -230,6 +233,7 @@ describe('Board', () => {
                         isAction: false,
                         isPath: false,
                         isHighlighted: false,
+                        isPopup: false,
                     });
                     done();
                 }

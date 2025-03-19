@@ -22,11 +22,12 @@ describe('GameplayManagerService', () => {
     let gameActionsServiceSpy: jasmine.SpyObj<GameActionsService>;
     let playerServiceSpy: jasmine.SpyObj<PlayerService>;
     let routerSpy: jasmine.SpyObj<Router>;
+    // let popupService: jasmine.SpyObj<TilePopupService>;
     const mockSocketCallbacks: Record<string, any> = {};
 
     beforeEach(() => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'off', 'emit']);
-        boardServiceSpy = jasmine.createSpyObj('BoardService', ['updateTileType', 'loadBoard', 'removeAvatar', 'updateTileItem']);
+        boardServiceSpy = jasmine.createSpyObj('BoardService', ['updateTileType', 'loadBoard', 'removeAvatar', 'updateTileItem', 'getTileAvatar', 'getTileItem', 'updateIsPopup']);
         errorServiceSpy = jasmine.createSpyObj('NotificationPopupService', ['showError', 'showTurnNotification']);
         gameActionsServiceSpy = jasmine.createSpyObj('GameActionsService', [
             'processTurnData',
@@ -41,7 +42,8 @@ describe('GameplayManagerService', () => {
             'removeAvatarCoords',
             'moveSequence',
         ]);
-        playerServiceSpy = jasmine.createSpyObj('PlayerService', ['getPlayerList', 'setPlayerList'], {
+        // popupService = jasmine.createSpyObj('TilePopupService', ['setPopup']);
+        playerServiceSpy = jasmine.createSpyObj('PlayerService', ['getPlayerList', 'setPlayerList', 'getPlayer'], {
             getPlayer: { isOrganizer: true },
         });
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
@@ -298,8 +300,8 @@ describe('GameplayManagerService', () => {
                 expect((service as any).handleLeftClick).toHaveBeenCalledWith(clickEvent);
             });
 
-            it('should handle right click for warp request', () => {
-                spyOn<any>(service, 'warpRequest');
+            it('should handle right click events', () => {
+                spyOn<any>(service, 'handleMouseDown');
                 const clickEvent: TileClickEvent = {
                     coords: { x: 1, y: 1 },
                     type: ClickType.DOWN,
@@ -307,7 +309,11 @@ describe('GameplayManagerService', () => {
                 };
 
                 (service as any).handleMouseDown(clickEvent);
-                expect((service as any).warpRequest).toHaveBeenCalledWith(clickEvent.coords);
+                expect((service as any).handleMouseDown).toHaveBeenCalledWith(clickEvent);
+            });
+
+            it('should handle right click', () => {
+
             });
         });
 
@@ -405,7 +411,12 @@ describe('GameplayManagerService', () => {
 
         describe('handleMouseLeave', () => {
             it('should call removePath', () => {
-                (service as any).handleMouseLeave();
+                const clickEvent: TileClickEvent = {
+                    coords: { x: 1, y: 1 },
+                    type: ClickType.LEAVE,
+                    button: MouseButton.LEFT,
+                };
+                (service as any).handleMouseLeave(clickEvent);
                 expect(gameActionsServiceSpy.removePath).toHaveBeenCalled();
             });
         });

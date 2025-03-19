@@ -3,16 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ClickEventService } from '@app/services/click-event/click-event.service';
 import { ImageService } from '@app/services/image/image.service';
-import {
-    ClickType,
-    ITEM_TYPE_DESCRIPTIONS,
-    ITEM_TYPE_TITLE,
-    ItemType,
-    MouseButton,
-    TILE_TYPE_DESCRIPTIONS,
-    TILE_TYPE_TITLE,
-    TileType,
-} from '@common/constants';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
 import { of } from 'rxjs';
 import { BoardTileComponent } from './board-tile.component';
 
@@ -54,6 +45,7 @@ describe('BoardTileComponent', () => {
             isHighlighted: false,
             isPath: false,
             isAction: false,
+            isPopup: false,
         });
         component.x = 0;
         component.y = 0;
@@ -128,44 +120,26 @@ describe('BoardTileComponent', () => {
         expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DOWN }));
     });
 
-    it('should not emit click event on mouse down if target is image and button is not right', () => {
+    it('should not emit click event on mouse down if target is image, button is not right and is editing', () => {
         component.isEditMode = true;
-        spyOn(component.clickEvent, 'emit');
+        const emitSpy = spyOn(component.clickEvent, 'emit');
         const event = new MouseEvent('mousedown', { button: MouseButton.LEFT });
         Object.defineProperty(event, 'target', { value: document.createElement('img') });
         component.onMouseDown(event);
-        expect(component.clickEvent.emit).not.toHaveBeenCalled();
-    });
-
-    it('should set item properties on mouse enter', () => {
-        component.currentItem = ItemType.FLAG;
-        component.onMouseEnter();
-        expect(component.hoveredItemId).toBe(ItemType.FLAG);
-        expect(component.itemDescription).toBe(ITEM_TYPE_DESCRIPTIONS[ItemType.FLAG]);
-        expect(component.itemTitle).toBe(ITEM_TYPE_TITLE[ItemType.FLAG]);
-    });
-
-    it('should set tile properties on mouse enter with no item', () => {
-        component.currentTile = TileType.BASE;
-        component.currentItem = ItemType.NONE;
-        component.onMouseEnter();
-
-        expect(component.hoveredItemId).toBe(ItemType.NONE);
-        expect(component.hoveredItemId).toBe(TileType.BASE);
-
-        expect(component.itemTitle).toBe(TILE_TYPE_TITLE[component.currentTile]);
-        expect(component.itemIsPresent).toBeFalse();
-        expect(component.itemDescription).toBe(TILE_TYPE_DESCRIPTIONS[component.currentTile]);
+        expect(emitSpy).not.toHaveBeenCalled();
     });
 
     it('should correctly treat a right click on mouse down', () => {
+        component.isEditMode = true;
+        const emitSpy = spyOn(component.clickEvent, 'emit');
+
         const mockRightClickEvent = {
             button: MouseButton.RIGHT,
             preventDefault: jasmine.createSpy('preventDefault'),
         } as Partial<MouseEvent> as MouseEvent;
         component.onMouseDown(mockRightClickEvent);
 
-        expect(component.rightClickTile).toBeTrue();
+        expect(emitSpy).toHaveBeenCalled();
     });
 
     it('should emit click event on mouse up', () => {
@@ -226,15 +200,5 @@ describe('BoardTileComponent', () => {
         spyOn(component.clickEvent, 'emit');
         component.onDragEnd();
         expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DRAGEND }));
-    });
-
-    it('should clear hovered item and descriptions on mouse leave', () => {
-        component.hoveredItemId = ItemType.FLAG;
-        component.itemDescription = 'Test description';
-        component.itemTitle = 'Test title';
-        component.onMouseLeave();
-        expect(component.hoveredItemId).toBeNull();
-        expect(component.itemDescription).toBe('');
-        expect(component.itemTitle).toBe('');
     });
 });
