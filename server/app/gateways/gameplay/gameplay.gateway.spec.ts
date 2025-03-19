@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable no-unused-vars */
 import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
-import { Timer } from '@app-server/classes/timer';
+import { Timer } from '@app-server/classes/timer/timer';
 import { PLAYER_JOIN_WAIT_MS, ROUND_CHANGE_TIMER_SEC, ROUND_TIMER_SEC } from '@app-server/constants/constants';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
@@ -16,7 +16,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 
 describe('GameplayGateway unit tests', () => {
   let gateway: GameplayGateway;
-  let gameplayServiceMock: jest.Mocked<GameplayService>;
+  let gameplayServiceMock: jest.Mocked<GameplayService>; 
   let roomStateServiceMock: jest.Mocked<RoomStateService>;
   let mockServer: jest.Mocked<Server>;
   let clientSocket: jest.Mocked<Socket>;

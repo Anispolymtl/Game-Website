@@ -4,7 +4,7 @@ import { GameInfoService } from '@app-server/services/game-info/game-info.servic
 import { GameInfo, Player } from '@common/interfaces';
 import { DiceOption, GameMode } from '@common/constants';
 import { Server } from 'socket.io';
-import { Timer } from '@app-server/classes/timer';
+import { Timer } from '@app-server/classes/timer/timer';
 import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 
 const ROOM_ID = '8888';

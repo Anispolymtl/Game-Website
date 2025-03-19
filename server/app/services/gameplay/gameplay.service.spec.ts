@@ -8,8 +8,8 @@ import { CharacterMovementService } from '@app-server/services/character-movemen
 import { Server, Socket } from 'socket.io';
 import { Coords, Player } from '@common/interfaces';
 import { DiceOption, GameMode, ItemType, TileType } from '@common/constants';
-import { Timer } from '@app-server/classes/timer';
-import { RoomInfo } from '@app-server/classes/roomInfo';
+import { Timer } from '@app-server/classes/timer/timer';
+import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -167,7 +167,7 @@ describe('GameplayService', () => {
         }),
     } as unknown as RoomInfo;
 
-    jest.mock('@app-server/classes/roomInfo', () => ({
+    jest.mock('@app-server/classes/room-info/roomInfo', () => ({
         roomInfo: jest.fn().mockImplementation(() => roomInfoMock2),
     }));
 

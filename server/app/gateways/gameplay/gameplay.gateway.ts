@@ -1,4 +1,4 @@
-import { Timer } from '@app-server/classes/timer';
+import { Timer } from '@app-server/classes/timer/timer';
 import { PLAYER_JOIN_WAIT_MS, ROUND_CHANGE_TIMER_SEC, ROUND_TIMER_SEC } from '@app-server/constants/constants';
 import { GameEvents } from '@app-server/constants/game-events';
 import { GameIds } from '@app-server/constants/interfaces';
