@@ -1,8 +1,9 @@
 import { BoardTile } from '@app-server/model/database/board-tile.schema';
-import { ItemType } from '@common/constants';
+import { ItemType, TileType } from '@common/constants';
 import { Test, TestingModule } from '@nestjs/testing';
 import { HelperService } from './helper.service';
 import { ValidMove } from '@common/interfaces';
+import { GameBoardTile } from '@app-server/constants/interfaces';
 
 describe('HelperService', () => {
     let service: HelperService;
@@ -143,4 +144,70 @@ describe('HelperService', () => {
             expect(service.shuffleArray([ARRAY_ELEMENT])).toEqual([ARRAY_ELEMENT]);
         });
     });
+
+    describe('addCoords', () => {
+        it('should correctly add two coordinates', () => {
+          const coords1 = { x: 2, y: 3 };
+          const coords2 = { x: 4, y: 5 };
+          const result = service.addCoords(coords1, coords2);
+          expect(result).toEqual({ x: 6, y: 8 });
+        });
+      });
+    
+      describe('isTileDoor', () => {
+        it('should return true for TileType.DOOR', () => {
+          expect(service.isTileDoor(TileType.DOOR)).toBe(true);
+        });
+    
+        it('should return true for TileType.OPENED_DOOR', () => {
+          expect(service.isTileDoor(TileType.OPENED_DOOR)).toBe(true);
+        });
+    
+        it('should return false for any other tile type', () => {
+          expect(service.isTileDoor(TileType.BASE)).toBe(false);
+          expect(service.isTileDoor(TileType.WALL)).toBe(false);
+        });
+      });
+    
+      describe('reverseDoorState', () => {
+        it('should return OPENED_DOOR when given DOOR', () => {
+          expect(service.reverseDoorState(TileType.DOOR)).toBe(TileType.OPENED_DOOR);
+        });
+    
+        it('should return DOOR when given OPENED_DOOR', () => {
+          expect(service.reverseDoorState(TileType.OPENED_DOOR)).toBe(TileType.DOOR);
+        });
+    
+        it('should return DOOR for any other type', () => {
+          expect(service.reverseDoorState(TileType.WALL)).toBe(TileType.DOOR);
+          expect(service.reverseDoorState(TileType.BASE)).toBe(TileType.DOOR);
+        });
+      });
+    
+      describe('isGameTileFree', () => {
+        const baseTile: GameBoardTile = { playerId: undefined, type: TileType.BASE, item: ItemType.NONE };
+        const occupiedTile: GameBoardTile = { playerId: 'player1', type: TileType.BASE, item: ItemType.NONE };
+        const doorTile: GameBoardTile = { playerId: undefined, type: TileType.DOOR, item: ItemType.NONE };
+        const wallTile: GameBoardTile = { playerId: undefined, type: TileType.WALL, item: ItemType.NONE };
+    
+        it('should return true for a free tile (no player) and valid type', () => {
+          expect(service.isGameTileFree(baseTile)).toBe(true);
+        });
+    
+        it('should return true if tile is occupied by the same player (and valid type)', () => {
+          expect(service.isGameTileFree(occupiedTile, 'player1')).toBe(true);
+        });
+    
+        it('should return false if tile is occupied by a different player', () => {
+          expect(service.isGameTileFree(occupiedTile, 'player2')).toBe(false);
+        });
+    
+        it('should return false if tile type is a door', () => {
+          expect(service.isGameTileFree(doorTile)).toBe(false);
+        });
+    
+        it('should return false if tile type is WALL', () => {
+          expect(service.isGameTileFree(wallTile)).toBe(false);
+        });
+      });
 });

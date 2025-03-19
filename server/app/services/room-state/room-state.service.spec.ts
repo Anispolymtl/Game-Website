@@ -4,6 +4,8 @@ import { GameInfoService } from '@app-server/services/game-info/game-info.servic
 import { GameInfo, Player } from '@common/interfaces';
 import { DiceOption, GameMode } from '@common/constants';
 import { Server } from 'socket.io';
+import { Timer } from '@app-server/classes/timer';
+import { RoomInfo } from '@app-server/classes/roomInfo';
 
 const ROOM_ID = '8888';
 const WRONG_ROOM_ID = '9999';
@@ -219,4 +221,41 @@ describe('RoomStateService', () => {
         const playerList = service.getPlayerList(WRONG_ROOM_ID);
         expect(playerList).toEqual([]);
     });
+
+    it('should delete a room if conditions are met', () => {
+        const timerMock = { shutDown: jest.fn() };
+        const roomInfoMock = {
+          isPreStartEmpty: jest.fn().mockReturnValue(true),
+          isPostStartEmpty: jest.fn().mockReturnValue(false),
+          timer: timerMock,
+          players: {},
+          playerCount: 0,
+        } as unknown as RoomInfo;
+      
+        service['roomInfos'] = { [ROOM_ID]: roomInfoMock };
+        const deleteRoomSpy = jest.spyOn(service, 'deleteRoom');
+        const result = service.deleteRoomCheck(ROOM_ID);
+      
+        expect(result).toBe(true);
+        expect(deleteRoomSpy).toHaveBeenCalledTimes(1);
+        expect(timerMock.shutDown).toHaveBeenCalledTimes(1);
+      });
+
+    it('should not delete a room if conditions are not met', async () => {
+        const deleteRoomSpy = jest.spyOn(service, 'deleteRoom');
+        const roomInfoMock = {
+            isPreStartEmpty: jest.fn().mockReturnValue(false),
+            isPostStartEmpty: jest.fn().mockReturnValue(false),
+            deleteRoom: jest.fn(),
+            getRoomInfo: jest.fn(),
+            timer: new Timer(new Server, ROOM_ID),
+        };
+    
+        service.getRoomInfo = jest.fn().mockReturnValue(roomInfoMock);
+        const result = service.deleteRoomCheck(ROOM_ID);
+    
+        expect(result).toBe(false);
+        expect(deleteRoomSpy).toHaveBeenCalledTimes(0);
+    });
+    
 });

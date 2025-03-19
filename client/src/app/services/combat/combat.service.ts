@@ -1,7 +1,8 @@
 import { inject, Injectable } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { COMBAT_INFO_TIMER_MS, emptyPlayer } from '@common/constants';
+import { COMBAT_INFO_TIMER_MS, emptyPlayer, END_OF_COMBAT_MESSAGE_TIMER_MS } from '@common/constants';
 import { AttackResult, CombatResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
@@ -20,10 +21,12 @@ export class CombatService {
 
     private readonly socketService: SocketClientService;
     private readonly playerService: PlayerService;
+    private readonly snackBar: MatSnackBar;
 
     constructor() {
         this.socketService = inject(SocketClientService);
         this.playerService = inject(PlayerService);
+        this.snackBar = inject(MatSnackBar);
 
         this.diceRolled = false;
         this.isInCombat = false;
@@ -42,7 +45,7 @@ export class CombatService {
         this.socketService.on(SocketEvent.updateCombatants, (combatants: CombatResponse) => this.updateCombatants(combatants));
         this.socketService.on(SocketEvent.beginAttackTurn, () => (this.isTurn = true));
         this.socketService.on(SocketEvent.combatInfo, (combatInfo: string) => this.showCombatInfo(combatInfo));
-        this.socketService.on(SocketEvent.combatDone, () => (this.isInCombat = false));
+        this.socketService.on(SocketEvent.combatDone, (endMessage: string) => this.combatDone(endMessage));
         this.socketService.on(SocketEvent.kickedFromGame, () => this.kicked());
         this.socketService.on(SocketEvent.updateDiceResults, (diceResults: AttackResult) => this.updateDiceResults(diceResults));
     }
@@ -63,6 +66,17 @@ export class CombatService {
     attack() {
         if (!this.isTurn) return;
         this.socketService.emit(SocketEvent.attackAttempt);
+    }
+
+    private combatDone(endMessage: string) {
+        this.isInCombat = false;
+
+        this.snackBar.open(endMessage, 'Close', {
+            duration: END_OF_COMBAT_MESSAGE_TIMER_MS,
+            horizontalPosition: 'center',
+            verticalPosition: 'bottom',
+            panelClass: ['custom-snack-bar'],
+        });
     }
 
     private kicked() {
