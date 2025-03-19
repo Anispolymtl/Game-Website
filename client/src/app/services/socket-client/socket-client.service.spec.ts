@@ -39,6 +39,9 @@ describe('SocketClientService', () => {
         });
 
         // it('should reject with error when response is not successful', (done) => {
+        //     spyOn(service, 'emit').and.callFake((event, accessCode, callback) => {
+        //         if (callback) callback();
+        //     });
         //     const mockResponse: JoinRoomResponse = {
         //         success: false,
         //         roomId: '',

@@ -38,8 +38,8 @@ export class CombatService {
     }
 
     configureSockets() {
-        this.socketService.on(SocketEvent.combatStarted, (combattants: CombatResponse) => this.startCombat(combattants));
-        this.socketService.on(SocketEvent.updateCombattants, (combattants: CombatResponse) => this.updateCombattants(combattants));
+        this.socketService.on(SocketEvent.combatStarted, (combatants: CombatResponse) => this.startCombat(combatants));
+        this.socketService.on(SocketEvent.updateCombatants, (combatants: CombatResponse) => this.updateCombatants(combatants));
         this.socketService.on(SocketEvent.beginAttackTurn, () => (this.isTurn = true));
         this.socketService.on(SocketEvent.combatInfo, (combatInfo: string) => this.showCombatInfo(combatInfo));
         this.socketService.on(SocketEvent.combatDone, () => (this.isInCombat = false));
@@ -71,15 +71,15 @@ export class CombatService {
         this.isTurn = false;
     }
 
-    private startCombat(combattants: CombatResponse) {
+    private startCombat(combatants: CombatResponse) {
         this.isInCombat = true;
 
-        this.updateCombattants(combattants);
+        this.updateCombatants(combatants);
     }
 
-    private updateCombattants(combattants: CombatResponse) {
-        this.attacker = combattants.attacker;
-        this.defender = combattants.defender;
+    private updateCombatants(combatants: CombatResponse) {
+        this.attacker = combatants.attacker;
+        this.defender = combatants.defender;
     }
 
     private updateDiceResults(diceResults: AttackResult) {
