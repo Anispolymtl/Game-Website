@@ -3,7 +3,7 @@ import { BoardSizeKey, GameMode, GameSizeConfig, MIN_ROOM_PLAYERS } from '@commo
 import { Coords, GameInfo, Player, PlayerAttributes, PlayerCoords, turnData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Server } from 'socket.io';
-import { Timer } from '@app-server/classes/timer';
+import { Timer } from '@app-server/classes/timer/timer';
 
 export class RoomInfo {
     maxPlayers: number;

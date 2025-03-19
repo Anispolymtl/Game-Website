@@ -279,5 +279,20 @@ describe('GameInfoController', () => {
 
             await controller.getGameInfoById('', res);
         });
+        it('should send a not found error if game not found', async () => {
+            mockGameInfoService.getGameInfoById.resolves(null);
+
+            res.status = (code: HttpStatus) => {
+                expect(code).toBe(HttpStatus.NOT_FOUND);
+                return res;
+            };
+    
+            res.send = (data) => {
+                expect(data.message).toBe('Not found');
+                return res;
+            };
+    
+            await controller.getGameInfoById('nonexistent-id', res);
+        });
     });
 });
