@@ -8,28 +8,28 @@ import { SaveFormComponent } from './save-form.component';
 describe('SaveFormComponent', () => {
     let component: SaveFormComponent;
     let fixture: ComponentFixture<SaveFormComponent>;
-    let boardService: jasmine.SpyObj<BoardService>;
-    let adminPageService: jasmine.SpyObj<AdminPageService>;
+    let mockBoardService: jasmine.SpyObj<BoardService>;
+    let mockAdminPageService: jasmine.SpyObj<AdminPageService>;
 
     beforeEach(async () => {
-        const boardServiceSpy = jasmine.createSpyObj('BoardService', ['saveGameInfo', 'resetBoard', 'setGameId', 'screenshotBoard'], {
+        mockBoardService = jasmine.createSpyObj('BoardService', ['saveGameInfo', 'resetBoard', 'setGameId', 'screenshotBoard'], {
             name: 'Default Board Name',
             description: 'Default Description',
         });
-        const adminPageServiceSpy = jasmine.createSpyObj('AdminPageService', [], { isSaving: false });
+        mockAdminPageService = jasmine.createSpyObj('AdminPageService', [], { isSaving: false });
 
         await TestBed.configureTestingModule({
             imports: [SaveFormComponent],
             providers: [
-                { provide: BoardService, useValue: boardServiceSpy },
-                { provide: AdminPageService, useValue: adminPageServiceSpy },
+                { provide: BoardService, useValue: mockBoardService },
+                { provide: AdminPageService, useValue: mockAdminPageService },
             ],
         }).compileComponents();
 
         fixture = TestBed.createComponent(SaveFormComponent);
         component = fixture.componentInstance;
-        boardService = TestBed.inject(BoardService) as jasmine.SpyObj<BoardService>;
-        adminPageService = TestBed.inject(AdminPageService) as jasmine.SpyObj<AdminPageService>;
+        mockBoardService = TestBed.inject(BoardService) as jasmine.SpyObj<BoardService>;
+        mockAdminPageService = TestBed.inject(AdminPageService) as jasmine.SpyObj<AdminPageService>;
         fixture.detectChanges();
     });
 
@@ -38,7 +38,7 @@ describe('SaveFormComponent', () => {
     });
 
     it('should save board and call setGameId and screenshotBoard on success', () => {
-        adminPageService.isSaving = false;
+        mockAdminPageService.isSaving = false;
         const mockEvent = new SubmitEvent('submit');
         const form = document.createElement('form');
         form.innerHTML = `
@@ -46,17 +46,17 @@ describe('SaveFormComponent', () => {
       <input name="description" value="Test Description">
     `;
         Object.defineProperty(mockEvent, 'target', { value: form });
-        boardService.saveGameInfo.and.returnValue(of({ id: 'test-id', logs: [], visibility: false }));
+        mockBoardService.saveGameInfo.and.returnValue(of({ id: 'test-id', logs: [], visibility: false }));
 
         component.saveBoard(mockEvent);
 
-        expect(boardService.saveGameInfo).toHaveBeenCalledWith('Test Game', 'Test Description');
-        expect(boardService.setGameId).toHaveBeenCalledWith('test-id');
-        expect(boardService.screenshotBoard).toHaveBeenCalled();
+        expect(mockBoardService.saveGameInfo).toHaveBeenCalledWith('Test Game', 'Test Description');
+        expect(mockBoardService.setGameId).toHaveBeenCalledWith('test-id');
+        expect(mockBoardService.screenshotBoard).toHaveBeenCalled();
     });
 
     it('should handle error and update logs on save failure', () => {
-        adminPageService.isSaving = false;
+        mockAdminPageService.isSaving = false;
 
         const mockEvent = new SubmitEvent('submit');
         const form = document.createElement('form');
@@ -69,18 +69,18 @@ describe('SaveFormComponent', () => {
             status: HttpStatusCode.BadRequest,
             error: { logs: [{ title: 'Invalid data', errors: [] }] },
         };
-        boardService.saveGameInfo.and.returnValue(throwError(errorResponse));
+        mockBoardService.saveGameInfo.and.returnValue(throwError(errorResponse));
 
         component.saveBoard(mockEvent);
 
-        expect(boardService.saveGameInfo).toHaveBeenCalledWith('Test Game', 'Test Description');
+        expect(mockBoardService.saveGameInfo).toHaveBeenCalledWith('Test Game', 'Test Description');
         expect(component.logs).toEqual([{ title: 'Invalid data', errors: [] }]);
-        expect(adminPageService.isSaving).toBeFalse();
+        expect(mockAdminPageService.isSaving).toBeFalse();
     });
 
     it('should reset board and logs', () => {
         component.resetBoard();
-        expect(boardService.resetBoard).toHaveBeenCalled();
+        expect(mockBoardService.resetBoard).toHaveBeenCalled();
         expect(component.logs).toEqual([]);
         expect(component.name).toBe('Default Board Name');
         expect(component.description).toBe('Default Description');

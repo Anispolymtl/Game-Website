@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
-import { AvatarMoves, AvatarWarp, Coords, turnData, ValidMove } from '@common/interfaces';
-import { SocketEvent } from '@common/socket-events';
-import { concatMap, delay, from, of } from 'rxjs';
 import { BoardService } from '@app/services//board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { AvatarMoves, AvatarWarp, Coords, turnData, ValidMove } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
+import { concatMap, delay, from, of } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
