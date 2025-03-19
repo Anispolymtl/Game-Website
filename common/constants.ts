@@ -22,7 +22,7 @@ export const MAX_ROOM_NUMBER = 9999;
 export const COMBAT_INFO_TIMER_MS = 3000;
 export const ACCESS_CODE_LENGTH = 4;
 
-export const SERVER_URL = 'http://localhost:3000' /* 'http://ec2-99-79-59-173.ca-central-1.compute.amazonaws.com:3000' */;
+export const SERVER_URL = 'https://ec2-3-98-123-234.ca-central-1.compute.amazonaws.com.com:3000';
 
 export const API_URL = `${SERVER_URL}/api/game-info`;
 export const API_IMAGE_URL = `${SERVER_URL}/api/public`;
