@@ -1,149 +1,148 @@
-import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
-import { PlayerService } from '@app-server/services/player/player.service';
+import { RoomInfo } from '@app-server/classes/roomInfo';
+import { PlayerService } from '../player/player.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
+import { JoinRoomResponse, Player } from '@common/interfaces';
+import { Server, Socket } from 'socket.io';
 import { Test, TestingModule } from '@nestjs/testing';
-import { SinonStubbedInstance, createStubInstance } from 'sinon';
+import { emptyPlayer, MIN_ROOM_PLAYERS } from '@common/constants';
 import { ConnectionService } from './connection.service';
+import { GameplayService } from '../gameplay/gameplay.service';
 
-describe('ConnectionService', () => {
-    let service: ConnectionService;
-    let mockPlayerService: SinonStubbedInstance<PlayerService>;
-    let mockRoomService: SinonStubbedInstance<RoomStateService>;
-    let mockGameplayService: SinonStubbedInstance<GameplayService>;
-    // let mockSocket: Partial<Socket>;
+jest.mock('@app-server/services/room-state/room-state.service');
+
+describe('Connection service', () => {
+    let connectionService: ConnectionService;
+    let playerService: PlayerService;
+    let roomServiceMock: jest.Mocked<RoomStateService>;
+    let socketMock: Partial<Socket>;
+    let gameplayService: jest.Mocked<GameplayService>;
+    let serverMock: Partial<Server>;
+
+    const playerMock: Player = {
+        id: '',
+        roomId: 'mock-room-id',
+        name: 'player1',
+        avatar: 1,
+        isOrganizer: false,
+        isReady: false,
+    } as unknown as jest.Mocked<Player>;
+
 
     beforeEach(async () => {
-        mockPlayerService = createStubInstance<PlayerService>(PlayerService);
-        mockRoomService = createStubInstance<RoomStateService>(RoomStateService);
-        mockGameplayService = createStubInstance<GameplayService>(GameplayService);
-
-        const mockRooms = new Set<string>();
-        mockRooms.add('test-socket-id');
-
-        // mockSocket = {
-        //     id: 'test-socket-id',
-        //     rooms: mockRooms,
-        //     join: jest.fn(),
-        //     leave: jest.fn()
-        // };
-
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 ConnectionService,
-                { provide: PlayerService, useValue: mockPlayerService },
-                { provide: RoomStateService, useValue: mockRoomService },
-                { provide: GameplayService, useValue: mockGameplayService },
+                {
+                    provide: PlayerService,
+                    useValue: {
+                        isPlayerOrganizer: jest.fn(),
+                        removePlayer: jest.fn(),
+                    },
+                },
+                {
+                    provide: GameplayService,
+                    useValue: {
+                        handleDisconnect: jest.fn()
+                    },
+                },
+                {
+                    provide: RoomStateService,
+                    useValue: {
+                        getRoomInfo: jest.fn(),
+                        isPlayerInRoom: jest.fn(),
+                        getPlayer: jest.fn(),
+                        deleteRoom: jest.fn(),
+                        has: jest.fn(),
+                        isRoomFull: jest.fn(),
+                        isRoomLocked: jest.fn(),
+                        deleteRoomCheck: jest.fn()
+                    },
+                },
             ],
         }).compile();
-
-        service = module.get<ConnectionService>(ConnectionService);
+        connectionService = module.get(ConnectionService);
+        roomServiceMock = module.get(RoomStateService);
+        playerService = module.get(PlayerService)
+        gameplayService = module.get(GameplayService);
+        socketMock = { id: 'mock-socket-id', data: { roomId: 'mock-room-id' }, join: jest.fn() };
+        serverMock = {};
     });
 
-    it('should be defined', () => {
-        expect(service).toBeDefined();
+    it('should return error if room does not exist', () => {
+        const roomId = 'mock-room-id';
+        roomServiceMock.has.mockReturnValue(false);
+
+        const result: JoinRoomResponse = connectionService.joinRoom(socketMock as Socket, roomId);
+
+        expect(result.success).toBe(false);
+        expect(result.error).toBe(`La salle ${roomId} que vous essayer de joindre n'existe pas. Veuillez réessayer.`);
     });
 
-    // describe('joinRoom', () => {
-    // it('should generate a new room code when roomId is null', () => {
-    //     const response = service.joinRoom(mockSocket as Socket, null);
-    //     expect(response.success).toBeTruthy();
-    //     expect(response.roomId).toBeDefined();
-    //     expect(response.roomId.length).toBe(MAX_ROOM_CHARACTERS);
-    //     expect(mockSocket.join).toHaveBeenCalledWith(response.roomId);
+    it('should return error if room is full', () => {
+        const roomId = 'mock-room-id';
+        roomServiceMock.has.mockReturnValue(true);
+        connectionService['isAccessCodeValid'] = jest.fn().mockReturnValue(true);
+        roomServiceMock.isRoomFull.mockReturnValue(true);
+
+        const result: JoinRoomResponse = connectionService.joinRoom(socketMock as Socket, roomId);
+
+        expect(result.success).toBe(false);
+        expect(result.error).toBe(`La salle ${roomId} que vous essayer de joindre est pleine. Veuillez réessayer ou choisir une autre salle.`);
+    });
+
+    it('should return error if room is locked', () => {
+        const roomId = 'mock-room-id';
+        roomServiceMock.has.mockReturnValue(true);
+        connectionService['isAccessCodeValid'] = jest.fn().mockReturnValue(true);
+        roomServiceMock.isRoomFull.mockReturnValue(false);
+        roomServiceMock.isRoomLocked.mockReturnValue(true);
+
+        const result: JoinRoomResponse = connectionService.joinRoom(socketMock as Socket, roomId);
+
+        expect(result.success).toBe(false);
+        expect(result.error).toBe(`La salle ${roomId} que vous essayer de joindre est barré. Veuillez choisir une autre salle.`);
+    });
+
+    // it('should allow joining room if room is valid', () => {
+    //     const roomId = 'mock-room-id';
+    //     roomServiceMock.has.mockReturnValue(true);
+    //     roomServiceMock.isRoomFull.mockReturnValue(false);
+    //     roomServiceMock.isRoomLocked.mockReturnValue(false);
+
+    //     const result: JoinRoomResponse = connectionService.joinRoom(socketMock as Socket, roomId);
+
+    //     expect(socketMock.join).toHaveBeenCalledWith(roomId);
+    //     expect(result.success).toBe(true);
+    //     expect(result.roomId).toBe(roomId);
+    //     expect(result.error).toBe('');
     // });
+    it('should return false if roomId is not defined', () => {
+        socketMock.data.roomId = '';
+        const result = connectionService.handleDisconnect(socketMock as Socket, serverMock as Server);
+        expect(result).toBe(false);
+    });
 
-    // it('should return error when room code is invalid', () => {
-    //     const response = service.joinRoom(mockSocket as Socket, '5678');
-    //     expect(response.success).toBeFalsy();
-    //     expect(response.error).toContain('existe pas');
-    // });
+    it('should return false if roomId is not valid', () => {
+        connectionService['isAccessCodeValid'] = jest.fn().mockReturnValue(false);
+        const result = connectionService.handleDisconnect(socketMock as Socket, serverMock as Server);
+        expect(result).toBe(false);
+    });
 
-    // it('should return error when room is full', () => {
-    //     playerService.isRoomFull.returns(true);
-    //     const response = service.joinRoom(mockSocket as Socket, '1234');
-    //     expect(response.success).toBeFalsy();
-    //     expect(response.error).toContain('pleine');
-    //     expect(playerService.toggleRoomLock.calledOnce).toBeTruthy();
-    // });
+    it('should call preStartLeaveRoom if the room has not started', () => {
+        connectionService['isAccessCodeValid'] = jest.fn().mockReturnValue(true);
+        roomServiceMock.getRoomInfo.mockReturnValue({ isStarted: false } as any);
+        const preStartLeaveRoomMock = jest.spyOn(connectionService, 'preStartLeaveRoom' as any);
+        connectionService.handleDisconnect(socketMock as Socket, serverMock as Server);
+        expect(preStartLeaveRoomMock).toHaveBeenCalledWith(socketMock, 'mock-room-id', serverMock);
+    });
 
-    // it('should return error when room is locked', () => {
-    //     playerService.isRoomFull.returns(false);
-    //     playerService.isRoomLocked.returns(true);
-    //     const response = service.joinRoom(mockSocket as Socket, '1234');
-    //     expect(response.success).toBeFalsy();
-    //     expect(response.error).toContain('barré');
-    // });
+    it('should call gameplayService.handleDisconnect if the room has started', () => {
+        connectionService['isAccessCodeValid'] = jest.fn().mockReturnValue(true);
 
-    // it('should join existing room successfully', () => {
-    //     playerService.isRoomFull.returns(false);
-    //     playerService.isRoomLocked.returns(false);
-    //     const response = service.joinRoom(mockSocket as Socket, '1234');
-    //     expect(response.success).toBeTruthy();
-    //     expect(response.roomId).toBe('1234');
-    //     expect(mockSocket.join).toHaveBeenCalledWith('1234');
-    // });
-    // });
-
-    // describe('leaveRoom', () => {
-    //     it('should throw error when access code is invalid', () => {
-    //         expect(() => service.leaveRoom(mockSocket as Socket, '5678')).toThrow('Invalid code given');
-    //     });
-
-    //     it('should leave room successfully when player is removed', () => {
-    //         playerService.removePlayer.returns(true);
-
-    //         service.leaveRoom(mockSocket as Socket, '1234');
-
-    //         expect(mockSocket.leave).toHaveBeenCalledWith('1234');
-    //         expect(playerService.removePlayer.calledWith(mockSocket)).toBeTruthy();
-    //     });
-
-    //     it('should leave room successfully when player is not removed', () => {
-    //         playerService.removePlayer.returns(false);
-
-    //         service.leaveRoom(mockSocket as Socket, '1234');
-
-    //         expect(mockSocket.leave).toHaveBeenCalledWith('1234');
-    //         expect(playerService.removePlayer.calledWith(mockSocket)).toBeTruthy();
-    //     });
-    // });
-
-    // describe('private methods', () => {
-    //     describe('generateAccessCode', () => {
-    //         it('should generate unique access code', () => {
-    //             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    //             const generateAccessCode = (service as any).generateAccessCode.bind(service);
-    //             const code = generateAccessCode();
-
-    //             expect(code).toMatch(/^\d{4}$/);
-    //             expect(parseInt(code, 10)).toBeLessThanOrEqual(MAX_ROOM_NUMBER);
-    //             expect(parseInt(code, 10)).toBeGreaterThan(0);
-    //         });
-    //     });
-
-    // describe('isAccessCodeValid', () => {
-    // it('should return true for valid access code', () => {
-    //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    //     const isAccessCodeValid = (service as any).isAccessCodeValid.bind(service);
-
-    //     expect(isAccessCodeValid('1234')).toBeTruthy();
-    // });
-
-    // it('should return false for invalid access code format', () => {
-    //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    //     const isAccessCodeValid = (service as any).isAccessCodeValid.bind(service);
-
-    //     expect(isAccessCodeValid('12345')).toBeFalsy();
-    //     expect(isAccessCodeValid('123')).toBeFalsy();
-    //     expect(isAccessCodeValid('abcd')).toBeFalsy();
-    // });
-
-    // it('should return false for non-existing access code', () => {
-    //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    //     const isAccessCodeValid = (service as any).isAccessCodeValid.bind(service);
-
-    //     expect(isAccessCodeValid('5678')).toBeFalsy();
-    // });
-    // });
-    // });
+        roomServiceMock.getRoomInfo.mockReturnValue({ isStarted: true } as any);
+        connectionService.handleDisconnect(socketMock as Socket, serverMock as Server);
+        expect(gameplayService.handleDisconnect).toHaveBeenCalledWith(socketMock, 'mock-room-id', serverMock);
+    });
+    
+    
 });
