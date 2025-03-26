@@ -17,12 +17,14 @@
 }
 
 .form-group {
-    min-width: 15vw;
-    min-height: 10vh;
+    min-width: 20vw;
+    min-height: 15vh;
     display: flex;
     flex-direction: column;
     background: rgba(139, 135, 135, 0.678);
     border-radius: 5px;
+    padding: 20px; 
+    margin: 10px; 
 
     &.avatar-container {
         background: transparent;
@@ -38,6 +40,8 @@
     width: 100%;
     padding: 5px 0px 5px;
     background: transparent;
+    font-size: 1.1em;
+    font-weight: bold;
 }
 
 .creation-form .form-group:not(.form-group .form-group) {
@@ -49,8 +53,8 @@
     display: flex;
     justify-content: center;
     margin: 0px;
-    padding: 20px;
     color: #0056b3;
+    font-size: 1.6em;
 }
 
 .form {
@@ -100,6 +104,8 @@ button {
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
+    gap: 20px; 
+    padding: 20px;
 }
 
 .prev,
@@ -115,4 +121,5 @@ input.ng-invalid {
 
 .avatar-img {
     pointer-events: none;
+    
 }

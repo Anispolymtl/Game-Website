@@ -10,7 +10,7 @@
                 </div>
 
                 <div class="form-group avatar-container">
-                    <label class="name-label">Choisir un avatar :</label>
+                    <label class="name-label">Choisir un avatar </label>
                     <div class="avatar-grid">
                         <a class="prev" (click)="changeImg(-1)">&#10094;</a>
                         <app-choose-avatar class="avatar-img" [images]="images" [currentPlayer]="this.currentPlayer"></app-choose-avatar>
@@ -24,7 +24,7 @@
             </div>
 
             <div class="form-group">
-                <label class="name-label">Attribuer un bonus de +2 :</label>
+                <h2>Attribuer un bonus de +2 </h2>
                 <app-choose-bonus
                     [form]="characterForm"
                     controlName="selectedBonusAttribute"
@@ -35,7 +35,7 @@
             </div>
 
             <div class="form-group">
-                <label class="name-label">Assigner un dé (D6) :</label>
+                <h2>Assigner un dé (D6) </h2>
                 <app-choose-bonus
                     [form]="characterForm"
                     controlName="selectedDiceAttribute"

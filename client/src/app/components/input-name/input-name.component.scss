@@ -13,10 +13,18 @@ input.ng-valid {
     width: 100%;
     padding: 5px 0px 5px;
     background: transparent;
+    font-size: 1.2em;
+    font-weight: bold;
 }
 
 .input-box {
-    width: calc(100% - 4px);
-    height: 65%;
-    padding: 0px;
+    font-size: 1.1m; 
+    padding: 10px; 
+    width: 100%; 
+    box-sizing: border-box; 
+}
+
+::placeholder {
+    font-size: 1.1em; 
+    color: #ccc; 
 }
