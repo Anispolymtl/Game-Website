@@ -3,7 +3,7 @@
         <h2>Création de Personnage</h2>
     </div>
     <div class="creation-form">
-        <form [formGroup]="characterForm" class="form">
+        <form [formGroup]="characterForm" class="form" (keydown)="onConfirm($event)">
             <div class="form-group">
                 <div class="form-group name-container">
                     <app-input-name [nameControl]="nameControl"></app-input-name>
