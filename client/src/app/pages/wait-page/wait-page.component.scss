@@ -202,3 +202,19 @@ strong {
         background-color: #5a6268;
     }
 }
+
+.player-entry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.organizer-label {
+    font-weight: bold;
+    color: #2196f3;
+    font-size: 0.9rem;
+    background-color: #e3f2fd;
+    padding: 3px 8px;
+    border-radius: 6px;
+}

@@ -9,6 +9,9 @@
         <div class="player-info" [class.active-player]="player.isPlaying" [class.isOrganizer]="player.isOrganizer">
             <p class="player-name" [ngStyle]="{ 'text-decoration': player?.isActive ? 'none' : 'line-through' }">{{ player.name }}</p>
             <p class="player-score">Combats Gagnés: {{ player.score }}</p>
+            @if(player.isOrganizer){
+                <span class="organizer-label">(L'organisateur)</span>
+            }
         </div>
         }
     </div>
