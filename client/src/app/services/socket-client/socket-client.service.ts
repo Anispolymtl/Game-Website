@@ -60,13 +60,22 @@ export class SocketClientService {
 
     on<T>(event: string, action: (data: T) => void): void {
         if (this.socket) {
-            this.socket.on(event, action);
+            console.log(`SocketClientService: Adding listener for event: ${event}`);
+            this.socket.on(event, (data: T) => {
+                console.log(`SocketClientService: Received event: ${event}`, data);
+                action(data);
+            });
         }
     }
 
-    off<T>(event: string, action: (data: T) => void): void {
+    off<T>(event: string, action?: (data: T) => void): void {
         if (this.socket) {
-            this.socket.off(event, action);
+            console.log(`SocketClientService: Removing listener for event: ${event}`);
+            if (action) {
+                this.socket.off(event, action);
+            } else {
+                this.socket.off(event);
+            }
         }
     }
 
@@ -74,7 +83,10 @@ export class SocketClientService {
     // eslint-disable-next-line @typescript-eslint/ban-types
     emit<T>(event: string, data?: T, callback?: Function): void {
         if (this.isConnected()) {
+            console.log(`SocketClientService: Emitting event: ${event}`, data);
             this.socket.emit(event, ...[data, callback].filter((x) => x));
+        } else {
+            console.error(`SocketClientService: Cannot emit event, socket not connected: ${event}`);
         }
     }
 

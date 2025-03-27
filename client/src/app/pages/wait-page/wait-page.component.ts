@@ -3,6 +3,7 @@ import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
+import { PlayerChatComponent } from '@app/components/player-chat/player-chat.component';
 import { WaitRoomPlayerComponent } from '@app/components/wait-room-player/wait-room-player.component';
 import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
 import { ImageService } from '@app/services/image/image.service';
@@ -16,26 +17,25 @@ import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-wait-page',
-    imports: [CommonModule, FormsModule, NotificationPopupComponent, WaitRoomPlayerComponent],
+    standalone: true,
+    imports: [CommonModule, FormsModule, NotificationPopupComponent, WaitRoomPlayerComponent, PlayerChatComponent],
     templateUrl: './wait-page.component.html',
     styleUrls: ['./wait-page.component.scss'],
 })
 export class WaitPageComponent implements OnInit, OnDestroy {
     accessCode: string;
     playersList: Player[];
-    messages: { user: string; text: string; time: string }[];
-    newMessage: string;
     maxPlayers: number;
     isRoomLocked: boolean;
     organizerId: string;
     isOrganizer: boolean;
     id: number;
+    currentPlayer: Player;
 
     readonly imageService: ImageService;
     readonly gameplayService: GameplayManagerService;
 
     private playerListSubscription: Subscription;
-    private currentPlayer: Player;
 
     private readonly playerService: PlayerService;
     private readonly socketService: SocketClientService;
@@ -51,8 +51,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.gameplayService = inject(GameplayManagerService);
 
         this.playersList = [];
-        this.messages = [];
-        this.newMessage = '';
         this.isRoomLocked = false;
         this.currentPlayer = this.playerService.getPlayer;
         this.isOrganizer = this.currentPlayer.isOrganizer;
@@ -164,26 +162,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.gameplayService.startGame();
     }
 
-    // la fonction devra etre adapter pour passer le format du mesage a travers le socket du socketService :
-    // je ne sias pas qui devra contenir une instance du socket service , estce ce composant ou son service.
-    sendMessage(): void {
-        const gmtDate = new Date();
-        const hours = String(gmtDate.getUTCHours()).padStart(2, '0');
-        const minutes = String(gmtDate.getUTCMinutes()).padStart(2, '0');
-        const seconds = String(gmtDate.getUTCSeconds()).padStart(2, '0');
-        const utcTime = `${hours}:${minutes}:${seconds}`;
-        if (this.newMessage.trim()) {
-            const message = {
-                user: this.currentPlayer.name,
-                text: this.newMessage.trim(),
-                time: utcTime,
-            };
-            this.messages.push(message);
-            this.newMessage = '';
-            this.scrollToBottom();
-        }
-    }
-
     private hasBeenKickedListener = (playerId?: string) => {
         const errors: string[] = [];
         let title = '';
@@ -231,15 +209,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
     private saveAccessCode(): void {
         localStorage.setItem('accessCode', this.accessCode);
-    }
-
-    private scrollToBottom(): void {
-        setTimeout(() => {
-            const chatMessages = document.querySelector('.chat-messages');
-            if (chatMessages) {
-                chatMessages.scrollTop = chatMessages.scrollHeight;
-            }
-        }, 0);
     }
 
     private loadAccessCode(): void {

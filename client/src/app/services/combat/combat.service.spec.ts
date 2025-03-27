@@ -135,7 +135,6 @@ describe('CombatService', () => {
 
     it('should treat combatDone correctly', () => {
         const mockMessage = 'message';
-        spyOn(service['snackBar'], 'open');
         service['combatDone'](mockMessage);
         expect(service.isInCombat).toBeFalse();
         expect(service['snackBar'].open).toHaveBeenCalled();

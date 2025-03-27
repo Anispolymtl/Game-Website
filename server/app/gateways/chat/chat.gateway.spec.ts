@@ -1,10 +1,10 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { ChatGateway } from '@app-server/gateways/chat/chat.gateway';
 import { Logger } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
 import { SinonStubbedInstance, createStubInstance, match, stub } from 'sinon';
-import { Socket, Server, BroadcastOperator } from 'socket.io';
+import { BroadcastOperator, Server, Socket } from 'socket.io';
+import { DELAY_BEFORE_EMITTING_TIME, MAX_MESSAGE_LENGTH, PRIVATE_ROOM_ID } from './chat.gateway.constants';
 import { ChatEvents } from './chat.gateway.events';
-import { DELAY_BEFORE_EMITTING_TIME, PRIVATE_ROOM_ID } from './chat.gateway.constants';
 
 describe('ChatGateway', () => {
     let gateway: ChatGateway;
@@ -102,5 +102,166 @@ describe('ChatGateway', () => {
     it('socket disconnection should be logged', () => {
         gateway.handleDisconnect(socket);
         expect(logger.log.calledOnce).toBeTruthy();
+    });
+
+    describe('handleConnection', () => {
+        it('should emit a Hello event', () => {
+            gateway.handleConnection(socket);
+            expect(socket.emit).toHaveBeenCalledWith(ChatEvents.Hello, 'Hello World!');
+        });
+    });
+
+    describe('joinGameRoom', () => {
+        it('should add player to game room and send history', () => {
+            const gameSessionId = 'game123';
+            const playerName = 'TestPlayer';
+
+            gateway.joinGameRoom(socket, { gameSessionId, playerName });
+
+            expect(socket.join).toHaveBeenCalledWith(gameSessionId);
+            expect(socket.data.playerName).toBe(playerName);
+            expect(socket.data.gameSessionId).toBe(gameSessionId);
+        });
+
+        it('should initialize a new game room if it does not exist', () => {
+            const gameSessionId = 'game123';
+            const playerName = 'TestPlayer';
+
+            gateway.joinGameRoom(socket, { gameSessionId, playerName });
+
+            // @ts-ignore - Access to private property for testing
+            expect(gateway.gameRooms.has(gameSessionId)).toBe(true);
+            // @ts-ignore - Access to private property for testing
+            expect(gateway.gameRoomHistory.has(gameSessionId)).toBe(true);
+        });
+
+        it('should send chat history to player joining existing room', () => {
+            const gameSessionId = 'game123';
+            const playerName = 'TestPlayer';
+            const existingMessage = {
+                author: 'Player1',
+                content: 'Hello',
+                timestamp: '10:00:00',
+            };
+
+            // Simulate an existing room with history
+            // @ts-ignore - Access to private property for testing
+            gateway.gameRooms.set(gameSessionId, new Set(['other-socket']));
+            // @ts-ignore - Access to private property for testing
+            gateway.gameRoomHistory.set(gameSessionId, [existingMessage]);
+
+            gateway.joinGameRoom(socket, { gameSessionId, playerName });
+
+            expect(socket.emit).toHaveBeenCalledWith(ChatEvents.NewMessage, [existingMessage]);
+        });
+    });
+
+    describe('leaveGameRoom', () => {
+        it('should remove player from game room', () => {
+            const gameSessionId = 'game123';
+            socket.data.gameSessionId = gameSessionId;
+            socket.data.playerName = 'TestPlayer';
+
+            // @ts-ignore - Access to private property for testing
+            gateway.gameRooms.set(gameSessionId, new Set([socket.id]));
+
+            gateway.leaveGameRoom(socket);
+
+            expect(socket.leave).toHaveBeenCalledWith(gameSessionId);
+            // @ts-ignore - Access to private property for testing
+            expect(gateway.gameRooms.get(gameSessionId)?.has(socket.id)).toBe(false);
+        });
+
+        it('should do nothing if player is not in a game room', () => {
+            gateway.leaveGameRoom(socket);
+            expect(socket.leave).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('handleChatMessage', () => {
+        beforeEach(() => {
+            // Setup player in a game room
+            const gameSessionId = 'game123';
+            socket.data.gameSessionId = gameSessionId;
+            socket.data.playerName = 'TestPlayer';
+
+            // @ts-ignore - Access to private property for testing
+            gateway.gameRooms.set(gameSessionId, new Set([socket.id]));
+            // @ts-ignore - Access to private property for testing
+            gateway.gameRoomHistory.set(gameSessionId, []);
+        });
+
+        it('should broadcast message to game room', () => {
+            const messageText = 'Test message';
+
+            gateway.handleChatMessage(socket, messageText);
+
+            expect(server.to).toHaveBeenCalledWith(socket.data.gameSessionId);
+            expect(server.emit).toHaveBeenCalledWith(ChatEvents.NewMessage, expect.arrayContaining([
+                expect.objectContaining({
+                    author: 'TestPlayer',
+                    content: messageText,
+                })
+            ]));
+        });
+
+        it('should add message to game room history', () => {
+            const messageText = 'Test message';
+
+            gateway.handleChatMessage(socket, messageText);
+
+            // @ts-ignore - Access to private property for testing
+            const history = gateway.gameRoomHistory.get(socket.data.gameSessionId);
+            expect(history?.length).toBe(1);
+            expect(history?.[0].content).toBe(messageText);
+            expect(history?.[0].author).toBe('TestPlayer');
+        });
+
+        it('should truncate messages that exceed MAX_MESSAGE_LENGTH', () => {
+            const longMessage = 'a'.repeat(MAX_MESSAGE_LENGTH + 100);
+
+            gateway.handleChatMessage(socket, longMessage);
+
+            // @ts-ignore - Access to private property for testing
+            const history = gateway.gameRoomHistory.get(socket.data.gameSessionId);
+            expect(history?.[0].content.length).toBe(MAX_MESSAGE_LENGTH);
+        });
+
+        it('should not handle message if player is not in a game room', () => {
+            socket.data.gameSessionId = undefined;
+
+            gateway.handleChatMessage(socket, 'Test message');
+
+            expect(server.to).not.toHaveBeenCalled();
+            expect(server.emit).not.toHaveBeenCalled();
+        });
+
+        it('should not handle empty messages', () => {
+            gateway.handleChatMessage(socket, '');
+            expect(server.to).not.toHaveBeenCalled();
+            expect(server.emit).not.toHaveBeenCalled();
+
+            gateway.handleChatMessage(socket, '   ');
+            expect(server.to).not.toHaveBeenCalled();
+            expect(server.emit).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('handleDisconnect', () => {
+        it('should remove player from game room on disconnect', () => {
+            const gameSessionId = 'game123';
+            socket.data.gameSessionId = gameSessionId;
+            socket.data.playerName = 'TestPlayer';
+
+            // @ts-ignore - Access to private property for testing
+            gateway.gameRooms.set(gameSessionId, new Set([socket.id]));
+
+            // Spy on leaveGameRoom
+            jest.spyOn(gateway, 'leaveGameRoom');
+
+            gateway.handleDisconnect(socket);
+
+            expect(gateway.leaveGameRoom).toHaveBeenCalledWith(socket);
+        });
     });
 });
