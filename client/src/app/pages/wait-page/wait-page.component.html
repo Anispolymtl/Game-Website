@@ -18,8 +18,13 @@
             </div>
             <ul class="player-list">
                 @for (player of playersList; track player.name) {
-                <app-wait-room-player [isOrganizer]="isOrganizer" [player]="player" />
-                }
+                    <li class="player-entry">
+                      <app-wait-room-player [isOrganizer]="isOrganizer" [player]="player" />
+                      @if (player.isOrganizer) {
+                        <span class="organizer-label">L'organisateur</span>
+                      }
+                    </li>
+                  }
             </ul>
         </div>
 
