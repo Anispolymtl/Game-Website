@@ -157,7 +157,11 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.characterForm.patchValue({ selectedD4: selectedAttribute === 'attaque' ? 'defense' : 'attaque' });
     }
 
-    onConfirm(): void {
+    onConfirm(event?: KeyboardEvent): void {
+        if (event && event.type === 'keydown' && event.key !== 'Enter') {
+            return;
+        }
+
         if (this.characterForm.valid) {
             this.setCurrentPlayerAttributes();
             this.playerService.validatePlayer(this.currentPlayer);
