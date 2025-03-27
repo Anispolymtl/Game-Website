@@ -1,7 +1,7 @@
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { PlayerService } from '@app-server/services/player/player.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER, MIN_ROOM_PLAYERS } from '@common/constants';
+import { MAX_ROOM_CHARACTERS, MAX_ROOM_NUMBER } from '@common/constants';
 import { JoinRoomResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
@@ -70,10 +70,11 @@ export class ConnectionService {
 
             const roomInfo = this.roomService.getRoomInfo(roomId);
 
-            if (isOrganizer) server.to(roomId).emit(SocketEvent.playerRemoved, 'allPlayers');
-            else {
+            if (isOrganizer) {
+                server.to(roomId).emit(SocketEvent.playerRemoved, 'allPlayers');
+            } else {
                 server.to(roomId).emit(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
-                if (roomInfo.playerCount < MIN_ROOM_PLAYERS) roomInfo.isLocked = false;
+                // if (roomInfo.playerCount < MIN_ROOM_PLAYERS) roomInfo.isLocked = false;
             }
         }
 

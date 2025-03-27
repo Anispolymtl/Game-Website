@@ -216,7 +216,9 @@ export class CombatService {
     }
 
     private rollDie(faces: DiceSides, bonus: number, isDebug: boolean = false, diceOption?: DiceOption): number {
-        if (isDebug && diceOption) return diceOption === DiceOption.ATTACK ? faces + bonus : 1 + bonus;
+        if (isDebug && diceOption) {
+            return diceOption === DiceOption.ATTACK ? faces + bonus : 1 + bonus;
+        }
         return Math.ceil(Math.random() * faces) + bonus;
     }
 

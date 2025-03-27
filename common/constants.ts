@@ -1,4 +1,5 @@
 import { GameSize, Player } from "@common/interfaces";
+import { environment } from "../client/src/environments/environment";
 
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
@@ -22,7 +23,7 @@ export const MAX_ROOM_NUMBER = 9999;
 export const COMBAT_INFO_TIMER_MS = 3000;
 export const ACCESS_CODE_LENGTH = 4;
 
-export const SERVER_URL = 'http://ec2-99-79-59-173.ca-central-1.compute.amazonaws.com:3000';
+export const SERVER_URL = environment.production ? 'http://ec2-99-79-59-173.ca-central-1.compute.amazonaws.com:3000' : 'http://localhost:3000';
 
 export const API_URL = `${SERVER_URL}/api/game-info`;
 export const API_IMAGE_URL = `${SERVER_URL}/api/public`;
@@ -88,12 +89,12 @@ export enum CombatOption {
 }
 
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
-    0: 'Les joueurs se déplacent normalement sur cette tuile.',
-    1: 'Les joueurs se déplace plus lentement sur cette tuile.',
-    2: 'Les joueurs glissent sur cette tuile, ne coute pas de points de déplacement.',
-    3: 'Les joueurs peuvent passer a travers cette tuile.',
+    0: 'Les joueurs se déplacent normalement sur cette tuile. Coute 1 point de mouvement.',
+    1: 'Les joueurs se déplace plus lentement sur cette tuile. Coute 2 points de mouvement.',
+    2: 'Les joueurs sur cette tuile on -2 d\'attaque et de défense. Ne coute pas de points de mouvement.',
+    3: 'Les joueurs peuvent passer a travers cette tuile. Coute 1 point de mouvement.',
     4: 'Les joueurs ne peuvent pas passer a travers cette tuile.',
-    5: 'Les joueurs ne peuvent passer a travers cette tuile qu\'après l\'avoir ouverte. Coute 1 point de déplacement pour l\'ouvrir.',
+    5: 'Les joueurs ne peuvent passer a travers cette tuile qu\'après l\'avoir ouverte. Coute 1 point de mouvement pour l\'ouvrir.',
 }
 
 export const TILE_TYPE_TITLE: Record<TileType, string> = {
@@ -123,9 +124,9 @@ export const ITEM_TYPE_DESCRIPTIONS: Record<ItemType, string> = {
     1: 'Donne +2 de dégâts et +1 de vitesse.',
     2: 'Donne +4 de dégat et -1 de vitesse.',
     3: 'Donne +3 de dégat et +1 de vitesse. Donne un débuff de -1 de vitesse à l\'adversaire.',
-    4: 'Donne +3 de défense et -1 de vitesse.',
-    5: 'Donne +2 de vitesse.',
-    6: 'Donne +2 de mana et +1 de force magique.',
+    4: 'Donne +2 de défense et -1 de vitesse.',
+    5: `Donne +2 de vitesse à moins de 2 cases d\'un enemi.`,
+    6: 'Donne +1 de vie et +1 de d\'attaque sur la glace.',
     7: 'Place un item aléatoire sur la tuile.',
     8: 'Place un point de départ de joueur sur la tuile.',
     9: 'Place un drapeau à capturé sur la tuile.',
@@ -134,11 +135,11 @@ export const ITEM_TYPE_DESCRIPTIONS: Record<ItemType, string> = {
 export const ITEM_TYPE_TITLE: Record<ItemType, string> = {
     0: 'Aucun item',
     1: 'Épée',
-    2: 'Hache',
-    3: 'Épée de feu',
-    4: 'Bouclier',
-    5: 'Bottes de vitesse',
-    6: 'Chapeau du magicien',
+    2: 'Bouclier',
+    3: 'Coeur d\'opale noire',
+    4: 'Bombe de poussière',
+    5: 'Sac de lapin',
+    6: 'Sac du frigoriste',
     7: 'Random',
     8: 'Start',
     9: 'Flag',

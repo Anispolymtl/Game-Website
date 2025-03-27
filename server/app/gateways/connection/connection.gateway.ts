@@ -117,7 +117,6 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     toggleRoomLock(@ConnectedSocket() socket: Socket): void {
         try {
             const roomId = socket.data.roomId;
-            // console.log('calling toggle lock ', roomId);
             const isLocked = this.playerService.toggleRoomLock(roomId);
 
             if (isLocked) {

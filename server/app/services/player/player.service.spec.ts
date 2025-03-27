@@ -33,7 +33,8 @@ describe('PlayerService', () => {
                         getRoomInfo: jest.fn(),
                         isPlayerInRoom: jest.fn(),
                         getPlayer: jest.fn(),
-                        deleteRoom: jest.fn()
+                        deleteRoom: jest.fn(),
+                        isFull: jest.fn(),
                     },
                 },
             ],
@@ -221,6 +222,7 @@ describe('PlayerService', () => {
     
     it('should toggle room lock if the room has enough players', () => {
         const roomInfoMock = {
+            isFull: jest.fn().mockReturnValue(true),
             playerCount: (MIN_ROOM_PLAYERS + 1),
             isLocked: false,
         } as unknown as jest.Mocked<RoomInfo>;
@@ -234,6 +236,7 @@ describe('PlayerService', () => {
     
     it('should not toggle room lock if the room does not have enough players', () => {
         const roomInfoMock = {
+            isFull: jest.fn().mockReturnValue(false),
             playerCount: MIN_ROOM_PLAYERS - 1,
             isLocked: false,
         } as unknown as jest.Mocked<RoomInfo>;

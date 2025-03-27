@@ -21,7 +21,7 @@
             }
         </div>
         <div class="image-container">
-            <img [src]="currentPlayer.avatar" alt="player.name" class="avatar-image">
+            <img [src]="'assets/avatars/' + currentPlayer.avatar + '.png'" alt="player.name" class="avatar-image">
             <div class="actions-container">
                 <p>Mouvement Restant:  {{ currentPlayer.attributes.movement}}</p>
                 <p>Actions Restante:  {{ currentPlayer.attributes.action}}</p>

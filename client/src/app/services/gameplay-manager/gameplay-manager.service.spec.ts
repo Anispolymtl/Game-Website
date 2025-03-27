@@ -125,8 +125,16 @@ describe('GameplayManagerService', () => {
     });
 
     it('should toggle debug mode when user is organizer', () => {
+        socketServiceSpy.emit.and.callFake((event, value) => {
+            if (event === SocketEvent.updateDebugMode) {
+                mockSocketCallbacks[SocketEvent.updateDebugMode](value);
+            }
+        });
+
+        service.isDebug = false;
         service.enableDebug();
-        expect(socketServiceSpy.emit).toHaveBeenCalled();
+        expect(service.isDebug).toBeTrue();
+        service.enableDebug();
     });
 
     describe('Socket event handlers', () => {

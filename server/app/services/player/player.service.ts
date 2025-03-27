@@ -9,7 +9,6 @@ import { Socket } from 'socket.io';
 export class PlayerService {
     constructor(private readonly roomService: RoomStateService) {}
 
-    // CHANGE THIS LOGIC
     addNewPlayer(socket: Socket, player: Player, roomId: string): void {
         if (this.roomService.isPlayerInRoom(roomId, socket.id)) {
             return;
@@ -64,18 +63,23 @@ export class PlayerService {
 
         if (!roomInfo) return null;
 
-        if (roomInfo.isFull()) roomInfo.isLocked = true;
-
-        return roomInfo.isLocked;
+        return roomInfo.isFull() ? (roomInfo.isLocked = true, true) : false;
     }
 
-    // a transféré/modifier dans roomStateService
     toggleRoomLock(roomId: string): boolean {
         const roomInfo = this.roomService.getRoomInfo(roomId);
 
         if (!roomInfo) return null;
 
-        if (roomInfo.playerCount > MIN_ROOM_PLAYERS) roomInfo.isLocked = !roomInfo.isLocked;
+        if (this.roomAutoLock(roomId)) {
+            return true;
+        }
+
+        if (roomInfo.playerCount >= MIN_ROOM_PLAYERS) {
+            roomInfo.isLocked = !roomInfo.isLocked;
+        } else {
+            roomInfo.isLocked = false;
+        }
 
         return roomInfo.isLocked;
     }

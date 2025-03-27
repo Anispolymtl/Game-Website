@@ -9,6 +9,6 @@ import { InventoryTileComponent } from '@app/components/inventory-tile/inventory
     styleUrl: './player-inventory.component.scss',
 })
 export class PlayerInventoryComponent {
-    itemType1: ItemType = ItemType.COND1;
-    itemType2: ItemType = ItemType.NONE;
+    item1: ItemType = ItemType.NONE;
+    item2: ItemType = ItemType.NONE;
 }
