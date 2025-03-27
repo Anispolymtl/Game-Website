@@ -17,7 +17,7 @@
                 } }
             </div>
             <ul class="player-list">
-                @for (player of playersList; track player.name) {
+                @for (player of playersList; track $index) {
                     <li class="player-entry">
                       <app-wait-room-player [isOrganizer]="isOrganizer" [player]="player" />
                       @if (player.isOrganizer) {

@@ -9,6 +9,9 @@
         <div class="player-info" [class.active-player]="player.isPlaying" [class.isOrganizer]="player.isOrganizer">
             <p class="player-name" [class.isDisconnected]="!player?.isActive">{{ player.name }}</p>
             <p class="player-score">{{  player.isActive ? 'Combats Gagnés: ' + player.score : 'Déconnecté' }}</p>
+            @if(player.isOrganizer){
+                <span class="organizer-label">(L'organisateur)</span>
+            }
         </div>
         }
     </div>
