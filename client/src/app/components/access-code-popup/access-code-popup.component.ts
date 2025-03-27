@@ -35,7 +35,10 @@ export class AccessCodePopupComponent implements OnDestroy {
         this.socketClientService.on(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
     }
 
-    async joinGame(): Promise<void> {
+    async joinGame(event?: KeyboardEvent): Promise<void> {
+        if (event && event.type === 'keydown' && event.key !== 'Enter') {
+            return;
+        }
         try {
             this.errorMessage = '';
 
