@@ -13,8 +13,36 @@ export class ChatService {
     private gameRoomId: string | null = null;
     private playerName: string | null = null;
 
+    // Variable pour conserver les informations sur la dernière salle
+    private lastGameRoomId: string | null = null;
+    private lastPlayerName: string | null = null;
+    private hasRequestedHistorySinceLastTransition = false;
+
     constructor(private socketService: SocketClientService) {
         this.setupSocketListeners();
+
+        // Détection de la page actuelle pour savoir si on est dans la page de jeu
+        // Si oui, on restaure automatiquement la connexion chat
+        this.checkAndRestoreChat();
+    }
+
+    /**
+     * Vérifie si nous sommes dans la page de jeu et restaure la connexion chat si nécessaire
+     */
+    private checkAndRestoreChat(): void {
+        // Si on a des informations de connexion précédentes et qu'on est sur la page de jeu
+        const isGamePage = window.location.href.includes('game-page');
+        if (isGamePage && this.lastGameRoomId && this.lastPlayerName && !this.hasRequestedHistorySinceLastTransition) {
+            // On considère qu'on a effectué la requête d'historique pour cette transition
+            this.hasRequestedHistorySinceLastTransition = true;
+
+            // On réinitialise le gameRoomId et playerName
+            this.gameRoomId = this.lastGameRoomId;
+            this.playerName = this.lastPlayerName;
+
+            // On demande l'historique
+            this.requestChatHistory();
+        }
     }
 
     get messages(): Observable<ChatMessage[]> {
@@ -24,22 +52,65 @@ export class ChatService {
     joinGameRoom(gameRoomId: string, playerName: string): void {
         if (!gameRoomId || !playerName) return;
 
+        // Conserver les informations pour pouvoir les restaurer plus tard
+        this.lastGameRoomId = gameRoomId;
+        this.lastPlayerName = playerName;
+        this.hasRequestedHistorySinceLastTransition = false;
+
+        // Si le joueur est déjà dans cette salle, ne rien faire
+        if (this.gameRoomId === gameRoomId && this.playerName === playerName) {
+            console.log(`Chat Service: Déjà connecté à la salle ${gameRoomId} en tant que ${playerName}`);
+            return;
+        }
+
+        // Si le joueur est dans une autre salle, la quitter d'abord
+        if (this.gameRoomId && this.gameRoomId !== gameRoomId) {
+            this.leaveGameRoom(true); // On préserve les messages, mais on quitte la salle
+        }
+
         this.gameRoomId = gameRoomId;
         this.playerName = playerName;
 
         console.log(`Chat Service: Joining game room ${gameRoomId} as ${playerName}`);
         console.log(`Chat Service: Emitting event 'joinGameRoom' (${ChatEvents.JoinGameRoom})`);
         this.socketService.emit(ChatEvents.JoinGameRoom, { gameSessionId: gameRoomId, playerName });
-        console.log(`Joining game room ${gameRoomId} as ${playerName}`);
     }
 
-    leaveGameRoom(): void {
+    /**
+     * Demande l'historique des messages au serveur. Utile lors de changements de pages
+     * pour restaurer l'historique de chat qui pourrait avoir été perdu.
+     */
+    requestChatHistory(): void {
+        if (!this.gameRoomId || !this.playerName) {
+            console.error("Chat Service: Impossible de demander l'historique - aucune salle rejoint");
+            return;
+        }
+
+        console.log(`Chat Service: Requesting chat history for room ${this.gameRoomId}`);
+
+        // Utiliser le même événement que pour rejoindre, car le serveur envoie automatiquement l'historique
+        this.socketService.emit(ChatEvents.JoinGameRoom, {
+            gameSessionId: this.gameRoomId,
+            playerName: this.playerName,
+            requestHistoryOnly: true, // Indiquer au serveur qu'il s'agit juste d'une demande d'historique
+        });
+    }
+
+    leaveGameRoom(shouldPreserveConnection: boolean = false): void {
         if (this.gameRoomId) {
             console.log(`Chat Service: Leaving game room ${this.gameRoomId}`);
-            this.socketService.emit(ChatEvents.LeaveGameRoom);
-            this.gameRoomId = null;
-            this.playerName = null;
-            this.messages$.next([]);
+
+            if (!shouldPreserveConnection) {
+                // Envoyer l'événement de quitter la salle seulement si on ne préserve pas la connexion
+                this.socketService.emit(ChatEvents.LeaveGameRoom);
+            }
+
+            // Toujours réinitialiser les propriétés locales si on ne préserve pas la connexion
+            if (!shouldPreserveConnection) {
+                this.gameRoomId = null;
+                this.playerName = null;
+                this.messages$.next([]);
+            }
         }
     }
 

@@ -1,5 +1,5 @@
 export interface ChatMessage {
-    author: string; // Nom du joueur
-    content: string; // Contenu du message
-    timestamp: string; // Horodatage au format HH:MM:SS
+    author: string; // player name
+    content: string; // message contenent
+    timestamp: string; // Hhours minutes seconds
 }
