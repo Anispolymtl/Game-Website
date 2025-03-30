@@ -4,6 +4,7 @@ import { GameIds } from '@app-server/constants/interfaces';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
+import { ItemType } from '@common/constants';
 import { AvatarWarp, Coords, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
@@ -45,10 +46,16 @@ export class CharacterMovementService {
     }
 
     movePlayer(roomId: string, playerId: string, coords: Coords): Coords[] {
+
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const validMove = Object.values(roomInfo.turnData.moves)
             .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
         const path: Coords[] = [];
+        console.log('[movePlayer] Attempting move:', {
+            playerId,
+            targetCoords: coords,
+            isValidMove: !!validMove
+        });
 
         if (validMove) {
             this.updateRemainingMovement(roomInfo, playerId, validMove.cost);
@@ -56,6 +63,14 @@ export class CharacterMovementService {
             path.push(...this.helper.reconstructPath(coords, roomInfo.turnData.moves));
 
             this.updatePlayerBoardPos(roomInfo, playerId, path[path.length - 1]);
+
+            // Add this log to verify handleItemPickup is being called
+            console.log('[movePlayer] Checking for items at position:', {
+                finalPosition: path[path.length - 1],
+                tileContent: roomInfo.getBoardTile(path[path.length - 1])
+            });
+
+            this.handleItemPickup(roomInfo, playerId, path[path.length - 1]);
         }
 
         roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
@@ -208,5 +223,24 @@ export class CharacterMovementService {
         }
 
         return null;
+    }
+
+    handleItemPickup(roomInfo: RoomInfo, playerId: string, coords: Coords): void {
+
+        const tile = roomInfo.getBoardTile(coords);
+        const player = roomInfo.getPlayer(playerId);
+
+
+        if (tile.item !== ItemType.NONE) {
+            if (player.inventory.length < 2) {
+                player.inventory.push(tile.item);
+                const pickedItem = tile.item;
+                tile.item = ItemType.NONE;
+
+                roomInfo.emitToPlayer(SocketEvent.itemPickedUp, { item: pickedItem, coords }, playerId);
+            } else {
+                roomInfo.emitToPlayer(SocketEvent.inventoryFull, { item: tile.item, coords }, playerId);
+            }
+        }
     }
 }

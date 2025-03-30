@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { BoardService } from '@app/services//board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { ItemType } from '@common/constants';
 import { AvatarMoves, AvatarWarp, Coords, turnData, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
@@ -98,8 +99,22 @@ export class GameActionsService {
                         this.boardService.moveAvatar(this.avatarCoords[avatarMoves.avatar], move, avatarMoves.avatar);
                         this.avatarCoords[avatarMoves.avatar] = move;
                         this.boardService.updateIsPath(move, false);
+
+                        const tileItem = this.boardService.getTileItem(move);
+                        if (tileItem !== ItemType.NONE) {
+
+                            this.boardService.updateIsHighlighted(move, true);
+
+                            this.socketService.emit(SocketEvent.requestItemPickup, {
+                                coords: move,
+                                playerId: this.socketService.getClientId
+                            });
+
+                        }
                     },
-                    complete: () => (this.isMoving = false),
+                    complete: () => {
+                        this.isMoving = false;
+                    },
                 });
         }
     }

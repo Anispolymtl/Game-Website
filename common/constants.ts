@@ -196,7 +196,8 @@ export const emptyPlayer: Player = {
     isReady: false,
     isPlaying: false,
     isWinner: false,
-    attributes: { health: 4, attack: 4, defense: 4, speed: 4, maxHealth: 6, movement: 0, action: 0, evade: 2, d4: DiceOption.NONE, d6: DiceOption.NONE }
+    attributes: { health: 4, attack: 4, defense: 4, speed: 4, maxHealth: 6, movement: 0, action: 0, evade: 2, d4: DiceOption.NONE, d6: DiceOption.NONE },
+    inventory: [],
 }
 
 export const initialImages = [

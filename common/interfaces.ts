@@ -72,6 +72,7 @@ export interface Player {
     isActive: boolean;
     isInCombat?: boolean;
     attributes: PlayerAttributes;
+    inventory: ItemType[];
 }
 
 export interface PlayerAttributes {

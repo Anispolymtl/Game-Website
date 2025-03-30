@@ -126,6 +126,8 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.on(SocketEvent.nextTurn, (playerName: string) => this.updateCurrentPlayer(playerName));
         this.socketService.on(SocketEvent.updateDebugMode, (isDebug: boolean) => (this.isDebug = isDebug));
         this.socketService.on(SocketEvent.playerLeft, (leftResponse: PlayerLeftResponse) => this.removePlayer(leftResponse));
+        this.socketService.on(SocketEvent.itemPickedUp, (response: { item: ItemType, coords: Coords }) => { this.boardService.updateTileItem(response.coords, ItemType.NONE); });
+        this.socketService.on(SocketEvent.inventoryFull, (response: { item: ItemType, coords: Coords }) => {});
     }
 
     private removePlayer(leftResponse: PlayerLeftResponse) {

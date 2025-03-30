@@ -2,6 +2,7 @@ import { Timer } from '@app-server/classes/timer/timer';
 import { PLAYER_JOIN_WAIT_MS, ROUND_CHANGE_TIMER_SEC, ROUND_TIMER_SEC } from '@app-server/constants/constants';
 import { GameEvents } from '@app-server/constants/game-events';
 import { GameIds } from '@app-server/constants/interfaces';
+import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { Coords } from '@common/interfaces';
@@ -14,7 +15,7 @@ import { Server, Socket } from 'socket.io';
 export class GameplayGateway {
     @WebSocketServer() private server: Server;
 
-    constructor(private readonly gameplayService: GameplayService, private readonly roomService: RoomStateService) {}
+    constructor(private readonly gameplayService: GameplayService, private readonly roomService: RoomStateService, private readonly characterMovementService: CharacterMovementService) {}
 
     @OnEvent(GameEvents.SendData)
     sendTurnData(ids: GameIds) {
@@ -137,6 +138,15 @@ export class GameplayGateway {
             roomInfo.isDebug = isdebug;
             roomInfo.emitToRoom(SocketEvent.updateDebugMode, roomInfo.isDebug);
         }
+    }
+
+    @SubscribeMessage(SocketEvent.requestItemPickup)
+    handleItemPickup(socket: Socket, payload: { coords: Coords, playerId: string }) {
+
+        const roomId = socket.data.roomId;
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+
+        this.characterMovementService.handleItemPickup(roomInfo, payload.playerId, payload.coords);
     }
 
     nextTurn(roomId: string) {
