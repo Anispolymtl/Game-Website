@@ -92,10 +92,6 @@ export class RoomInfo {
             .map(([playerId]) => playerId);
     }
 
-    hasMinPlayers(): boolean {
-        return this.playerCount > MIN_ROOM_PLAYERS;
-    }
-
     setPlayer(id: string, player: Player): void {
         this.players[id] = { player };
     }

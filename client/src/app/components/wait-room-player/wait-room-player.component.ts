@@ -13,6 +13,7 @@ import { SocketEvent } from '@common/socket-events';
 export class WaitRoomPlayerComponent {
     @Input() player: Player;
     @Input() isOrganizer: boolean;
+    @Input() isCurrentPlayer: boolean;
 
     currentAvatar: number;
 
@@ -21,7 +22,6 @@ export class WaitRoomPlayerComponent {
 
     constructor() {
         this.currentAvatar = 0;
-
         this.imageService = inject(ImageService);
         this.socketService = inject(SocketClientService);
     }

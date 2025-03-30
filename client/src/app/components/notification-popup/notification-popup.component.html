@@ -3,7 +3,7 @@
     <div class="notification-popup">
         <div class="notification-popup-content">
             @if(!isLockError) {
-            <span class="close-button" (click)="closePopup()">&times;</span>
+                <span class="close-button" (click)="closePopup()">&times;</span>
             }
             <h3>{{ errorLog.title }}</h3>
 
@@ -14,10 +14,12 @@
                 }
             </ul>
             } @if(!isLockError) {
-            <button (click)="closePopup()">Fermer</button>
+                <button (click)="closePopup()">Fermer</button>
             } @else {
-            <button (click)="retryToConnect()">Réessayer</button>
-            <button (click)="navigateToHome()">Retourner au menu</button>
+                <div class="buttons">
+                    <button (click)="retryToConnect()">Réessayer</button>
+                    <button (click)="navigateToHome()">Retourner au menu</button>
+                </div>
             }
         </div>
     </div>

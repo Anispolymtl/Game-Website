@@ -59,7 +59,6 @@ export class ConnectionService {
 
     private preStartLeaveRoom(socket: Socket, roomId: string, server: Server): boolean {
         const isOrganizer = this.playerService.isPlayerOrganizer(roomId, socket.id);
-
         const isPlayerRemoved = this.playerService.removePlayer(socket);
 
         this.roomService.deleteRoomCheck(roomId);
@@ -72,7 +71,7 @@ export class ConnectionService {
 
             if (isOrganizer) {
                 server.to(roomId).emit(SocketEvent.playerRemoved, 'allPlayers');
-            } else {
+            } else if(roomInfo) {
                 server.to(roomId).emit(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
                 // if (roomInfo.playerCount < MIN_ROOM_PLAYERS) roomInfo.isLocked = false;
             }

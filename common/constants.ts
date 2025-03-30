@@ -13,7 +13,7 @@ export const MIN_DESCRIPTION_CHARACTERS = 10;
 export const MAX_NAME_CHARACTERS = 30;
 export const MIN_NAME_CHARACTERS = 4;
 
-export const MAX_LENGTH_NAME = 25;
+export const MAX_LENGTH_NAME = 15;
 export const MIN_LENGTH_NAME = 1;
 export const END_OF_COMBAT_MESSAGE_TIMER_MS = 3000;
 

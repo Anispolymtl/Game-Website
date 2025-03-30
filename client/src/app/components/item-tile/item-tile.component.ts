@@ -19,22 +19,32 @@ export class ItemTileComponent implements OnInit, OnDestroy {
 
     capSubscription: Subscription;
     countSubscription: Subscription;
-    isInactive = false;
+    isInactive: boolean;
 
-    tileHeight = ITEM_TILE_HEIGHT;
-    tileWidth = ITEM_TILE_WIDTH;
+    tileHeight: string;
+    tileWidth: string;
 
-    isBeingDragged = false;
+    isBeingDragged: boolean;
     hoveredItemId: number | null = null;
     itemDescription: string;
     itemTitle: string;
 
-    imageService = inject(ImageService);
-    paintingService = inject(PaintingToolService);
-    itemStateService = inject(ItemStateService);
-
     image: string;
     count = signal(0);
+
+    private readonly imageService: ImageService;
+    private readonly paintingService: PaintingToolService;
+    private readonly itemStateService: ItemStateService;
+
+    constructor() {
+        this.imageService = inject(ImageService);
+        this.paintingService = inject(PaintingToolService);
+        this.itemStateService = inject(ItemStateService);
+        this.isInactive = false;
+        this.isBeingDragged = false;
+        this.tileHeight = ITEM_TILE_HEIGHT;
+        this.tileWidth = ITEM_TILE_WIDTH;
+    }
 
     ngOnInit(): void {
         this.image = this.imageService.getItemImage(this.type);

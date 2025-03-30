@@ -1,5 +1,5 @@
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { emptyPlayer, MIN_ROOM_PLAYERS } from '@common/constants';
+import { emptyPlayer } from '@common/constants';
 import { JoinRoomResponse, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
@@ -10,9 +10,7 @@ export class PlayerService {
     constructor(private readonly roomService: RoomStateService) {}
 
     addNewPlayer(socket: Socket, player: Player, roomId: string): void {
-        if (this.roomService.isPlayerInRoom(roomId, socket.id)) {
-            return;
-        }
+        if (this.roomService.isPlayerInRoom(roomId, socket.id)) return;
 
         const roomInfo = this.roomService.getRoomInfo(roomId);
 
@@ -34,7 +32,9 @@ export class PlayerService {
 
         const playerRemoved = roomInfo.removePlayer(socket.id);
 
-        if (playerRemoved && roomInfo.playerCount === 0) this.roomService.deleteRoom(roomId);
+        if (playerRemoved && roomInfo.playerCount === 0) {
+            this.roomService.deleteRoom(roomId);
+        }
 
         return playerRemoved;
     }
@@ -71,15 +71,9 @@ export class PlayerService {
 
         if (!roomInfo) return null;
 
-        if (this.roomAutoLock(roomId)) {
-            return true;
-        }
+        if (this.roomAutoLock(roomId)) return true;
 
-        if (roomInfo.playerCount >= MIN_ROOM_PLAYERS) {
-            roomInfo.isLocked = !roomInfo.isLocked;
-        } else {
-            roomInfo.isLocked = false;
-        }
+        roomInfo.isLocked = !roomInfo.isLocked;
 
         return roomInfo.isLocked;
     }
@@ -98,7 +92,7 @@ export class PlayerService {
             };
         }
 
-        if (roomInfo.isLocked && roomInfo.hasMinPlayers()) {
+        if (roomInfo.isLocked && roomInfo.playerCount !== roomInfo.maxPlayers) {
             return {
                 success: false, roomId: currentPlayer.roomId,
                 error: `La salle ${currentPlayer.roomId} a été vérouillée. Veuillez réessayer ou retourner au menu.`

@@ -29,14 +29,14 @@ export class SocketClientService {
             const timeout = setTimeout(() => {
                 reject(new Error('Server connection timeout - no response received'));
             }, SERVER_TIMEOUT_DELAY);
-
+            console.log(`Attempting to join room: ${accessCode}`);
             try {
                 this.socket.emit(SocketEvent.joinRoom, accessCode, (response: JoinRoomResponse) => {
                     clearTimeout(timeout);
                     if (response && response.success) {
                         resolve(response);
-                    } else {
-                        reject(new Error(response.error));
+                    } else if (response) {
+                        resolve(response);
                     }
                 });
             } catch (error) {
@@ -47,8 +47,10 @@ export class SocketClientService {
     }
 
     connect(): void {
-        if (!this.isConnected()) {
+        if (!this.socket) {
             this.socket = io(SERVER_URL, { transports: ['websocket'], upgrade: false, reconnection: true, forceNew: false });
+        } else if (!this.isConnected()) {
+            this.socket.connect();
         }
     }
 

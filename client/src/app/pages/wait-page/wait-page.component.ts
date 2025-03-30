@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
 import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
 import { WaitRoomPlayerComponent } from '@app/components/wait-room-player/wait-room-player.component';
 import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
-import { ImageService } from '@app/services/image/image.service';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
@@ -25,25 +24,19 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     playersList: Player[];
     messages: { user: string; text: string; time: string }[];
     newMessage: string;
-    maxPlayers: number;
+    maxPlayers: number; // Ajouter un compteur pour le nombre de joueurs dans la vue
     isRoomLocked: boolean;
-    organizerId: string;
-    isOrganizer: boolean;
-    id: number;
-
-    readonly imageService: ImageService;
-    readonly gameplayService: GameplayManagerService;
+    currentPlayer: Player;
 
     private playerListSubscription: Subscription;
-    private currentPlayer: Player;
 
+    private readonly gameplayService: GameplayManagerService;
     private readonly playerService: PlayerService;
     private readonly socketService: SocketClientService;
     private readonly errorService: NotificationPopupService;
     private readonly router: Router;
 
     constructor() {
-        this.imageService = inject(ImageService);
         this.playerService = inject(PlayerService);
         this.socketService = inject(SocketClientService);
         this.errorService = inject(NotificationPopupService);
@@ -55,7 +48,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.newMessage = '';
         this.isRoomLocked = false;
         this.currentPlayer = this.playerService.getPlayer;
-        this.isOrganizer = this.currentPlayer.isOrganizer;
+        this.maxPlayers = this.playerService.maxPlayers;
 
         if (this.currentPlayer.roomId) {
             this.accessCode = this.currentPlayer.roomId;
@@ -78,9 +71,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe((players) => {
                 this.playersList = players;
-                if (this.playersList.length === 1) {
-                    this.unlockRoom();
-                }
             });
         }
         this.saveAccessCode();
@@ -105,22 +95,31 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     }
 
     lockRoom(): void {
-        if (this.playersList.length >= MIN_ROOM_PLAYERS) {
-            this.socketService.emit(SocketEvent.toggleRoomLock);
-        } else {
+        if (this.playersList.length < MIN_ROOM_PLAYERS) {
             this.errorService.showError(
-                this.setError("Il n'est pas possible de barrer la salle.", 'Il faut un minimum de deux joueurs pour pouvoir barrer la salle.'),
+                this.setError(
+                    'Il ne sera pas possible de commencer une partie.',
+                    'Il faut un minimum de deux joueurs pour pouvoir commencer la partie.',
+                ),
             );
         }
+        this.socketService.emit(SocketEvent.toggleRoomLock);
     }
 
     unlockRoom(): void {
-        if (this.playersList.length < this.playerService.maxPlayers) {
-            this.socketService.emit(SocketEvent.toggleRoomLock);
+        if (this.playersList.length === this.maxPlayers) {
+            if(!this.playerService.isAllPlayersReady()) {
+                this.socketService.emit(SocketEvent.toggleRoomLock);
+            } else {
+                this.errorService.showError(
+                    this.setError(
+                        "Il n'est pas possible de débarré la salle.",
+                        `Il faut avoir ${this.maxPlayers - 1} joueurs ou moins pour pouvoir débarrer la salle.`,
+                    ),
+                );
+            }
         } else {
-            this.errorService.showError(
-                this.setError("Il n'est pas possible de débarré la salle.", 'Il faut avoir 5 joueurs ou moins pour pouvoir débarrer la salle.'),
-            );
+            this.socketService.emit(SocketEvent.toggleRoomLock);
         }
     }
 
@@ -144,13 +143,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             this.errorService.showError(this.setError('Impossible de commencer la partie', "Raison: la salle n'est pas vérouillé."));
             return;
         } else if (this.playerService.getPlayerList.some((player: Player) => !player.isReady)) {
-            const errors: string[] = [];
-            errors.push('Tous les joueurs doivent être prêts pour effectuer cette action.');
-            const errorLog: Log = {
-                title: 'Impossible de faire cette action',
-                errors,
-            };
-            this.errorService.showError(errorLog);
+            this.errorService.showError(this.setError('Impossible de faire cette action', 'Tous les joueurs doivent être prêts pour effectuer cette action.'));
             return;
         }
         this.gameplayService.startGame();
@@ -178,18 +171,19 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         if (playerId && playerId === this.currentPlayer.id) {
             this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
             this.errorService.showError(this.setError('Vous allez être redirigé vers le menu.', 'Raison: Vous avez été exclu de la partie.'));
+            // Changez la redirection vers la page d'accueil dans le notification service
             setTimeout(() => {
                 this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);
         } else if (playerId && playerId === 'allPlayers') {
             this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
             this.errorService.showError(this.setError('Vous allez être redirigé vers le menu.', "Raison: L'hôte s'est déconnecté de la partie."));
+            // Changez la redirection vers la page d'accueil dans le notification service
             setTimeout(() => {
                 this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);
         } else {
             this.playerService.setPlayerList(this.playerService.getPlayerList.filter((player: Player) => player.id !== playerId));
-            if (this.playersList.length < MIN_ROOM_PLAYERS) this.isRoomLocked = false;
         }
     };
 
