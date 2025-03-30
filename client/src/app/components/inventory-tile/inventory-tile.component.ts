@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit } from '@angular/core';
-import { ItemType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH } from '@common/constants';
+import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType } from '@common/constants';
 
 @Component({
     selector: 'app-inventory-tile',

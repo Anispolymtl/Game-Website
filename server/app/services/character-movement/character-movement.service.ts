@@ -64,16 +64,10 @@ export class CharacterMovementService {
 
             this.updatePlayerBoardPos(roomInfo, playerId, path[path.length - 1]);
 
-            // Add this log to verify handleItemPickup is being called
-            console.log('[movePlayer] Checking for items at position:', {
-                finalPosition: path[path.length - 1],
-                tileContent: roomInfo.getBoardTile(path[path.length - 1])
-            });
 
             this.handleItemPickup(roomInfo, playerId, path[path.length - 1]);
         }
 
-        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
         return path;
     }
 
@@ -226,10 +220,8 @@ export class CharacterMovementService {
     }
 
     handleItemPickup(roomInfo: RoomInfo, playerId: string, coords: Coords): void {
-
         const tile = roomInfo.getBoardTile(coords);
         const player = roomInfo.getPlayer(playerId);
-
 
         if (tile.item !== ItemType.NONE) {
             if (player.inventory.length < 2) {
@@ -237,9 +229,20 @@ export class CharacterMovementService {
                 const pickedItem = tile.item;
                 tile.item = ItemType.NONE;
 
-                roomInfo.emitToPlayer(SocketEvent.itemPickedUp, { item: pickedItem, coords }, playerId);
+                // Informer tous les joueurs de la disparition de l'item sur la tuile
+                roomInfo.emitToRoom(SocketEvent.itemRemoved, { coords, item: ItemType.NONE });
+
+                // Informer uniquement le joueur qui a ramassé l'item
+                roomInfo.emitToPlayer(SocketEvent.itemPickedUp, {
+                    item: pickedItem,
+                    coords,
+                    playerId
+                }, playerId);
             } else {
-                roomInfo.emitToPlayer(SocketEvent.inventoryFull, { item: tile.item, coords }, playerId);
+                roomInfo.emitToPlayer(SocketEvent.inventoryFull, {
+                    item: tile.item,
+                    coords
+                }, playerId);
             }
         }
     }

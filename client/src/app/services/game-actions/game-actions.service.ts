@@ -1,6 +1,8 @@
-import { inject, Injectable } from '@angular/core';
+
+import { Injectable } from '@angular/core';
 import { BoardService } from '@app/services//board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
+//import { PlayerInventoryService } from '@app/services/player-inventory/player-inventory.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ItemType } from '@common/constants';
 import { AvatarMoves, AvatarWarp, Coords, turnData, ValidMove } from '@common/interfaces';
@@ -18,15 +20,12 @@ export class GameActionsService {
     private validMovesArray: Coords[];
     private avatarCoords: Record<number, Coords>;
 
-    private readonly socketService: SocketClientService;
-    private readonly boardService: BoardService;
-    private readonly helper: GameplayHelperService;
-
-    constructor() {
-        this.socketService = inject(SocketClientService);
-        this.boardService = inject(BoardService);
-        this.helper = inject(GameplayHelperService);
-
+    constructor(
+        private socketService: SocketClientService,
+        private boardService: BoardService,
+        private helper: GameplayHelperService,
+        //private inventoryService: PlayerInventoryService
+    ) {
         this.isMoving = false;
         this.currentPath = [];
         this.validMovesArray = [];
@@ -102,14 +101,16 @@ export class GameActionsService {
 
                         const tileItem = this.boardService.getTileItem(move);
                         if (tileItem !== ItemType.NONE) {
-
-                            this.boardService.updateIsHighlighted(move, true);
-
+                            // Try to add the item to inventory
+                            //if (this.inventoryService.addItem(tileItem)) {
+                            // Only if successful, remove from board and emit event
+                            //this.boardService.updateTileItem(move, ItemType.NONE);
+                            console.log('Sending requestItemPickup event:');
                             this.socketService.emit(SocketEvent.requestItemPickup, {
                                 coords: move,
                                 playerId: this.socketService.getClientId
                             });
-
+                            //}
                         }
                     },
                     complete: () => {

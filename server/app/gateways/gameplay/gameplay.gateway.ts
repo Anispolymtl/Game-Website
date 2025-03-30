@@ -47,10 +47,12 @@ export class GameplayGateway {
         if (isValid) {
             roomInfo.timer.hold();
             const MOVE_INTERVAL_MS = 150;
+
             this.server.to(roomId).emit(SocketEvent.movePlayer, {
                 avatar: this.roomService.getPlayer(socket.id, roomId).avatar,
                 moves: path,
             });
+
             setTimeout(() => {
                 if (!roomInfo.timer.unhold()) this.sendTurnData({ player: socket.id, room: roomId });
             }, path.length * MOVE_INTERVAL_MS);
@@ -145,9 +147,48 @@ export class GameplayGateway {
 
         const roomId = socket.data.roomId;
         const roomInfo = this.roomService.getRoomInfo(roomId);
+        const playerId = socket.id;
 
-        this.characterMovementService.handleItemPickup(roomInfo, payload.playerId, payload.coords);
+        this.characterMovementService.handleItemPickup(roomInfo, playerId, payload.coords);
     }
+
+    // @SubscribeMessage(SocketEvent.useItem)
+    // handleUseItem(socket: Socket, data: { slot: number, item: ItemType }) {
+    //     const roomId = socket.data.roomId;
+    //     const playerId = socket.id;
+    //     const roomInfo = this.roomService.getRoomInfo(roomId);
+    //     const player = roomInfo.getPlayer(playerId);
+
+    //     // Remove item from inventory
+    //     if (player.inventory[data.slot] === data.item) {
+    //         player.inventory[data.slot] = ItemType.NONE;
+
+    //         // Emit inventory update to the player
+    //         socket.emit(SocketEvent.inventoryUpdate, {
+    //             items: player.inventory
+    //         });
+
+    //         // Handle item effect based on type
+    //         this.handleItemEffect(roomInfo, playerId, data.item);
+    //     }
+    // }
+
+    // private handleItemEffect(roomInfo: RoomInfo, playerId: string, item: ItemType) {
+    //     const player = roomInfo.getPlayer(playerId);
+
+    //     switch (item) {
+    //         case ItemType.FONC2:
+    //             player.attributes.health = Math.min(
+    //                 player.attributes.health + 2,
+    //                 player.attributes.maxHealth
+    //             );
+    //             break;
+    //         // Add other item effects here
+    //     }
+
+    //     // Notify all players about the item use
+    //     this.server.to(roomInfo.id).emit(SocketEvent.playerUpdated, player);
+    // }
 
     nextTurn(roomId: string) {
         const roomInfo = this.roomService.getRoomInfo(roomId);
