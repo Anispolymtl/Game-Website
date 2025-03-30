@@ -9,6 +9,7 @@ import { PlayerInventoryComponent } from '@app/components/player-inventory/playe
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.component';
 import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { MouseButton } from '@common/constants';
 import { Subscription } from 'rxjs';
 
@@ -35,6 +36,9 @@ export class GamePageComponent implements OnDestroy {
     actionButtonText: string;
 
     readonly gameplayService: GameplayManagerService;
+    readonly playerService: PlayerService;
+    roomId: string | undefined;
+    playerName: string | undefined;
     private readonly router: Router;
 
     constructor() {
@@ -45,6 +49,11 @@ export class GamePageComponent implements OnDestroy {
         this.actionButtonText = this.actionTextDefault;
 
         this.gameplayService = inject(GameplayManagerService);
+        this.playerService = inject(PlayerService);
+
+        // Initialiser les données pour le chat
+        this.roomId = this.playerService.getPlayer.roomId;
+        this.playerName = this.playerService.getPlayer.name;
 
         this.actionModeSubscription = this.gameplayService
             .getActionModeObservable()

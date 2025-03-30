@@ -24,13 +24,17 @@ export class ChatService {
     joinGameRoom(gameRoomId: string, playerName: string): void {
         if (!gameRoomId || !playerName) return;
 
+        // Si l'utilisateur quitte une salle pour en rejoindre une autre
+        if (this.gameRoomId && this.gameRoomId !== gameRoomId) {
+            this.leaveGameRoom(); // Quitter l'ancienne salle d'abord
+        }
+
         this.gameRoomId = gameRoomId;
         this.playerName = playerName;
 
         console.log(`Chat Service: Joining game room ${gameRoomId} as ${playerName}`);
         console.log(`Chat Service: Emitting event 'joinGameRoom' (${ChatEvents.JoinGameRoom})`);
         this.socketService.emit(ChatEvents.JoinGameRoom, { gameSessionId: gameRoomId, playerName });
-        console.log(`Joining game room ${gameRoomId} as ${playerName}`);
     }
 
     leaveGameRoom(): void {

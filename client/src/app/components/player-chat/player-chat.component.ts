@@ -13,8 +13,8 @@ import { Subscription } from 'rxjs';
     styleUrl: './player-chat.component.scss',
 })
 export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked {
-    @Input() gameSessionId!: string;
-    @Input() playerName!: string;
+    @Input() gameSessionId!: string | undefined;
+    @Input() playerName!: string | undefined;
     @ViewChild('chatContainer') private chatContainer!: ElementRef;
 
     messages: ChatMessage[] = [];
@@ -58,7 +58,7 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
 
     ngAfterViewChecked(): void {
-        if (this.shouldScrollToBottom) {
+        if (this.shouldScrollToBottom && this.chatContainer) {
             this.scrollToBottom();
             this.shouldScrollToBottom = false;
         }
@@ -68,6 +68,14 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
         console.log('PlayerChatComponent: unsubscribing and leaving game room');
         this.messagesSubscription?.unsubscribe();
         this.chatService.leaveGameRoom();
+    }
+
+    private scrollToBottom(): void {
+        try {
+            this.chatContainer.nativeElement.scrollTop = this.chatContainer.nativeElement.scrollHeight;
+        } catch (err) {
+            console.error('Error scrolling to bottom', err);
+        }
     }
 
     sendMessage(): void {
@@ -96,15 +104,6 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
     onMessageInput(event: KeyboardEvent): void {
         if (event.key === 'Enter') {
             this.sendMessage();
-        }
-    }
-
-    private scrollToBottom(): void {
-        try {
-            const container = this.chatContainer.nativeElement;
-            container.scrollTop = container.scrollHeight;
-        } catch (err) {
-            console.error('Erreur lors du défilement vers le bas:', err);
         }
     }
 }
