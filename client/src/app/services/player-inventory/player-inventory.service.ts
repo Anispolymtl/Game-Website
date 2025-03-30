@@ -1,57 +1,59 @@
 import { Injectable } from '@angular/core';
 import { ItemType } from '@common/constants';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { SocketClientService } from '../socket-client/socket-client.service';
+import { PlayerService } from '../player/player.service';
+//import { SocketClientService } from '../socket-client/socket-client.service';
 
 @Injectable({
-    providedIn: 'root',
+    providedIn: 'root'
 })
 export class PlayerInventoryService {
-    private inventories: Map<string, BehaviorSubject<ItemType[]>> = new Map();
+    constructor(
+        //private socketService: SocketClientService,
+        private playerService: PlayerService
+    ) {}
 
-    constructor(private socketService: SocketClientService) {}
 
-    private getPlayerInventory(playerId: string): BehaviorSubject<ItemType[]> {
-        if (!this.inventories.has(playerId)) {
-            this.inventories.set(playerId, new BehaviorSubject<ItemType[]>([ItemType.NONE, ItemType.NONE]));
-        }
-        return this.inventories.get(playerId)!;
-    }
-
-    get currentInventory(): Observable<ItemType[]> {
-        const playerId = this.socketService.getClientId;
-        return this.getPlayerInventory(playerId).asObservable();
-    }
 
     addItem(item: ItemType): boolean {
-        const playerId = this.socketService.getClientId;
-        const inventory = this.getPlayerInventory(playerId);
-        const currentInv = inventory.value;
-        const emptySlot = currentInv.findIndex(slot => slot === ItemType.NONE);
+        const currentPlayer = this.playerService.getPlayer;
+        const emptySlot = currentPlayer.inventory.findIndex(slot => slot === ItemType.NONE);
 
-        if (emptySlot === -1) return false;
+        if (emptySlot !== -1) {
+            const newInventory = [...currentPlayer.inventory];
+            newInventory[emptySlot] = item;
 
-        const newInv = [...currentInv];
-        newInv[emptySlot] = item;
-        inventory.next(newInv);
-        return true;
+            // Mettre à jour le player via PlayerService
+            const updatedPlayer = {
+                ...currentPlayer,
+                inventory: newInventory
+            };
+            this.playerService.setCurrentPlayer(updatedPlayer);
+            return true;
+        }
+        return false;
     }
 
     removeItem(slot: number): void {
-        const playerId = this.socketService.getClientId;
-        const inventory = this.getPlayerInventory(playerId);
-        const currentInv = [...inventory.value];
-        currentInv[slot] = ItemType.NONE;
-        inventory.next(currentInv);
+        const currentPlayer = this.playerService.getPlayer;
+        if (slot >= 0 && slot < currentPlayer.inventory.length) {
+            const newInventory = [...currentPlayer.inventory];
+            newInventory[slot] = ItemType.NONE;
+
+            // Mettre à jour le player via PlayerService
+            const updatedPlayer = {
+                ...currentPlayer,
+                inventory: newInventory
+            };
+            this.playerService.setCurrentPlayer(updatedPlayer);
+        }
     }
 
     resetInventory(): void {
-        const playerId = this.socketService.getClientId;
-        this.getPlayerInventory(playerId).next([ItemType.NONE, ItemType.NONE]);
-    }
-
-    // Utile pour réinitialiser tous les inventaires au début d'une nouvelle partie
-    clearAllInventories(): void {
-        this.inventories.clear();
+        const currentPlayer = this.playerService.getPlayer;
+        const updatedPlayer = {
+            ...currentPlayer,
+            inventory: [ItemType.NONE, ItemType.NONE]
+        };
+        this.playerService.setCurrentPlayer(updatedPlayer);
     }
 }
