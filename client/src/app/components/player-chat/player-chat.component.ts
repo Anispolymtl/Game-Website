@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ChatMessage } from '@app/interfaces/chat/chat-message.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { Subscription } from 'rxjs';
@@ -25,6 +26,7 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
     constructor(
         private chatService: ChatService,
         private cdr: ChangeDetectorRef,
+        private router: Router,
     ) {}
 
     ngOnInit(): void {
@@ -65,16 +67,19 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
 
     ngOnDestroy(): void {
-        console.log('PlayerChatComponent: unsubscribing and leaving game room');
+        console.log('PlayerChatComponent: unsubscribing');
         this.messagesSubscription?.unsubscribe();
-        this.chatService.leaveGameRoom();
-    }
 
-    private scrollToBottom(): void {
-        try {
-            this.chatContainer.nativeElement.scrollTop = this.chatContainer.nativeElement.scrollHeight;
-        } catch (err) {
-            console.error('Error scrolling to bottom', err);
+        // Vérifier si nous naviguons vers la page de jeu
+        const goingToGamePage = this.router.url === '/game' || this.router.url.includes('/game');
+
+        // Ne conserver les messages que si nous allons vers la page de jeu
+        if (!goingToGamePage) {
+            console.log('PlayerChatComponent: navigating away from game, clearing messages');
+            this.chatService.leaveGameRoom();
+        } else {
+            console.log('PlayerChatComponent: navigating to game page, keeping messages');
+            // Ne pas appeler leaveGameRoom() pour conserver l'historique des messages
         }
     }
 
@@ -104,6 +109,14 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
     onMessageInput(event: KeyboardEvent): void {
         if (event.key === 'Enter') {
             this.sendMessage();
+        }
+    }
+
+    private scrollToBottom(): void {
+        try {
+            this.chatContainer.nativeElement.scrollTop = this.chatContainer.nativeElement.scrollHeight;
+        } catch (err) {
+            console.error('Error scrolling to bottom', err);
         }
     }
 }
