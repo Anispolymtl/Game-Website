@@ -105,7 +105,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
                 this.updateAvatarsAvailability();
-                if (this.currentPlayer.avatar === undefined || !this.images[this.currentImg].isTaken) {
+                if (!this.images[this.currentImg].isTaken) {
                     this.setImageAvatar();
                 }
             });
