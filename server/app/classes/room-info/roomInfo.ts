@@ -1,9 +1,9 @@
+import { Timer } from '@app-server/classes/timer/timer';
 import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
-import { BoardSizeKey, GameMode, GameSizeConfig, MIN_ROOM_PLAYERS } from '@common/constants';
+import { BoardSizeKey, GameMode, GameSizeConfig } from '@common/constants';
 import { Coords, GameInfo, Player, PlayerAttributes, PlayerCoords, turnData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Server } from 'socket.io';
-import { Timer } from '@app-server/classes/timer/timer';
 
 export class RoomInfo {
     maxPlayers: number;
@@ -19,6 +19,7 @@ export class RoomInfo {
     players: Record<string, PlayerData>;
     board: GameBoardTile[][];
     winner?: string;
+    roomMessages?: string[];
 
     isDebug: boolean;
     combatOrder?: string[];
@@ -42,6 +43,7 @@ export class RoomInfo {
         this.boardSize = gameInfo.size;
         this.maxPlayers = GameSizeConfig[gameInfo.size].maxPlayers;
         this.players = {};
+        this.roomMessages = [];
     }
 
     get id(): string {
@@ -63,16 +65,16 @@ export class RoomInfo {
     isPostStartEmpty(): boolean {
         return this.isStarted && this.activePlayerCount <= 1;
     }
-
-    emitToRoom(event: SocketEvent, data) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    emitToRoom(event: SocketEvent, data: any): void {
         this.server.to(this.roomId).emit(event, data);
     }
-
-    emitToCombat(event: SocketEvent, data) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    emitToCombat(event: SocketEvent, data: any): void {
         this.combatOrder.forEach((playerId: string) => this.server.to(playerId).emit(event, data));
     }
-
-    emitToPlayer(event: SocketEvent, data, playerId: string) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    emitToPlayer(event: SocketEvent, data: any, playerId: string): void {
         this.server.to(playerId).emit(event, data);
     }
 
@@ -90,15 +92,11 @@ export class RoomInfo {
             .map(([playerId]) => playerId);
     }
 
-    hasMinPlayers(): boolean {
-        return this.playerCount >= MIN_ROOM_PLAYERS;
-    }
-
     setPlayer(id: string, player: Player): void {
         this.players[id] = { player };
     }
 
-    removePlayer(id: string) {
+    removePlayer(id: string): boolean {
         const playerData = this.players[id];
         return playerData ? delete this.players[id] : false;
     }

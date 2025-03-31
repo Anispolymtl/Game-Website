@@ -1,8 +1,12 @@
-<li [class.organizer]="player.isOrganizer" [class.isready]="player.isReady">
+<li [class.organizer]="player.isOrganizer" [class.isready]="player.isReady" [class.isCurrentPlayer]="isCurrentPlayer">
     <div class="player-info">
         <img [src]="updateImage(player.avatar)" alt="{{ player.name }}" class="avatar" />
-        <span>{{ player.name }}</span>
+        <span>{{ player.name ? player.name : 'Création du personnage...' }}</span>
+        @if (player.isOrganizer) {
+            <span class="organizer-label">L'organisateur</span>
+        }
     </div>
-    @if(isOrganizer && !player.isOrganizer){
-    <span><button class="remove-player-button" (click)="removePlayer(player)">X</button></span>}
+    @if(isOrganizer && !player.isOrganizer) {
+        <button class="remove-player-button" (click)="removePlayer(player)">X</button>
+   }
 </li>

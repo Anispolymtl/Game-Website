@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ChooseAvatarComponent } from '@app/components/choose-avatar/choose-avatar.component';
@@ -51,14 +51,18 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     isValidated: boolean;
 
     private playerListSubscription: Subscription;
+    private fb: FormBuilder;
+    private router: Router;
+    private playerService: PlayerService;
+    private notificationService: NotificationPopupService;
+    private socketService: SocketClientService;
 
-    constructor(
-        private fb: FormBuilder,
-        private router: Router,
-        private playerService: PlayerService,
-        private notificationService: NotificationPopupService,
-        private socketService: SocketClientService,
-    ) {
+    constructor() {
+        this.fb = inject(FormBuilder);
+        this.router = inject(Router);
+        this.playerService = inject(PlayerService);
+        this.notificationService = inject(NotificationPopupService);
+        this.socketService = inject(SocketClientService);
         this.isValidated = false;
         this.currentImg = DEFAULT_IMAGE_INDEX;
         this.images = initialImages;
@@ -83,7 +87,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        // localStorage.setItem('creationFormVisited', 'true'); // Set the flag when the user visits the page
         const attributes = this.playerService.getAttributes();
         this.characterForm = this.fb.group({
             name: ['', [Validators.required, Validators.maxLength(MAX_LENGTH_NAME), Validators.minLength(MIN_LENGTH_NAME)]],
@@ -102,7 +105,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
                 this.updateAvatarsAvailability();
-                if (/* this.currentPlayer.avatar !== undefined  && */ !this.images[this.currentImg].isTaken) {
+                if (this.currentPlayer.avatar === undefined || !this.images[this.currentImg].isTaken) {
                     this.setImageAvatar();
                 }
             });
@@ -226,24 +229,20 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     private roomLockedListener = (isLocked?: boolean) => {
         if (isLocked) {
-            if (this.playerService.getRoomPlayerCount > 2) {
-                this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
-                this.notificationService.showLockError(this.setError('La salle a été vérouillé.', 'Veuillez réessayer ou quitter vers le menu.'));
-            }
+            this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+            this.notificationService.showLockError(this.setError('La salle a été vérouillé.', 'Veuillez réessayer ou quitter vers le menu.'));
         }
     };
 
     private hasBeenKickedListener = (playerId?: string) => {
         let errorLog: Log = { title: '', errors: [] };
         if (playerId && playerId === this.currentPlayer.id) {
-            // console.log("Receiving kick: ", this.currentPlayer.name)
             this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
             errorLog = this.setError('Vous allez être redirigé vers le menu.', 'Raison: Vous avez été exclu de la partie.');
             setTimeout(() => {
                 this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);
         } else if (playerId && playerId === 'allPlayers') {
-            // console.log("Receiving kick all players: ", this.currentPlayer.name)
             this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
             errorLog = this.setError('Vous allez être redirigé vers le menu.', "Raison: L'hôte s'est déconnecté de la partie.");
             setTimeout(() => {
@@ -255,7 +254,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     private setCurrentPlayerAttributes() {
         const playerName = this.characterForm.get('name')?.value;
-
         const attributes = {
             vie: this.characterForm.get('vie')?.value,
             rapidite: this.characterForm.get('rapidite')?.value,
@@ -286,7 +284,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
             this.playerService.updateAvatar(this.currentPlayer);
         } else if (this.images[this.currentImg].ownerId !== this.currentPlayer.id && this.images[this.currentImg].isTaken) {
-            this.characterForm.patchValue({ avatar: '' });
+            this.characterForm.patchValue({ avatar: undefined });
             delete this.currentPlayer.avatar;
 
             this.playerService.updateAvatar(this.currentPlayer);

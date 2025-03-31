@@ -115,21 +115,6 @@ describe('RoomInfo', () => {
         });
     });
 
-    describe('hasMinPlayers', () => {
-        it('should return true when the player count is equal to or greater than the minimum players', () => {
-            const mockPlayers : Player[] = [
-                {id: 'player1', isPlaying : true}as unknown as Player,
-                {id: 'player2', isPlaying: true}as unknown as Player
-            ];
-            roomInfo.setPlayer('player1', mockPlayers[0]);
-            roomInfo.setPlayer('player2', mockPlayers[1]);
-            expect(roomInfo.hasMinPlayers()).toBe(true);
-        });
-        it('should return false when the player count is less than the minimum players', () => {
-            expect(roomInfo.hasMinPlayers()).toBe(false);
-        });
-    });
-
     describe('setPlayer', () => {
         it('should add the player to the players object', () => {
             const mockPlayer: Player = {

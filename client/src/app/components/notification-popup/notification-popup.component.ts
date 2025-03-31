@@ -4,6 +4,7 @@ import { NotificationPopupService } from '@app/services/notification-popup/notif
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { Log } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
 import { Observable, Subscription } from 'rxjs';
 
 @Component({
@@ -55,9 +56,9 @@ export class NotificationPopupComponent implements OnDestroy {
     }
 
     navigateToHome(): void {
-        this.socketService.disconnect();
+        this.socketService.emit(SocketEvent.leaveRoom, this.playerService.getPlayer.roomId);
         this.router.navigate(['/home']);
-        this.socketService.connect();
+        this.notificationService.clearError();
     }
 
     async retryToConnect(): Promise<void> {
