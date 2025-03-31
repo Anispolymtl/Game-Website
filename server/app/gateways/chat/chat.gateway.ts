@@ -49,7 +49,28 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
     }
 
     @SubscribeMessage(ChatEvents.JoinGameRoom)
-    joinGameRoom(socket: Socket, { gameSessionId, playerName }: { gameSessionId: string; playerName: string }) {
+    joinGameRoom(socket: Socket, { gameSessionId, playerName, requestHistoryOnly = false }: { gameSessionId: string; playerName: string; requestHistoryOnly?: boolean }) {
+        // S'il s'agit juste d'une demande d'historique, on n'effectue pas toutes les opérations
+        if (requestHistoryOnly) {
+            this.logger.log(`Demande d'historique par ${playerName} (${socket.id}) pour la salle ${gameSessionId}`);
+
+            // Vérifier que la salle existe
+            if (!this.gameRooms.has(gameSessionId)) {
+                this.logger.warn(`Demande d'historique pour une salle inexistante: ${gameSessionId}`);
+                return;
+            }
+
+            // Envoyer l'historique uniquement
+            const history = this.gameRoomHistory.get(gameSessionId) || [];
+            if (history.length > 0) {
+                this.logger.log(`Envoi de l'historique (${history.length} messages) à ${playerName} (${socket.id}) (demande spéciale)`);
+                socket.emit(ChatEvents.NewMessage, history);
+            }
+
+            return;
+        }
+
+        // Traitement normal pour une nouvelle connexion
         // Vérifier si le joueur est déjà dans une salle gérée par ConnectionGateway
         const existingRoomId = socket.data.roomId;
 
@@ -215,7 +236,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
 
         // Vérifier les sockets connectés à cette salle
         const connectedSockets = this.server.in(gameSessionId).allSockets();
-        connectedSockets.then(sockets => {
+        connectedSockets.then((sockets) => {
             const socketCount = sockets.size;
             this.logger.log(`Il y a ${socketCount} sockets dans la salle socket.io ${gameSessionId}`);
             if (socketCount === 0) {

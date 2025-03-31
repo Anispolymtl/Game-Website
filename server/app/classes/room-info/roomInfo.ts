@@ -1,9 +1,15 @@
+import { Timer } from '@app-server/classes/timer/timer';
 import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
 import { BoardSizeKey, GameMode, GameSizeConfig, MIN_ROOM_PLAYERS } from '@common/constants';
 import { Coords, GameInfo, Player, PlayerAttributes, PlayerCoords, turnData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Server } from 'socket.io';
-import { Timer } from '@app-server/classes/timer/timer';
+
+export interface ChatMessage {
+    author: string;
+    content: string;
+    timestamp: string;
+}
 
 export class RoomInfo {
     maxPlayers: number;
@@ -19,6 +25,7 @@ export class RoomInfo {
     players: Record<string, PlayerData>;
     board: GameBoardTile[][];
     winner?: string;
+    messages: ChatMessage[];
 
     isDebug: boolean;
     combatOrder?: string[];
@@ -42,6 +49,7 @@ export class RoomInfo {
         this.boardSize = gameInfo.size;
         this.maxPlayers = GameSizeConfig[gameInfo.size].maxPlayers;
         this.players = {};
+        this.messages = [];
     }
 
     get id(): string {
@@ -125,5 +133,17 @@ export class RoomInfo {
 
     getPlayerData(playerId: string): PlayerData {
         return this.players[playerId];
+    }
+
+    addMessage(message: ChatMessage): void {
+        this.messages.push(message);
+        const maxMessages = 100; // Limite pour éviter une utilisation excessive de la mémoire
+        if (this.messages.length > maxMessages) {
+            this.messages.shift();
+        }
+    }
+
+    getMessages(): ChatMessage[] {
+        return this.messages;
     }
 }

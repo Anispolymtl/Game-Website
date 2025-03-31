@@ -1,14 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { ChatMessage } from '@app/interfaces/chat/chat-message.interface';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { ChatEvents } from '@common/socket-events';
 import { ChatService } from './chat.service';
 
 describe('ChatService', () => {
     let service: ChatService;
     let socketServiceSpy: jasmine.SpyObj<SocketClientService>;
+    const MAX_MESSAGE_LENGTH = 200;
+    const EXTRA_LENGTH_FOR_TEST = 100;
 
     beforeEach(() => {
-        socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['emit', 'on']);
+        // Créer le spy avec off pour gérer les événements socket
+        socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['emit', 'on', 'off']);
 
         TestBed.configureTestingModule({
             providers: [ChatService, { provide: SocketClientService, useValue: socketServiceSpy }],
@@ -27,7 +31,7 @@ describe('ChatService', () => {
 
         service.joinGameRoom(gameRoomId, playerName);
 
-        expect(socketServiceSpy.emit).toHaveBeenCalledWith('joinGameRoom', { gameSessionId: gameRoomId, playerName });
+        expect(socketServiceSpy.emit).toHaveBeenCalledWith(ChatEvents.JoinGameRoom, { gameSessionId: gameRoomId, playerName });
     });
 
     it('should not join game room if gameRoomId or playerName is missing', () => {
@@ -45,11 +49,15 @@ describe('ChatService', () => {
 
         service.leaveGameRoom();
 
-        expect(socketServiceSpy.emit).toHaveBeenCalledWith('leaveGameRoom');
+        expect(socketServiceSpy.emit).toHaveBeenCalledWith(ChatEvents.LeaveGameRoom);
     });
 
     it('should not leave game room if not in a room', () => {
-        service.leaveGameRoom(); // N'a pas rejoint de salle
+        // Important: créer un nouveau service pour ce test
+        const newService = new ChatService(socketServiceSpy);
+        socketServiceSpy.emit.calls.reset();
+
+        newService.leaveGameRoom(); // N'a pas rejoint de salle
 
         expect(socketServiceSpy.emit).not.toHaveBeenCalled();
     });
@@ -62,7 +70,7 @@ describe('ChatService', () => {
         const messageContent = 'Test message';
         service.sendMessage(messageContent);
 
-        expect(socketServiceSpy.emit).toHaveBeenCalledWith('chatMessage', {
+        expect(socketServiceSpy.emit).toHaveBeenCalledWith(ChatEvents.ChatMessage, {
             content: messageContent,
             author: 'PlayerTest',
         });
@@ -80,7 +88,11 @@ describe('ChatService', () => {
     });
 
     it('should not send message if not in a room', () => {
-        service.sendMessage('Test message'); // N'a pas rejoint de salle
+        // Important: créer un nouveau service pour ce test
+        const newService = new ChatService(socketServiceSpy);
+        socketServiceSpy.emit.calls.reset();
+
+        newService.sendMessage('Test message'); // N'a pas rejoint de salle
 
         expect(socketServiceSpy.emit).not.toHaveBeenCalled();
     });
@@ -89,56 +101,68 @@ describe('ChatService', () => {
         service.joinGameRoom('game123', 'PlayerTest');
         socketServiceSpy.emit.calls.reset();
 
-        const longMessage = 'a'.repeat(300); // Message plus long que 200 caractères
+        const LONG_MESSAGE_LENGTH = MAX_MESSAGE_LENGTH + EXTRA_LENGTH_FOR_TEST;
+        const longMessage = 'a'.repeat(LONG_MESSAGE_LENGTH);
         service.sendMessage(longMessage);
 
-        expect(socketServiceSpy.emit).toHaveBeenCalledWith('chatMessage', {
-            content: 'a'.repeat(200),
+        expect(socketServiceSpy.emit).toHaveBeenCalledWith(ChatEvents.ChatMessage, {
+            content: 'a'.repeat(MAX_MESSAGE_LENGTH),
             author: 'PlayerTest',
         });
     });
 
     it('should add new messages to the list when received', () => {
-        // Configuration du mock de socketService.on pour capturer le callback
-        socketServiceSpy.on.and.callFake((eventName: string, callback: unknown) => {
-            if (eventName === 'newMessage') {
-                // Simuler immédiatement la réception d'un message
-                const testMessages: ChatMessage[] = [{ author: 'Player1', content: 'Hello', timestamp: '10:00:00' }];
-                callback(testMessages);
+        let messageCallback: ((messages: ChatMessage[]) => void) | undefined;
+
+        // Capture le callback
+        socketServiceSpy.on.and.callFake((event: string, callback: unknown) => {
+            if (event === ChatEvents.NewMessage) {
+                messageCallback = callback as (messages: ChatMessage[]) => void;
             }
         });
 
-        // Créer une nouvelle instance du service pour déclencher setupSocketListeners()
-        const chatService = new ChatService(socketServiceSpy);
+        // Force setupSocketListeners to be called again
+        service = new ChatService(socketServiceSpy);
 
-        // Vérifier que le message a bien été ajouté
-        chatService.messages.subscribe((messages) => {
-            expect(messages.length).toBe(1);
-            expect(messages[0]).toEqual({ author: 'Player1', content: 'Hello', timestamp: '10:00:00' });
-        });
+        // Messages test
+        const testMessages: ChatMessage[] = [{ author: 'Player1', content: 'Hello', timestamp: '10:00:00' }];
+
+        // S'assure que messageCallback est défini
+        expect(messageCallback).toBeDefined();
+        if (messageCallback) {
+            // Déclenche le callback manuellement
+            messageCallback(testMessages);
+
+            // Vérifie l'ajout des messages
+            service.messages.subscribe((messages) => {
+                expect(messages).toEqual(testMessages);
+            });
+        }
     });
 
     it('should clear messages when calling clearMessages', () => {
-        // Mock the socket service on method
-        let onCallback: (messages: ChatMessage[]) => void = () => {};
+        // Ajoute des messages via le callback
+        let messageCallback: ((messages: ChatMessage[]) => void) | undefined;
+
         socketServiceSpy.on.and.callFake((event: string, callback: unknown) => {
-            if (event === 'newMessage') {
-                onCallback = callback;
+            if (event === ChatEvents.NewMessage) {
+                messageCallback = callback as (messages: ChatMessage[]) => void;
             }
         });
 
-        // Initialize service to register listeners
-        TestBed.inject(ChatService);
+        service = new ChatService(socketServiceSpy);
 
-        // Add some messages
-        onCallback([{ author: 'Player1', content: 'Hello', timestamp: '10:00:00' }]);
+        // Ajoute un message
+        if (messageCallback) {
+            messageCallback([{ author: 'Player1', content: 'Hello', timestamp: '10:00:00' }]);
 
-        // Clear messages
-        service.clearMessages();
+            // Efface les messages
+            service.clearMessages();
 
-        // Verify messages are cleared
-        service.messages.subscribe((messages) => {
-            expect(messages).toEqual([]);
-        });
+            // Vérifie
+            service.messages.subscribe((messages) => {
+                expect(messages).toEqual([]);
+            });
+        }
     });
 });

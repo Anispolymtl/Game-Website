@@ -10,6 +10,7 @@ import { io, Socket } from 'socket.io-client';
 })
 export class SocketClientService {
     private socket: Socket;
+    private readonly isDevMode = process.env.NODE_ENV !== 'production';
 
     constructor(private router: Router) {
         this.connect();
@@ -60,9 +61,17 @@ export class SocketClientService {
 
     on<T>(event: string, action: (data: T) => void): void {
         if (this.socket) {
-            console.log(`SocketClientService: Adding listener for event: ${event}`);
+            // Désactivation du lint pour les logs de débogage
+            if (this.isDevMode) {
+                // eslint-disable-next-line no-console
+                console.log(`SocketClientService: Adding listener for event: ${event}`);
+            }
+
             this.socket.on(event, (data: T) => {
-                console.log(`SocketClientService: Received event: ${event}`, data);
+                if (this.isDevMode) {
+                    // eslint-disable-next-line no-console
+                    console.log(`SocketClientService: Received event: ${event}`, data);
+                }
                 action(data);
             });
         }
@@ -70,7 +79,11 @@ export class SocketClientService {
 
     off<T>(event: string, action?: (data: T) => void): void {
         if (this.socket) {
-            console.log(`SocketClientService: Removing listener for event: ${event}`);
+            if (this.isDevMode) {
+                // eslint-disable-next-line no-console
+                console.log(`SocketClientService: Removing listener for event: ${event}`);
+            }
+
             if (action) {
                 this.socket.off(event, action);
             } else {
@@ -83,9 +96,13 @@ export class SocketClientService {
     // eslint-disable-next-line @typescript-eslint/ban-types
     emit<T>(event: string, data?: T, callback?: Function): void {
         if (this.isConnected()) {
-            console.log(`SocketClientService: Emitting event: ${event}`, data);
+            if (this.isDevMode) {
+                // eslint-disable-next-line no-console
+                console.log(`SocketClientService: Emitting event: ${event}`, data);
+            }
             this.socket.emit(event, ...[data, callback].filter((x) => x));
         } else {
+            // eslint-disable-next-line no-console
             console.error(`SocketClientService: Cannot emit event, socket not connected: ${event}`);
         }
     }
