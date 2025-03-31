@@ -137,7 +137,6 @@ describe('SocketClientService', () => {
     //     });
     // });
 
-
     describe('disconnect', () => {
         it('should disconnect socket if connected', () => {
             const disconnectSpy = spyOn(service['socket'], 'disconnect');

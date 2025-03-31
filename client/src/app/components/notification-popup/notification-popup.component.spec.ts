@@ -135,7 +135,6 @@ describe('NotificationPopupComponent', () => {
         expect(component.errorLog.errors).toEqual(['New error message']);
     });
 
-
     // describe('retryToConnect', () => {
     //     it('should retry to connect', () => {
     //         component.isLockError = true;
@@ -166,15 +165,14 @@ describe('NotificationPopupComponent', () => {
         it('should emit leaveRoom event, navigate to home, and clear errors', () => {
             // We need to make socketSpy.emit return undefined to avoid any issues
             socketSpy.emit.and.returnValue(undefined);
-            
+
             // Call the method
             component.navigateToHome();
-            
+
             // Verify the expected behaviors
             expect(socketSpy.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, playerMock.roomId);
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
             expect(notificationPopupService.clearError).toHaveBeenCalled();
         });
     });
-
 });
