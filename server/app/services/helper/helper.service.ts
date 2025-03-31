@@ -66,8 +66,9 @@ export class HelperService {
     }
 
     isGameTileFree(tile: GameBoardTile, playerId?: string): boolean {
-        const isFree = !tile.playerId || (playerId && playerId === tile.playerId);
-        return isFree && this.isTileWalkable(tile.type);
+        const noOtherPlayer = !tile.playerId || (playerId && playerId === tile.playerId);
+        const noItem = tile.item === ItemType.NONE || tile.item === ItemType.START;
+        return noOtherPlayer && noItem && this.isTileWalkable(tile.type);
     }
 
     private isTileWalkable(type: TileType): boolean {
