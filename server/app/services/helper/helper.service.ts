@@ -57,20 +57,20 @@ export class HelperService {
         return { x: coords.x + other.x, y: coords.y + other.y };
     }
 
-    isTileDoor(type: TileType) {
+    isTileDoor(type: TileType): boolean {
         return type === TileType.DOOR || type === TileType.OPENED_DOOR;
     }
 
-    reverseDoorState(type: TileType) {
+    reverseDoorState(type: TileType): TileType {
         return type === TileType.DOOR ? TileType.OPENED_DOOR : TileType.DOOR;
     }
 
-    isGameTileFree(tile: GameBoardTile, playerId?: string) {
+    isGameTileFree(tile: GameBoardTile, playerId?: string): boolean {
         const isFree = !tile.playerId || (playerId && playerId === tile.playerId);
-        return isFree && this.isTileTypeStructure(tile.type);
+        return isFree && this.isTileWalkable(tile.type);
     }
 
-    private isTileTypeStructure(type: TileType) {
-        return type !== TileType.WALL && !this.isTileDoor(type);
+    private isTileWalkable(type: TileType): boolean {
+        return type !== TileType.WALL && type !== TileType.DOOR;
     }
 }
