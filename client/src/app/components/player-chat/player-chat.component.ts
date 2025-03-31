@@ -1,10 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import { ChatMessage } from '@app/interfaces/chat/chat-message.interface';
 import { ChatService } from '@app/services/chat/chat.service';
-import { PlayerService } from '@app/services/player/player.service';
+// import { PlayerService } from '@app/services/player/player.service';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -22,44 +21,16 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
     messages: ChatMessage[] = [];
     currentMessage = '';
     private messagesSubscription?: Subscription;
-    // Regarder si cest toujours necessaire
-    private playerSubscription?: Subscription;
     private shouldScrollToBottom = true;
-
-    // Détecte si nous sommes sur la page de jeu
-    private isGamePage = window.location.href.includes('game-page');
+    private isGamePage = window.location.href.includes('game');
 
     constructor(
         private chatService: ChatService,
-        private playerService: PlayerService,
         private cdr: ChangeDetectorRef,
-        private router: Router,
     ) {}
 
     ngOnInit(): void {
         console.log(`PlayerChatComponent initialized with gameSessionId: ${this.gameSessionId}, playerName: ${this.playerName}`);
-
-        // Si les propriétés ne sont pas passées en input, on les récupère du service
-        if (!this.gameSessionId || !this.playerName) {
-            const currentPlayer = this.playerService.getPlayer;
-            this.playerName = currentPlayer?.name;
-            this.gameSessionId = currentPlayer?.roomId;
-
-            // S'abonner aux changements du joueur courant pour mettre à jour les propriétés si elles changent
-            this.playerSubscription = this.playerService.currentPlayer$.subscribe((player) => {
-                const oldName = this.playerName;
-                const oldRoomId = this.gameSessionId;
-
-                this.playerName = player.name;
-                this.gameSessionId = player.roomId;
-
-                // Si les propriétés ont changé, on réinitialise le chat
-                if (oldName !== this.playerName || oldRoomId !== this.gameSessionId) {
-                    this.setupChat();
-                }
-            });
-        }
-
         // Abonnement aux messages
         this.messagesSubscription = this.chatService.messages.subscribe((messages) => {
             console.log('PlayerChatComponent received messages from subscription:', messages);
@@ -67,13 +38,7 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
             this.shouldScrollToBottom = true;
             this.cdr.detectChanges();
         });
-
-        // Selon la page où on se trouve, on initialise le chat différemment
-        if (this.isGamePage) {
-            this.initializeForGamePage();
-        } else {
-            this.setupChat();
-        }
+        this.setupChat();
     }
 
     ngAfterViewChecked(): void {
@@ -85,19 +50,11 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     ngOnDestroy(): void {
         console.log('PlayerChatComponent: unsubscribing');
-        console.log('PlayerChatComponent: unsubscribing');
         this.messagesSubscription?.unsubscribe();
 
-        // Vérifier si nous naviguons vers la page de jeu
-        const goingToGamePage = this.router.url === '/game' || this.router.url.includes('/game');
-
-        // Ne conserver les messages que si nous allons vers la page de jeu
+        const goingToGamePage = window.location.href.includes('game') || window.location.pathname.includes('game');
         if (!goingToGamePage) {
-            console.log('PlayerChatComponent: navigating away from game, clearing messages');
             this.chatService.leaveGameRoom();
-        } else {
-            console.log('PlayerChatComponent: navigating to game page, keeping messages');
-            // Ne pas appeler leaveGameRoom() pour conserver l'historique des messages
         }
     }
 
@@ -137,37 +94,13 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
             console.error('Error scrolling to bottom', err);
         }
     }
-    /**
-     * Initialise le chat pour la page de jeu
-     * Le ChatService va automatiquement récupérer l'historique si nécessaire
-     */
-    private initializeForGamePage(): void {
-        // Afficher un message temporaire en attendant l'historique
-        this.messages = [
-            {
-                author: 'Système',
-                content: "Récupération de l'historique des messages...",
-                timestamp: new Date().toLocaleTimeString(),
-            },
-        ];
-        this.shouldScrollToBottom = true;
-        this.cdr.detectChanges();
-    }
     private setupChat(): void {
         if (this.gameSessionId && this.playerName) {
-            // Si on n'est pas sur la page de jeu, on ajoute un message de test
             if (!this.isGamePage) {
-                this.messages = [
-                    {
-                        author: 'Système',
-                        content: "Message de test - Si vous voyez ce message, l'affichage fonctionne correctement",
-                        timestamp: new Date().toLocaleTimeString(),
-                    },
-                ];
                 this.shouldScrollToBottom = true;
                 this.cdr.detectChanges();
+                this.chatService.joinGameRoom(this.gameSessionId, this.playerName);
             }
-            this.chatService.joinGameRoom(this.gameSessionId, this.playerName);
         } else {
             console.error('PlayerChatComponent: gameSessionId or playerName is missing');
         }

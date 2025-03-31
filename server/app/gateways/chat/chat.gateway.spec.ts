@@ -1,267 +1,428 @@
 import { ChatGateway } from '@app-server/gateways/chat/chat.gateway';
+import { ChatEvents } from '@common/socket-events';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { SinonStubbedInstance, createStubInstance, match, stub } from 'sinon';
-import { BroadcastOperator, Server, Socket } from 'socket.io';
-import { DELAY_BEFORE_EMITTING_TIME, MAX_MESSAGE_LENGTH, PRIVATE_ROOM_ID } from './chat.gateway.constants';
-import { ChatEvents } from './chat.gateway.events';
+import { createStubInstance, SinonStubbedInstance, stub } from 'sinon';
+import { DELAY_BEFORE_EMITTING_TIME, PRIVATE_ROOM_ID } from './chat.gateway.constants';
+import { ChatMessage } from './chat.repository';
+import { ChatService } from './chat.service';
 
 describe('ChatGateway', () => {
     let gateway: ChatGateway;
+    let chatService: SinonStubbedInstance<ChatService>;
     let logger: SinonStubbedInstance<Logger>;
-    let socket: SinonStubbedInstance<Socket>;
-    let server: SinonStubbedInstance<Server>;
+    let socket: any;
+    let server: any;
+
+    // Constantes de test
+    const gameSessionId = 'test-room';
+    const socketId = 'socket-123';
+    const playerName = 'player1';
+    const messageContent = 'Hello world';
+    const testMessage: ChatMessage = {
+        author: playerName,
+        content: messageContent,
+        timestamp: '12:00:00'
+    };
 
     beforeEach(async () => {
         logger = createStubInstance(Logger);
-        socket = createStubInstance<Socket>(Socket);
-        server = createStubInstance<Server>(Server);
+        chatService = createStubInstance<ChatService>(ChatService);
+
+        // Préparer les stubs pour le chatService
+        chatService.validateWord.callsFake((word) => word?.length > 3);
+        chatService.getGameRoomHistory.returns([testMessage]);
+        chatService.hasGameRoom.returns(true);
+        chatService.getRoomSize.returns(1);
+        chatService.processMessage.returns(testMessage);
+
+        // Créer un mock de Socket avec des propriétés
+        socket = {
+            id: socketId,
+            data: {
+                gameSessionId: '',
+                playerName: '',
+                roomId: ''
+            },
+            rooms: new Set<string>([socketId]),
+            join: stub(),
+            leave: stub(),
+            emit: stub()
+        };
+
+        // Mock plus complet du serveur
+        server = {
+            emit: stub(),
+            to: stub().returns({
+                emit: stub()
+            }),
+            in: stub().returns({
+                allSockets: stub().resolves(new Set([socketId])),
+                emit: stub()
+            })
+        };
+
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 ChatGateway,
-                {
-                    provide: Logger,
-                    useValue: logger,
-                },
+                { provide: Logger, useValue: logger },
+                { provide: ChatService, useValue: chatService }
             ],
         }).compile();
 
         gateway = module.get<ChatGateway>(ChatGateway);
-        // eslint-disable-next-line dot-notation
-        gateway['server'] = server;
+        // Définir le serveur mock
+        (gateway as any).server = server;
     });
 
     it('should be defined', () => {
         expect(gateway).toBeDefined();
     });
 
-    it('validate() message should take account word length', () => {
-        const testCases = [
-            { word: undefined, isValid: false },
-            { word: 'XXXX', isValid: false },
-            { word: 'XXXXXX', isValid: true },
-            { word: 'XXXXXXX', isValid: true },
-        ];
-        for (const { word, isValid } of testCases) {
-            gateway.validate(socket, word);
-            expect(socket.emit.calledWith(ChatEvents.WordValidated, isValid)).toBeTruthy();
-        }
-    });
+    describe('afterInit', () => {
+        it('should set up a timer for emitting time', () => {
+            jest.useFakeTimers();
 
-    it('validateWithAck() message should take account word length ', () => {
-        const testCases = [
-            { word: undefined, isValid: false },
-            { word: 'XXXX', isValid: false },
-            { word: 'XXXXXX', isValid: true },
-            { word: 'XXXXXXX', isValid: true },
-        ];
-        for (const { word, isValid } of testCases) {
-            const res = gateway.validateWithAck(socket, word);
-            expect(res.isValid).toEqual(isValid);
-        }
-    });
+            // Action
+            gateway.afterInit();
 
-    it('broadcastAll() should send a mass message to the server', () => {
-        gateway.broadcastAll(socket, 'X');
-        expect(server.emit.calledWith(ChatEvents.MassMessage, match.any)).toBeTruthy();
-    });
+            // Avancer les timers et vérifier l'appel au serveur
+            jest.advanceTimersByTime(DELAY_BEFORE_EMITTING_TIME);
+            expect(server.emit.called).toBeTruthy();
 
-    it('joinRoom() should join the socket room', () => {
-        gateway.joinRoom(socket);
-        expect(socket.join.calledOnce).toBeTruthy();
-    });
-
-    it('roomMessage() should not send message if socket not in the room', () => {
-        stub(socket, 'rooms').value(new Set());
-        gateway.roomMessage(socket, 'X');
-        expect(server.to.called).toBeFalsy();
-    });
-
-    it('roomMessage() should send message if socket in the room', () => {
-        stub(socket, 'rooms').value(new Set([PRIVATE_ROOM_ID]));
-        server.to.returns({
-            emit: (event: string) => {
-                expect(event).toEqual(ChatEvents.RoomMessage);
-            },
-        } as BroadcastOperator<unknown, unknown>);
-        gateway.roomMessage(socket, 'X');
-    });
-
-    it('afterInit() should emit time after 1s', () => {
-        jest.useFakeTimers();
-        gateway.afterInit();
-        jest.advanceTimersByTime(DELAY_BEFORE_EMITTING_TIME);
-        expect(server.emit.calledWith(ChatEvents.Clock, match.any)).toBeTruthy();
-    });
-
-    it('hello message should be sent on connection', () => {
-        gateway.handleConnection(socket);
-        expect(socket.emit.calledWith(ChatEvents.Hello, match.any)).toBeTruthy();
-    });
-
-    it('socket disconnection should be logged', () => {
-        gateway.handleDisconnect(socket);
-        expect(logger.log.calledOnce).toBeTruthy();
+            jest.useRealTimers();
+        });
     });
 
     describe('handleConnection', () => {
-        it('should emit a Hello event', () => {
+        it('should log connection and emit hello message', () => {
+            // Action
             gateway.handleConnection(socket);
-            expect(socket.emit).toHaveBeenCalledWith(ChatEvents.Hello, 'Hello World!');
-        });
-    });
 
-    describe('joinGameRoom', () => {
-        it('should add player to game room and send history', () => {
-            const gameSessionId = 'game123';
-            const playerName = 'TestPlayer';
-
-            gateway.joinGameRoom(socket, { gameSessionId, playerName });
-
-            expect(socket.join).toHaveBeenCalledWith(gameSessionId);
-            expect(socket.data.playerName).toBe(playerName);
-            expect(socket.data.gameSessionId).toBe(gameSessionId);
-        });
-
-        it('should initialize a new game room if it does not exist', () => {
-            const gameSessionId = 'game123';
-            const playerName = 'TestPlayer';
-
-            gateway.joinGameRoom(socket, { gameSessionId, playerName });
-
-            // @ts-ignore - Access to private property for testing
-            expect(gateway.gameRooms.has(gameSessionId)).toBe(true);
-            // @ts-ignore - Access to private property for testing
-            expect(gateway.gameRoomHistory.has(gameSessionId)).toBe(true);
-        });
-
-        it('should send chat history to player joining existing room', () => {
-            const gameSessionId = 'game123';
-            const playerName = 'TestPlayer';
-            const existingMessage = {
-                author: 'Player1',
-                content: 'Hello',
-                timestamp: '10:00:00',
-            };
-
-            // Simulate an existing room with history
-            // @ts-ignore - Access to private property for testing
-            gateway.gameRooms.set(gameSessionId, new Set(['other-socket']));
-            // @ts-ignore - Access to private property for testing
-            gateway.gameRoomHistory.set(gameSessionId, [existingMessage]);
-
-            gateway.joinGameRoom(socket, { gameSessionId, playerName });
-
-            expect(socket.emit).toHaveBeenCalledWith(ChatEvents.NewMessage, [existingMessage]);
-        });
-    });
-
-    describe('leaveGameRoom', () => {
-        it('should remove player from game room', () => {
-            const gameSessionId = 'game123';
-            socket.data.gameSessionId = gameSessionId;
-            socket.data.playerName = 'TestPlayer';
-
-            // @ts-ignore - Access to private property for testing
-            gateway.gameRooms.set(gameSessionId, new Set([socket.id]));
-
-            gateway.leaveGameRoom(socket);
-
-            expect(socket.leave).toHaveBeenCalledWith(gameSessionId);
-            // @ts-ignore - Access to private property for testing
-            expect(gateway.gameRooms.get(gameSessionId)?.has(socket.id)).toBe(false);
-        });
-
-        it('should do nothing if player is not in a game room', () => {
-            gateway.leaveGameRoom(socket);
-            expect(socket.leave).not.toHaveBeenCalled();
-        });
-    });
-
-    describe('handleChatMessage', () => {
-        beforeEach(() => {
-            // Setup player in a game room
-            const gameSessionId = 'game123';
-            socket.data.gameSessionId = gameSessionId;
-            socket.data.playerName = 'TestPlayer';
-
-            // @ts-ignore - Access to private property for testing
-            gateway.gameRooms.set(gameSessionId, new Set([socket.id]));
-            // @ts-ignore - Access to private property for testing
-            gateway.gameRoomHistory.set(gameSessionId, []);
-        });
-
-        it('should broadcast message to game room', () => {
-            const messageText = 'Test message';
-
-            gateway.handleChatMessage(socket, messageText);
-
-            expect(server.to).toHaveBeenCalledWith(socket.data.gameSessionId);
-            expect(server.emit).toHaveBeenCalledWith(ChatEvents.NewMessage, expect.arrayContaining([
-                expect.objectContaining({
-                    author: 'TestPlayer',
-                    content: messageText,
-                })
-            ]));
-        });
-
-        it('should add message to game room history', () => {
-            const messageText = 'Test message';
-
-            gateway.handleChatMessage(socket, messageText);
-
-            // @ts-ignore - Access to private property for testing
-            const history = gateway.gameRoomHistory.get(socket.data.gameSessionId);
-            expect(history?.length).toBe(1);
-            expect(history?.[0].content).toBe(messageText);
-            expect(history?.[0].author).toBe('TestPlayer');
-        });
-
-        it('should truncate messages that exceed MAX_MESSAGE_LENGTH', () => {
-            const longMessage = 'a'.repeat(MAX_MESSAGE_LENGTH + 100);
-
-            gateway.handleChatMessage(socket, longMessage);
-
-            // @ts-ignore - Access to private property for testing
-            const history = gateway.gameRoomHistory.get(socket.data.gameSessionId);
-            expect(history?.[0].content.length).toBe(MAX_MESSAGE_LENGTH);
-        });
-
-        it('should not handle message if player is not in a game room', () => {
-            socket.data.gameSessionId = undefined;
-
-            gateway.handleChatMessage(socket, 'Test message');
-
-            expect(server.to).not.toHaveBeenCalled();
-            expect(server.emit).not.toHaveBeenCalled();
-        });
-
-        it('should not handle empty messages', () => {
-            gateway.handleChatMessage(socket, '');
-            expect(server.to).not.toHaveBeenCalled();
-            expect(server.emit).not.toHaveBeenCalled();
-
-            gateway.handleChatMessage(socket, '   ');
-            expect(server.to).not.toHaveBeenCalled();
-            expect(server.emit).not.toHaveBeenCalled();
+            // Vérification
+            expect(logger.log.calledOnce).toBeTruthy();
+            expect(socket.emit.calledWith(ChatEvents.Hello, 'Hello World!')).toBeTruthy();
         });
     });
 
     describe('handleDisconnect', () => {
-        it('should remove player from game room on disconnect', () => {
-            const gameSessionId = 'game123';
+        it('should log disconnection and clean up', () => {
+            // Préparation
             socket.data.gameSessionId = gameSessionId;
-            socket.data.playerName = 'TestPlayer';
+            socket.rooms.add(gameSessionId);
 
-            // @ts-ignore - Access to private property for testing
-            gateway.gameRooms.set(gameSessionId, new Set([socket.id]));
-
-            // Spy on leaveGameRoom
-            jest.spyOn(gateway, 'leaveGameRoom');
-
+            // Action
             gateway.handleDisconnect(socket);
 
-            expect(gateway.leaveGameRoom).toHaveBeenCalledWith(socket);
+            // Vérification
+            expect(logger.log.calledWith(`Déconnexion par l'utilisateur avec id : ${socketId}`)).toBeTruthy();
+            expect(socket.leave.calledWith(gameSessionId)).toBeTruthy();
+            expect(chatService.leaveGameRoom.calledWith(socket, gameSessionId)).toBeTruthy();
+        });
+
+        it('should handle disconnection without gameSessionId', () => {
+            // Action
+            gateway.handleDisconnect(socket);
+
+            // Vérification
+            expect(logger.log.calledWith(`Déconnexion par l'utilisateur avec id : ${socketId}`)).toBeTruthy();
+            expect(socket.leave.called).toBeFalsy();
+            expect(chatService.leaveGameRoom.called).toBeFalsy();
+        });
+    });
+
+    describe('validate', () => {
+        it('should call service and emit validation result', () => {
+            // Préparation
+            const word = 'test';
+            chatService.validateWord.returns(true);
+
+            // Action
+            gateway.validate(socket, word);
+
+            // Vérification
+            expect(chatService.validateWord.calledWith(word)).toBeTruthy();
+            expect(socket.emit.calledWith(ChatEvents.WordValidated, true)).toBeTruthy();
+        });
+    });
+
+    describe('validateWithAck', () => {
+        it('should call service and return validation result', () => {
+            // Préparation
+            const word = 'test';
+            chatService.validateWord.returns(true);
+
+            // Action
+            const result = gateway.validateWithAck(socket, word);
+
+            // Vérification
+            expect(chatService.validateWord.calledWith(word)).toBeTruthy();
+            expect(result).toEqual({ isValid: true });
+        });
+    });
+
+    describe('broadcastAll', () => {
+        it('should emit message to all clients', () => {
+            // Préparation
+            const message = 'broadcast message';
+
+            // Action
+            gateway.broadcastAll(socket, message);
+
+            // Vérification
+            expect(server.emit.calledWith(ChatEvents.MassMessage, `${socketId} : ${message}`)).toBeTruthy();
+        });
+    });
+
+    describe('joinRoom', () => {
+        it('should add socket to private room', () => {
+            // Action
+            gateway.joinRoom(socket);
+
+            // Vérification
+            expect(socket.join.calledWith(PRIVATE_ROOM_ID)).toBeTruthy();
+        });
+    });
+
+    describe('roomMessage', () => {
+        it('should broadcast message to room if socket is in room', () => {
+            // Préparation
+            const message = 'room message';
+            socket.rooms.add(PRIVATE_ROOM_ID);
+            socket.rooms.has = stub().returns(true);
+
+            // Action
+            gateway.roomMessage(socket, message);
+
+            // Vérification
+            expect(server.to.calledWith(PRIVATE_ROOM_ID)).toBeTruthy();
+        });
+
+        it('should not send message if socket is not in room', () => {
+            // Préparation
+            const message = 'room message';
+            socket.rooms.has = stub().returns(false);
+
+            // Action
+            gateway.roomMessage(socket, message);
+
+            // Vérification
+            expect(server.to.called).toBeFalsy();
+        });
+    });
+
+    describe('joinGameRoom', () => {
+        it('should handle requestHistoryOnly mode', () => {
+            // Préparation
+            const params = {
+                gameSessionId,
+                playerName,
+                requestHistoryOnly: true
+            };
+            const mockHistory = [testMessage];
+            chatService.getGameRoomHistory.returns(mockHistory);
+
+            // Action
+            gateway.joinGameRoom(socket, params);
+
+            // Vérification
+            expect(logger.log.calledWith(`Demande d'historique par ${playerName} (${socketId}) pour la salle ${gameSessionId}`)).toBeTruthy();
+            expect(chatService.hasGameRoom.calledWith(gameSessionId)).toBeTruthy();
+            expect(chatService.getGameRoomHistory.calledWith(gameSessionId)).toBeTruthy();
+            expect(socket.emit.calledWith(ChatEvents.NewMessage, mockHistory)).toBeTruthy();
+            expect(chatService.joinGameRoom.called).toBeFalsy();
+        });
+
+        it('should handle requestHistoryOnly with non-existent room', () => {
+            // Préparation
+            const params = {
+                gameSessionId,
+                playerName,
+                requestHistoryOnly: true
+            };
+            chatService.hasGameRoom.returns(false);
+
+            // Action
+            gateway.joinGameRoom(socket, params);
+
+            // Vérification
+            expect(logger.warn.calledWith(`Demande d'historique pour une salle inexistante: ${gameSessionId}`)).toBeTruthy();
+            expect(socket.emit.called).toBeFalsy();
+        });
+
+        it('should handle normal join mode with no existing room ID', () => {
+            // Préparation
+            const params = {
+                gameSessionId,
+                playerName,
+                requestHistoryOnly: false
+            };
+
+            // Action
+            gateway.joinGameRoom(socket, params);
+
+            // Vérification
+            expect(socket.join.calledWith(gameSessionId)).toBeTruthy();
+            expect(chatService.joinGameRoom.calledWith(socket, gameSessionId, playerName)).toBeTruthy();
+            expect(chatService.getGameRoomHistory.calledWith(gameSessionId)).toBeTruthy();
+        });
+
+        it('should handle normal join mode with existing different room ID', () => {
+            // Préparation
+            const existingRoomId = 'existing-room';
+            socket.data.roomId = existingRoomId;
+            const params = {
+                gameSessionId,
+                playerName,
+                requestHistoryOnly: false
+            };
+
+            // Action
+            gateway.joinGameRoom(socket, params);
+
+            // Vérification
+            expect(logger.warn.called).toBeTruthy();
+            expect(socket.join.calledWith(existingRoomId)).toBeTruthy();
+            expect(chatService.joinGameRoom.calledWith(socket, existingRoomId, playerName)).toBeTruthy();
+        });
+
+        it('should handle normal join with history', () => {
+            // Préparation
+            const params = {
+                gameSessionId,
+                playerName,
+                requestHistoryOnly: false
+            };
+            const mockHistory = [testMessage];
+            chatService.getGameRoomHistory.returns(mockHistory);
+
+            // Action
+            gateway.joinGameRoom(socket, params);
+
+            // Vérification
+            expect(socket.emit.calledWith(ChatEvents.NewMessage, mockHistory)).toBeTruthy();
+        });
+    });
+
+    describe('leaveGameRoom', () => {
+        it('should make socket leave game room', () => {
+            // Préparation
+            socket.data.gameSessionId = gameSessionId;
+
+            // Action
+            gateway.leaveGameRoom(socket);
+
+            // Vérification
+            expect(socket.leave.calledWith(gameSessionId)).toBeTruthy();
+            expect(chatService.leaveGameRoom.calledWith(socket, gameSessionId)).toBeTruthy();
+            expect(logger.log.called).toBeTruthy();
+        });
+
+        it('should do nothing when no game session ID', () => {
+            // Action
+            gateway.leaveGameRoom(socket);
+
+            // Vérification
+            expect(socket.leave.called).toBeFalsy();
+            expect(chatService.leaveGameRoom.called).toBeFalsy();
+        });
+    });
+
+    describe('handleChatMessage', () => {
+        it('should process and broadcast string message', async () => {
+            // Préparation
+            socket.data.gameSessionId = gameSessionId;
+
+            // Action
+            gateway.handleChatMessage(socket, messageContent);
+
+            // Vérification
+            expect(chatService.processMessage.calledWith(socket, messageContent)).toBeTruthy();
+            expect(server.to.calledWith(gameSessionId)).toBeTruthy();
+
+            // Attendons la résolution des promesses
+            await Promise.resolve();
+        });
+
+        it('should process and broadcast object message', async () => {
+            // Préparation
+            socket.data.gameSessionId = gameSessionId;
+            const messageObject = { content: messageContent, author: playerName };
+
+            // Action
+            gateway.handleChatMessage(socket, messageObject);
+
+            // Vérification
+            expect(chatService.processMessage.calledWith(socket, messageObject)).toBeTruthy();
+            expect(server.to.calledWith(gameSessionId)).toBeTruthy();
+
+            // Attendons la résolution des promesses
+            await Promise.resolve();
+        });
+
+        it('should handle message with no game session ID', () => {
+            // Action
+            gateway.handleChatMessage(socket, messageContent);
+
+            // Vérification
+            expect(logger.warn.calledWith(`Message reçu de ${socketId} sans ID de salle valide`)).toBeTruthy();
+            expect(chatService.processMessage.called).toBeFalsy();
+        });
+
+        it('should do nothing if processMessage returns null', () => {
+            // Préparation
+            socket.data.gameSessionId = gameSessionId;
+            chatService.processMessage.returns(null);
+
+            // Action
+            gateway.handleChatMessage(socket, messageContent);
+
+            // Vérification
+            expect(server.to.called).toBeFalsy();
+        });
+    });
+
+    describe('private methods', () => {
+        describe('broadcastMessage', () => {
+            it('should check socket count and broadcast message', async () => {
+                // Action
+                (gateway as any).broadcastMessage(gameSessionId, testMessage);
+
+                // Vérification
+                expect(server.in.calledWith(gameSessionId)).toBeTruthy();
+
+                // Attendons la résolution de la promesse
+                await Promise.resolve();
+
+                expect(logger.log.called).toBeTruthy();
+                expect(server.to.calledWith(gameSessionId)).toBeTruthy();
+            });
+
+            it('should warn if no sockets in room', async () => {
+                // Préparation
+                server.in = stub().returns({
+                    allSockets: stub().resolves(new Set([]))
+                });
+
+                // Action
+                (gateway as any).broadcastMessage(gameSessionId, testMessage);
+
+                // Attendons la résolution de la promesse
+                await Promise.resolve();
+
+                // Vérification
+                expect(logger.warn.called).toBeTruthy();
+            });
+        });
+
+        describe('emitTime', () => {
+            it('should emit current time to all clients', () => {
+                // Action
+                (gateway as any).emitTime();
+
+                // Vérification
+                expect(server.emit.calledWith(ChatEvents.Clock)).toBeTruthy();
+            });
         });
     });
 });
