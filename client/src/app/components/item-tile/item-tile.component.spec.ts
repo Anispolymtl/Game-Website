@@ -126,13 +126,13 @@ describe('ItemTileComponent', () => {
 
             component.onDragStart(mockDragEvent);
 
-            expect(component.paintingService.selectedItem).toBe(component.type);
+            expect(mockPaintingService.selectedItem).toBe(component.type);
         });
 
         it('should reset selected item on drag end', () => {
             component.onDragEnd();
 
-            expect(component.paintingService.selectedItem).toBe(ItemType.NONE);
+            expect(mockPaintingService.selectedItem).toBe(ItemType.NONE);
         });
 
         it('should prevent default on drag over', () => {

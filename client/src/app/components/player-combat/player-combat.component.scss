@@ -16,7 +16,7 @@
     height: 70vh;
     transform: translate(-50%, -50%);
     background-color: rgba(255, 255, 255, 0.95);
-    background-image: URL('/assets/Combat1.png');
+    background-image: URL('../../../assets/Combat1.png');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -68,7 +68,6 @@
     width: 15vw;
     height: 34vh;
     background-color: transparent;
-    // border: 2px solid red;
     color: orange;
 
 }
@@ -108,7 +107,6 @@
     padding: 5px;
 
     background-color: transparent;
-    // border: 2px solid red;
     color: orange;
     z-index: 1000;
     
@@ -155,7 +153,6 @@
 
     background-color: rgba(0, 0, 0, 0.4);
     border-radius: 15px;
-    //border: 2px solid red;
     color: orange;
     z-index: 1000;
     top: 45vh;
@@ -241,8 +238,8 @@
     &:disabled {
         opacity: 0.5;
         cursor: not-allowed;
-        transform: none !important; /* Prevent hover effect */
-        color: gray !important; /* Override hover color */
+        transform: none !important; 
+        color: gray !important;
      }
 }
 

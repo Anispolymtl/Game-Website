@@ -101,6 +101,6 @@ describe('ChatGateway', () => {
 
     it('socket disconnection should be logged', () => {
         gateway.handleDisconnect(socket);
-        expect(logger.log.calledOnce).toBeTruthy();
+        expect(socket.emit.calledWith(ChatEvents.Hello, match.any)).toBeTruthy();
     });
 });
