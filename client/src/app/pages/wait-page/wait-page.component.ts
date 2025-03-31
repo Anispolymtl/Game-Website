@@ -108,7 +108,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
     unlockRoom(): void {
         if (this.playersList.length === this.maxPlayers) {
-            if(!this.playerService.isAllPlayersReady()) {
+            if (!this.playerService.isAllPlayersReady()) {
                 this.socketService.emit(SocketEvent.toggleRoomLock);
             } else {
                 this.errorService.showError(
@@ -143,7 +143,9 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             this.errorService.showError(this.setError('Impossible de commencer la partie', "Raison: la salle n'est pas vérouillé."));
             return;
         } else if (this.playerService.getPlayerList.some((player: Player) => !player.isReady)) {
-            this.errorService.showError(this.setError('Impossible de faire cette action', 'Tous les joueurs doivent être prêts pour effectuer cette action.'));
+            this.errorService.showError(
+                this.setError('Impossible de faire cette action', 'Tous les joueurs doivent être prêts pour effectuer cette action.'),
+            );
             return;
         }
         this.gameplayService.startGame();

@@ -34,9 +34,11 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         socket.data.isAdmin = true;
         socket.data.roomId = roomId;
 
-        !roomInfo ? socket.leave(roomId) : (roomInfo.isLocked = false);
-
-        console.log(`Room created: ${roomId}`, roomInfo.isLocked);
+        if(!roomInfo) {
+            socket.leave(roomId);
+        } else {
+            roomInfo.isLocked = false;
+        } 
 
         this.playerService.addNewPlayer(socket, emptyPlayer, roomId);
         const player: Player = this.playerService.getPlayer(socket.id, roomId);
@@ -100,8 +102,6 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
             const roomId = player.roomId;
             const response = this.playerService.validatePlayerInfo(player);
             const isAutoLocked = this.playerService.roomAutoLock(roomId);
-
-            console.log(`IsAutoLocked: ${isAutoLocked}`);
 
             if (response.success) {
                 this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));

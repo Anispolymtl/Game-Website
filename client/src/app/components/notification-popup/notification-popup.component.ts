@@ -69,7 +69,6 @@ export class NotificationPopupComponent implements OnDestroy {
 
             const response = await this.socketService.joinRoom(this.playerService.getPlayer.roomId);
 
-
             if (response.success) {
                 this.closePopup();
             } else if (response.error) {

@@ -24,7 +24,7 @@ export class AccessCodePopupComponent implements OnDestroy {
 
     private readonly socketClientService: SocketClientService;
     private readonly router: Router;
-    private readonly playerService: PlayerService
+    private readonly playerService: PlayerService;
 
     constructor() {
         this.accessCode = '';

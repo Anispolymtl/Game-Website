@@ -29,7 +29,7 @@ export class SocketClientService {
             const timeout = setTimeout(() => {
                 reject(new Error('Server connection timeout - no response received'));
             }, SERVER_TIMEOUT_DELAY);
-            console.log(`Attempting to join room: ${accessCode}`);
+
             try {
                 this.socket.emit(SocketEvent.joinRoom, accessCode, (response: JoinRoomResponse) => {
                     clearTimeout(timeout);
