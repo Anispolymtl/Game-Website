@@ -73,6 +73,7 @@ export interface Player {
     isInCombat?: boolean;
     attributes: PlayerAttributes;
     team?: 'WIZARDS' | 'WARRIORS';
+    inventory: ItemType[];
 }
 
 export interface PlayerAttributes {

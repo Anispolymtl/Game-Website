@@ -21,6 +21,7 @@ import { PreviewImageService } from './services/preview-image/preview-image.serv
 import { RoomStateService } from './services/room-state/room-state.service';
 import { CombatService } from './services/combat/combat.service';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ItemService } from './services/item/item.service';
 
 @Module({
     imports: [
@@ -43,7 +44,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     controllers: [GameInfoController, UploadController, UploadController],
     // cannot reduce the length of providers
     // eslint-disable-next-line max-len
-    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService, ConnectionGateway, ConnectionService, GameplayGateway, PlayerService, GameplayService, RoomStateService, CharacterMovementService, CombatService],
+    providers: [ChatGateway, Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService, ConnectionGateway, ConnectionService, GameplayGateway, PlayerService, GameplayService, RoomStateService, CharacterMovementService, CombatService, ItemService],
     exports: [GameInfoService],
 })
 export class AppModule {}

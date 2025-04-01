@@ -3,9 +3,14 @@
     font-family: Arial, sans-serif;
     display: flex;
     flex-direction: column;
-    padding: 20px;
-    border-radius: 8px;
+    width: 100vw;
+    height: 92vh;
     text-align: center;
+    background-image: URL('../../../assets/wait-page.png');
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: rgb(255, 115, 0);
 }
 
 .containers,
@@ -34,11 +39,13 @@
 .title {
     display: flex;
     justify-content: center;
+    color: rgb(255, 115, 0);
 }
 
 p {
     font-size: 18px;
     margin: 0;
+    color: rgb(255, 115, 0);
 }
 
 strong {
@@ -108,7 +115,7 @@ strong {
     border: 1px solid #ccc;
     border-radius: 8px;
     padding: 10px;
-    background-color: #fff;
+    background-color: #51505035;
     height: 100%;
     width: 30%;
     display: flex;
@@ -121,6 +128,10 @@ strong {
     max-height: 100%;
     overflow-y: auto;
     margin-bottom: 10px;
+    background-color: #41404089;
+    border-radius: 12px;
+    border: 2px solid #ccc;
+    color: rgb(255, 115, 0);
 }
 
 .chat-message {
@@ -181,7 +192,6 @@ strong {
     cursor: pointer;
     font-size: 16px;
     transition: background-color 0.3s;
-    margin-top: 10px;
 
     &:hover {
         background-color: #0056b3;
@@ -225,4 +235,9 @@ strong {
     position: relative;
     width: 4vw;
     height: 4vh;
+    color: rgb(255, 115, 0);
+    padding-top: 5px;
+    padding-bottom: 5px;
+    background-color: rgba(128, 128, 128, 0.796);
+    border-radius: 35px;
 }

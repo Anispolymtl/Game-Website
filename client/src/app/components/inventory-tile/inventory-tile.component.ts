@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit } from '@angular/core';
-import { ItemType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH } from '@common/constants';
+import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType } from '@common/constants';
 
 @Component({
     selector: 'app-inventory-tile',
@@ -8,7 +8,7 @@ import { ItemType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ITEM_TILE_HEIGHT, IT
     templateUrl: './inventory-tile.component.html',
     styleUrl: './inventory-tile.component.scss',
 })
-export class InventoryTileComponent implements OnInit {
+export class InventoryTileComponent implements OnInit, OnChanges{
     @Input() type: ItemType;
 
     itemType = ItemType;
@@ -19,16 +19,28 @@ export class InventoryTileComponent implements OnInit {
 
     tileHeight = ITEM_TILE_HEIGHT;
     tileWidth = ITEM_TILE_WIDTH;
+    
+    constructor() {
+        this.hoveredItemType = null;
+        this.itemDescription = '';
+        this.itemTitle = '';
+        this.itemImage = '';
+    }
+
 
     ngOnInit() {
-        this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.type];
-        this.itemTitle = ITEM_TYPE_TITLE[this.type];
+        this.onNewItem();
+    }
+
+    ngOnChanges(changes: SimpleChanges): void {
+        if (changes['type']) {
+            this.onNewItem();
+        }
     }
 
     onHover(item: ItemType): void {
         this.hoveredItemType = item;
-        this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.type];
-        this.itemTitle = ITEM_TYPE_TITLE[this.type];
+        this.onNewItem();
     }
 
     onMouseLeave(): void {
@@ -39,4 +51,5 @@ export class InventoryTileComponent implements OnInit {
         this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.type];
         this.itemTitle = ITEM_TYPE_TITLE[this.type];
     }
+
 }
