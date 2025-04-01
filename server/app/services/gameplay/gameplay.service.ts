@@ -5,7 +5,7 @@ import { CharacterMovementService } from '@app-server/services/character-movemen
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { ItemType } from '@common/constants';
+import { GameMode, ItemType } from '@common/constants';
 import { Coords, GameStartResponse, Log, Player, PlayerLeftResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
@@ -36,6 +36,11 @@ export class GameplayService {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         roomInfo.isDebug = isDebug;
         this.findTurnOrder(roomInfo);
+
+        // Assigne les équipes si mode CTF
+        if (roomInfo.gameMode === GameMode.CTF) {
+            this.assignTeams(roomInfo);
+        }
         const avatarPos = this.selectStartingPos(roomInfo);
 
         const playerList = roomInfo.turnOrder.map((playerId: string) => roomInfo.getPlayer(playerId));
@@ -203,5 +208,19 @@ export class GameplayService {
     private invalidatePlayerTurn(player: Player) {
         player.attributes.action = 0;
         player.attributes.movement = 0;
+    }
+
+    private assignTeams(roomInfo: RoomInfo): void {
+        if (roomInfo.gameMode !== GameMode.CTF) return;
+
+        const players = roomInfo.turnOrder;
+        const shuffledPlayers = this.helper.shuffleArray([...players]);
+        const halfLength = players.length / 2;
+
+        // Assigne les équipes
+        shuffledPlayers.forEach((playerId, index) => {
+            const player = roomInfo.getPlayer(playerId);
+            player.team = index < halfLength ? 'WIZARDS' : 'WARRIORS';
+        });
     }
 }

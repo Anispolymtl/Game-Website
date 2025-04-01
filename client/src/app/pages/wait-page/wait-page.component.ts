@@ -4,12 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
 import { WaitRoomPlayerComponent } from '@app/components/wait-room-player/wait-room-player.component';
+import { BoardService } from '@app/services/board/board.service';
 import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { KICK_REDIRECT_DELAY, MIN_ROOM_PLAYERS } from '@common/constants';
-import { Log, Player } from '@common/interfaces';
+import { GameMode, KICK_REDIRECT_DELAY, MIN_ROOM_PLAYERS } from '@common/constants';
+import { GameInfo, Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Subscription } from 'rxjs';
 
@@ -34,6 +35,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     private readonly playerService: PlayerService;
     private readonly socketService: SocketClientService;
     private readonly errorService: NotificationPopupService;
+    private readonly boardService: BoardService;
     private readonly router: Router;
 
     constructor() {
@@ -42,6 +44,12 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.errorService = inject(NotificationPopupService);
         this.router = inject(Router);
         this.gameplayService = inject(GameplayManagerService);
+        this.boardService = inject(BoardService);
+
+        const gameInfo = sessionStorage.getItem('game-info');
+        if (gameInfo) {
+            this.boardService.loadGameInfo(JSON.parse(gameInfo) as GameInfo);
+        }
 
         this.playersList = [];
         this.messages = [];
@@ -103,6 +111,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
                 ),
             );
         }
+
         this.socketService.emit(SocketEvent.toggleRoomLock);
     }
 
@@ -145,6 +154,13 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         } else if (this.playerService.getPlayerList.some((player: Player) => !player.isReady)) {
             this.errorService.showError(
                 this.setError('Impossible de faire cette action', 'Tous les joueurs doivent être prêts pour effectuer cette action.'),
+            );
+            return;
+        }
+        else if (this.boardService.gameMode === GameMode.CTF && this.playersList.length % 2 !== 0) {
+            console.log('Current Game Mode:', this.boardService.gameMode, 'CTF Mode:', GameMode.CTF);
+            this.errorService.showError(
+                this.setError('Impossible de commencer la partie', 'Le mode CTF nécessite un nombre pair de joueurs.'),
             );
             return;
         }

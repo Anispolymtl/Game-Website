@@ -72,6 +72,7 @@ export interface Player {
     isActive: boolean;
     isInCombat?: boolean;
     attributes: PlayerAttributes;
+    team?: 'WIZARDS' | 'WARRIORS';
 }
 
 export interface PlayerAttributes {
