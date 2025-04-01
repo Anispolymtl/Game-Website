@@ -165,11 +165,9 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             };
             this.messages.push(message);
             this.newMessage = '';
-            this.scrollToBottom();
         }
     }
 
->>>>>>> dev
     private hasBeenKickedListener = (playerId?: string) => {
         if (playerId && playerId === this.currentPlayer.id) {
             this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
