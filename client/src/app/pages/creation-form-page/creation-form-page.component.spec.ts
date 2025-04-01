@@ -353,7 +353,7 @@ describe('CreationFormPageComponent', () => {
 
         component['setImageAvatar']();
 
-        expect(component.characterForm.get('avatar')?.value).toBe('');
+        expect(component.characterForm.get('avatar')?.value).toBe(undefined);
         expect(component.currentPlayer.avatar).toBeUndefined();
         expect(playerService.updateAvatar).toHaveBeenCalledWith(component.currentPlayer);
     });

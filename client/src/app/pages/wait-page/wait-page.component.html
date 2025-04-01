@@ -9,22 +9,25 @@
         <div class="player-container">
             <div class="player-header">
                 <h3>Player list</h3>
-                @if (isOrganizer) {
-                <button class="add-virtual-player-button">+ Virtual player</button>
-                <button class="lock-room" (click)="isRoomLocked ? unlockRoom() : lockRoom()">{{ isRoomLocked ? 'Unlock Room' : 'Lock Room' }}</button>
-                @if(isRoomLocked){
-                <button class="start-game-button" (click)="startGame()">Start game</button>
-                } }
+                @if (currentPlayer.isOrganizer) {
+                    <button class="add-virtual-player-button">+ Virtual player</button>
+                    <button class="lock-room" (click)="isRoomLocked ? unlockRoom() : lockRoom()">{{ isRoomLocked ? 'Unlock Room' : 'Lock Room' }}</button>
+                    @if(isRoomLocked){
+                        <button class="start-game-button" (click)="startGame()">Start game</button>
+                        <svg class="lock-icon" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24">
+                        <path d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                    } @else {
+                        <svg class="lock-icon" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24">
+                        <path d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h1.9c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm0 12H6V10h12v10z"/></svg>
+                    }
+                }
             </div>
             <ul class="player-list">
-                @for (player of playersList; track player.name) {
-                    <li class="player-entry">
-                      <app-wait-room-player [isOrganizer]="isOrganizer" [player]="player" />
-                      @if (player.isOrganizer) {
-                        <span class="organizer-label">L'organisateur</span>
-                      }
-                    </li>
-                  }
+                @for (player of playersList; track $index) {
+                    <app-wait-room-player [isOrganizer]="currentPlayer.isOrganizer" [player]="player" [isCurrentPlayer]="currentPlayer.id === player.id" />
+                }
             </ul>
         </div>
 
@@ -32,11 +35,11 @@
             <h3>Chat</h3>
             <div class="chat-messages" #chatMessages>
                 @for (message of messages; track message) {
-                <div class="chat-message">
-                    <span class="chat-time">[{{ message.time }}]</span>
-                    <span class="chat-user">{{ message.user }}:</span>
-                    <span class="chat-text">{{ message.text }}</span>
-                </div>
+                    <div class="chat-message">
+                        <span class="chat-time">[{{ message.time }}]</span>
+                        <span class="chat-user">{{ message.user }}:</span>
+                        <span class="chat-text">{{ message.text }}</span>
+                    </div>
                 }
             </div>
             <div class="chat-input">

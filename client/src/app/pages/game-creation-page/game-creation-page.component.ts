@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { GameInfoTileComponent } from '@app/components/game-info-tile/game-info-tile.component';
 import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
 import { CommunicationService } from '@app/services/communication/communication.service';
+import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { GameInfo, JoinRoomResponse, Player } from '@common/interfaces';
+import { GameInfo, JoinRoomResponse, Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Subscription } from 'rxjs';
 
@@ -22,13 +23,17 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     selectedGame: GameInfo | null;
 
     private loadGamesSubscription: Subscription;
+    private readonly commsService: CommunicationService;
+    private readonly socketService: SocketClientService;
+    private readonly router: Router;
+    private readonly playerService: PlayerService;
+    private readonly errorService: NotificationPopupService;
 
-    constructor(
-        private readonly commsService: CommunicationService,
-        private readonly socketService: SocketClientService,
-        private readonly router: Router,
-        private readonly playerService: PlayerService,
-    ) {
+    constructor() {
+        this.commsService = inject(CommunicationService);
+        this.socketService = inject(SocketClientService);
+        this.router = inject(Router);
+        this.playerService = inject(PlayerService);
         this.games = [];
         this.selectedGame = null;
         this.socketService.on(SocketEvent.roomJoined, this.roomUpdateListener);
@@ -46,22 +51,21 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     }
 
     async onGameSelect(game: GameInfo): Promise<void> {
-        // console.log('Calling OngameSelect');
         this.selectedGame = game;
         this.createGame(game);
     }
 
     onGameSelectInvalid() {
-        // console.log('Calling OngameSelectInvalid');
-        // show error: game unavailable ici
+        this.errorService.showError(this.setError("Ce jeux n'est plus disponnible", 'Veuillez choisir un autre jeux'));
         this.loadGames();
     }
 
     createGame(game: GameInfo): void {
         this.socketService.emit(SocketEvent.createRoom, game._id, (maxPlayers: number) => {
-            if (maxPlayers) this.playerService.maxPlayers = maxPlayers;
+            if (maxPlayers) {
+                this.playerService.maxPlayers = maxPlayers;
+            }
         });
-        // send the game info emit to set the board with selected-game
     }
 
     private roomUpdateListener = (response?: JoinRoomResponse) => {
@@ -80,5 +84,15 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
         this.loadGamesSubscription = this.commsService.getAllGames(true).subscribe((serverGames) => {
             this.games = serverGames;
         });
+    }
+
+    private setError(title: string, error: string): Log {
+        const errors: string[] = [];
+        errors.push(error);
+        const errorLog: Log = {
+            title,
+            errors,
+        };
+        return errorLog;
     }
 }

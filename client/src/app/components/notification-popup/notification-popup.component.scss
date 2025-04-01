@@ -94,3 +94,10 @@
 .notification-popup button:hover {
     background-color: #c9302c; 
 }
+
+.buttons {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    margin-top: 3vh;
+}
