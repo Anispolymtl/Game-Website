@@ -11,22 +11,23 @@ body {
     height: 100%;
     margin: 0;
     font-family: Roboto, 'Helvetica Neue', sans-serif;
-    // background-image: cover;
     background-repeat: no-repeat;
 }
 
 .custom-button {
-    width: 25vh;
-    height: 10vh;
-    margin: 5px;
+    width: 11vw;
+    height: 9vh;
+    margin: 8px;
     font-style: italic;
     font-size: 2vh;
     color: rgb(185, 170, 170);
     background-image: url('../src/assets/button3.jpg');
-    background-size: 100%, 100%;
+    background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+
     border: none;
+    outline: none;
 
     transition:
         opacity 0.3s ease,

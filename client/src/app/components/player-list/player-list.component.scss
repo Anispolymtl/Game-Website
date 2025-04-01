@@ -76,11 +76,43 @@
     }
 
     &.isOrganizer {
-        background-color: rgba(52, 68, 240, 0.451);
+        background-color: #007bff4d;
     }
 
     &.current-player .player-name {
         color: green;
         font-weight: bold;
     }
+}
+
+.player-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0px;
+    padding: 0px;
+    width: 100%;
+}
+
+.isDisconnected {
+    text-decoration: line-through;
+    color: grey;
+    opacity: 0.5;
+}
+
+.size-org-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: center;
+    margin: 0px;
+    padding: 0px;
+    width: 100%;
+}
+
+.organizer-label {
+    font-size: 0.8em;
+    color: #007bff;
+    font-weight: bold;
 }

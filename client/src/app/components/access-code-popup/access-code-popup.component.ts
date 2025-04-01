@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, inject, OnDestroy, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PlayerService } from '@app/services/player/player.service';
@@ -22,20 +22,26 @@ export class AccessCodePopupComponent implements OnDestroy {
     errorMessage: string;
     hasJoined: boolean;
 
-    constructor(
-        private socketClientService: SocketClientService,
-        private router: Router,
-        private playerService: PlayerService,
-    ) {
+    private readonly socketClientService: SocketClientService;
+    private readonly router: Router;
+    private readonly playerService: PlayerService;
+
+    constructor() {
         this.accessCode = '';
         this.errorMessage = '';
         this.hasJoined = false;
+        this.socketClientService = inject(SocketClientService);
+        this.router = inject(Router);
+        this.playerService = inject(PlayerService);
         // Must be 2 different event otherwise the setCurrentPlayer runs every time the room is updated, which we dont want.
         this.socketClientService.on(SocketEvent.roomJoined, this.roomJoinedListener);
         this.socketClientService.on(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
     }
 
-    async joinGame(): Promise<void> {
+    async joinGame(event?: KeyboardEvent): Promise<void> {
+        if (event && event.type === 'keydown' && event.key !== 'Enter') {
+            return;
+        }
         try {
             this.errorMessage = '';
 

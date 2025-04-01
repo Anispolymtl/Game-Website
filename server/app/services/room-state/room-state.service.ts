@@ -30,7 +30,7 @@ export class RoomStateService {
         return isDeleted;
     }
 
-    deleteRoom(roomId): void {
+    deleteRoom(roomId: string): void {
         this.roomInfos[roomId].timer.shutDown();
 
         delete this.roomInfos[roomId];
@@ -59,7 +59,6 @@ export class RoomStateService {
         return this.getRoomInfo(roomId).getPlayer(socketId);
     }
 
-    // REVER SOCKETID AND ROOMID
     getPlayerAttributes(socketId: string, roomId: string): PlayerAttributes {
         return this.getRoomInfo(roomId).getPlayerAttributes(socketId);
     }
@@ -86,7 +85,7 @@ export class RoomStateService {
         return this.roomInfos[roomId].isLocked;
     }
 
-    isPlayerInRoom(roomId: string, socketId: string) {
+    isPlayerInRoom(roomId: string, socketId: string): boolean {
         return Object.keys(this.roomInfos[roomId].players).some((playerId: string) => playerId === socketId);
     }
 }

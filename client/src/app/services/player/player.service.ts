@@ -90,6 +90,10 @@ export class PlayerService {
         this.socketService.emit(SocketEvent.validateCurrentPlayer, player);
     }
 
+    isAllPlayersReady(): boolean {
+        return this.playersList.every((player: Player) => player.isReady);
+    }
+
     private setupSocketListeners() {
         this.socketService.off(SocketEvent.updatePlayersList, this.updatedPlayerListListener);
         this.socketService.off(SocketEvent.updateCurrentPlayer, this.updateCurrentPlayerListener);

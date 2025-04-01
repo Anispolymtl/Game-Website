@@ -14,7 +14,7 @@ export class TilePopupService {
         this.popupDescription = '';
     }
 
-    setPopup(title: string | null, description: string | null, imageLink: string | null) {
+    setPopup(title: string | null, description: string | null, imageLink: string | null): void {
         this.popupTitle = title ? title : '';
         this.popupDescription = description ? description : '';
         this.popupImageLink = imageLink ? imageLink : '';
