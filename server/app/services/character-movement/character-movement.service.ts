@@ -64,24 +64,22 @@ export class CharacterMovementService {
                 const currentCoords = fullPath[i];
                 path.push(currentCoords);
                 
-                // Check if the current tile has an item
                 const tile = roomInfo.getBoardTile(currentCoords);
                 if (tile.item !== ItemType.NONE) {
-                    // Stop at this tile to pick up the item
-                    this.updateRemainingMovement(roomInfo, playerId, i + 1); // Only count movement up to this point
+                    this.updateRemainingMovement(roomInfo, playerId, i + 1);
                     this.updatePlayerBoardPos(roomInfo, playerId, currentCoords);
-                    
-                    // Handle item pickup after movement animation completes
-                    // We'll do this through a timeout in the gateway
+
+                    roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
                     return path;
                 }
             }
 
             this.updateRemainingMovement(roomInfo, playerId, validMove.cost);
             this.updatePlayerBoardPos(roomInfo, playerId, path[path.length - 1]);
+            roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
             return fullPath;
         }
-
+        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
         return path;
     }
 

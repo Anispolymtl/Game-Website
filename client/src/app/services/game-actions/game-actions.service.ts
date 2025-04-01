@@ -24,7 +24,6 @@ export class GameActionsService {
         private socketService: SocketClientService,
         private boardService: BoardService,
         private helper: GameplayHelperService,
-        //private inventoryService: PlayerInventoryService
     ) {
         this.isMoving = false;
         this.currentPath = [];
@@ -98,20 +97,6 @@ export class GameActionsService {
                         this.boardService.moveAvatar(this.avatarCoords[avatarMoves.avatar], move, avatarMoves.avatar);
                         this.avatarCoords[avatarMoves.avatar] = move;
                         this.boardService.updateIsPath(move, false);
-
-                        // const tileItem = this.boardService.getTileItem(move);
-                        // if (tileItem !== ItemType.NONE) {
-                        //     // Try to add the item to inventory
-                        //     //if (this.inventoryService.addItem(tileItem)) {
-                        //     // Only if successful, remove from board and emit event
-                        //     //this.boardService.updateTileItem(move, ItemType.NONE);
-                        //     console.log('Sending requestItemPickup event:');
-                        //     this.socketService.emit(SocketEvent.requestItemPickup, {
-                        //         coords: move,
-                        //         playerId: this.socketService.getClientId
-                        //     });
-                        //     //}
-                        // }
                     },
                     complete: () => {
                         this.isMoving = false;

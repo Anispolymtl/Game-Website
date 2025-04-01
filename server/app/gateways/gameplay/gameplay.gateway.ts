@@ -65,7 +65,6 @@ export class GameplayGateway {
                 const tile = roomInfo.getBoardTile(finalPosition);
             
                 if (tile.item !== ItemType.NONE) {
-                     // Automatically pick up the item
                     this.itemService.handleItemPickup(roomInfo, socket.id, finalPosition);
                 }
                 if (!roomInfo.timer.unhold()) this.sendTurnData({ player: socket.id, room: roomId });
