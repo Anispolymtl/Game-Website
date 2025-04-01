@@ -98,6 +98,11 @@ export class SocketClientService {
     // eslint-disable-next-line @typescript-eslint/ban-types
     emit<T>(event: string, data?: T, callback?: Function): void {
         if (this.isConnected()) {
+            if (event === SocketEvent.leaveRoom) {
+                console.warn(`[DEBUG] Émission de ${SocketEvent.leaveRoom} avec données:`, data);
+                // Ajoutez une trace d'appel pour voir d'où vient l'appel
+                console.trace('[DEBUG] Trace d\'appel pour leaveRoom');
+            }
             if (this.isDevMode) {
                 // eslint-disable-next-line no-console
                 console.log(`SocketClientService: Emitting event: ${event}`, data);

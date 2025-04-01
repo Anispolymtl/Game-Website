@@ -189,8 +189,12 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     };
 
     private lockRoomListener = (response?: string) => {
+        console.log('[DEBUG] lockRoomListener déclenché avec réponse:', response);
         if (response && response === 'roomLocked') {
+            console.log('[DEBUG] La salle est confirmée verrouillée. Mise à jour de l\'état.');
             this.isRoomLocked = true;
+            console.log('[DEBUG] État isRoomLocked défini à true. Fin du listener.');
+            // Vérifiez s'il y a d'autres changements d'état ou effets secondaires ici
         }
     };
 

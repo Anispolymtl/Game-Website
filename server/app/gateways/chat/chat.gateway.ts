@@ -17,7 +17,87 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
         private readonly chatService: ChatService
     ) {}
 
-    // Méthodes de l'interface -- elles doivent être avant les méthodes privées
+    @SubscribeMessage(ChatEvents.BroadcastAll)
+    broadcastAll(socket: Socket, message: string): void {
+        this.server.emit(ChatEvents.MassMessage, `${socket.id} : ${message}`);
+    }
+
+    @SubscribeMessage(ChatEvents.ChatMessage)
+    handleChatMessage(socket: Socket, messageData: string | { content: string; author: string }): void {
+        const gameSessionId = socket.data.roomId || socket.data.gameSessionId;
+
+        if (!gameSessionId) {
+            this.logger.warn(`Message reçu de ${socket.id} sans ID de salle valide`);
+            return;
+        }
+
+        // Déléguer le traitement du message au service
+        const message = this.chatService.processMessage(socket, messageData);
+
+        if (message) {
+            // Diffuser le message traité à tous les membres de la salle
+            this.broadcastMessage(gameSessionId, message);
+        }
+    }
+
+    @SubscribeMessage(ChatEvents.JoinGameRoom)
+    joinGameRoom(socket: Socket, {
+        playerName
+    }: {
+        playerName: string;
+    }): void {
+        // // S'il s'agit juste d'une demande d'historique, on n'effectue pas toutes les opérations
+        // if (requestHistoryOnly) {
+        //     this.logger.log(`Demande d'historique par ${playerName} (${socket.id}) pour la salle ${gameSessionId}`);
+
+        //     // Vérifier que la salle existe
+        //     if (!this.chatService.hasGameRoom(gameSessionId)) {
+        //         this.logger.warn(`Demande d'historique pour une salle inexistante: ${gameSessionId}`);
+        //         return;
+        //     }
+
+        //     // Envoyer l'historique uniquement
+        //     const chatHistory = this.chatService.getGameRoomHistory(gameSessionId);
+        //     if (chatHistory.length > 0) {
+        //         this.logger.log(`Envoi de l'historique (${chatHistory.length} messages) à ${playerName} (${socket.id}) (demande spéciale)`);
+        //         socket.emit(ChatEvents.NewMessage, chatHistory);
+        //     }
+        //     return;
+        // }
+        const existingRoomId = socket.data.roomId;
+        const finalRoomId = existingRoomId;
+        this.logger.log(`Socket ${socket.id} a rejoint la salle socket.io ${finalRoomId}`);
+        this.chatService.joinGameRoom(socket, finalRoomId, playerName);
+        const history = this.chatService.getGameRoomHistory(finalRoomId);
+        if (history.length > 0) {
+            this.logger.log(`Envoi de l'historique (${history.length} messages) à ${playerName} (${socket.id})`);
+            socket.emit(ChatEvents.NewMessage, history);
+        }
+        this.logger.log(`Salles de chat actives: ${Array.from(this.chatService.hasGameRoom(finalRoomId) ? [finalRoomId] : []).join(', ')}`);
+        this.logger.log(`Membres de la salle de chat ${finalRoomId}: ${this.chatService.getRoomSize(finalRoomId)}`);
+    }
+    
+    @SubscribeMessage(ChatEvents.JoinRoom)
+    joinRoom(socket: Socket): void {
+        socket.join(this.room);
+    }
+    
+    @SubscribeMessage(ChatEvents.LeaveGameRoom)
+    leaveGameRoom(socket: Socket): void {
+        const gameSessionId = socket.data.roomId || socket.data.gameSessionId;
+
+        if (gameSessionId) {
+            this.logger.log(`Socket ${socket.id} a quitté la salle socket.io ${gameSessionId}`);
+            this.chatService.leaveGameRoom(socket, gameSessionId);
+        }
+    }
+
+    @SubscribeMessage(ChatEvents.RoomMessage)
+    roomMessage(socket: Socket, message: string): void {
+        if (socket.rooms.has(this.room)) {
+            this.server.to(this.room).emit(ChatEvents.RoomMessage, `${socket.id} : ${message}`);
+        }
+    }    
     afterInit(): void {
         setInterval(() => {
             this.emitTime();
@@ -48,132 +128,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
             this.chatService.leaveGameRoom(socket, gameSessionId);
         }
     }
-
-    // Handlers d'événements Socket.io
-    @SubscribeMessage(ChatEvents.BroadcastAll)
-    broadcastAll(socket: Socket, message: string): void {
-        this.server.emit(ChatEvents.MassMessage, `${socket.id} : ${message}`);
-    }
-
-    @SubscribeMessage(ChatEvents.ChatMessage)
-    handleChatMessage(socket: Socket, messageData: string | { content: string; author: string }): void {
-        const gameSessionId = socket.data.roomId || socket.data.gameSessionId;
-
-        if (!gameSessionId) {
-            this.logger.warn(`Message reçu de ${socket.id} sans ID de salle valide`);
-            return;
-        }
-
-        // Déléguer le traitement du message au service
-        const message = this.chatService.processMessage(socket, messageData);
-
-        if (message) {
-            // Diffuser le message traité à tous les membres de la salle
-            this.broadcastMessage(gameSessionId, message);
-        }
-    }
-
-    @SubscribeMessage(ChatEvents.JoinGameRoom)
-    joinGameRoom(socket: Socket, {
-        gameSessionId,
-        playerName,
-        requestHistoryOnly = false
-    }: {
-        gameSessionId: string;
-        playerName: string;
-        requestHistoryOnly?: boolean;
-    }): void {
-        // S'il s'agit juste d'une demande d'historique, on n'effectue pas toutes les opérations
-        if (requestHistoryOnly) {
-            this.logger.log(`Demande d'historique par ${playerName} (${socket.id}) pour la salle ${gameSessionId}`);
-
-            // Vérifier que la salle existe
-            if (!this.chatService.hasGameRoom(gameSessionId)) {
-                this.logger.warn(`Demande d'historique pour une salle inexistante: ${gameSessionId}`);
-                return;
-            }
-
-            // Envoyer l'historique uniquement
-            const chatHistory = this.chatService.getGameRoomHistory(gameSessionId);
-            if (chatHistory.length > 0) {
-                this.logger.log(`Envoi de l'historique (${chatHistory.length} messages) à ${playerName} (${socket.id}) (demande spéciale)`);
-                socket.emit(ChatEvents.NewMessage, chatHistory);
-            }
-            return;
-        }
-
-        // Traitement normal pour une nouvelle connexion
-        // Vérifier si le joueur est déjà dans une salle gérée par ConnectionGateway
-        const existingRoomId = socket.data.roomId;
-
-        let finalRoomId = gameSessionId;
-        if (existingRoomId && existingRoomId !== gameSessionId) {
-            this.logger.warn(
-                `Le joueur ${playerName} (${socket.id}) essaie de rejoindre la salle ${gameSessionId} ` +
-                `mais est déjà dans la salle ${existingRoomId}`
-            );
-            // Dans ce cas, utiliser la salle existante
-            finalRoomId = existingRoomId;
-        }
-
-        // IMPORTANT : Faire explicitement rejoindre le socket à la salle pour recevoir les broadcasts
-        socket.join(finalRoomId);
-        this.logger.log(`Socket ${socket.id} a rejoint la salle socket.io ${finalRoomId}`);
-
-        // Déléguer la logique métier au service
-        this.chatService.joinGameRoom(socket, finalRoomId, playerName);
-
-        // Envoyer l'historique des messages au nouveau joueur
-        const history = this.chatService.getGameRoomHistory(finalRoomId);
-        if (history.length > 0) {
-            this.logger.log(`Envoi de l'historique (${history.length} messages) à ${playerName} (${socket.id})`);
-            socket.emit(ChatEvents.NewMessage, history);
-        }
-
-        // Log pour debug - liste des salles
-        this.logger.log(`Salles de chat actives: ${Array.from(this.chatService.hasGameRoom(finalRoomId) ? [finalRoomId] : []).join(', ')}`);
-        this.logger.log(`Membres de la salle de chat ${finalRoomId}: ${this.chatService.getRoomSize(finalRoomId)}`);
-    }
-
-    @SubscribeMessage(ChatEvents.JoinRoom)
-    joinRoom(socket: Socket): void {
-        socket.join(this.room);
-    }
-
-    @SubscribeMessage(ChatEvents.LeaveGameRoom)
-    leaveGameRoom(socket: Socket): void {
-        // Utiliser roomId du ConnectionGateway et fallback sur gameSessionId
-        const gameSessionId = socket.data.roomId || socket.data.gameSessionId;
-
-        if (gameSessionId) {
-            // IMPORTANT: Faire quitter la salle Socket.IO
-            socket.leave(gameSessionId);
-            this.logger.log(`Socket ${socket.id} a quitté la salle socket.io ${gameSessionId}`);
-
-            // Déléguer la logique métier au service
-            this.chatService.leaveGameRoom(socket, gameSessionId);
-        }
-    }
-
-    @SubscribeMessage(ChatEvents.RoomMessage)
-    roomMessage(socket: Socket, message: string): void {
-        if (socket.rooms.has(this.room)) {
-            this.server.to(this.room).emit(ChatEvents.RoomMessage, `${socket.id} : ${message}`);
-        }
-    }
-
-    @SubscribeMessage(ChatEvents.Validate)
-    validate(socket: Socket, word: string): void {
-        const isValid = this.chatService.validateWord(word);
-        socket.emit(ChatEvents.WordValidated, isValid);
-    }
-
-    @SubscribeMessage(ChatEvents.ValidateACK)
-    validateWithAck(_: Socket, word: string): { isValid: boolean } {
-        return { isValid: this.chatService.validateWord(word) };
-    }
-
-    // Méthodes privées (à la fin)
     private broadcastMessage(gameSessionId: string, message: ChatMessage): void {
         const roomSize = this.chatService.getRoomSize(gameSessionId);
 

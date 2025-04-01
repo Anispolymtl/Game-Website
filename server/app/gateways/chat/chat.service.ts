@@ -11,17 +11,7 @@ export class ChatService {
         private readonly logger: Logger,
         private readonly chatRepository: ChatRepository
     ) {}
-
-    /**
-     * Valide si un mot respecte la longueur minimale requise
-     */
-    validateWord(word: string): boolean {
-        return word?.length > WORD_MIN_LENGTH;
-    }
-
-    /**
-     * Rejoint une salle de jeu
-     */
+    
     joinGameRoom(socket: Socket, gameSessionId: string, playerName: string): void {
         // Ajouter le socket à la salle
         this.ensureRoomExists(gameSessionId, socket.id);
@@ -41,8 +31,6 @@ export class ChatService {
         // Retirer le socket de notre structure interne
         this.gameRooms.get(gameSessionId)?.delete(socket.id);
         this.logger.log(`Joueur ${socket.data.playerName || socket.id} retiré de la salle de chat ${gameSessionId}`);
-
-        // Si c'était le dernier joueur dans cette salle de chat, nettoyer les ressources
         this.cleanRoomIfEmpty(gameSessionId);
     }
 
