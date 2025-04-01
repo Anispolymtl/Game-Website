@@ -12,8 +12,6 @@ export class PlayerInventoryService {
         private playerService: PlayerService
     ) {}
 
-
-
     addItem(item: ItemType): boolean {
         const currentPlayer = this.playerService.getPlayer;
         const emptySlot = currentPlayer.inventory.findIndex(slot => slot === ItemType.NONE);
@@ -22,7 +20,8 @@ export class PlayerInventoryService {
             const newInventory = [...currentPlayer.inventory];
             newInventory[emptySlot] = item;
 
-            // Mettre à jour le player via PlayerService
+            // Mettre à jour le player via PlayerService 
+            // ++ ajouter les stats au player pour item de type 1.
             const updatedPlayer = {
                 ...currentPlayer,
                 inventory: newInventory

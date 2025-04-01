@@ -2,9 +2,10 @@ import { Timer } from '@app-server/classes/timer/timer';
 import { PLAYER_JOIN_WAIT_MS, ROUND_CHANGE_TIMER_SEC, ROUND_TIMER_SEC } from '@app-server/constants/constants';
 import { GameEvents } from '@app-server/constants/game-events';
 import { GameIds } from '@app-server/constants/interfaces';
-import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
+import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
+import { ItemType } from '@common/constants';
 import { Coords } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { OnEvent } from '@nestjs/event-emitter';
@@ -15,10 +16,14 @@ import { Server, Socket } from 'socket.io';
 export class GameplayGateway {
     @WebSocketServer() private server: Server;
 
-    constructor(private readonly gameplayService: GameplayService, private readonly roomService: RoomStateService, private readonly characterMovementService: CharacterMovementService) {}
+    constructor(
+        private readonly gameplayService: GameplayService, 
+        private readonly roomService: RoomStateService, 
+        private readonly itemService: ItemService,
+    ) {}
 
     @OnEvent(GameEvents.SendData)
-    sendTurnData(ids: GameIds) {
+    sendTurnData(ids: GameIds): void {
         const roomInfo = this.roomService.getRoomInfo(ids.room);
 
         if (!roomInfo.getPlayer(ids.player).isActive) {
@@ -33,12 +38,13 @@ export class GameplayGateway {
 
         this.gameplayService.processValidMoves(ids.room, ids.player, roomInfo.getPlayerAttributes(ids.player).movement);
 
-        if (!this.roomService.getRoomInfo(ids.room).isTurnDone())
+        if (!this.roomService.getRoomInfo(ids.room).isTurnDone()) {
             this.server.to(ids.player).emit(SocketEvent.sendTurnData, roomInfo.turnData);
+        }
     }
 
     @SubscribeMessage(SocketEvent.movePlayer)
-    movePlayer(socket: Socket, coords: Coords) {
+    movePlayer(socket: Socket, coords: Coords): boolean {
         const roomId = socket.data.roomId;
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const path = this.gameplayService.movePlayer(roomId, socket.id, coords);
@@ -54,6 +60,14 @@ export class GameplayGateway {
             });
 
             setTimeout(() => {
+                // Check if the last position in the path has an item to pick up
+                const finalPosition = path[path.length - 1];
+                const tile = roomInfo.getBoardTile(finalPosition);
+            
+                if (tile.item !== ItemType.NONE) {
+                     // Automatically pick up the item
+                    this.itemService.handleItemPickup(roomInfo, socket.id, finalPosition);
+                }
                 if (!roomInfo.timer.unhold()) this.sendTurnData({ player: socket.id, room: roomId });
             }, path.length * MOVE_INTERVAL_MS);
         }
@@ -62,7 +76,7 @@ export class GameplayGateway {
     }
 
     @SubscribeMessage(SocketEvent.startGame)
-    startGame(socket: Socket, isDebug: boolean) {
+    startGame(socket: Socket, isDebug: boolean): void {
         const roomId = socket.data.roomId;
         const gameData = this.gameplayService.startGame(roomId, isDebug);
         this.server.to(roomId).emit(SocketEvent.startGame, gameData);
@@ -77,7 +91,7 @@ export class GameplayGateway {
     }
 
     @SubscribeMessage(SocketEvent.playerJoined)
-    joinedGame(socket: Socket) {
+    joinedGame(socket: Socket): void {
         const roomId = socket.data.roomId;
         const roomInfo = this.roomService.getRoomInfo(roomId);
         roomInfo.getPlayer(socket.id).isActive = true;
@@ -89,14 +103,14 @@ export class GameplayGateway {
     }
 
     @SubscribeMessage(SocketEvent.requestAction)
-    requestAction(socket: Socket, coords: Coords) {
+    requestAction(socket: Socket, coords: Coords): void {
         const roomId = socket.data.roomId;
         const isAction = this.gameplayService.doAction(roomId, socket.id, coords);
         if (isAction) this.sendTurnData({ player: socket.id, room: roomId });
     }
 
     @SubscribeMessage(SocketEvent.evadeAttempt)
-    evadeAttempt(socket: Socket) {
+    evadeAttempt(socket: Socket): void {
         const roomId = socket.data.roomId;
         if (!roomId) return;
 
@@ -104,7 +118,7 @@ export class GameplayGateway {
     }
 
     @SubscribeMessage(SocketEvent.attackAttempt)
-    attackAttempt(socket: Socket) {
+    attackAttempt(socket: Socket): void {
         const roomId = socket.data.roomId;
         if (!roomId) return;
 
@@ -112,7 +126,7 @@ export class GameplayGateway {
     }
 
     @SubscribeMessage(SocketEvent.endTurn)
-    endTurnRequest(socket: Socket) {
+    endTurnRequest(socket: Socket): void {
         const roomId = socket.data.roomId;
         if (!roomId) return;
 
@@ -121,7 +135,7 @@ export class GameplayGateway {
     }
 
     @SubscribeMessage(SocketEvent.warpPlayer)
-    warpRequest(socket: Socket, coords: Coords) {
+    warpRequest(socket: Socket, coords: Coords): void {
         const roomId = socket.data.roomId;
         if (!roomId) return;
 
@@ -131,7 +145,7 @@ export class GameplayGateway {
     }
 
     @SubscribeMessage(SocketEvent.updateDebugMode)
-    updateDebugRequest(socket: Socket, isdebug: boolean) {
+    updateDebugRequest(socket: Socket, isdebug: boolean): void {
         const roomId = socket.data.roomId;
         if (!roomId) return;
 
@@ -142,15 +156,15 @@ export class GameplayGateway {
         }
     }
 
-    @SubscribeMessage(SocketEvent.requestItemPickup)
-    handleItemPickup(socket: Socket, payload: { coords: Coords, playerId: string }) {
+    // @SubscribeMessage(SocketEvent.requestItemPickup)
+    // handleItemPickup(socket: Socket, payload: { coords: Coords, playerId: string }): void {
 
-        const roomId = socket.data.roomId;
-        const roomInfo = this.roomService.getRoomInfo(roomId);
-        const playerId = socket.id;
+    //     const roomId = socket.data.roomId;
+    //     const roomInfo = this.roomService.getRoomInfo(roomId);
+    //     const playerId = socket.id;
 
-        this.characterMovementService.handleItemPickup(roomInfo, playerId, payload.coords);
-    }
+    //     this.characterMovementService.handleItemPickup(roomInfo, playerId, payload.coords);
+    // }
 
     // @SubscribeMessage(SocketEvent.useItem)
     // handleUseItem(socket: Socket, data: { slot: number, item: ItemType }) {
@@ -190,7 +204,7 @@ export class GameplayGateway {
     //     this.server.to(roomInfo.id).emit(SocketEvent.playerUpdated, player);
     // }
 
-    nextTurn(roomId: string) {
+    nextTurn(roomId: string): void {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const playerId = this.gameplayService.beginTurn(roomId);
         const player = roomInfo.getPlayer(playerId);
@@ -210,7 +224,7 @@ export class GameplayGateway {
         }, ROUND_CHANGE_TIMER_SEC);
     }
 
-    endTurn(playerId: string) {
+    endTurn(playerId: string): void {
         this.server.to(playerId).emit(SocketEvent.endTurn);
     }
 }

@@ -51,21 +51,35 @@ export class CharacterMovementService {
         const validMove = Object.values(roomInfo.turnData.moves)
             .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
         const path: Coords[] = [];
-        console.log('[movePlayer] Attempting move:', {
-            playerId,
-            targetCoords: coords,
-            isValidMove: !!validMove
-        });
+            console.log('[movePlayer] Attempting move:', {
+                playerId,
+                targetCoords: coords,
+                isValidMove: !!validMove
+            });
 
         if (validMove) {
+            const fullPath = this.helper.reconstructPath(coords, roomInfo.turnData.moves);
+
+            for (let i = 0; i < fullPath.length; i++) {
+                const currentCoords = fullPath[i];
+                path.push(currentCoords);
+                
+                // Check if the current tile has an item
+                const tile = roomInfo.getBoardTile(currentCoords);
+                if (tile.item !== ItemType.NONE) {
+                    // Stop at this tile to pick up the item
+                    this.updateRemainingMovement(roomInfo, playerId, i + 1); // Only count movement up to this point
+                    this.updatePlayerBoardPos(roomInfo, playerId, currentCoords);
+                    
+                    // Handle item pickup after movement animation completes
+                    // We'll do this through a timeout in the gateway
+                    return path;
+                }
+            }
+
             this.updateRemainingMovement(roomInfo, playerId, validMove.cost);
-
-            path.push(...this.helper.reconstructPath(coords, roomInfo.turnData.moves));
-
             this.updatePlayerBoardPos(roomInfo, playerId, path[path.length - 1]);
-
-
-            this.handleItemPickup(roomInfo, playerId, path[path.length - 1]);
+            return fullPath;
         }
 
         return path;
@@ -82,7 +96,9 @@ export class CharacterMovementService {
 
         this.moveDjikstra(pq, speed, roomInfo);
 
-        if (roomInfo.isTurnDone()) roomInfo.timer.end();
+        if (roomInfo.isTurnDone()) {
+            roomInfo.timer.end();
+        }
     }
 
     processValidActions(roomId: string, playerId: string): Coords[] {
@@ -218,32 +234,5 @@ export class CharacterMovementService {
 
         return null;
     }
-
-    handleItemPickup(roomInfo: RoomInfo, playerId: string, coords: Coords): void {
-        const tile = roomInfo.getBoardTile(coords);
-        const player = roomInfo.getPlayer(playerId);
-
-        if (tile.item !== ItemType.NONE) {
-            if (player.inventory.length < 2) {
-                player.inventory.push(tile.item);
-                const pickedItem = tile.item;
-                tile.item = ItemType.NONE;
-
-                // Informer tous les joueurs de la disparition de l'item sur la tuile
-                roomInfo.emitToRoom(SocketEvent.itemRemoved, { coords, item: ItemType.NONE });
-
-                // Informer uniquement le joueur qui a ramassé l'item
-                roomInfo.emitToPlayer(SocketEvent.itemPickedUp, {
-                    item: pickedItem,
-                    coords,
-                    playerId
-                }, playerId);
-            } else {
-                roomInfo.emitToPlayer(SocketEvent.inventoryFull, {
-                    item: tile.item,
-                    coords
-                }, playerId);
-            }
-        }
-    }
+    
 }

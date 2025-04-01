@@ -72,10 +72,10 @@ export class PlayerInventoryComponent implements OnInit, OnDestroy {
         this.itemType2 = items[1] || ItemType.NONE;
     }
 
-    useItem(slot: number): void {
-        const item = slot === 0 ? this.itemType1 : this.itemType2;
-        if (item !== ItemType.NONE) {
-            this.socketService.emit(SocketEvent.useItem, { slot, item });
-        }
-    }
+    // useItem(slot: number): void {
+    //     const item = slot === 0 ? this.itemType1 : this.itemType2;
+    //     if (item !== ItemType.NONE) {
+    //         this.socketService.emit(SocketEvent.useItem, { slot, item });
+    //     }
+    // }
 }

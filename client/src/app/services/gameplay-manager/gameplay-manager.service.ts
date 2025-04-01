@@ -129,11 +129,14 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.on(SocketEvent.nextTurn, (playerName: string) => this.updateCurrentPlayer(playerName));
         this.socketService.on(SocketEvent.updateDebugMode, (isDebug: boolean) => (this.isDebug = isDebug));
         this.socketService.on(SocketEvent.playerLeft, (leftResponse: PlayerLeftResponse) => this.removePlayer(leftResponse));
+        ///////////////////////////////////////////
+        this.socketService.on(SocketEvent.itemRemoved, (coords: Coords) => { this.boardService.updateTileItem(coords, ItemType.NONE); console.log('Item removed from tile:', coords); });
         this.socketService.on(SocketEvent.itemPickedUp, (response: { item: ItemType, coords: Coords, playerId: string }) => {
-            // On ne fait que la mise à jour de l'inventaire pour le joueur concerné
-            if (response.playerId === this.socketService.getClientId) {
-                this.inventoryService.addItem(response.item,);
-            }
+            // On ne fait que la mise à jour de l'inventaire pour le joueur concerné -> déja fait car emit seulement au joueur
+           // if (response.playerId === this.socketService.getClientId) {
+                this.inventoryService.addItem(response.item);
+                console.log('Item picked up:', response.item, 'at', response.coords);
+            //}
         });
         // this.socketService.on(SocketEvent.inventoryFull, (response: { item: ItemType, coords: Coords }) => {});
     }

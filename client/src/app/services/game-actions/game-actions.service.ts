@@ -4,7 +4,7 @@ import { BoardService } from '@app/services//board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 //import { PlayerInventoryService } from '@app/services/player-inventory/player-inventory.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ItemType } from '@common/constants';
+//import { ItemType } from '@common/constants';
 import { AvatarMoves, AvatarWarp, Coords, turnData, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
@@ -99,19 +99,19 @@ export class GameActionsService {
                         this.avatarCoords[avatarMoves.avatar] = move;
                         this.boardService.updateIsPath(move, false);
 
-                        const tileItem = this.boardService.getTileItem(move);
-                        if (tileItem !== ItemType.NONE) {
-                            // Try to add the item to inventory
-                            //if (this.inventoryService.addItem(tileItem)) {
-                            // Only if successful, remove from board and emit event
-                            //this.boardService.updateTileItem(move, ItemType.NONE);
-                            console.log('Sending requestItemPickup event:');
-                            this.socketService.emit(SocketEvent.requestItemPickup, {
-                                coords: move,
-                                playerId: this.socketService.getClientId
-                            });
-                            //}
-                        }
+                        // const tileItem = this.boardService.getTileItem(move);
+                        // if (tileItem !== ItemType.NONE) {
+                        //     // Try to add the item to inventory
+                        //     //if (this.inventoryService.addItem(tileItem)) {
+                        //     // Only if successful, remove from board and emit event
+                        //     //this.boardService.updateTileItem(move, ItemType.NONE);
+                        //     console.log('Sending requestItemPickup event:');
+                        //     this.socketService.emit(SocketEvent.requestItemPickup, {
+                        //         coords: move,
+                        //         playerId: this.socketService.getClientId
+                        //     });
+                        //     //}
+                        // }
                     },
                     complete: () => {
                         this.isMoving = false;
