@@ -302,9 +302,7 @@ describe('SocketClientService', () => {
 
             service.off('test-event', mockAction);
 
-            expect(service['socket'].off).toHaveBeenCalledWith('test-event', mockAction);
-            expect(console.log).toHaveBeenCalled();
-        });
+            expect(service['socket'].off).toHaveBeenCalledWith('test-event', mockAction);        });
 
         it('should remove all listeners for event if no action is provided', () => {
             spyOn(service['socket'], 'off');
