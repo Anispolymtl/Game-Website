@@ -30,10 +30,10 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
     ) {}
 
     ngOnInit(): void {
-        console.log(`PlayerChatComponent initialized with gameSessionId: ${this.gameSessionId}, playerName: ${this.playerName}`);
+        // console.log(`PlayerChatComponent initialized with gameSessionId: ${this.gameSessionId}, playerName: ${this.playerName}`);
         // Abonnement aux messages
         this.messagesSubscription = this.chatService.messages.subscribe((messages) => {
-            console.log('PlayerChatComponent received messages from subscription:', messages);
+            // console.log('PlayerChatComponent received messages from subscription:', messages);
             this.messages = messages;
             this.shouldScrollToBottom = true;
             this.cdr.detectChanges();
@@ -49,7 +49,7 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
 
     ngOnDestroy(): void {
-        console.log('PlayerChatComponent: unsubscribing');
+        // console.log('PlayerChatComponent: unsubscribing');
         this.messagesSubscription?.unsubscribe();
 
         const goingToGamePage = window.location.href.includes('game') || window.location.pathname.includes('game');
@@ -60,23 +60,13 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     sendMessage(): void {
         if (this.currentMessage.trim()) {
-            console.log(`PlayerChatComponent: sending message: ${this.currentMessage}`);
-
-            // Envoyer le message via le service
+            // console.log(`PlayerChatComponent: sending message: ${this.currentMessage}`);
             this.chatService.sendMessage(this.currentMessage);
 
-            // Ajouter aussi manuellement le message à la liste locale (solution temporaire)
-            const newMessage: ChatMessage = {
-                author: this.playerName || 'Moi',
-                content: this.currentMessage.trim(),
-                timestamp: new Date().toLocaleTimeString(),
-            };
-            this.messages = [...this.messages, newMessage];
-            console.log('Messages after local add:', this.messages);
+            this.messages = [...this.messages];
+            // console.log('Messages after local add:', this.messages);
             this.shouldScrollToBottom = true;
             this.cdr.detectChanges();
-
-            // Effacer le champ de saisie
             this.currentMessage = '';
         }
     }
@@ -91,7 +81,7 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
         try {
             this.chatContainer.nativeElement.scrollTop = this.chatContainer.nativeElement.scrollHeight;
         } catch (err) {
-            console.error('Error scrolling to bottom', err);
+            // console.error('Error scrolling to bottom', err);
         }
     }
     private setupChat(): void {
@@ -102,7 +92,7 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
                 this.chatService.joinGameRoom(this.gameSessionId, this.playerName);
             }
         } else {
-            console.error('PlayerChatComponent: gameSessionId or playerName is missing');
+            // console.error('PlayerChatComponent: gameSessionId or playerName is missing');
         }
     }
 }

@@ -1,6 +1,4 @@
 export enum ChatEvents {
-    Validate = 'validate',
-    ValidateACK = 'validateWithAck',
     BroadcastAll = 'broadcastAll',
     JoinRoom = 'joinRoom',
     RoomMessage = 'roomMessage',
@@ -10,7 +8,6 @@ export enum ChatEvents {
     Hello = 'hello',
     Clock = 'clock',
 
-    // Événements pour le système de clavardage
     JoinGameRoom = 'joinGameRoom',
     LeaveGameRoom = 'leaveGameRoom',
     ChatMessage = 'chatMessage',

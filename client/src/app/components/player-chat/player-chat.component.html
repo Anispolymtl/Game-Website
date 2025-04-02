@@ -1,11 +1,13 @@
 <div class="player-chat-container">
     <h1 class="chat-title">Messagerie</h1>
     <div #chatContainer class="chat-messages-container">
-        <div *ngFor="let message of messages" class="chat-message">
-            <span class="message-timestamp">[{{ message.timestamp }}]</span>
-            <span class="message-author">{{ message.author }}:</span>
-            <span class="message-content">{{ message.content }}</span>
-        </div>
+        @for (message of messages; track message) {
+            <div class="chat-message">
+                <span class="message-timestamp">[{{ message.timestamp }}]</span>
+                <span class="message-author">{{ message.author }}:</span>
+                <span class="message-content">{{ message.content }}</span>
+            </div>
+        }
     </div>
     <div class="chat-input-container">
         <input 
