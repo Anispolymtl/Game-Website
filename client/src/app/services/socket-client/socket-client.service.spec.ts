@@ -334,14 +334,14 @@ describe('SocketClientService', () => {
             spyOn(localService, 'connect').and.callThrough();
 
             // Mock io
-            const originalIo = (window as any).io;
+            originalIo = (window as any).io;
             const mockIo = jasmine.createSpy('io').and.returnValue({
                 id: 'test-id',
                 on: jasmine.createSpy('on'),
                 off: jasmine.createSpy('off'),
                 emit: jasmine.createSpy('emit'),
                 disconnect: jasmine.createSpy('disconnect'),
-                connected: false
+                connected: false,
             });
             (window as any).io = mockIo;
 

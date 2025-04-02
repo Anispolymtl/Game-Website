@@ -223,7 +223,7 @@ describe('CreationFormPageComponent', () => {
     it('should emit leaveRoom when room is locked and player count is > 2', () => {
         component.currentPlayer = {
             ...fakePlayer,
-            roomId: 'testRoomId'
+            roomId: 'testRoomId',
         };
 
         component['roomLockedListener'](true);
