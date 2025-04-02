@@ -127,10 +127,19 @@ export class GameplayService {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const winner = roomInfo.winner;
 
-        const endGameLog: Log = {
-            title: `${roomInfo.getPlayer(winner).name} remporte la partie!`,
-            errors: ['Vous serez maintenant redirigé au menu principal.'],
-        };
+        let endGameLog: Log;
+        if (roomInfo.gameMode === GameMode.CTF) {
+            const winningTeam = roomInfo.getPlayer(winner).team;
+            endGameLog = {
+                title: `L'équipe ${winningTeam} remporte la partie!`,
+                errors: [`${roomInfo.getPlayer(winner).name} a réussi à ramener le drapeau à sa base!`]
+            };
+        } else {
+            endGameLog = {
+                title: `${roomInfo.getPlayer(winner).name} remporte la partie!`,
+                errors: ['Vous serez maintenant redirigé au menu principal.']
+            };
+        }
 
         roomInfo.getPlayerList().forEach((player: Player) => {
             if (player.isActive) roomInfo.emitToPlayer(SocketEvent.kickedFromGame, endGameLog, player.id);
@@ -177,6 +186,14 @@ export class GameplayService {
                 }
             });
         });
+    }
+
+    checkPlayerAtInitialPosition(roomInfo: RoomInfo, playerId: string): boolean {
+        const playerData = roomInfo.getPlayerData(playerId);
+        const currentPos = playerData.coords.current;
+        const initialPos = playerData.coords.init;
+
+        return currentPos.x === initialPos.x && currentPos.y === initialPos.y;
     }
 
     private updatePlayerLeaving(roomInfo: RoomInfo, leavingPlayerData: PlayerData): void {

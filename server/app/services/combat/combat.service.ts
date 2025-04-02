@@ -9,7 +9,7 @@ import {
 import { GameEvents } from '@app-server/constants/game-events';
 import { GameIds, PlayerData } from '@app-server/constants/interfaces';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { CombatOption, DiceOption, DiceSides, TileType } from '@common/constants';
+import { CombatOption, DiceOption, DiceSides, GameMode, TileType } from '@common/constants';
 import { AttackResult, CombatResponse, Player, PlayerAttributes } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
@@ -231,7 +231,7 @@ export class CombatService {
         player.score++;
         roomInfo.emitToRoom(SocketEvent.scoreIncreased, player.name);
 
-        if (player.score >= WINNING_SCORE) {
+        if (player.score >= WINNING_SCORE && roomInfo.gameMode === GameMode.NORMAL) {
             roomInfo.winner = player.id;
         }
     }

@@ -5,7 +5,7 @@ import { GameIds } from '@app-server/constants/interfaces';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { ItemType } from '@common/constants';
+import { GameMode, ItemType } from '@common/constants';
 import { Coords } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { OnEvent } from '@nestjs/event-emitter';
@@ -17,17 +17,30 @@ export class GameplayGateway {
     @WebSocketServer() private server: Server;
 
     constructor(
-        private readonly gameplayService: GameplayService, 
-        private readonly roomService: RoomStateService, 
+        private readonly gameplayService: GameplayService,
+        private readonly roomService: RoomStateService,
         private readonly itemService: ItemService,
     ) {}
 
     @OnEvent(GameEvents.SendData)
     sendTurnData(ids: GameIds): void {
         const roomInfo = this.roomService.getRoomInfo(ids.room);
+        const player = roomInfo.getPlayer(ids.player);
 
         if (!roomInfo.getPlayer(ids.player).isActive) {
             roomInfo.timer.end();
+            return;
+        }
+        //C'est à cet endroit que je vais faire la vérification de comment gagner la partie lorsqu'on est en mode CTF. 
+        //En mode CTF pour gagner la partie, il faut que le joueur ramasse l'objet flag et qu'il retourne à son point de départ.
+        //Pour que la phrase précédente fonctionne, il faut que je m'assures d'obtenir la position initial du joueur. On peut voir dans l'interface de player qu'il possède un attribut startingPosition.
+
+        if (roomInfo.gameMode === GameMode.CTF &&
+            player.hasFlag &&
+            this.gameplayService.checkPlayerAtInitialPosition(roomInfo, ids.player)) {
+
+            roomInfo.winner = ids.player;
+            this.gameplayService.finishGame(ids.room);
             return;
         }
 
@@ -63,7 +76,7 @@ export class GameplayGateway {
                 // Check if the last position in the path has an item to pick up
                 const finalPosition = path[path.length - 1];
                 const tile = roomInfo.getBoardTile(finalPosition);
-            
+
                 if (tile.item !== ItemType.NONE) {
                     this.itemService.handleItemPickup(roomInfo, socket.id, finalPosition);
                 }

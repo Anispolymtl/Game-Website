@@ -5,13 +5,18 @@ import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
-export class ItemService { 
+export class ItemService {
 
     handleItemPickup(roomInfo: RoomInfo, playerId: string, coords: Coords): void {
         const tile = roomInfo.getBoardTile(coords);
         const player = roomInfo.getPlayer(playerId);
 
         console.log('[handleItemPickup] Attempting to pick up item:', tile, player.name);
+
+        if (tile.item === ItemType.FLAG) {
+            this.handleFlagPickup(roomInfo, playerId, coords, tile, player);
+            return;
+        }
 
         if (tile.item !== ItemType.NONE && tile.item !== ItemType.START) {
             if (player.inventory.length < 2) {
@@ -30,7 +35,6 @@ export class ItemService {
                     coords,
                     playerId
                 }, playerId);
-                // ajouter le emit du journal de la salle
             } else {
                 roomInfo.emitToPlayer(SocketEvent.inventoryFull, {
                     item: tile.item,
@@ -40,4 +44,44 @@ export class ItemService {
         }
     }
 
+    private handleFlagPickup(roomInfo: RoomInfo, playerId: string, coords: Coords, tile: any, player: any): void {
+        console.log('[handleFlagPickup] Attempting to pick up flag');
+
+        if (player.inventory.length < 2) {
+            // Mettre à jour l'inventaire et l'état du joueur
+            player.inventory.push(tile.item);
+            player.hasFlag = true;
+
+            const pickedFlag = tile.item;
+            console.log('[handleFlagPickup] Flag picked up by player:', player.name);
+
+            // Mettre à jour la tuile
+            tile.item = ItemType.NONE;
+            console.log('[handleFlagPickup] Flag removed from tile at coords:', coords);
+
+            // Informer tous les joueurs de la disparition du flag
+            roomInfo.emitToRoom(SocketEvent.itemRemoved, coords);
+
+            // Informer le joueur qui a ramassé le flag
+            roomInfo.emitToPlayer(SocketEvent.itemPickedUp, {
+                item: pickedFlag,
+                coords,
+                playerId
+            }, playerId);
+
+            // Informer tous les joueurs qu'un joueur a le flag
+            roomInfo.emitToRoom(SocketEvent.flagPickedUp, {
+                playerId,
+                coords
+            });
+
+            console.log('[handleFlagPickup] Player inventory after pickup:', player.inventory);
+        } else {
+            console.log('[handleFlagPickup] Inventory full, cannot pick up flag');
+            roomInfo.emitToPlayer(SocketEvent.inventoryFull, {
+                item: tile.item,
+                coords
+            }, playerId);
+        }
+    }
 }

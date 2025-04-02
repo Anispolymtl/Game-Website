@@ -74,6 +74,8 @@ export interface Player {
     attributes: PlayerAttributes;
     team?: 'WIZARDS' | 'WARRIORS';
     inventory: ItemType[];
+    startPosition?: Coords;
+    hasFlag?: boolean;
 }
 
 export interface PlayerAttributes {
