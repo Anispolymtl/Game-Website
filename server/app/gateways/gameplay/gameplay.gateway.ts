@@ -6,7 +6,7 @@ import { GameplayService } from '@app-server/services/gameplay/gameplay.service'
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { GameMode, ItemType } from '@common/constants';
-import { Coords } from '@common/interfaces';
+import { Coords, Log } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { OnEvent } from '@nestjs/event-emitter';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
@@ -87,6 +87,17 @@ export class GameplayGateway {
     @SubscribeMessage(SocketEvent.startGame)
     startGame(socket: Socket, isDebug: boolean): void {
         const roomId = socket.data.roomId;
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+
+        if (roomInfo.gameMode === GameMode.CTF && roomInfo.getPlayerList().length % 2 !== 0) {
+            const errorLog: Log = {
+                title: 'Impossible de commencer la partie',
+                errors: ['Le mode CTF nécessite un nombre pair de joueurs.']
+            };
+            socket.emit(SocketEvent.ctfError, errorLog);
+            return;
+        }
+
         const gameData = this.gameplayService.startGame(roomId, isDebug);
         this.server.to(roomId).emit(SocketEvent.startGame, gameData);
 

@@ -139,6 +139,9 @@ export class GameplayManagerService implements TileInteractionService {
             this.inventoryService.addItem(response.item);
             // console.log('Item picked up:', response.item, 'at', response.coords);
         });
+        this.socketService.on(SocketEvent.ctfError, (errorLog: Log) => {
+            this.notificationService.showError(errorLog);
+        });
         // this.socketService.on(SocketEvent.inventoryFull, (response: { item: ItemType, coords: Coords }) => {});
     }
 

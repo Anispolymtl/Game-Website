@@ -46,5 +46,6 @@ export enum SocketEvent {
     useItem = 'useItem',
     playerUpdated = 'playerUpdated',
     flagPickedUp = 'flagPickedUp',
-    teamCombatError = 'teamCombatError'
+    teamCombatError = 'teamCombatError',
+    ctfError = 'ctfError',
 }
