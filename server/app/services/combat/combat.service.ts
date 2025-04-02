@@ -24,24 +24,30 @@ export class CombatService {
 
     startCombat(roomId: string, attackerId: string, defenderId: string) {
         const roomInfo = this.roomService.getRoomInfo(roomId);
-
         const attacker = roomInfo.getPlayer(attackerId);
         const defender = roomInfo.getPlayer(defenderId);
 
-        attacker.isInCombat = true;
-        defender.isInCombat = true;
+        if (roomInfo.gameMode === GameMode.CTF && attacker.team === defender.team) {
+            roomInfo.emitToPlayer(SocketEvent.combatInfo, 'Impossible d\'attaquer un joueur de votre équipe!', attackerId);
+            return;
+        } else {
+            attacker.isInCombat = true;
+            defender.isInCombat = true;
 
-        this.resetAttributes(attacker.attributes, defender.attributes);
+            this.resetAttributes(attacker.attributes, defender.attributes);
 
-        roomInfo.combatOrder = [attacker.id, defender.id];
-        roomInfo.currentAttacker = attacker.attributes.speed >= defender.attributes.speed ? 0 : 1;
-        roomInfo.timer.savePrimary();
+            roomInfo.combatOrder = [attacker.id, defender.id];
+            roomInfo.currentAttacker = attacker.attributes.speed >= defender.attributes.speed ? 0 : 1;
+            roomInfo.timer.savePrimary();
 
-        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, attacker, attackerId);
-        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, defender, defenderId);
-        roomInfo.emitToCombat(SocketEvent.combatStarted, { attacker, defender } as CombatResponse);
+            roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, attacker, attackerId);
+            roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, defender, defenderId);
+            roomInfo.emitToCombat(SocketEvent.combatStarted, { attacker, defender } as CombatResponse);
 
-        this.initiateAttack(roomInfo);
+            this.initiateAttack(roomInfo);
+        }
+
+
     }
 
     evadeAttempt(roomId: string, playerId: string): void {

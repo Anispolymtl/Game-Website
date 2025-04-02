@@ -196,6 +196,7 @@ export class GameplayService {
         return currentPos.x === initialPos.x && currentPos.y === initialPos.y;
     }
 
+
     private updatePlayerLeaving(roomInfo: RoomInfo, leavingPlayerData: PlayerData): void {
         if (leavingPlayerData.player.isOrganizer && roomInfo.isDebug) {
             roomInfo.isDebug = false;
