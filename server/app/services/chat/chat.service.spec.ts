@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ChatRepository } from '@app-server/model/database/chat/chat.repository';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -90,7 +91,7 @@ describe('ChatService', () => {
             const socket = createSocketMock();
 
             // Action
-            service.joinGameRoom(socket as Socket, gameSessionId, playerName);
+            service.joinGameRoom(socket, gameSessionId, playerName);
 
             // Vérification
             expect(chatRepository.ensureRoomExists).toHaveBeenCalledWith(gameSessionId);
@@ -110,10 +111,10 @@ describe('ChatService', () => {
             // Simuler qu'une salle existe déjà
             const gameRooms = new Map<string, Set<string>>();
             gameRooms.set(gameSessionId, new Set([socketId]));
-            (service as unknown as any).gameRooms = gameRooms;
+            (service as any).gameRooms = gameRooms;
 
             // Action
-            service.leaveGameRoom(socket as Socket, gameSessionId);
+            service.leaveGameRoom(socket, gameSessionId);
 
             // Vérification
             expect(loggerSpy).toHaveBeenCalled();
@@ -128,15 +129,15 @@ describe('ChatService', () => {
             // Simuler qu'une salle existe déjà avec seulement ce socket
             const gameRooms = new Map<string, Set<string>>();
             gameRooms.set(gameSessionId, new Set([socketId]));
-            (service as unknown as any).gameRooms = gameRooms;
+            (service as any).gameRooms = gameRooms;
 
             // Action
-            service.leaveGameRoom(socket as Socket, gameSessionId);
+            service.leaveGameRoom(socket, gameSessionId);
 
             // Vérification
             expect(chatRepository.deleteRoomHistory).toHaveBeenCalledWith(gameSessionId);
             expect(loggerSpy).toHaveBeenCalled();
-            expect((service as unknown as any).gameRooms.has(gameSessionId)).toBeFalsy();
+            expect((service as any).gameRooms.has(gameSessionId)).toBeFalsy();
         });
     });
 
@@ -154,7 +155,7 @@ describe('ChatService', () => {
             };
 
             // Action
-            const result = service.processMessage(socket as Socket, messageContent);
+            const result = service.processMessage(socket, messageContent);
 
             // Vérification
             expect(result).toEqual(expectedMessage);
@@ -178,7 +179,7 @@ describe('ChatService', () => {
             };
 
             // Action
-            const result = service.processMessage(socket as Socket, messageObj);
+            const result = service.processMessage(socket, messageObj);
 
             // Vérification
             expect(result).toEqual(expectedMessage);
@@ -191,7 +192,7 @@ describe('ChatService', () => {
             socket.data.gameSessionId = ''; // Pas de gameSessionId
 
             // Action
-            const result = service.processMessage(socket as Socket, messageContent);
+            const result = service.processMessage(socket, messageContent);
 
             // Vérification
             expect(result).toBeNull();
@@ -204,7 +205,7 @@ describe('ChatService', () => {
             socket.data.gameSessionId = gameSessionId;
 
             // Action
-            const result = service.processMessage(socket as Socket, '');
+            const result = service.processMessage(socket, '');
 
             // Vérification
             expect(result).toBeNull();
@@ -220,7 +221,7 @@ describe('ChatService', () => {
             const longMessage = 'A'.repeat(MAX_MESSAGE_LENGTH + MESSAGE_BUFFER);
 
             // Action
-            const result = service.processMessage(socket as Socket, longMessage);
+            const result = service.processMessage(socket, longMessage);
 
             // Vérification
             expect(result?.content.length).toBeLessThanOrEqual(MAX_MESSAGE_LENGTH);
@@ -235,7 +236,7 @@ describe('ChatService', () => {
 
             // Vérification
             expect(chatRepository.ensureRoomExists).toHaveBeenCalledWith(gameSessionId);
-            expect((service as unknown as any).gameRooms.has(gameSessionId)).toBeTruthy();
+            expect((service as any).gameRooms.has(gameSessionId)).toBeTruthy();
         });
 
         it('should add socketId if provided', () => {
@@ -243,7 +244,7 @@ describe('ChatService', () => {
             service.ensureRoomExists(gameSessionId, socketId);
 
             // Vérification
-            expect((service as unknown as any).gameRooms.get(gameSessionId).has(socketId)).toBeTruthy();
+            expect((service as any).gameRooms.get(gameSessionId).has(socketId)).toBeTruthy();
         });
     });
 
@@ -252,13 +253,13 @@ describe('ChatService', () => {
             // Préparation
             const gameRooms = new Map<string, Set<string>>();
             gameRooms.set(gameSessionId, new Set<string>());
-            (service as unknown as any).gameRooms = gameRooms;
+            (service as any).gameRooms = gameRooms;
 
             // Action
             service.cleanRoomIfEmpty(gameSessionId);
 
             // Vérification
-            expect((service as unknown as any).gameRooms.has(gameSessionId)).toBeFalsy();
+            expect((service as any).gameRooms.has(gameSessionId)).toBeFalsy();
             expect(chatRepository.deleteRoomHistory).toHaveBeenCalledWith(gameSessionId);
         });
 
@@ -266,13 +267,13 @@ describe('ChatService', () => {
             // Préparation
             const gameRooms = new Map<string, Set<string>>();
             gameRooms.set(gameSessionId, new Set<string>([socketId]));
-            (service as unknown as any).gameRooms = gameRooms;
+            (service as any).gameRooms = gameRooms;
 
             // Action
             service.cleanRoomIfEmpty(gameSessionId);
 
             // Vérification
-            expect((service as unknown as any).gameRooms.has(gameSessionId)).toBeTruthy();
+            expect((service as any).gameRooms.has(gameSessionId)).toBeTruthy();
             expect(chatRepository.deleteRoomHistory).not.toHaveBeenCalled();
         });
     });
@@ -297,7 +298,7 @@ describe('ChatService', () => {
             // Préparation
             const gameRooms = new Map<string, Set<string>>();
             gameRooms.set(gameSessionId, new Set<string>([socketId]));
-            (service as unknown as any).gameRooms = gameRooms;
+            (service as any).gameRooms = gameRooms;
 
             // Action & Vérification
             expect(service.hasGameRoom(gameSessionId)).toBeTruthy();
@@ -310,7 +311,7 @@ describe('ChatService', () => {
             // Préparation
             const gameRooms = new Map<string, Set<string>>();
             gameRooms.set(gameSessionId, new Set<string>(['socket1', 'socket2']));
-            (service as unknown as any).gameRooms = gameRooms;
+            (service as any).gameRooms = gameRooms;
 
             // Action & Vérification
             expect(service.getRoomSize(gameSessionId)).toBe(2);
