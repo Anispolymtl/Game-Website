@@ -81,11 +81,10 @@ export class SocketClientService {
 
     off<T>(event: string, action?: (data: T) => void): void {
         if (this.socket) {
-            if (this.isDevMode) {
-                // eslint-disable-next-line no-console
-                console.log(`SocketClientService: Removing listener for event: ${event}`);
-            }
-
+            // if (this.isDevMode) {
+            //     // eslint-disable-next-line no-console
+            //     console.log(`SocketClientService: Removing listener for event: ${event}`);
+            // }
             if (action) {
                 this.socket.off(event, action);
             } else {
@@ -103,10 +102,10 @@ export class SocketClientService {
                 // Ajoutez une trace d'appel pour voir d'où vient l'appel
                 // console.trace("[DEBUG] Trace d'appel pour leaveRoom");
             }
-            if (this.isDevMode) {
-                // eslint-disable-next-line no-console
-                console.log(`SocketClientService: Emitting event: ${event}`, data);
-            }
+            // if (this.isDevMode) {
+            //     // eslint-disable-next-line no-console
+            //     console.log(`SocketClientService: Emitting event: ${event}`, data);
+            // }
             this.socket.emit(event, ...[data, callback].filter((x) => x));
         } else {
             // eslint-disable-next-line no-console
