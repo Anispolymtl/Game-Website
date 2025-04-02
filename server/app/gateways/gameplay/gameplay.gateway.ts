@@ -102,7 +102,6 @@ export class GameplayGateway {
         this.server.to(roomId).emit(SocketEvent.startGame, gameData);
 
         setTimeout(() => {
-            const roomInfo = this.roomService.getRoomInfo(roomId);
             if (roomInfo && !roomInfo.isStarted) {
                 roomInfo.isStarted = true;
                 this.nextTurn(roomId);

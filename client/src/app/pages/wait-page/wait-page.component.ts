@@ -43,7 +43,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.router = inject(Router);
         this.gameplayService = inject(GameplayManagerService);
 
-
         this.playersList = [];
         this.messages = [];
         this.newMessage = '';
