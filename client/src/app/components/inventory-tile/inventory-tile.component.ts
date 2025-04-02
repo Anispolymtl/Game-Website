@@ -8,7 +8,7 @@ import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TI
     templateUrl: './inventory-tile.component.html',
     styleUrl: './inventory-tile.component.scss',
 })
-export class InventoryTileComponent implements OnInit, OnChanges{
+export class InventoryTileComponent implements OnInit, OnChanges {
     @Input() type: ItemType;
 
     itemType = ItemType;
@@ -19,14 +19,13 @@ export class InventoryTileComponent implements OnInit, OnChanges{
 
     tileHeight = ITEM_TILE_HEIGHT;
     tileWidth = ITEM_TILE_WIDTH;
-    
+
     constructor() {
         this.hoveredItemType = null;
         this.itemDescription = '';
         this.itemTitle = '';
         this.itemImage = '';
     }
-
 
     ngOnInit() {
         this.onNewItem();
@@ -51,5 +50,4 @@ export class InventoryTileComponent implements OnInit, OnChanges{
         this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.type];
         this.itemTitle = ITEM_TYPE_TITLE[this.type];
     }
-
 }

@@ -56,11 +56,11 @@ export class CharacterMovementService {
         const validMove = Object.values(roomInfo.turnData.moves)
             .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
         const path: Coords[] = [];
-        console.log('[movePlayer] Attempting move:', {
-            playerId,
-            targetCoords: coords,
-            isValidMove: !!validMove
-        });
+        // //console.log('[movePlayer] Attempting move:', {
+        //     playerId,
+        //     targetCoords: coords,
+        //     isValidMove: !!validMove
+        // });
 
         if (validMove) {
             const fullPath = this.helper.reconstructPath(coords, roomInfo.turnData.moves);

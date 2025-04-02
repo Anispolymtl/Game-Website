@@ -26,29 +26,20 @@ export class PlayerInventoryComponent implements OnInit, OnDestroy {
         this.setupSocketListeners();
     }
 
-    private setupSocketListeners() {
-        // Listen for item pickup
-        this.socketService.on<{ item: ItemType, coords: Coords }>(
-            SocketEvent.itemPickedUp,
-            (response) => this.addItemToInventory(response.item)
-        );
-
-        // Listen for item removal
-        this.socketService.on<{ slot: number }>(
-            SocketEvent.itemRemoved,
-            (response) => this.removeItemFromInventory(response.slot)
-        );
-
-        // Listen for inventory update
-        this.socketService.on<{ items: ItemType[] }>(
-            SocketEvent.inventoryUpdate,
-            (response) => this.updateInventory(response.items)
-        );
-    }
-
     ngOnDestroy() {
         this.destroy$.next();
         this.destroy$.complete();
+    }
+
+    private setupSocketListeners() {
+        // Listen for item pickup
+        this.socketService.on<{ item: ItemType; coords: Coords }>(SocketEvent.itemPickedUp, (response) => this.addItemToInventory(response.item));
+
+        // Listen for item removal
+        this.socketService.on<{ slot: number }>(SocketEvent.itemRemoved, (response) => this.removeItemFromInventory(response.slot));
+
+        // Listen for inventory update
+        this.socketService.on<{ items: ItemType[] }>(SocketEvent.inventoryUpdate, (response) => this.updateInventory(response.items));
     }
 
     private addItemToInventory(item: ItemType): void {

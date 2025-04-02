@@ -54,7 +54,7 @@ export class CombatService {
         this.socketService.on(SocketEvent.teamCombatError, () => {
             this.notificationService.showError({
                 title: 'Combat impossible',
-                errors: ['Vous ne pouvez pas attaquer un joueur de votre équipe!']
+                errors: ['Vous ne pouvez pas attaquer un joueur de votre équipe!'],
             });
         });
     }

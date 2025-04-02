@@ -20,7 +20,6 @@ export class ItemService {
     }
 
     updateTileItem(coords: Coords, item: ItemType): void {
-
         const tileType = this.boardService.getTileType(coords);
         if (tileType !== TileType.BASE) {
             return;

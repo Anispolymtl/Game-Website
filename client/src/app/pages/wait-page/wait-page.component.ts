@@ -156,12 +156,9 @@ export class WaitPageComponent implements OnInit, OnDestroy {
                 this.setError('Impossible de faire cette action', 'Tous les joueurs doivent être prêts pour effectuer cette action.'),
             );
             return;
-        }
-        else if (this.boardService.gameMode === GameMode.CTF && this.playersList.length % 2 !== 0) {
-            console.log('Current Game Mode:', this.boardService.gameMode, 'CTF Mode:', GameMode.CTF);
-            this.errorService.showError(
-                this.setError('Impossible de commencer la partie', 'Le mode CTF nécessite un nombre pair de joueurs.'),
-            );
+        } else if (this.boardService.gameMode === GameMode.CTF && this.playersList.length % 2 !== 0) {
+            // console.log('Current Game Mode:', this.boardService.gameMode, 'CTF Mode:', GameMode.CTF);
+            this.errorService.showError(this.setError('Impossible de commencer la partie', 'Le mode CTF nécessite un nombre pair de joueurs.'));
             return;
         }
         this.gameplayService.startGame();

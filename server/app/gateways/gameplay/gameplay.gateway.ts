@@ -31,9 +31,6 @@ export class GameplayGateway {
             roomInfo.timer.end();
             return;
         }
-        //C'est à cet endroit que je vais faire la vérification de comment gagner la partie lorsqu'on est en mode CTF. 
-        //En mode CTF pour gagner la partie, il faut que le joueur ramasse l'objet flag et qu'il retourne à son point de départ.
-        //Pour que la phrase précédente fonctionne, il faut que je m'assures d'obtenir la position initial du joueur. On peut voir dans l'interface de player qu'il possède un attribut startingPosition.
 
         if (roomInfo.gameMode === GameMode.CTF &&
             player.hasFlag &&
