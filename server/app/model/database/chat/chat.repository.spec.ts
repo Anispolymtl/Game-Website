@@ -13,6 +13,8 @@ describe('ChatRepository', () => {
         content: 'Hello world',
         timestamp: '12:00:00'
     };
+    const MAX_HISTORY_SIZE = 100;
+    const TEST_MESSAGES_COUNT = 101;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -25,7 +27,7 @@ describe('ChatRepository', () => {
         repository = module.get<ChatRepository>(ChatRepository);
         logger = module.get<Logger>(Logger);
 
-        loggerSpy = jest.spyOn(logger, 'log').mockImplementation(() => {});
+        loggerSpy = jest.spyOn(logger, 'log').mockImplementation(() => { /* mock implementation */ });
     });
 
     afterEach(() => {
@@ -66,7 +68,7 @@ describe('ChatRepository', () => {
             repository.ensureRoomExists(gameSessionId);
 
             // Action : ajouter 101 messages
-            for (let i = 0; i < 101; i++) {
+            for (let i = 0; i < TEST_MESSAGES_COUNT; i++) {
                 repository.addMessageToHistory(gameSessionId, {
                     ...testMessage,
                     content: `Message ${i}`
@@ -75,7 +77,7 @@ describe('ChatRepository', () => {
 
             // Vérification : l'historique est limité à 100 messages et le premier a été supprimé
             const history = repository.getMessageHistory(gameSessionId);
-            expect(history).toHaveLength(100);
+            expect(history).toHaveLength(MAX_HISTORY_SIZE);
             expect(history[0].content).toBe('Message 1'); // Le premier message a été supprimé
             expect(history[99].content).toBe('Message 100'); // Le dernier message a été conservé
         });
