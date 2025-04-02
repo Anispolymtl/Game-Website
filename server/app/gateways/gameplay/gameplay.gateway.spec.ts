@@ -7,7 +7,9 @@ import { Timer } from '@app-server/classes/timer/timer';
 import { PLAYER_JOIN_WAIT_MS, ROUND_CHANGE_TIMER_SEC, ROUND_TIMER_SEC } from '@app-server/constants/constants';
 import { GameIds } from '@app-server/constants/interfaces';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
+import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
+import { ItemType, TileType } from '@common/constants';
 import { Coords, GameStartResponse, Player, PlayerAttributes } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -18,6 +20,7 @@ describe('GameplayGateway unit tests', () => {
   let gateway: GameplayGateway;
   let gameplayServiceMock: jest.Mocked<GameplayService>;
   let roomStateServiceMock: jest.Mocked<RoomStateService>;
+  let itemServiceMock: jest.Mocked<ItemService>;
   let mockServer: jest.Mocked<Server>;
   let clientSocket: jest.Mocked<Socket>;
   let mockRoomInfo: jest.Mocked<RoomInfo>;
@@ -30,6 +33,11 @@ describe('GameplayGateway unit tests', () => {
         hold: jest.fn(),
         unhold: jest.fn()
       } as unknown as Timer,
+      getBoardTile: jest.fn().mockReturnValue({
+        item: ItemType.NONE,
+        playerId: null,
+        type: TileType.BASE,
+      }),
       isStarted: false,
       winner: 'Alice',
       currentTurn: 1,
@@ -48,6 +56,7 @@ describe('GameplayGateway unit tests', () => {
         attributes: undefined,
       }),
       emitToPlayer: jest.fn(),
+      emitToRoom: jest.fn(),
     } as unknown as jest.Mocked<RoomInfo>;
 
     gameplayServiceMock = {
@@ -63,16 +72,30 @@ describe('GameplayGateway unit tests', () => {
     } as unknown as jest.Mocked<GameplayService>;
 
     roomStateServiceMock = {
-      getRoomInfo: jest.fn().mockReturnValue(mockRoomInfo as any),
+      getRoomInfo: jest.fn().mockReturnValue(mockRoomInfo),
       getPlayer: jest.fn(),
       getPlayerAttributes: jest.fn(),
     } as unknown as jest.Mocked<RoomStateService>;
 
+    itemServiceMock = {
+      handleItemPickup: jest.fn(),
+    } as unknown as jest.Mocked<ItemService>;
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         GameplayGateway,
-        { provide: GameplayService, useValue: gameplayServiceMock },
-        { provide: RoomStateService, useValue: roomStateServiceMock },
+        {
+          provide: GameplayService,
+          useValue: gameplayServiceMock
+        },
+        {
+          provide: RoomStateService,
+          useValue: roomStateServiceMock
+        },
+        {
+          provide: ItemService,
+          useValue: itemServiceMock
+        }
       ],
     }).compile();
 
