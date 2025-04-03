@@ -72,6 +72,7 @@ export interface Player {
     isActive: boolean;
     isInCombat?: boolean;
     attributes: PlayerAttributes;
+    inventory: ItemType[];
 }
 
 export interface PlayerAttributes {
@@ -156,4 +157,10 @@ export interface PlayerLeftResponse {
     avatar: number,
     playerCoords: PlayerCoords,
     name: string,
+}
+
+export interface ItemPickedUpResponse {
+    type: ItemType,
+    coords: Coords,
+    rejected?: ItemType,
 }

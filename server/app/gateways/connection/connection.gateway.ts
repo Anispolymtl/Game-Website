@@ -28,7 +28,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     ) {}
 
     @SubscribeMessage(SocketEvent.createRoom)
-    async createRoom(@ConnectedSocket() socket: Socket, @MessageBody() gameInfoId: string) {
+    async createRoom(@ConnectedSocket() socket: Socket, @MessageBody() gameInfoId: string): Promise<number> {
         const roomId = this.connectionService.createRoom(socket);
         const roomInfo = await this.roomService.createRoom(gameInfoId, this.server, roomId);
         socket.data.isAdmin = true;
@@ -145,10 +145,10 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     }
 
     @SubscribeMessage(SocketEvent.getPlayerList)
-    sendPlayerList(@ConnectedSocket() socket: Socket) {
+    sendPlayerList(@ConnectedSocket() socket: Socket): void {
         const roomId = socket.data.roomId;
         if (!roomId)  {
-            return [];
+            return;
         }
         if (this.roomService.has(roomId)) {
             socket.emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));

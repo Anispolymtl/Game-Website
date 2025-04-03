@@ -42,6 +42,7 @@ describe('RoomStateService', () => {
             d4: DiceOption.ATTACK,
             d6: DiceOption.DEFENSE,
         },
+        inventory: [],
     };
 
     beforeEach(async () => {

@@ -4,6 +4,7 @@ import { GameIds } from '@app-server/constants/interfaces';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
+import { ItemType } from '@common/constants';
 import { AvatarWarp, Coords, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
@@ -45,19 +46,39 @@ export class CharacterMovementService {
     }
 
     movePlayer(roomId: string, playerId: string, coords: Coords): Coords[] {
+
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const validMove = Object.values(roomInfo.turnData.moves)
             .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
         const path: Coords[] = [];
+        // console.log('[movePlayer] Attempting move:', {
+        //     playerId,
+        //     targetCoords: coords,
+        //     isValidMove: !!validMove
+        // });
 
         if (validMove) {
+            const fullPath = this.helper.reconstructPath(coords, roomInfo.turnData.moves);
+
+            for (let i = 0; i < fullPath.length; i++) {
+                const currentCoords = fullPath[i];
+                path.push(currentCoords);
+                
+                const tile = roomInfo.getBoardTile(currentCoords);
+                if (tile.item !== ItemType.NONE) {
+                    this.updateRemainingMovement(roomInfo, playerId, i + 1);
+                    this.updatePlayerBoardPos(roomInfo, playerId, currentCoords);
+
+                    roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
+                    return path;
+                }
+            }
+
             this.updateRemainingMovement(roomInfo, playerId, validMove.cost);
-
-            path.push(...this.helper.reconstructPath(coords, roomInfo.turnData.moves));
-
             this.updatePlayerBoardPos(roomInfo, playerId, path[path.length - 1]);
+            roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
+            return fullPath;
         }
-
         roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
         return path;
     }
@@ -73,7 +94,9 @@ export class CharacterMovementService {
 
         this.moveDjikstra(pq, speed, roomInfo);
 
-        if (roomInfo.isTurnDone()) roomInfo.timer.end();
+        if (roomInfo.isTurnDone()) {
+            roomInfo.timer.end();
+        }
     }
 
     processValidActions(roomId: string, playerId: string): Coords[] {
@@ -209,4 +232,5 @@ export class CharacterMovementService {
 
         return null;
     }
+    
 }

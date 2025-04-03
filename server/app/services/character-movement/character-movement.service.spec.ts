@@ -76,7 +76,9 @@ describe('CharacterMovementService', () => {
             turnOrder: ['player1', 'player2'],
             currentTurn: 0,
             turnData: { actions: [], moves: {} },
-            getBoardTile: jest.fn(),
+            getBoardTile: jest.fn().mockReturnValue({ 
+                item: 'NONE' // or whatever value matches your ItemType.NONE
+              }),
             emitToRoom: jest.fn(),
             getPlayerAttributes: jest.fn().mockReturnValue({ action: 2, movement: 5 }),
             getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 0, y: 0 } }),
@@ -192,6 +194,9 @@ describe('CharacterMovementService', () => {
             turnData: { moves: { '2,2': validMove } },
             getPlayer: jest.fn().mockReturnValue(playerMock),
             emitToPlayer: jest.fn(),
+            getBoardTile: jest.fn().mockReturnValue({ 
+                item: ItemType.NONE
+              }),
         } as unknown as jest.Mocked<RoomInfo>;
 
         roomService.getRoomInfo.mockReturnValue(roomInfoMock7);

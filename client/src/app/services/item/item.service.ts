@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { BoardHelperService } from '@app/services/board-helper/board-helper.service';
 import { BoardService } from '@app/services/board/board.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
-import { ItemType, TERRAIN_TILES } from '@common/constants';
+import { ItemType, TERRAIN_TILES, TileType } from '@common/constants';
 import { Coords } from '@common/interfaces';
 
 @Injectable({
@@ -20,6 +20,11 @@ export class ItemService {
     }
 
     updateTileItem(coords: Coords, item: ItemType): void {
+        const tileType = this.boardService.getTileType(coords);
+        if (tileType !== TileType.BASE) {
+            return;
+        }
+
         if (!this.itemStateService.isItemAtCap(item) && TERRAIN_TILES.includes(this.boardService.getTileType(coords))) {
             const itemAtCoords = this.boardService.getTileItem(coords);
             this.itemStateService.updateItemsState(itemAtCoords, item);
