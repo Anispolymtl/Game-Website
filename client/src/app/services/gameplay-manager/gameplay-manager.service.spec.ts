@@ -46,8 +46,8 @@ describe('GameplayManagerService', () => {
             action: 0,
             evade: 2,
             d4: DiceOption.NONE,
-            d6: DiceOption.NONE
-        }
+            d6: DiceOption.NONE,
+        },
     };
 
     beforeEach(() => {
@@ -77,16 +77,13 @@ describe('GameplayManagerService', () => {
             'moveSequence',
         ]);
 
-        playerServiceSpy = jasmine.createSpyObj('PlayerService',
-            ['setPlayerList', 'setCurrentPlayer'],
-            {
-                getPlayerList: [],
-                getPlayer: mockPlayer,
-                playerList$: new BehaviorSubject<Player[]>([]),
-                currentPlayer$: new BehaviorSubject<Player>(mockPlayer),
-                maxPlayers: 6
-            }
-        );
+        playerServiceSpy = jasmine.createSpyObj('PlayerService', ['setPlayerList', 'setCurrentPlayer'], {
+            getPlayerList: [],
+            getPlayer: mockPlayer,
+            playerList$: new BehaviorSubject<Player[]>([]),
+            currentPlayer$: new BehaviorSubject<Player>(mockPlayer),
+            maxPlayers: 6,
+        });
 
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
@@ -163,12 +160,12 @@ describe('GameplayManagerService', () => {
         // Modifier le mock pour que le joueur soit organisateur
         const organizerMockPlayer = {
             ...mockPlayer,
-            isOrganizer: true
+            isOrganizer: true,
         };
 
         // Mettre à jour le mock du service
         Object.defineProperty(playerServiceSpy, 'getPlayer', {
-            get: () => organizerMockPlayer
+            get: () => organizerMockPlayer,
         });
 
         socketServiceSpy.emit.and.callFake((event, value) => {
