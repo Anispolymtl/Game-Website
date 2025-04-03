@@ -158,3 +158,9 @@ export interface PlayerLeftResponse {
     playerCoords: PlayerCoords,
     name: string,
 }
+
+export interface ItemPickedUpResponse {
+    type: ItemType,
+    coords: Coords,
+    rejected?: ItemType,
+}

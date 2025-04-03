@@ -1,5 +1,14 @@
 <div class="player-inventory-container">
     <p class="inventory-title">Inventaire</p>
-    <app-inventory-tile class="content" [type]="itemType1"></app-inventory-tile>
-    <app-inventory-tile class="content" [type]="itemType2"></app-inventory-tile>
+    <app-inventory-tile class="content" [type]="inventorySlot1"></app-inventory-tile>
+    <app-inventory-tile class="content" [type]="inventorySlot2"></app-inventory-tile>
+    @if(inventoryFull) {
+        <app-inventory-full-popup 
+            [inventorySlot1]="inventorySlot1" 
+            [inventorySlot2]="inventorySlot2" 
+            [itemPickedUp]="itemPickedUp" 
+            [itemCoords]="itemCoords"
+            (itemRejected)="onItemRejection($event)">
+        </app-inventory-full-popup>
+    }
 </div>

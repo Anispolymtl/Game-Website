@@ -1,81 +1,57 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { InventoryTileComponent } from '@app/components/inventory-tile/inventory-tile.component';
+import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ItemType } from '@common/constants';
-import { Coords } from '@common/interfaces';
+import { Coords, ItemPickedUpResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
-import { Subject } from 'rxjs';
+import { InventoryFullPopupComponent } from '@app/components/inventory-full-popup/inventory-full-popup/inventory-full-popup.component';
 
 @Component({
     selector: 'app-player-inventory',
     standalone: true,
-    imports: [CommonModule, InventoryTileComponent],
+    imports: [CommonModule, InventoryTileComponent, InventoryFullPopupComponent],
     templateUrl: './player-inventory.component.html',
     styleUrl: './player-inventory.component.scss',
 })
 export class PlayerInventoryComponent implements OnInit, OnDestroy {
-    itemType1: ItemType = ItemType.NONE;
-    itemType2: ItemType = ItemType.NONE;
+    inventorySlot1: ItemType;
+    inventorySlot2: ItemType;
+    inventoryFull: boolean;
+    itemPickedUp: ItemType;
+    itemCoords: Coords;
 
-    private destroy$ = new Subject<void>();
-
-    constructor(private socketService: SocketClientService) {}
-
-    ngOnInit() {
-        this.setupSocketListeners();
+    constructor(
+        private socketService: SocketClientService,
+        private playerService: PlayerService,
+    ) {
+        this.inventoryFull = false;
+        this.itemPickedUp = ItemType.NONE;
+        this.itemCoords = { x: 0, y: 0 };
+        this.playerService.currentPlayer$.subscribe((player: Player) => {
+            this.inventorySlot1 = player.inventory[0] || ItemType.NONE;
+            this.inventorySlot2 = player.inventory[1] || ItemType.NONE;
+        });
     }
 
-    private setupSocketListeners() {
-        // Listen for item pickup
-        this.socketService.on<{ item: ItemType, coords: Coords }>(
-            SocketEvent.itemPickedUp,
-            (response) => this.addItemToInventory(response.item)
-        );
-
-        // Listen for item removal
-        this.socketService.on<{ slot: number }>(
-            SocketEvent.itemRemoved,
-            (response) => this.removeItemFromInventory(response.slot)
-        );
-
-        // Listen for inventory update
-        this.socketService.on<{ items: ItemType[] }>(
-            SocketEvent.inventoryUpdate,
-            (response) => this.updateInventory(response.items)
-        );
+    ngOnInit() {
+        this.socketService.on(SocketEvent.inventoryFull, this.inventoryFullListener);
     }
 
     ngOnDestroy() {
-        this.destroy$.next();
-        this.destroy$.complete();
+        this.socketService.off(SocketEvent.inventoryFull, this.inventoryFullListener);
     }
 
-    private addItemToInventory(item: ItemType): void {
-        if (this.itemType1 === ItemType.NONE) {
-            this.itemType1 = item;
-        } else if (this.itemType2 === ItemType.NONE) {
-            this.itemType2 = item;
-        }
+    onItemRejection(item: ItemType): void {
+        this.inventoryFull = false;
+        const rejectedItem: ItemPickedUpResponse = { type: this.itemPickedUp, coords: this.itemCoords, rejected: item };
+        this.socketService.emit(SocketEvent.itemRejected, rejectedItem);
     }
 
-    private removeItemFromInventory(slot: number): void {
-        if (slot === 0) {
-            this.itemType1 = ItemType.NONE;
-        } else if (slot === 1) {
-            this.itemType2 = ItemType.NONE;
-        }
-    }
-
-    private updateInventory(items: ItemType[]): void {
-        this.itemType1 = items[0] || ItemType.NONE;
-        this.itemType2 = items[1] || ItemType.NONE;
-    }
-
-    // useItem(slot: number): void {
-    //     const item = slot === 0 ? this.itemType1 : this.itemType2;
-    //     if (item !== ItemType.NONE) {
-    //         this.socketService.emit(SocketEvent.useItem, { slot, item });
-    //     }
-    // }
+    private inventoryFullListener = (item: ItemPickedUpResponse) => {
+        this.itemPickedUp = item.type;
+        this.itemCoords = item.coords;
+        this.inventoryFull = true;
+    };
 }

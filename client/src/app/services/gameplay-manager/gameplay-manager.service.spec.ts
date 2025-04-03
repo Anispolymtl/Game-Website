@@ -50,7 +50,7 @@ describe('GameplayManagerService', () => {
             'removeAvatarCoords',
             'moveSequence',
         ]);
-        playerServiceSpy = jasmine.createSpyObj('PlayerService', ['getPlayerList', 'setPlayerList', 'getPlayer'], {
+        playerServiceSpy = jasmine.createSpyObj('PlayerService', ['getPlayerList', 'setPlayerList', 'getPlayer', 'setCurrentPlayer'], {
             getPlayer: { isOrganizer: true },
         });
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);

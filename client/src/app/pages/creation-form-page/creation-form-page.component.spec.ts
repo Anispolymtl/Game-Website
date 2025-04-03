@@ -45,6 +45,7 @@ describe('CreationFormPageComponent', () => {
         isActive: false,
         isWinner: false,
         score: 0,
+        inventory: [],
     };
 
     beforeEach(async () => {

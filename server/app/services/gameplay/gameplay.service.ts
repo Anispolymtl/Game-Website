@@ -134,10 +134,10 @@ export class GameplayService {
         this.roomService.deleteRoom(roomId);
     }
 
-    replaceRandItems(board: GameBoardTile[][]): void {
+    private replaceRandItems(board: GameBoardTile[][]): void {
         const itemsOnBoard = new Set<ItemType>();
-        board.forEach(row => {
-            row.forEach(tile => {
+        board.forEach((row) => {
+            row.forEach((tile) => {
                 if (tile.item !== ItemType.RAND && tile.item !== ItemType.NONE && tile.item !== ItemType.FLAG && tile.item !== ItemType.START) {
                     itemsOnBoard.add(tile.item);
                 }
@@ -145,21 +145,21 @@ export class GameplayService {
         });
 
         const availableItems: ItemType[] = [];
-        Object.values(ItemType).filter(item =>
+        Object.values(ItemType).filter((item) =>
             typeof item === 'number' &&
             item !== ItemType.NONE &&
             item !== ItemType.RAND &&
             item !== ItemType.START &&
             item !== ItemType.FLAG
-        ).forEach(item => {
+        ).forEach((item) => {
             if (!itemsOnBoard.has(item as ItemType)) {
                 availableItems.push(item as ItemType);
             }
         }
         );
 
-        board.forEach(row => {
-            row.forEach(tile => {
+        board.forEach((row) => {
+            row.forEach((tile) => {
                 if (tile.item === ItemType.RAND) {
                     if (availableItems.length > 0) {
                         const randomIndex = Math.floor(Math.random() * availableItems.length);
@@ -167,7 +167,6 @@ export class GameplayService {
                         availableItems.splice(randomIndex, 1);
                     } else {
                         tile.item = ItemType.NONE;
-                        console.log('No available items left, setting to NONE');
                     }
                 }
             });

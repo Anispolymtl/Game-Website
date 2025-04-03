@@ -1,36 +1,14 @@
 import { Injectable } from '@angular/core';
+import { PlayerService } from '@app/services/player/player.service';
 import { ItemType } from '@common/constants';
-import { PlayerService } from '../player/player.service';
-//import { SocketClientService } from '../socket-client/socket-client.service';
 
 @Injectable({
-    providedIn: 'root'
+    providedIn: 'root',
 })
 export class PlayerInventoryService {
-    constructor(
-        //private socketService: SocketClientService,
-        private playerService: PlayerService
-    ) {}
+    // Mettre la logique du player inventory component ici?
 
-    addItem(item: ItemType): boolean {
-        const currentPlayer = this.playerService.getPlayer;
-        const emptySlot = currentPlayer.inventory.findIndex(slot => slot === ItemType.NONE);
-
-        if (emptySlot !== -1) {
-            const newInventory = [...currentPlayer.inventory];
-            newInventory[emptySlot] = item;
-
-            // Mettre à jour le player via PlayerService 
-            // ++ ajouter les stats au player pour item de type 1.
-            const updatedPlayer = {
-                ...currentPlayer,
-                inventory: newInventory
-            };
-            this.playerService.setCurrentPlayer(updatedPlayer);
-            return true;
-        }
-        return false;
-    }
+    constructor(private playerService: PlayerService) {}
 
     removeItem(slot: number): void {
         const currentPlayer = this.playerService.getPlayer;
@@ -41,7 +19,7 @@ export class PlayerInventoryService {
             // Mettre à jour le player via PlayerService
             const updatedPlayer = {
                 ...currentPlayer,
-                inventory: newInventory
+                inventory: newInventory,
             };
             this.playerService.setCurrentPlayer(updatedPlayer);
         }
@@ -51,7 +29,7 @@ export class PlayerInventoryService {
         const currentPlayer = this.playerService.getPlayer;
         const updatedPlayer = {
             ...currentPlayer,
-            inventory: [ItemType.NONE, ItemType.NONE]
+            inventory: [ItemType.NONE, ItemType.NONE],
         };
         this.playerService.setCurrentPlayer(updatedPlayer);
     }

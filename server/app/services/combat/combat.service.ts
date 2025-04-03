@@ -9,7 +9,7 @@ import {
 import { GameEvents } from '@app-server/constants/game-events';
 import { GameIds, PlayerData } from '@app-server/constants/interfaces';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { CombatOption, DiceOption, DiceSides, TileType } from '@common/constants';
+import { CombatOption, DiceOption, DiceSides, GameMode, TileType } from '@common/constants';
 import { AttackResult, CombatResponse, Player, PlayerAttributes } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
@@ -22,7 +22,7 @@ export class CombatService {
         private readonly eventEmitter: EventEmitter2,
     ) {}
 
-    startCombat(roomId: string, attackerId: string, defenderId: string) {
+    startCombat(roomId: string, attackerId: string, defenderId: string): void {
         const roomInfo = this.roomService.getRoomInfo(roomId);
 
         const attacker = roomInfo.getPlayer(attackerId);
@@ -64,7 +64,7 @@ export class CombatService {
         roomInfo.timer.end(CombatOption.ATTACK);
     }
 
-    combattantLeft(roomInfo: RoomInfo, leavingPlayer: Player) {
+    combattantLeft(roomInfo: RoomInfo, leavingPlayer: Player): void {
         const winnerId = roomInfo.combatOrder.find((playerId: string) => playerId !== leavingPlayer.id);
         const winner = roomInfo.getPlayer(winnerId);
 
@@ -80,7 +80,7 @@ export class CombatService {
         }, COMBAT_TURN_INTERMISSION_SEC, [winner.id]);
     }
 
-    private resetAttributes(attackerAttr: PlayerAttributes, defenderAttr: PlayerAttributes) {
+    private resetAttributes(attackerAttr: PlayerAttributes, defenderAttr: PlayerAttributes): void {
         attackerAttr.evade = 2;
         defenderAttr.evade = 2;
 
@@ -88,7 +88,7 @@ export class CombatService {
         defenderAttr.health = defenderAttr.maxHealth;
     }
 
-    private initiateAttack(roomInfo: RoomInfo) {
+    private initiateAttack(roomInfo: RoomInfo): void {
         const turnAttackerId = roomInfo.combatOrder[roomInfo.currentAttacker];
         const timerDelay = roomInfo.getPlayerAttributes(turnAttackerId).evade > 0 ? EVADE_COMBAT_TURN_TIME_SEC : NON_EVADE_COMBAT_TURN_TIME_SEC;
         roomInfo.emitToPlayer(SocketEvent.beginAttackTurn, null, turnAttackerId);
@@ -98,7 +98,7 @@ export class CombatService {
         }, timerDelay, roomInfo.combatOrder, CombatOption.ATTACK);
     }
 
-    private combatLoop(roomInfo: RoomInfo, combatOption: CombatOption) {
+    private combatLoop(roomInfo: RoomInfo, combatOption: CombatOption): void {
         const combatDoneMessage = this.combatTurn(roomInfo, combatOption);
 
         roomInfo.timer.setSecondary(() => {
@@ -112,7 +112,7 @@ export class CombatService {
         }, COMBAT_TURN_INTERMISSION_SEC, roomInfo.combatOrder);
     }
 
-    private finishCombat(roomInfo: RoomInfo, message: string) {
+    private finishCombat(roomInfo: RoomInfo, message: string): void {
         roomInfo.emitToCombat(SocketEvent.combatDone, message);
         delete roomInfo.combatOrder;
         delete roomInfo.currentAttacker;
@@ -227,9 +227,12 @@ export class CombatService {
         return player.attributes.health === 0;
     }
 
-    private increaseScore(roomInfo: RoomInfo, player: Player) {
+    private increaseScore(roomInfo: RoomInfo, player: Player): void {
         player.score++;
         roomInfo.emitToRoom(SocketEvent.scoreIncreased, player.name);
+        if (roomInfo.gameMode !== GameMode.NORMAL) {
+            return;
+        }
 
         if (player.score >= WINNING_SCORE) {
             roomInfo.winner = player.id;
@@ -247,31 +250,31 @@ export class CombatService {
         roomInfo.emitToCombat(SocketEvent.updateDiceResults, clientDiceResults);
     }
 
-    private isTurnAttackerCombatInitiator(roomInfo: RoomInfo) {
+    private isTurnAttackerCombatInitiator(roomInfo: RoomInfo): boolean {
         return roomInfo.currentAttacker === 0;
     }
 
-    private emitAttackSuccessMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player) {
+    private emitAttackSuccessMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player): void {
         roomInfo.emitToPlayer(SocketEvent.combatInfo, `Votre attaque contre ${turnDefender.name} a réussit!`, turnAttacker.id);
         roomInfo.emitToPlayer(SocketEvent.combatInfo, `${turnAttacker.name} vous attaque et réussit!`, turnDefender.id);
     }
 
-    private emitAttackFailedMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player) {
+    private emitAttackFailedMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player): void {
         roomInfo.emitToPlayer(SocketEvent.combatInfo, `${turnDefender.name} évite votre attaque!`, turnAttacker.id);
         roomInfo.emitToPlayer(SocketEvent.combatInfo, `${turnAttacker.name} vous attaque, mais il manque son coup!`, turnDefender.id);
     }
 
-    private emitEvadeSuccessMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player) {
+    private emitEvadeSuccessMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player): void {
         roomInfo.emitToPlayer(SocketEvent.combatInfo, 'Votre tentative d\'évasion réussit!', turnAttacker.id);
         roomInfo.emitToPlayer(SocketEvent.combatInfo, `${turnAttacker.name} s'évade!`, turnDefender.id);
     }
 
-    private emitEvadeFailedMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player) {
+    private emitEvadeFailedMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player): void {
         roomInfo.emitToPlayer(SocketEvent.combatInfo, 'Votre tentative d\'évasion échoue!', turnAttacker.id);
         roomInfo.emitToPlayer(SocketEvent.combatInfo, `${turnAttacker.name} tente s'évader, mais échoue!`, turnDefender.id);
     }
 
-    private emitCombatEndMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player) {
+    private emitCombatEndMessage(roomInfo: RoomInfo, turnAttacker: Player, turnDefender: Player): void {
         roomInfo.emitToPlayer(SocketEvent.combatInfo, 'Vous remportez le combat! :)))))', turnAttacker.id);
         roomInfo.emitToPlayer(SocketEvent.combatInfo, 'Vous avez perdu le combat! :(((((', turnDefender.id);
     }

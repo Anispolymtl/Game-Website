@@ -6,7 +6,7 @@ import { GameplayService } from '@app-server/services/gameplay/gameplay.service'
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { ItemType } from '@common/constants';
-import { Coords } from '@common/interfaces';
+import { Coords, ItemPickedUpResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { OnEvent } from '@nestjs/event-emitter';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
@@ -17,8 +17,8 @@ export class GameplayGateway {
     @WebSocketServer() private server: Server;
 
     constructor(
-        private readonly gameplayService: GameplayService, 
-        private readonly roomService: RoomStateService, 
+        private readonly gameplayService: GameplayService,
+        private readonly roomService: RoomStateService,
         private readonly itemService: ItemService,
     ) {}
 
@@ -30,6 +30,7 @@ export class GameplayGateway {
             roomInfo.timer.end();
             return;
         }
+        // MEttre la logique qui vérifier si, en mode ctf, le joueur et son équipe on gagné et qui set le roomInfo.winner
 
         if (roomInfo.winner) {
             this.gameplayService.finishGame(ids.room);
@@ -60,11 +61,10 @@ export class GameplayGateway {
             });
 
             setTimeout(() => {
-                // Check if the last position in the path has an item to pick up
                 const finalPosition = path[path.length - 1];
                 const tile = roomInfo.getBoardTile(finalPosition);
-            
-                if (tile.item !== ItemType.NONE) {
+
+                if (tile.item !== ItemType.NONE && tile.item !== ItemType.START) {
                     this.itemService.handleItemPickup(roomInfo, socket.id, finalPosition);
                 }
                 if (!roomInfo.timer.unhold()) this.sendTurnData({ player: socket.id, room: roomId });
@@ -155,52 +155,20 @@ export class GameplayGateway {
         }
     }
 
-    // @SubscribeMessage(SocketEvent.requestItemPickup)
-    // handleItemPickup(socket: Socket, payload: { coords: Coords, playerId: string }): void {
+    @SubscribeMessage(SocketEvent.itemRejected)
+    updateItemDroppedLocation(socket: Socket, item: ItemPickedUpResponse): void {
+        const roomId = socket.data.roomId;
+        if (!roomId) return;
 
-    //     const roomId = socket.data.roomId;
-    //     const roomInfo = this.roomService.getRoomInfo(roomId);
-    //     const playerId = socket.id;
+        const roomInfo = this.roomService.getRoomInfo(roomId);
 
-    //     this.characterMovementService.handleItemPickup(roomInfo, playerId, payload.coords);
-    // }
+        // console.log('Handling item rejection', item.type, "with coords: ", item.coords, "for player: ", socket.id);
+        this.itemService.handleItemRejection(roomInfo, item, socket.id);
+    }
 
-    // @SubscribeMessage(SocketEvent.useItem)
-    // handleUseItem(socket: Socket, data: { slot: number, item: ItemType }) {
-    //     const roomId = socket.data.roomId;
-    //     const playerId = socket.id;
-    //     const roomInfo = this.roomService.getRoomInfo(roomId);
-    //     const player = roomInfo.getPlayer(playerId);
+    // @SubscribeMessage(SocketEvent.affectPlayerWithItem)
+    // affectPlayerWithItem(socket: Socket): void {
 
-    //     // Remove item from inventory
-    //     if (player.inventory[data.slot] === data.item) {
-    //         player.inventory[data.slot] = ItemType.NONE;
-
-    //         // Emit inventory update to the player
-    //         socket.emit(SocketEvent.inventoryUpdate, {
-    //             items: player.inventory
-    //         });
-
-    //         // Handle item effect based on type
-    //         this.handleItemEffect(roomInfo, playerId, data.item);
-    //     }
-    // }
-
-    // private handleItemEffect(roomInfo: RoomInfo, playerId: string, item: ItemType) {
-    //     const player = roomInfo.getPlayer(playerId);
-
-    //     switch (item) {
-    //         case ItemType.FONC2:
-    //             player.attributes.health = Math.min(
-    //                 player.attributes.health + 2,
-    //                 player.attributes.maxHealth
-    //             );
-    //             break;
-    //         // Add other item effects here
-    //     }
-
-    //     // Notify all players about the item use
-    //     this.server.to(roomInfo.id).emit(SocketEvent.playerUpdated, player);
     // }
 
     nextTurn(roomId: string): void {
