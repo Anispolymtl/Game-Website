@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { PlayerService } from '@app/services/player/player.service';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { DiceOption, emptyPlayer } from '@common/constants';
 import { AvatarImage, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
-import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 
 describe('PlayerService', () => {
     let service: PlayerService;
@@ -25,6 +25,7 @@ describe('PlayerService', () => {
             isPlaying: true,
             isActive: true,
             isWinner: false,
+            inventory: [],
             attributes: {
                 attack: 10,
                 defense: 5,
