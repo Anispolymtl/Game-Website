@@ -37,6 +37,7 @@ describe('PlayerService', () => {
                 d4: DiceOption.ATTACK,
                 d6: DiceOption.DEFENSE,
             },
+            inventory: [],
         };
 
         mockPlayerList = [mockPlayer];

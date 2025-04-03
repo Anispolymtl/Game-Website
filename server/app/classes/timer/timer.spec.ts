@@ -102,7 +102,7 @@ describe('Timer', () => {
         timer.set(callback, 5);
 
         advanceTimersByMs(TIMER_REFRESH_MS);
-        timer.pause();
+        timer.stop();
         advanceTimersByMs(TIMER_REFRESH_MS * 10);
 
         expect(callback).not.toHaveBeenCalled();

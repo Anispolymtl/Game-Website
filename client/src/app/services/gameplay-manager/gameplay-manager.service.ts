@@ -6,6 +6,7 @@ import { BoardService } from '@app/services/board/board.service';
 import { GameActionsService } from '@app/services/game-actions/game-actions.service';
 import { ImageService } from '@app/services/image/image.service';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
+import { PlayerInventoryService } from '@app/services/player-inventory/player-inventory.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { TilePopupService } from '@app/services/tile-popup/tile-popup.service';
@@ -24,6 +25,7 @@ import {
     AvatarWarp,
     Coords,
     GameStartResponse,
+    ItemPickedUpResponse,
     Log,
     Player,
     PlayerLeftResponse,
@@ -50,6 +52,7 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly router: Router;
     private readonly popupService: TilePopupService;
     private readonly imageService: ImageService;
+    private readonly inventoryService: PlayerInventoryService;
 
     private isActionMode: BehaviorSubject<boolean>;
 
@@ -62,6 +65,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.gameActionsService = inject(GameActionsService);
         this.imageService = inject(ImageService);
         this.popupService = inject(TilePopupService);
+        this.inventoryService = inject(PlayerInventoryService);
 
         this.isActionMode = new BehaviorSubject<boolean>(false);
 
@@ -126,6 +130,9 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.on(SocketEvent.nextTurn, (playerName: string) => this.updateCurrentPlayer(playerName));
         this.socketService.on(SocketEvent.updateDebugMode, (isDebug: boolean) => (this.isDebug = isDebug));
         this.socketService.on(SocketEvent.playerLeft, (leftResponse: PlayerLeftResponse) => this.removePlayer(leftResponse));
+        /// ////////////////////////////////////////
+        this.socketService.on(SocketEvent.itemRemoved, (coords: Coords) => this.boardService.updateTileItem(coords, ItemType.NONE));
+        this.socketService.on(SocketEvent.itemAdded, (item: ItemPickedUpResponse) => this.boardService.updateTileItem(item.coords, item.type));
     }
 
     private removePlayer(leftResponse: PlayerLeftResponse) {
@@ -242,6 +249,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.boardService.loadBoard(game.board, game.boardSize, game.gameMode);
         this.playerService.setPlayerList(game.playerList);
         this.gameActionsService.placeAvatars(game.avatarPos);
+        this.inventoryService.resetInventory(); // Ajout de cette ligne
         this.router.navigate(['/game']);
         this.socketService.emit(SocketEvent.playerJoined);
     }

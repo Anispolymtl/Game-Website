@@ -269,13 +269,14 @@ describe('ConnectionGateway', () => {
             expect(mockServer.to).toBeCalledWith(undefined);
         });
     });
+
     describe('sendPlayerList', () => {
-        it('should return an empty array when roomId is undefined', () => {
+        it('should return an undefined when roomId is undefined', () => {
             const socketWithoutRoomId = {
                 ...mockSocket,
                 data: {}
             };
-            expect(gateway.sendPlayerList(socketWithoutRoomId as Socket)).toEqual([]);
+            expect(gateway.sendPlayerList(socketWithoutRoomId as Socket)).toEqual(undefined);
         });
 
         it('should emit updatePlayersList event when roomId exists and room exists', () => {
