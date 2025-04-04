@@ -12,6 +12,12 @@ export class ItemService {
         const tile = roomInfo.getBoardTile(coords);
         const player = roomInfo.getPlayer(playerId);
         // console.log('[handleItemPickup] Attempting to pick up item on tile:', tile, "for player ", player.name);
+
+        if (tile.item === ItemType.FLAG) {
+            this.handleFlagPickup(roomInfo, playerId, coords, tile, player);
+            return;
+        }
+
         if (tile.item !== ItemType.NONE && tile.item !== ItemType.START) {
             if (player.inventory.length < 2) {
                 player.inventory.push(tile.item);
