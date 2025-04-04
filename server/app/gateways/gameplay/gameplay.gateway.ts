@@ -25,7 +25,6 @@ export class GameplayGateway {
     @OnEvent(GameEvents.SendData)
     sendTurnData(ids: GameIds): void {
         const roomInfo = this.roomService.getRoomInfo(ids.room);
-
         if (!roomInfo.getPlayer(ids.player).isActive) {
             roomInfo.timer.end();
             return;

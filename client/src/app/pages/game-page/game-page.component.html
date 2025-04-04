@@ -1,5 +1,8 @@
 <div class="container">
     <div class="background">
+            @if(gameplayService.isDebug) {
+                <p class="debug-mode"> Le Mode Déboggage est activé!</p>
+            }
             <app-player-info />
             <app-player-inventory />
             <app-board-container/>
