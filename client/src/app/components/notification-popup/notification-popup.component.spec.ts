@@ -5,9 +5,9 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { DiceOption } from '@common/constants';
 import { Log, Player } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject, of } from 'rxjs';
 import { NotificationPopupComponent } from './notification-popup.component';
-import { SocketEvent } from '@common/socket-events';
 
 const playerMock: Player = {
     id: 'someId',
@@ -35,6 +35,7 @@ const playerMock: Player = {
     },
     inventory: [],
 };
+
 describe('NotificationPopupComponent', () => {
     let component: NotificationPopupComponent;
     let fixture: ComponentFixture<NotificationPopupComponent>;
