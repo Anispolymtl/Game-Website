@@ -17,14 +17,16 @@ export class InventoryTileComponent implements OnInit, OnChanges {
     itemTitle: string;
     itemImage: string;
 
-    tileHeight = ITEM_TILE_HEIGHT;
-    tileWidth = ITEM_TILE_WIDTH;
+    tileHeight: string;
+    tileWidth: string;
 
     constructor() {
         this.hoveredItemType = null;
         this.itemDescription = '';
         this.itemTitle = '';
         this.itemImage = '';
+        this.tileHeight = ITEM_TILE_HEIGHT;
+        this.tileWidth = ITEM_TILE_WIDTH;
     }
 
     ngOnInit() {

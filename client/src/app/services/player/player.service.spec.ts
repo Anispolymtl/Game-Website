@@ -25,7 +25,6 @@ describe('PlayerService', () => {
             isPlaying: true,
             isActive: true,
             isWinner: false,
-            inventory: [],
             attributes: {
                 attack: 10,
                 defense: 5,
@@ -38,6 +37,7 @@ describe('PlayerService', () => {
                 d4: DiceOption.ATTACK,
                 d6: DiceOption.DEFENSE,
             },
+            inventory: [],
         };
 
         mockPlayerList = [mockPlayer];

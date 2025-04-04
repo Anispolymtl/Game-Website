@@ -21,7 +21,6 @@ const playerMock: Player = {
     isPlaying: false,
     isActive: false,
     isWinner: false,
-    inventory: [],
     attributes: {
         attack: 0,
         defense: 0,
@@ -34,7 +33,9 @@ const playerMock: Player = {
         d4: DiceOption.NONE,
         d6: DiceOption.NONE,
     },
+    inventory: [],
 };
+
 describe('NotificationPopupComponent', () => {
     let component: NotificationPopupComponent;
     let fixture: ComponentFixture<NotificationPopupComponent>;

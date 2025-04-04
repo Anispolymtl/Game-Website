@@ -148,7 +148,7 @@ export class GameplayService {
         this.roomService.deleteRoom(roomId);
     }
 
-    replaceRandItems(board: GameBoardTile[][]): void {
+    private replaceRandItems(board: GameBoardTile[][]): void {
         const itemsOnBoard = new Set<ItemType>();
         board.forEach((row) => {
             row.forEach((tile) => {

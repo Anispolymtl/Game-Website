@@ -27,6 +27,7 @@ describe('CombatService', () => {
     const defenderId = 'player-2';
 
     const mockAttacker: Player = {
+
         id: attackerId,
         name: 'Attacker',
         isInCombat: false,
@@ -39,7 +40,8 @@ describe('CombatService', () => {
             speed: 4,
             evade: 2,
             d4: DiceOption.NONE
-        }
+        },
+        inventory: [],
     } as Player;
 
     const mockDefender: Player = {
@@ -55,18 +57,17 @@ describe('CombatService', () => {
             speed: 4,
             evade: 2,
             d4: DiceOption.NONE
-        }
+        },
+        inventory: [],
     } as Player;
 
-    let winnerValue: string | undefined;
     const mockRoomInfo = {
         id: roomId,
         combatOrder: [attackerId, defenderId],
         currentAttacker: 0,
         turnOrder: [attackerId, defenderId],
         currentTurn: 0,
-        get winner() { return winnerValue; },
-        set winner(value: string | undefined) { winnerValue = value; },
+        winner: undefined,
         timer: {
             savePrimary: jest.fn(),
             setSecondary: jest.fn(),

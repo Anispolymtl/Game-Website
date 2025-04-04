@@ -1,0 +1,13 @@
+<div class="inventory-full-popup-container">
+    <div class="inventory-full-popup">
+        <p class="inventory-title">Vous ne pouvez avoir que deux items. Veuillez choisir un item a rejeté:</p>
+        <div class="items-container">
+            <app-inventory-tile class="content" [type]="inventorySlot1" (click)="selectItem(inventorySlot1)" [class.isSelected]="rejectedItem === inventorySlot1"></app-inventory-tile>
+            <app-inventory-tile class="content" [type]="inventorySlot2" (click)="selectItem(inventorySlot2)" [class.isSelected]="rejectedItem === inventorySlot2"></app-inventory-tile>
+            <app-inventory-tile class="content" [type]="itemPickedUp" (click)="selectItem(itemPickedUp)" [class.isSelected]="rejectedItem === itemPickedUp"></app-inventory-tile>
+        </div>
+        <div class="button">
+            <button class="custom-button" (click)="rejectItem()">Rejeter l'item</button>
+        </div>
+    </div>
+</div>

@@ -25,6 +25,7 @@ import {
     AvatarWarp,
     Coords,
     GameStartResponse,
+    ItemPickedUpResponse,
     Log,
     Player,
     PlayerLeftResponse,
@@ -134,15 +135,17 @@ export class GameplayManagerService implements TileInteractionService {
             this.boardService.updateTileItem(coords, ItemType.NONE);
             // console.log('Item removed from tile:', coords);
         });
-        this.socketService.on(SocketEvent.itemPickedUp, (response: { item: ItemType; coords: Coords; playerId: string }) => {
-            // On ne fait que la mise à jour de l'inventaire pour le joueur concerné -> déja fait car emit seulement au joueur
-            this.inventoryService.addItem(response.item);
-            // console.log('Item picked up:', response.item, 'at', response.coords);
-        });
+        // this.socketService.on(SocketEvent.itemPickedUp, (response: { item: ItemType; coords: Coords; playerId: string }) => {
+        //     // On ne fait que la mise à jour de l'inventaire pour le joueur concerné -> déja fait car emit seulement au joueur
+        //     this.inventoryService.addItem(response.item);
+        // });
         this.socketService.on(SocketEvent.ctfError, (errorLog: Log) => {
             this.notificationService.showError(errorLog);
         });
         // this.socketService.on(SocketEvent.inventoryFull, (response: { item: ItemType, coords: Coords }) => {});
+        /// ////////////////////////////////////////
+        this.socketService.on(SocketEvent.itemRemoved, (coords: Coords) => this.boardService.updateTileItem(coords, ItemType.NONE));
+        this.socketService.on(SocketEvent.itemAdded, (item: ItemPickedUpResponse) => this.boardService.updateTileItem(item.coords, item.type));
     }
 
     private removePlayer(leftResponse: PlayerLeftResponse) {
