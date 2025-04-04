@@ -25,9 +25,7 @@ export class GameplayGateway {
     @OnEvent(GameEvents.SendData)
     sendTurnData(ids: GameIds): void {
         const roomInfo = this.roomService.getRoomInfo(ids.room);
-        console.log('[GameplayGateway] Sending turn data', ids);
         if (!roomInfo.getPlayer(ids.player).isActive) {
-            console.log('[GameplayGateway] Player is not active, ending turn');
             roomInfo.timer.end();
             return;
         }
@@ -41,7 +39,6 @@ export class GameplayGateway {
         this.gameplayService.processValidMoves(ids.room, ids.player, roomInfo.getPlayerAttributes(ids.player).movement);
 
         if (!this.roomService.getRoomInfo(ids.room).isTurnDone()) {
-            console.log('[GameplayGateway] Sending turn data after isTurnDone', ids);
             this.server.to(ids.player).emit(SocketEvent.sendTurnData, roomInfo.turnData);
         }
     }

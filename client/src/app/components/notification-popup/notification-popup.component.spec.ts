@@ -33,7 +33,7 @@ const playerMock: Player = {
         d4: DiceOption.NONE,
         d6: DiceOption.NONE,
     },
-    inventory: [], 
+    inventory: [],
 };
 describe('NotificationPopupComponent', () => {
     let component: NotificationPopupComponent;
