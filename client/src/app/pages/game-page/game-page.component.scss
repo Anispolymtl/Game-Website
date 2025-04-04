@@ -73,3 +73,14 @@
         right: 20px;
     }
 }
+
+.debug-mode {
+    position: absolute;
+    left: 43.5vw;
+    z-index: 1000;
+    background-color: rgba(255, 255, 255, 0.915);
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 16px;
+    color: red;
+}

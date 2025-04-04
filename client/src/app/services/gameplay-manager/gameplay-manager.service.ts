@@ -89,10 +89,12 @@ export class GameplayManagerService implements TileInteractionService {
 
     leaveGame(): void {
         this.socketService.emit(SocketEvent.leaveRoom);
+        this.isDebug = false;
         this.router.navigate(['/home']);
     }
 
     startGame(): void {
+        this.isDebug = false;
         this.socketService.emit(SocketEvent.startGame, this.isDebug);
     }
 
@@ -113,7 +115,7 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
-    enableDebug() {
+    toggleDebugMode() {
         if (this.playerService.getPlayer.isOrganizer) {
             this.socketService.emit(SocketEvent.updateDebugMode, !this.isDebug);
         }
