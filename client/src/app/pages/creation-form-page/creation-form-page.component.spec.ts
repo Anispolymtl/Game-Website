@@ -6,7 +6,7 @@ import { NotificationPopupComponent } from '@app/components/notification-popup/n
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { DiceOption, KICK_REDIRECT_DELAY } from '@common/constants';
+import { DiceOption, ItemType, KICK_REDIRECT_DELAY } from '@common/constants';
 import { JoinRoomResponse, Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject, of } from 'rxjs';
@@ -45,7 +45,7 @@ describe('CreationFormPageComponent', () => {
         isActive: false,
         isWinner: false,
         score: 0,
-        inventory: [],
+        inventory: [] as ItemType[],
     };
 
     beforeEach(async () => {

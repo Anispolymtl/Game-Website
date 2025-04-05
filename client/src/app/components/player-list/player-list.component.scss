@@ -48,6 +48,20 @@
         margin: 0px;
         padding: 5px;
     }
+    &.team-red {
+        border-left: 4px solid #ff4444;
+    }
+
+    &.team-blue {
+        border-left: 4px solid #4444ff;
+    }
+
+    .team-indicator {
+        font-size: 0.8em;
+        padding: 2px 6px;
+        border-radius: 4px;
+        margin-left: 8px;
+    }
 }
 
 .player-info {

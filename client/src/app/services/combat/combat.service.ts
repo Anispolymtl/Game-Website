@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { COMBAT_INFO_TIMER_MS, emptyPlayer, END_OF_COMBAT_MESSAGE_TIMER_MS } from '@common/constants';
@@ -22,11 +23,13 @@ export class CombatService {
     private readonly socketService: SocketClientService;
     private readonly playerService: PlayerService;
     private readonly snackBar: MatSnackBar;
+    private readonly notificationService: NotificationPopupService;
 
     constructor() {
         this.socketService = inject(SocketClientService);
         this.playerService = inject(PlayerService);
         this.snackBar = inject(MatSnackBar);
+        this.notificationService = inject(NotificationPopupService);
 
         this.diceRolled = false;
         this.isInCombat = false;
@@ -48,6 +51,12 @@ export class CombatService {
         this.socketService.on(SocketEvent.combatDone, (endMessage: string) => this.combatDone(endMessage));
         this.socketService.on(SocketEvent.kickedFromGame, () => this.kicked());
         this.socketService.on(SocketEvent.updateDiceResults, (diceResults: AttackResult) => this.updateDiceResults(diceResults));
+        this.socketService.on(SocketEvent.teamCombatError, () => {
+            this.notificationService.showError({
+                title: 'Combat impossible',
+                errors: ['Vous ne pouvez pas attaquer un joueur de votre équipe!'],
+            });
+        });
     }
 
     showCombatInfo(combatInfo: string) {
