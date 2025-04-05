@@ -175,9 +175,9 @@ describe('GameplayManagerService', () => {
         });
 
         service.isDebug = false;
-        service.enableDebug();
+        service.toggleDebugMode();
         expect(service.isDebug).toBeTrue();
-        service.enableDebug();
+        service.toggleDebugMode();
     });
 
     describe('Socket event handlers', () => {
