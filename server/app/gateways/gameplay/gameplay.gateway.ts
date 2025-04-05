@@ -27,21 +27,15 @@ export class GameplayGateway {
         const roomInfo = this.roomService.getRoomInfo(ids.room);
         const player = roomInfo.getPlayer(ids.player);
 
-        if (!roomInfo.getPlayer(ids.player).isActive) {
+        if (!player.isActive) {
             roomInfo.timer.end();
             return;
         }
-
-        if (roomInfo.gameMode === GameMode.CTF &&
-            player.hasFlag &&
-            this.gameplayService.checkPlayerAtInitialPosition(roomInfo, ids.player)) {
-
-            roomInfo.winner = ids.player;
-            this.gameplayService.finishGame(ids.room);
-            return;
-        }
+        
+        this.gameplayService.checkCTFWinCondition(roomInfo, ids.player);
 
         if (roomInfo.winner) {
+            console.log('Game finished, winner:', roomInfo.winner);
             this.gameplayService.finishGame(ids.room);
             return;
         }

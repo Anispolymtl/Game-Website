@@ -44,7 +44,7 @@ export class GameplayService {
         const avatarPos = this.selectStartingPos(roomInfo);
 
         const playerList = roomInfo.turnOrder.map((playerId: string) => roomInfo.getPlayer(playerId));
-        this.replaceRandItems(roomInfo.board);
+        this.replaceRandomItems(roomInfo.board);
 
         const board = roomInfo.board.map((row) => row.map((tile) => {
             const newTile = { ...tile };
@@ -148,7 +148,21 @@ export class GameplayService {
         this.roomService.deleteRoom(roomId);
     }
 
-    private replaceRandItems(board: GameBoardTile[][]): void {
+    checkCTFWinCondition(roomInfo: RoomInfo, playerId: string): void {
+        const playerData = roomInfo.getPlayerData(playerId);
+        const currentPos = playerData.coords.current;
+        const initialPos = playerData.coords.init;
+
+        if (roomInfo.gameMode === GameMode.CTF
+            && playerData.player.hasFlag
+            && currentPos.x === initialPos.x
+            && currentPos.y === initialPos.y) {
+            console.log('Player has returned to the initial position with the flag');
+            roomInfo.winner = playerData.player.id;
+        }
+    }
+
+    private replaceRandomItems(board: GameBoardTile[][]): void {
         const itemsOnBoard = new Set<ItemType>();
         board.forEach((row) => {
             row.forEach((tile) => {
@@ -169,8 +183,7 @@ export class GameplayService {
             if (!itemsOnBoard.has(item as ItemType)) {
                 availableItems.push(item as ItemType);
             }
-        }
-        );
+        });
 
         board.forEach((row) => {
             row.forEach((tile) => {
@@ -181,21 +194,11 @@ export class GameplayService {
                         availableItems.splice(randomIndex, 1);
                     } else {
                         tile.item = ItemType.NONE;
-                        // console.log('No available items left, setting to NONE');
                     }
                 }
             });
         });
     }
-
-    checkPlayerAtInitialPosition(roomInfo: RoomInfo, playerId: string): boolean {
-        const playerData = roomInfo.getPlayerData(playerId);
-        const currentPos = playerData.coords.current;
-        const initialPos = playerData.coords.init;
-
-        return currentPos.x === initialPos.x && currentPos.y === initialPos.y;
-    }
-
 
     private updatePlayerLeaving(roomInfo: RoomInfo, leavingPlayerData: PlayerData): void {
         if (leavingPlayerData.player.isOrganizer && roomInfo.isDebug) {
