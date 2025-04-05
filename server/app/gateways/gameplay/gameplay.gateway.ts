@@ -31,11 +31,10 @@ export class GameplayGateway {
             roomInfo.timer.end();
             return;
         }
-        
+
         this.gameplayService.checkCTFWinCondition(roomInfo, ids.player);
 
         if (roomInfo.winner) {
-            console.log('Game finished, winner:', roomInfo.winner);
             this.gameplayService.finishGame(ids.room);
             return;
         }

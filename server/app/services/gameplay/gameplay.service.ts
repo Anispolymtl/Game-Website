@@ -157,7 +157,6 @@ export class GameplayService {
             && playerData.player.hasFlag
             && currentPos.x === initialPos.x
             && currentPos.y === initialPos.y) {
-            console.log('Player has returned to the initial position with the flag');
             roomInfo.winner = playerData.player.id;
         }
     }
