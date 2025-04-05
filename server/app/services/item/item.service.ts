@@ -10,17 +10,18 @@ export class ItemService {
     handleItemPickup(roomInfo: RoomInfo, playerId: string, coords: Coords): void {
         const tile = roomInfo.getBoardTile(coords);
         const player = roomInfo.getPlayer(playerId);
-        // console.log('[handleItemPickup] Attempting to pick up item on tile:', tile, "for player ", player.name);
+
         if (tile.item !== ItemType.NONE && tile.item !== ItemType.START) {
             if (player.inventory.length < 2) {
                 player.inventory.push(tile.item);
-               //  console.log('[handleItemPickup] Item picked up:', tile.item, 'by player:', player.name);
-                tile.item = ItemType.NONE;
 
-                // Informer tous les joueurs de la disparition de l'item sur la tuile et update le currentPlayer
+                if (tile.item === ItemType.FLAG) {
+                    player.hasFlag = true;
+                }
+
+                tile.item = ItemType.NONE;
                 roomInfo.emitToRoom(SocketEvent.itemRemoved, coords);
                 roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, playerId);
-               //  console.log('[handleItemPickup] Inventory updated for player:', player.name, 'New inventory:', roomInfo.getPlayer(playerId).inventory);
 
                 // ajouter le emit du journal de la salle
             } else {
@@ -47,16 +48,21 @@ export class ItemService {
 
         if (item.rejected && item.type !== item.rejected) {
             const index = player.inventory.findIndex((slotItem) => slotItem === item.rejected);
-    
+
             if (index !== -1) {
                 droppedItem.type = player.inventory[index];
                 player.inventory[index] = item.type;
+
+                if (item.type === ItemType.FLAG) {
+                    player.hasFlag = true;
+                } else if (droppedItem.type === ItemType.FLAG) {
+                    player.hasFlag = false;
+                }
             }
         }
         tile.item = droppedItem.type;
         roomInfo.emitToRoom(SocketEvent.itemAdded, droppedItem);
         roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, playerId);
     }
-
 
 }

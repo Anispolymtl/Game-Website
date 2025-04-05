@@ -41,7 +41,10 @@ export enum SocketEvent {
     inventoryFull = 'inventoryFull',
     itemRemoved = 'itemRemoved',
     itemAdded = 'item-added',
-    itemRejected= 'item-rejected',
+    itemRejected = 'item-rejected',
     inventoryUpdate = 'inventoryUpdate',
     affectPlayerWithItem = 'affectPlayerWithItem',
+    flagPickedUp = 'flagPickedUp',
+    teamCombatError = 'teamCombatError',
+    ctfError = 'ctfError',
 }

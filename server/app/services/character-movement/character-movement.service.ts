@@ -4,7 +4,7 @@ import { GameIds } from '@app-server/constants/interfaces';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { ItemType } from '@common/constants';
+import { GameMode, ItemType } from '@common/constants';
 import { AvatarWarp, Coords, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
@@ -32,6 +32,11 @@ export class CharacterMovementService {
 
         let isAction = false;
         if (tile.playerId) {
+            const targetPlayer = roomInfo.getPlayer(tile.playerId);
+            if (roomInfo.gameMode === GameMode.CTF && player.team === targetPlayer.team) {
+                roomInfo.emitToPlayer(SocketEvent.teamCombatError, null, playerId);
+                return false;
+            }
             this.combatService.startCombat(roomId, playerId, tile.playerId);
             player.attributes.action--;
         } else if (this.helper.isTileDoor(tile.type)) {
@@ -51,7 +56,7 @@ export class CharacterMovementService {
         const validMove = Object.values(roomInfo.turnData.moves)
             .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
         const path: Coords[] = [];
-        // console.log('[movePlayer] Attempting move:', {
+        // //console.log('[movePlayer] Attempting move:', {
         //     playerId,
         //     targetCoords: coords,
         //     isValidMove: !!validMove
@@ -63,7 +68,7 @@ export class CharacterMovementService {
             for (let i = 0; i < fullPath.length; i++) {
                 const currentCoords = fullPath[i];
                 path.push(currentCoords);
-                
+
                 const tile = roomInfo.getBoardTile(currentCoords);
                 if (tile.item !== ItemType.NONE) {
                     this.updateRemainingMovement(roomInfo, playerId, i + 1);
@@ -232,5 +237,5 @@ export class CharacterMovementService {
 
         return null;
     }
-    
+
 }

@@ -65,6 +65,7 @@ describe('GameplayGateway unit tests', () => {
       evadeAttempt: jest.fn(),
       attackAttempt: jest.fn(),
       warpRequest: jest.fn(),
+      checkCTFWinCondition: jest.fn(),
     } as unknown as jest.Mocked<GameplayService>;
 
     roomStateServiceMock = {
