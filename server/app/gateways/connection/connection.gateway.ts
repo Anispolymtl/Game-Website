@@ -34,11 +34,11 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         socket.data.isAdmin = true;
         socket.data.roomId = roomId;
 
-        if(!roomInfo) {
+        if (!roomInfo) {
             socket.leave(roomId);
         } else {
             roomInfo.isLocked = false;
-        } 
+        }
 
         this.playerService.addNewPlayer(socket, emptyPlayer, roomId);
         const player: Player = this.playerService.getPlayer(socket.id, roomId);
@@ -145,14 +145,13 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     }
 
     @SubscribeMessage(SocketEvent.getPlayerList)
-    sendPlayerList(@ConnectedSocket() socket: Socket): void {
+    sendPlayerList(@ConnectedSocket() socket: Socket): Player[] {
         const roomId = socket.data.roomId;
-        if (!roomId)  {
-            return;
-        }
+        if (!roomId) return;
         if (this.roomService.has(roomId)) {
             socket.emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
         }
+        return this.roomService.getPlayerList(roomId) || [];
     }
 
     handleConnection(socket: Socket): void {

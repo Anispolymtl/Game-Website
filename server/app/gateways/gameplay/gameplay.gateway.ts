@@ -5,8 +5,8 @@ import { GameIds } from '@app-server/constants/interfaces';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { ItemType } from '@common/constants';
-import { Coords, ItemPickedUpResponse } from '@common/interfaces';
+import { GameMode, ItemType } from '@common/constants';
+import { Coords, ItemPickedUpResponse, Log } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { OnEvent } from '@nestjs/event-emitter';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
@@ -25,11 +25,14 @@ export class GameplayGateway {
     @OnEvent(GameEvents.SendData)
     sendTurnData(ids: GameIds): void {
         const roomInfo = this.roomService.getRoomInfo(ids.room);
-        if (!roomInfo.getPlayer(ids.player).isActive) {
+        const player = roomInfo.getPlayer(ids.player);
+
+        if (!player.isActive) {
             roomInfo.timer.end();
             return;
         }
-        // MEttre la logique qui vérifier si, en mode ctf, le joueur et son équipe on gagné et qui set le roomInfo.winner
+
+        this.gameplayService.checkCTFWinCondition(roomInfo, ids.player);
 
         if (roomInfo.winner) {
             this.gameplayService.finishGame(ids.room);
@@ -76,11 +79,21 @@ export class GameplayGateway {
     @SubscribeMessage(SocketEvent.startGame)
     startGame(socket: Socket, isDebug: boolean): void {
         const roomId = socket.data.roomId;
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+
+        if (roomInfo.gameMode === GameMode.CTF && roomInfo.getPlayerList().length % 2 !== 0) {
+            const errorLog: Log = {
+                title: 'Impossible de commencer la partie',
+                errors: ['Le mode CTF nécessite un nombre pair de joueurs.']
+            };
+            socket.emit(SocketEvent.ctfError, errorLog);
+            return;
+        }
+
         const gameData = this.gameplayService.startGame(roomId, isDebug);
         this.server.to(roomId).emit(SocketEvent.startGame, gameData);
 
         setTimeout(() => {
-            const roomInfo = this.roomService.getRoomInfo(roomId);
             if (roomInfo && !roomInfo.isStarted) {
                 roomInfo.isStarted = true;
                 this.nextTurn(roomId);

@@ -27,14 +27,14 @@ describe('GameplayService', () => {
     const RANDOM_VALUE = 0.6;
     const SPEED = 5;
 
-    const basePlayer: Omit<Player, 'name' | 'score' | 'avatar' | 'attributes' > = {
+    const basePlayer: Omit<Player, 'name' | 'score' | 'avatar' | 'attributes'> = {
         isOrganizer: false,
         isVirtual: false,
         isReady: false,
         isPlaying: true,
         isWinner: false,
         isActive: false,
-        inventory: [],
+        inventory: []
     };
 
     const baseAttributes: Omit<Player['attributes'], 'attack' | 'defense' | 'speed' | 'movement' | 'action' | 'evade'> = {

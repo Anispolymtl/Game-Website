@@ -1,11 +1,11 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { RoomStateService } from './room-state.service';
-import { GameInfoService } from '@app-server/services/game-info/game-info.service';
-import { GameInfo, Player } from '@common/interfaces';
-import { DiceOption, GameMode } from '@common/constants';
-import { Server } from 'socket.io';
-import { Timer } from '@app-server/classes/timer/timer';
 import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
+import { Timer } from '@app-server/classes/timer/timer';
+import { GameInfoService } from '@app-server/services/game-info/game-info.service';
+import { DiceOption, GameMode } from '@common/constants';
+import { GameInfo, Player } from '@common/interfaces';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Server } from 'socket.io';
+import { RoomStateService } from './room-state.service';
 
 const ROOM_ID = '8888';
 const WRONG_ROOM_ID = '9999';
@@ -19,11 +19,11 @@ describe('RoomStateService', () => {
     let mockServer: Server;
 
     const mockPlayer: Player = {
-        id: '135',
-        name: 'Player 1',
+        id: 'string',
+        name: 'string',
         avatar: 1,
         score: 0,
-        roomId: '123',
+        roomId: 'string',
         isOrganizer: false,
         isVirtual: false,
         isReady: true,
@@ -31,16 +31,16 @@ describe('RoomStateService', () => {
         isActive: true,
         isWinner: false,
         attributes: {
-            attack: 10,
-            defense: 5,
-            speed: 6,
-            health: 4,
-            maxHealth: 8,
-            movement: 5,
-            action: 4,
-            evade: 3,
+            attack: 1,
+            defense: 1,
+            speed: 1,
+            health: 10,
+            maxHealth: 10,
+            movement: 0,
+            action: 0,
+            evade: 2,
             d4: DiceOption.ATTACK,
-            d6: DiceOption.DEFENSE,
+            d6: DiceOption.DEFENSE
         },
         inventory: [],
     };
@@ -226,21 +226,21 @@ describe('RoomStateService', () => {
     it('should delete a room if conditions are met', () => {
         const timerMock = { shutDown: jest.fn() };
         const roomInfoMock = {
-          isPreStartEmpty: jest.fn().mockReturnValue(true),
-          isPostStartEmpty: jest.fn().mockReturnValue(false),
-          timer: timerMock,
-          players: {},
-          playerCount: 0,
+            isPreStartEmpty: jest.fn().mockReturnValue(true),
+            isPostStartEmpty: jest.fn().mockReturnValue(false),
+            timer: timerMock,
+            players: {},
+            playerCount: 0,
         } as unknown as RoomInfo;
-      
+
         service['roomInfos'] = { [ROOM_ID]: roomInfoMock };
         const deleteRoomSpy = jest.spyOn(service, 'deleteRoom');
         const result = service.deleteRoomCheck(ROOM_ID);
-      
+
         expect(result).toBe(true);
         expect(deleteRoomSpy).toHaveBeenCalledTimes(1);
         expect(timerMock.shutDown).toHaveBeenCalledTimes(1);
-      });
+    });
 
     it('should not delete a room if conditions are not met', async () => {
         const deleteRoomSpy = jest.spyOn(service, 'deleteRoom');
@@ -251,12 +251,12 @@ describe('RoomStateService', () => {
             getRoomInfo: jest.fn(),
             timer: new Timer(new Server, ROOM_ID),
         };
-    
+
         service.getRoomInfo = jest.fn().mockReturnValue(roomInfoMock);
         const result = service.deleteRoomCheck(ROOM_ID);
-    
+
         expect(result).toBe(false);
         expect(deleteRoomSpy).toHaveBeenCalledTimes(0);
     });
-    
+
 });
