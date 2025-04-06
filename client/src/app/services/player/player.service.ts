@@ -117,16 +117,16 @@ export class PlayerService {
             // S'assurer que tous les attributs sont copiés, y compris hasFlag
             this.currentPlayer = {
                 ...player,
-                hasFlag: player.hasFlag // Explicitement copier hasFlag
+                hasFlag: player.hasFlag, // Explicitement copier hasFlag
             };
             this.currentPlayerSubject.next(this.currentPlayer);
 
             // Mettre également à jour le joueur dans la liste des joueurs
-            const playerIndex = this.playersList.findIndex(p => p.id === player.id);
+            const playerIndex = this.playersList.findIndex((p) => p.id === player.id);
             if (playerIndex !== -1) {
                 this.playersList[playerIndex] = {
                     ...player,
-                    hasFlag: player.hasFlag
+                    hasFlag: player.hasFlag,
                 };
                 this.playerListSubject.next([...this.playersList]);
             }

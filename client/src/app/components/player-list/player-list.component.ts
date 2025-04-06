@@ -41,10 +41,16 @@ export class PlayerListComponent implements OnInit, OnDestroy {
         this.socketService.emit(SocketEvent.updatePlayersList);
     }
 
+    ngOnDestroy(): void {
+        if (this.playerListSubscription) {
+            this.playerListSubscription.unsubscribe();
+        }
+    }
+
     private orderPlayerList(playerList: Player[]): Player[] {
-        const warriors = playerList.filter(p => p.team === 'WARRIORS');
-        const wizards = playerList.filter(p => p.team === 'WIZARDS');
-        const others = playerList.filter(p => p.team !== 'WARRIORS' && p.team !== 'WIZARDS');
+        const warriors = playerList.filter((p) => p.team === 'WARRIORS');
+        const wizards = playerList.filter((p) => p.team === 'WIZARDS');
+        const others = playerList.filter((p) => p.team !== 'WARRIORS' && p.team !== 'WIZARDS');
 
         const sortBySpeed = (a: Player, b: Player) => b.attributes.speed - a.attributes.speed;
 
@@ -52,16 +58,6 @@ export class PlayerListComponent implements OnInit, OnDestroy {
         const sortedOthers = others.sort(sortBySpeed);
         const sortedWizards = wizards.sort(sortBySpeed);
 
-        return [
-            ...sortedWarriors,
-            ...sortedOthers,
-            ...sortedWizards
-        ];
-    }
-
-    ngOnDestroy(): void {
-        if (this.playerListSubscription) {
-            this.playerListSubscription.unsubscribe();
-        }
+        return [...sortedWarriors, ...sortedOthers, ...sortedWizards];
     }
 }
