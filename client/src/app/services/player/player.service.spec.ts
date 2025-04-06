@@ -140,7 +140,7 @@ describe('PlayerService', () => {
         const updatedPlayer = {
             ...mockPlayer,
             name: 'Updated Player',
-            hasFlag: undefined  // Ajout explicite de hasFlag
+            hasFlag: undefined,
         };
         spyOn(service['currentPlayerSubject'], 'next');
 
