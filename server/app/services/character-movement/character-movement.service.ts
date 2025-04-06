@@ -107,7 +107,6 @@ export class CharacterMovementService {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const player = roomInfo.getPlayer(playerId);
         const actions = [];
-        // items type 3 handling
        
         const actionsLeft = roomInfo.getPlayerAttributes(playerId).action;
 
@@ -118,7 +117,7 @@ export class CharacterMovementService {
             if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
 
             const tile = roomInfo.getBoardTile(newCoords);
-        
+            // items type 3 handling
             if ((tile.playerId && actionsLeft > 0) 
                     || (this.helper.isTileDoor(tile.type) && actionsLeft > 0) 
                     || (this.helper.isTileDoor(tile.type) && player.inventory.includes(ItemType.FONC1))) {

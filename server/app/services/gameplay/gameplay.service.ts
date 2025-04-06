@@ -4,6 +4,7 @@ import { GameBoardTile, GameIds, PlayerData } from '@app-server/constants/interf
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
+import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { GameMode, ItemType } from '@common/constants';
 import { Coords, GameStartResponse, Log, Player, PlayerLeftResponse } from '@common/interfaces';
@@ -11,10 +12,11 @@ import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { Server, Socket } from 'socket.io';
-import { ItemService } from '@app-server/services/item/item.service';
 
 @Injectable()
 export class GameplayService {
+    // Cannot have only 5 dependency for this service, need all 6.
+    // eslint-disable-next-line max-params
     constructor(
         private readonly roomService: RoomStateService,
         private readonly helper: HelperService,
@@ -210,7 +212,7 @@ export class GameplayService {
             roomInfo.isDebug = false;
             roomInfo.emitToRoom(SocketEvent.updateDebugMode, roomInfo.isDebug);
         }
-        if(leavingPlayerData.coords.current) {
+        if (leavingPlayerData.coords.current) {
             delete roomInfo.getBoardTile(leavingPlayerData.coords.current).playerId;
         }
         roomInfo.getBoardTile(leavingPlayerData.coords.init).item = ItemType.NONE;

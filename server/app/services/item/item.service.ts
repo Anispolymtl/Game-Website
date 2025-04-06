@@ -1,10 +1,10 @@
 import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
-import { directions } from '@app-server/constants/constants';
+import { directions, ITEM_BONUS_ONE, ITEM_BONUS_TWO } from '@app-server/constants/constants';
+import { HelperService } from '@app-server/services/helper/helper.service';
 import { ItemType } from '@common/constants';
 import { Coords, ItemPickedUpResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
-import { HelperService } from '@app-server/services/helper/helper.service';
 
 @Injectable()
 export class ItemService {
@@ -25,7 +25,7 @@ export class ItemService {
                 }
 
                 if (tile.item === ItemType.ATTR1 || tile.item === ItemType.ATTR2) {
-                    this.handleTypeOneItemEffect(roomInfo, playerId, tile.item, true);
+                    this.handleAttrItemEffect(roomInfo, playerId, tile.item, true);
                 }
 
                 tile.item = ItemType.NONE;
@@ -46,25 +46,6 @@ export class ItemService {
         roomInfo.emitToPlayer(SocketEvent.inventoryFull, itemPickedUp, playerId);
     }
 
-    handleTypeTwoItemEffect(attacker: Player, defender: Player, add: boolean): void {
-        console.log('handleTypeTwoItemEffect', attacker.name, defender.name, add);
-        if(attacker.inventory.includes(ItemType.COND1)) {
-            if(add) {
-                attacker.attributes.attack += 2 
-            } else {
-                attacker.attributes.attack -= 2;
-            }
-        }
-        
-        if(defender.inventory.includes(ItemType.COND2)) {
-            if(add) {
-                defender.attributes.defense += 2;
-            } else {
-                defender.attributes.defense -= 2;
-            }
-        }
-    }
-
     handleItemRejection(roomInfo: RoomInfo, item: ItemPickedUpResponse, playerId: string): void {
         const tile = roomInfo.getBoardTile(item.coords);
         const player = roomInfo.getPlayer(playerId);
@@ -78,7 +59,7 @@ export class ItemService {
                 player.inventory[index] = item.type;
 
                 if (droppedItem.type === ItemType.ATTR1 || droppedItem.type === ItemType.ATTR2) {
-                    this.handleTypeOneItemEffect(roomInfo, playerId, item.rejected, false);
+                    this.handleAttrItemEffect(roomInfo, playerId, item.rejected, false);
                 }
 
                 if (item.type === ItemType.FLAG) {
@@ -110,21 +91,48 @@ export class ItemService {
         roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, playerData.player, playerId);
     }
 
-    private handleTypeOneItemEffect(roomInfo: RoomInfo, playerId: string, item: ItemType, add: boolean): void {
+    handleCondItemEffect(attacker: Player, defender: Player, add: boolean): void {
+        if (attacker.inventory.includes(ItemType.COND1)) {
+            if (add) {
+                attacker.attributes.attack += ITEM_BONUS_TWO;
+            } else {
+                attacker.attributes.attack -= ITEM_BONUS_TWO;
+            }
+        }
+
+        if (defender.inventory.includes(ItemType.COND2)) {
+            if (add) {
+                defender.attributes.defense += ITEM_BONUS_TWO;
+            } else {
+                defender.attributes.defense -= ITEM_BONUS_TWO;
+            }
+        }
+    }
+
+    handleFonc2ItemEffect(roomInfo: RoomInfo, playerId: string): boolean {
+        const player = roomInfo.getPlayer(playerId);
+        if (player.inventory.includes(ItemType.FONC2)) {
+            return true;
+        }
+        return false;
+    }
+
+
+    private handleAttrItemEffect(roomInfo: RoomInfo, playerId: string, item: ItemType, add: boolean): void {
         const player = roomInfo.getPlayer(playerId);
 
         if (item === ItemType.ATTR1 && add) {
-            player.attributes.movement += 1;
-            player.attributes.attack += 1;
+            player.attributes.movement += ITEM_BONUS_ONE;
+            player.attributes.attack += ITEM_BONUS_ONE;
         } else if (item === ItemType.ATTR1 && !add) {
-            player.attributes.movement -= 1;
-            player.attributes.attack -= 1;
+            player.attributes.movement -= ITEM_BONUS_ONE;
+            player.attributes.attack -= ITEM_BONUS_ONE;
         } else if (item === ItemType.ATTR2 && add) {
-            player.attributes.movement -= 1;
-            player.attributes.defense += 2;
+            player.attributes.movement -= ITEM_BONUS_ONE;
+            player.attributes.defense += ITEM_BONUS_TWO;
         } else if (item === ItemType.ATTR2 && !add) {
-            player.attributes.movement += 1;
-            player.attributes.defense -= 2;
+            player.attributes.movement += ITEM_BONUS_ONE;
+            player.attributes.defense -= ITEM_BONUS_TWO;
         }
     }
 

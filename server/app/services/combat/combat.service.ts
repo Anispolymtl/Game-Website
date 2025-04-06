@@ -36,7 +36,7 @@ export class CombatService {
             attacker.isInCombat = true;
             defender.isInCombat = true;
 
-            this.itemService.handleTypeTwoItemEffect(attacker, defender, true);
+            this.itemService.handleCondItemEffect(attacker, defender, true);
 
             this.resetAttributes(attacker.attributes, defender.attributes);
 
@@ -126,8 +126,7 @@ export class CombatService {
         roomInfo.emitToCombat(SocketEvent.combatDone, message);
         const attacker = roomInfo.getPlayer(roomInfo.combatOrder[0]);
         const defender = roomInfo.getPlayer(roomInfo.combatOrder[1]);
-        this.itemService.handleTypeTwoItemEffect(attacker, defender, false);
-        
+        this.itemService.handleCondItemEffect(attacker, defender, false);
         this.resetAttributes(attacker.attributes, defender.attributes);
         roomInfo.emitToCombat(SocketEvent.updateCombatants, { attacker, defender } as CombatResponse);
         delete roomInfo.combatOrder;
@@ -216,9 +215,17 @@ export class CombatService {
     private calculateAttack(roomInfo: RoomInfo, attackerData: PlayerData, defenderData: PlayerData): AttackResult {
         const attackDiceSidess = attackerData.player.attributes.d4 === DiceOption.ATTACK ? DiceSides.D4 : DiceSides.D6;
         const defendDiceSidess = defenderData.player.attributes.d4 === DiceOption.DEFENSE ? DiceSides.D4 : DiceSides.D6;
+        const attackerHasDebuffImmunity = this.itemService.handleFonc2ItemEffect(roomInfo, attackerData.player.id);
+        const defenderHasDebuffImmunity = this.itemService.handleFonc2ItemEffect(roomInfo, defenderData.player.id);
+        let attackerBonus = 0;
+        let defenderBonus = 0;
 
-        let attackerBonus = roomInfo.getBoardTile(attackerData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
-        let defenderBonus = roomInfo.getBoardTile(defenderData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
+        if(!attackerHasDebuffImmunity) {
+            attackerBonus = roomInfo.getBoardTile(attackerData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
+        }
+        if(!defenderHasDebuffImmunity) {
+            defenderBonus = roomInfo.getBoardTile(defenderData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
+        }
 
         attackerBonus += attackerData.player.attributes.attack;
         defenderBonus += defenderData.player.attributes.defense;
