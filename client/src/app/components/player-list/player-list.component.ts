@@ -47,17 +47,17 @@ export class PlayerListComponent implements OnInit, OnDestroy {
         }
     }
 
-    private orderPlayerList(playerList: Player[]): Player[] {
-        const warriors = playerList.filter((p) => p.team === 'WARRIORS');
-        const wizards = playerList.filter((p) => p.team === 'WIZARDS');
-        const others = playerList.filter((p) => p.team !== 'WARRIORS' && p.team !== 'WIZARDS');
+    orderPlayerList(playerList: Player[]): Player[] {
+        const playersArray = [...playerList];
 
-        const sortBySpeed = (a: Player, b: Player) => b.attributes.speed - a.attributes.speed;
-
-        const sortedWarriors = warriors.sort(sortBySpeed);
-        const sortedOthers = others.sort(sortBySpeed);
-        const sortedWizards = wizards.sort(sortBySpeed);
-
-        return [...sortedWarriors, ...sortedOthers, ...sortedWizards];
+        return playersArray.sort((a, b) => {
+            if (a.attributes.speed !== b.attributes.speed) {
+                return b.attributes.speed - a.attributes.speed;
+            } else {
+                const aRandom = a.attributes.randomValue ?? Math.random();
+                const bRandom = b.attributes.randomValue ?? Math.random();
+                return aRandom - bRandom;
+            }
+        });
     }
 }
