@@ -11,6 +11,7 @@ import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { Server, Socket } from 'socket.io';
+import { ItemService } from '@app-server/services/item/item.service';
 
 @Injectable()
 export class GameplayService {
@@ -20,6 +21,7 @@ export class GameplayService {
         private readonly movementService: CharacterMovementService,
         private readonly combatService: CombatService,
         private readonly eventEmitter: EventEmitter2,
+        private readonly itemService: ItemService,
     ) {}
 
     @OnEvent(GameEvents.PlayerDied)
@@ -27,7 +29,10 @@ export class GameplayService {
         const roomInfo = this.roomService.getRoomInfo(ids.room);
         const player = roomInfo.getPlayer(ids.player);
 
-        if (roomInfo.turnOrder[roomInfo.currentTurn] === ids.player) this.invalidatePlayerTurn(player);
+        if (roomInfo.turnOrder[roomInfo.currentTurn] === ids.player) {
+            this.invalidatePlayerTurn(player);
+        }
+        this.itemService.handleItemsDrop(roomInfo, ids.player);
 
         this.movementService.returnPlayerToSpawn(roomInfo, ids.player);
     }
@@ -63,8 +68,8 @@ export class GameplayService {
         return this.movementService.movePlayer(roomId, playerId, coords);
     }
 
-    processValidMoves(roomId: string, playerId: string, speed: number): void {
-        this.movementService.processValidMoves(roomId, playerId, speed);
+    processValidMoves(roomId: string, playerId: string, movement: number): void {
+        this.movementService.processValidMoves(roomId, playerId, movement);
     }
 
     beginTurn(roomId: string): string {
@@ -105,9 +110,10 @@ export class GameplayService {
             }
         } else {
             this.updatePlayerLeaving(roomInfo, leavingPlayerData);
-            if (leavingPlayerData.player.isInCombat) this.combatService.combattantLeft(roomInfo, leavingPlayerData.player);
+            if (leavingPlayerData.player.isInCombat) {
+                this.combatService.combattantLeft(roomInfo, leavingPlayerData.player);
+            }
         }
-
         return isRoomDeleted;
     }
 
@@ -204,14 +210,18 @@ export class GameplayService {
             roomInfo.isDebug = false;
             roomInfo.emitToRoom(SocketEvent.updateDebugMode, roomInfo.isDebug);
         }
-
-        delete roomInfo.getBoardTile(leavingPlayerData.coords.current).playerId;
+        if(leavingPlayerData.coords.current) {
+            delete roomInfo.getBoardTile(leavingPlayerData.coords.current).playerId;
+        }
         roomInfo.getBoardTile(leavingPlayerData.coords.init).item = ItemType.NONE;
         roomInfo.emitToRoom(SocketEvent.playerLeft, {
             playerCoords: leavingPlayerData.coords,
             avatar: leavingPlayerData.player.avatar,
-            name: leavingPlayerData.player.name
+            name: leavingPlayerData.player.name,
+            hasItems: leavingPlayerData.player.inventory.some((item) => item !== ItemType.NONE),
         } as PlayerLeftResponse);
+        this.itemService.handleItemsDrop(roomInfo, leavingPlayerData.player.id);
+
         delete leavingPlayerData.coords;
         this.eventEmitter.emit(GameEvents.SendData, { room: roomInfo.id, player: roomInfo.turnOrder[roomInfo.currentTurn] } as GameIds);
     }

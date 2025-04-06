@@ -511,10 +511,10 @@ describe('GameplayService', () => {
     it('should call movementService.processValidMoves with the correct parameters', () => {
         const roomId = 'room1';
         const playerId = 'player1';
-        const speed = 5;
+        const movement = 5;
 
-        gameplayService.processValidMoves(roomId, playerId, speed);
-        expect(movementService.processValidMoves).toHaveBeenCalledWith(roomId, playerId, speed);
+        gameplayService.processValidMoves(roomId, playerId, movement);
+        expect(movementService.processValidMoves).toHaveBeenCalledWith(roomId, playerId, movement);
     });
 
     it('should sort players by speed and randomize order for equal speed', () => {

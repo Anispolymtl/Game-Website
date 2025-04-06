@@ -8,6 +8,7 @@ import {
 } from '@app-server/constants/constants';
 import { GameEvents } from '@app-server/constants/game-events';
 import { GameIds, PlayerData } from '@app-server/constants/interfaces';
+import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { CombatOption, DiceOption, DiceSides, GameMode, TileType } from '@common/constants';
 import { AttackResult, CombatResponse, Player, PlayerAttributes } from '@common/interfaces';
@@ -20,6 +21,7 @@ export class CombatService {
     constructor(
         private readonly roomService: RoomStateService,
         private readonly eventEmitter: EventEmitter2,
+        private readonly itemService: ItemService,
     ) {}
 
     startCombat(roomId: string, attackerId: string, defenderId: string): void {
@@ -33,6 +35,8 @@ export class CombatService {
         } else {
             attacker.isInCombat = true;
             defender.isInCombat = true;
+
+            this.itemService.handleTypeTwoItemEffect(attacker, defender, true);
 
             this.resetAttributes(attacker.attributes, defender.attributes);
 
@@ -120,6 +124,12 @@ export class CombatService {
 
     private finishCombat(roomInfo: RoomInfo, message: string): void {
         roomInfo.emitToCombat(SocketEvent.combatDone, message);
+        const attacker = roomInfo.getPlayer(roomInfo.combatOrder[0]);
+        const defender = roomInfo.getPlayer(roomInfo.combatOrder[1]);
+        this.itemService.handleTypeTwoItemEffect(attacker, defender, false);
+        
+        this.resetAttributes(attacker.attributes, defender.attributes);
+        roomInfo.emitToCombat(SocketEvent.updateCombatants, { attacker, defender } as CombatResponse);
         delete roomInfo.combatOrder;
         delete roomInfo.currentAttacker;
         roomInfo.timer.loadPrimary();
@@ -144,6 +154,7 @@ export class CombatService {
             attacker.isInCombat = false;
             defender.isInCombat = false;
         }
+
 
         roomInfo.emitToCombat(SocketEvent.updateCombatants, {
             attacker,

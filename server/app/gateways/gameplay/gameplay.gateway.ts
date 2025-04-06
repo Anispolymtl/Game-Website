@@ -168,13 +168,12 @@ export class GameplayGateway {
     }
 
     @SubscribeMessage(SocketEvent.itemRejected)
-    updateItemDroppedLocation(socket: Socket, item: ItemPickedUpResponse): void {
+    updateItemDropped(socket: Socket, item: ItemPickedUpResponse): void {
         const roomId = socket.data.roomId;
         if (!roomId) return;
 
         const roomInfo = this.roomService.getRoomInfo(roomId);
 
-        // console.log('Handling item rejection', item.type, "with coords: ", item.coords, "for player: ", socket.id);
         this.itemService.handleItemRejection(roomInfo, item, socket.id);
     }
 

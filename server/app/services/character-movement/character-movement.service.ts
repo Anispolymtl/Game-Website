@@ -12,6 +12,7 @@ import { Injectable } from '@nestjs/common';
 // eslint-disable-next-line @typescript-eslint/naming-convention
 import FastPriorityQueue from 'fastpriorityqueue';
 
+
 @Injectable()
 export class CharacterMovementService {
     constructor(
@@ -42,7 +43,10 @@ export class CharacterMovementService {
         } else if (this.helper.isTileDoor(tile.type)) {
             tile.type = this.helper.reverseDoorState(tile.type);
             roomInfo.emitToRoom(SocketEvent.updateTileType, { coords, type: tile.type } as UpdateTileTypeResponse);
-            player.attributes.action--;
+            // Handling item FONC1 effect here, no itemService necessary
+            if (!player.inventory.includes(ItemType.FONC1)) {
+                player.attributes.action--;
+            }
             isAction = true;
         }
 
@@ -56,11 +60,6 @@ export class CharacterMovementService {
         const validMove = Object.values(roomInfo.turnData.moves)
             .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
         const path: Coords[] = [];
-        // //console.log('[movePlayer] Attempting move:', {
-        //     playerId,
-        //     targetCoords: coords,
-        //     isValidMove: !!validMove
-        // });
 
         if (validMove) {
             const fullPath = this.helper.reconstructPath(coords, roomInfo.turnData.moves);
@@ -88,7 +87,7 @@ export class CharacterMovementService {
         return path;
     }
 
-    processValidMoves(roomId: string, playerId: string, speed: number): void {
+    processValidMoves(roomId: string, playerId: string, movement: number): void {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         roomInfo.turnData.actions = this.processValidActions(roomId, playerId);
         const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
@@ -97,7 +96,7 @@ export class CharacterMovementService {
 
         pq.add({ coords: roomInfo.getPlayerCoords(playerId).current, cost: 0 });
 
-        this.moveDjikstra(pq, speed, roomInfo);
+        this.moveDjikstra(pq, movement, roomInfo);
 
         if (roomInfo.isTurnDone()) {
             roomInfo.timer.end();
@@ -106,9 +105,11 @@ export class CharacterMovementService {
 
     processValidActions(roomId: string, playerId: string): Coords[] {
         const roomInfo = this.roomService.getRoomInfo(roomId);
+        const player = roomInfo.getPlayer(playerId);
         const actions = [];
-
-        if (roomInfo.getPlayerAttributes(playerId).action <= 0) return actions;
+        // items type 3 handling
+       
+        const actionsLeft = roomInfo.getPlayerAttributes(playerId).action;
 
         const currentCoords = roomInfo.getPlayerCoords(playerId).current;
 
@@ -117,7 +118,12 @@ export class CharacterMovementService {
             if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
 
             const tile = roomInfo.getBoardTile(newCoords);
-            if (tile.playerId || this.helper.isTileDoor(tile.type)) actions.push(newCoords);
+        
+            if ((tile.playerId && actionsLeft > 0) 
+                    || (this.helper.isTileDoor(tile.type) && actionsLeft > 0) 
+                    || (this.helper.isTileDoor(tile.type) && player.inventory.includes(ItemType.FONC1))) {
+                actions.push(newCoords);
+            } 
         }
 
         return actions;
@@ -160,6 +166,34 @@ export class CharacterMovementService {
         return isValid;
     }
 
+    private findNearestFreeSpot(roomInfo: RoomInfo, coords: Coords, playerId: string): Coords {
+        const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
+        const visited = new Set<string>();
+        pq.add({ coords, cost: 0 });
+
+        while (!pq.isEmpty()) {
+            const position = pq.poll();
+            const posKey = this.helper.toString(position.coords);
+
+            if (visited.has(posKey)) continue;
+
+            visited.add(posKey);
+
+            if (this.helper.isGameTileFree(roomInfo.getBoardTile(position.coords), playerId)) {
+                return position.coords;
+            }
+
+            for (const direction of Object.values(directions)) {
+                const newCoords = this.helper.addCoords(position.coords, direction);
+                if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
+
+                const newDistance = Math.abs(position.coords.x - newCoords.x) + Math.abs(position.coords.y - newCoords.y);
+                pq.add({ coords: newCoords, cost: newDistance });
+            }
+        }
+        return null;
+    }
+
     private updateRemainingMovement(roomInfo: RoomInfo, playerId: string, cost: number): void {
         const attributes = roomInfo.getPlayerAttributes(playerId);
         attributes.movement = attributes.movement - cost;
@@ -173,7 +207,7 @@ export class CharacterMovementService {
         roomInfo.getBoardTile(playerCoords.current).playerId = playerId;
     }
 
-    private moveDjikstra(pq: FastPriorityQueue<ValidMove>, speed: number, roomInfo: RoomInfo): void {
+    private moveDjikstra(pq: FastPriorityQueue<ValidMove>, movement: number, roomInfo: RoomInfo): void {
         while (!pq.isEmpty()) {
             const current = pq.poll();
             const key = this.helper.toString(current.coords);
@@ -187,7 +221,7 @@ export class CharacterMovementService {
             for (const direction of Object.values(directions)) {
                 const newMove = this.validateDjikstraDirection(current, direction, roomInfo);
 
-                if (newMove && newMove.cost <= speed) {
+                if (newMove && newMove.cost <= movement) {
                     pq.add(newMove);
                 }
             }
@@ -210,32 +244,4 @@ export class CharacterMovementService {
 
         return isValid ? { coords: { ...newCoords }, cost: newMoveCost, previous: { ...current.coords } } : null;
     }
-
-    private findNearestFreeSpot(roomInfo: RoomInfo, coords: Coords, playerId: string): Coords {
-        const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
-        const visited = new Set<string>();
-        pq.add({ coords, cost: 0 });
-
-        while (!pq.isEmpty()) {
-            const position = pq.poll();
-            const posKey = this.helper.toString(position.coords);
-
-            if (visited.has(posKey)) continue;
-
-            visited.add(posKey);
-
-            if (this.helper.isGameTileFree(roomInfo.getBoardTile(position.coords), playerId)) return position.coords;
-
-            for (const direction of Object.values(directions)) {
-                const newCoords = this.helper.addCoords(position.coords, direction);
-                if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
-
-                const newDistance = Math.abs(position.coords.x - newCoords.x) + Math.abs(position.coords.y - newCoords.y);
-                pq.add({ coords: newCoords, cost: newDistance });
-            }
-        }
-
-        return null;
-    }
-
 }
