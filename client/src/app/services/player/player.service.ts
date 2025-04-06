@@ -114,19 +114,13 @@ export class PlayerService {
 
     private updateCurrentPlayerListener = (player?: Player) => {
         if (player) {
-            // S'assurer que tous les attributs sont copiés, y compris hasFlag
-            this.currentPlayer = {
-                ...player,
-                hasFlag: player.hasFlag, // Explicitement copier hasFlag
-            };
-            this.currentPlayerSubject.next(this.currentPlayer);
+            this.currentPlayer = player;
+            this.currentPlayerSubject.next(player);
 
-            // Mettre également à jour le joueur dans la liste des joueurs
             const playerIndex = this.playersList.findIndex((p) => p.id === player.id);
             if (playerIndex !== -1) {
                 this.playersList[playerIndex] = {
                     ...player,
-                    hasFlag: player.hasFlag,
                 };
                 this.playerListSubject.next([...this.playersList]);
             }

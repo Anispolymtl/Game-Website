@@ -148,6 +148,12 @@ export class GameplayManagerService implements TileInteractionService {
         /// ////////////////////////////////////////
         this.socketService.on(SocketEvent.itemRemoved, (coords: Coords) => this.boardService.updateTileItem(coords, ItemType.NONE));
         this.socketService.on(SocketEvent.itemAdded, (item: ItemPickedUpResponse) => this.boardService.updateTileItem(item.coords, item.type));
+        this.socketService.on(SocketEvent.flagPickedUp, (playerId: string) => {
+            const flagCarrier = this.playerService.getPlayerList.find((p: Player) => p.id === playerId);
+            if (flagCarrier) {
+                flagCarrier.hasFlag = true;
+            }
+        });
     }
 
     private removePlayer(leftResponse: PlayerLeftResponse) {

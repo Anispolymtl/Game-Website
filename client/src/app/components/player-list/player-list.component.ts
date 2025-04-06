@@ -35,7 +35,7 @@ export class PlayerListComponent implements OnInit, OnDestroy {
         this.gameSize = this.boardService.size;
         if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe((players) => {
-                this.playerList = this.orderPlayerList(players);
+                this.playerList = players;
             });
         }
         this.socketService.emit(SocketEvent.updatePlayersList);

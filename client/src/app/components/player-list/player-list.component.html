@@ -18,10 +18,10 @@
                     @if (player.isOrganizer) {
                         <span class="organizer-label">(L'organisateur)</span>
                     }
-                    @if (player.hasFlag) {
-                        <img [src]="'assets/items/9.png'" class="flag-icon" alt="flag">
-                    }
                     @if (isCtfMode && player.team) {
+                        @if (player.hasFlag) {
+                            <img [src]="'assets/items/9.png'" class="flag-icon" alt="flag">
+                        }
                         <span class="team-badge" [class.wizards]="player.team === 'WIZARDS'" [class.warriors]="player.team === 'WARRIORS'">
                             {{ player.team }}
                         </span>

@@ -17,6 +17,7 @@ export class ItemService {
 
                 if (tile.item === ItemType.FLAG) {
                     player.hasFlag = true;
+                    roomInfo.emitToRoom(SocketEvent.flagPickedUp, playerId);
                 }
 
                 tile.item = ItemType.NONE;
