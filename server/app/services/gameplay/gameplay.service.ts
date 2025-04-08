@@ -4,6 +4,7 @@ import { GameBoardTile, GameIds, PlayerData } from '@app-server/constants/interf
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
+import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { GameMode, ItemType } from '@common/constants';
 import { Coords, GameStartResponse, Log, Player, PlayerLeftResponse } from '@common/interfaces';
@@ -14,12 +15,15 @@ import { Server, Socket } from 'socket.io';
 
 @Injectable()
 export class GameplayService {
+    // Cannot have only 5 dependency for this service, need all 6.
+    // eslint-disable-next-line max-params
     constructor(
         private readonly roomService: RoomStateService,
         private readonly helper: HelperService,
         private readonly movementService: CharacterMovementService,
         private readonly combatService: CombatService,
         private readonly eventEmitter: EventEmitter2,
+        private readonly itemService: ItemService,
     ) {}
 
     @OnEvent(GameEvents.PlayerDied)
@@ -27,7 +31,21 @@ export class GameplayService {
         const roomInfo = this.roomService.getRoomInfo(ids.room);
         const player = roomInfo.getPlayer(ids.player);
 
-        if (roomInfo.turnOrder[roomInfo.currentTurn] === ids.player) this.invalidatePlayerTurn(player);
+        if (roomInfo.turnOrder[roomInfo.currentTurn] === ids.player) {
+            this.invalidatePlayerTurn(player);
+        }
+
+        const attacker = roomInfo.getPlayer(roomInfo.combatOrder[0]);
+        const defender = roomInfo.getPlayer(roomInfo.combatOrder[1]);
+
+        this.itemService.handleCondItemEffect(attacker, defender, false);
+        if (attacker.isWinner) {
+            this.itemService.handleItemsDrop(roomInfo, defender.id);
+            attacker.isWinner = false;
+        } else {
+            this.itemService.handleItemsDrop(roomInfo, attacker.id);
+            defender.isWinner = false;
+        }
 
         this.movementService.returnPlayerToSpawn(roomInfo, ids.player);
     }
@@ -63,8 +81,8 @@ export class GameplayService {
         return this.movementService.movePlayer(roomId, playerId, coords);
     }
 
-    processValidMoves(roomId: string, playerId: string, speed: number): void {
-        this.movementService.processValidMoves(roomId, playerId, speed);
+    processValidMoves(roomId: string, playerId: string, movement: number): void {
+        this.movementService.processValidMoves(roomId, playerId, movement);
     }
 
     beginTurn(roomId: string): string {
@@ -105,9 +123,10 @@ export class GameplayService {
             }
         } else {
             this.updatePlayerLeaving(roomInfo, leavingPlayerData);
-            if (leavingPlayerData.player.isInCombat) this.combatService.combattantLeft(roomInfo, leavingPlayerData.player);
+            if (leavingPlayerData.player.isInCombat) {
+                this.combatService.combattantLeft(roomInfo, leavingPlayerData.player);
+            }
         }
-
         return isRoomDeleted;
     }
 
@@ -204,14 +223,18 @@ export class GameplayService {
             roomInfo.isDebug = false;
             roomInfo.emitToRoom(SocketEvent.updateDebugMode, roomInfo.isDebug);
         }
-
-        delete roomInfo.getBoardTile(leavingPlayerData.coords.current).playerId;
+        if (leavingPlayerData.coords.current) {
+            delete roomInfo.getBoardTile(leavingPlayerData.coords.current).playerId;
+        }
         roomInfo.getBoardTile(leavingPlayerData.coords.init).item = ItemType.NONE;
         roomInfo.emitToRoom(SocketEvent.playerLeft, {
             playerCoords: leavingPlayerData.coords,
             avatar: leavingPlayerData.player.avatar,
-            name: leavingPlayerData.player.name
+            name: leavingPlayerData.player.name,
+            hasItems: leavingPlayerData.player.inventory.some((item) => item !== ItemType.NONE),
         } as PlayerLeftResponse);
+        this.itemService.handleItemsDrop(roomInfo, leavingPlayerData.player.id);
+
         delete leavingPlayerData.coords;
         this.eventEmitter.emit(GameEvents.SendData, { room: roomInfo.id, player: roomInfo.turnOrder[roomInfo.currentTurn] } as GameIds);
     }

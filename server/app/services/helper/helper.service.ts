@@ -6,6 +6,7 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class HelperService {
+    
     isBoardEmpty(board: BoardTile[][]): boolean {
         return board.length === 1 && board[0].length === 0;
     }

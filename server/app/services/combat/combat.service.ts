@@ -8,6 +8,7 @@ import {
 } from '@app-server/constants/constants';
 import { GameEvents } from '@app-server/constants/game-events';
 import { GameIds, PlayerData } from '@app-server/constants/interfaces';
+import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { CombatOption, DiceOption, DiceSides, GameMode, TileType } from '@common/constants';
 import { AttackResult, CombatResponse, Player, PlayerAttributes } from '@common/interfaces';
@@ -20,6 +21,7 @@ export class CombatService {
     constructor(
         private readonly roomService: RoomStateService,
         private readonly eventEmitter: EventEmitter2,
+        private readonly itemService: ItemService,
     ) {}
 
     startCombat(roomId: string, attackerId: string, defenderId: string): void {
@@ -33,6 +35,8 @@ export class CombatService {
         } else {
             attacker.isInCombat = true;
             defender.isInCombat = true;
+
+            this.itemService.handleCondItemEffect(attacker, defender, true);
 
             this.resetAttributes(attacker.attributes, defender.attributes);
 
@@ -120,6 +124,11 @@ export class CombatService {
 
     private finishCombat(roomInfo: RoomInfo, message: string): void {
         roomInfo.emitToCombat(SocketEvent.combatDone, message);
+        const attacker = roomInfo.getPlayer(roomInfo.combatOrder[0]);
+        const defender = roomInfo.getPlayer(roomInfo.combatOrder[1]);
+        this.resetAttributes(attacker.attributes, defender.attributes);
+        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, attacker, attacker.id);
+        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, defender, defender.id);
         delete roomInfo.combatOrder;
         delete roomInfo.currentAttacker;
         roomInfo.timer.loadPrimary();
@@ -144,6 +153,7 @@ export class CombatService {
             attacker.isInCombat = false;
             defender.isInCombat = false;
         }
+
 
         roomInfo.emitToCombat(SocketEvent.updateCombatants, {
             attacker,
@@ -191,6 +201,7 @@ export class CombatService {
                 endMessage = `${turnAttacker.player.name} remporte le combat!`;
                 this.increaseScore(roomInfo, turnAttacker.player);
                 this.emitCombatEndMessage(roomInfo, turnAttacker.player, turnDefender.player);
+                turnAttacker.player.isWinner = true;
                 this.eventEmitter.emit(GameEvents.PlayerDied, { player: turnDefender.player.id, room: roomInfo.id } as GameIds);
             } else {
                 this.emitAttackSuccessMessage(roomInfo, turnAttacker.player, turnDefender.player);
@@ -205,9 +216,17 @@ export class CombatService {
     private calculateAttack(roomInfo: RoomInfo, attackerData: PlayerData, defenderData: PlayerData): AttackResult {
         const attackDiceSidess = attackerData.player.attributes.d4 === DiceOption.ATTACK ? DiceSides.D4 : DiceSides.D6;
         const defendDiceSidess = defenderData.player.attributes.d4 === DiceOption.DEFENSE ? DiceSides.D4 : DiceSides.D6;
+        const attackerHasDebuffImmunity = this.itemService.handleFonc2ItemEffect(roomInfo, attackerData.player.id);
+        const defenderHasDebuffImmunity = this.itemService.handleFonc2ItemEffect(roomInfo, defenderData.player.id);
+        let attackerBonus = 0;
+        let defenderBonus = 0;
 
-        let attackerBonus = roomInfo.getBoardTile(attackerData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
-        let defenderBonus = roomInfo.getBoardTile(defenderData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
+        if (!attackerHasDebuffImmunity) {
+            attackerBonus = roomInfo.getBoardTile(attackerData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
+        }
+        if (!defenderHasDebuffImmunity) {
+            defenderBonus = roomInfo.getBoardTile(defenderData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
+        }
 
         attackerBonus += attackerData.player.attributes.attack;
         defenderBonus += defenderData.player.attributes.defense;
