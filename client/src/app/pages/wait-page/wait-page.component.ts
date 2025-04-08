@@ -103,6 +103,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
                 ),
             );
         }
+
         this.socketService.emit(SocketEvent.toggleRoomLock);
     }
 
@@ -148,6 +149,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             );
             return;
         }
+
         this.gameplayService.startGame();
     }
 

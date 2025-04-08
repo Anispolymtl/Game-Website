@@ -6,6 +6,9 @@ export const PLAYER_JOIN_WAIT_MS = 10000;
 export const ROUND_TIMER_SEC = 30;
 export const ROUND_CHANGE_TIMER_SEC = 3;
 
+export const ITEM_BONUS_ONE = 1;
+export const ITEM_BONUS_TWO = 2;
+
 export const EVADE_CHANCE = 0.3;
 export const ICE_DEBUFF = -2;
 export const WINNING_SCORE = 3;

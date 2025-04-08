@@ -28,17 +28,17 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     ) {}
 
     @SubscribeMessage(SocketEvent.createRoom)
-    async createRoom(@ConnectedSocket() socket: Socket, @MessageBody() gameInfoId: string) {
+    async createRoom(@ConnectedSocket() socket: Socket, @MessageBody() gameInfoId: string): Promise<number> {
         const roomId = this.connectionService.createRoom(socket);
         const roomInfo = await this.roomService.createRoom(gameInfoId, this.server, roomId);
         socket.data.isAdmin = true;
         socket.data.roomId = roomId;
 
-        if(!roomInfo) {
+        if (!roomInfo) {
             socket.leave(roomId);
         } else {
             roomInfo.isLocked = false;
-        } 
+        }
 
         this.playerService.addNewPlayer(socket, emptyPlayer, roomId);
         const player: Player = this.playerService.getPlayer(socket.id, roomId);
@@ -146,14 +146,13 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
     }
 
     @SubscribeMessage(SocketEvent.getPlayerList)
-    sendPlayerList(@ConnectedSocket() socket: Socket) {
+    sendPlayerList(@ConnectedSocket() socket: Socket): Player[] {
         const roomId = socket.data.roomId;
-        if (!roomId)  {
-            return [];
-        }
+        if (!roomId) return;
         if (this.roomService.has(roomId)) {
             socket.emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
         }
+        return this.roomService.getPlayerList(roomId) || [];
     }
 
     handleConnection(socket: Socket): void {

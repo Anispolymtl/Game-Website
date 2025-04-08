@@ -13,11 +13,13 @@ import { SocketEvent } from '@common/socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 import { GameplayGateway } from './gameplay.gateway';
+import { ItemService } from '@app-server/services/item/item.service';
 
 describe('GameplayGateway unit tests', () => {
   let gateway: GameplayGateway;
   let gameplayServiceMock: jest.Mocked<GameplayService>;
   let roomStateServiceMock: jest.Mocked<RoomStateService>;
+  let itemServiceMock: jest.Mocked<ItemService>;
   let mockServer: jest.Mocked<Server>;
   let clientSocket: jest.Mocked<Socket>;
   let mockRoomInfo: jest.Mocked<RoomInfo>;
@@ -48,6 +50,9 @@ describe('GameplayGateway unit tests', () => {
         attributes: undefined,
       }),
       emitToPlayer: jest.fn(),
+      getBoardTile: jest.fn().mockReturnValue({ 
+        item: 'NONE' // or whatever value matches your ItemType.NONE
+      })
     } as unknown as jest.Mocked<RoomInfo>;
 
     gameplayServiceMock = {
@@ -60,6 +65,7 @@ describe('GameplayGateway unit tests', () => {
       evadeAttempt: jest.fn(),
       attackAttempt: jest.fn(),
       warpRequest: jest.fn(),
+      checkCTFWinCondition: jest.fn(),
     } as unknown as jest.Mocked<GameplayService>;
 
     roomStateServiceMock = {
@@ -68,11 +74,17 @@ describe('GameplayGateway unit tests', () => {
       getPlayerAttributes: jest.fn(),
     } as unknown as jest.Mocked<RoomStateService>;
 
+    itemServiceMock = {
+      handleItemPickup: jest.fn(),
+      handleItemRejection: jest.fn(),
+    } as unknown as jest.Mocked<ItemService>;
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         GameplayGateway,
         { provide: GameplayService, useValue: gameplayServiceMock },
         { provide: RoomStateService, useValue: roomStateServiceMock },
+        { provide: ItemService, useValue: itemServiceMock},
       ],
     }).compile();
 

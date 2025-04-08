@@ -1,14 +1,16 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { BoardService } from '@app/services/board/board.service';
-import { Player } from '@common/interfaces';
 import { PlayerService } from '@app/services/player/player.service';
-import { Subscription } from 'rxjs';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { GameMode, ItemType } from '@common/constants';
+import { Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-player-list',
+    standalone: true,
     imports: [CommonModule],
     templateUrl: './player-list.component.html',
     styleUrl: './player-list.component.scss',
@@ -16,7 +18,8 @@ import { SocketEvent } from '@common/socket-events';
 export class PlayerListComponent implements OnInit, OnDestroy {
     gameSize: [number, number];
     playerList: Player[];
-    orderedPlayerList: Player[];
+    isCtfMode: boolean;
+    itemType = ItemType;
     private playerListSubscription: Subscription;
 
     constructor(
@@ -25,6 +28,7 @@ export class PlayerListComponent implements OnInit, OnDestroy {
         private readonly socketService: SocketClientService,
     ) {
         this.playerList = playerService.getPlayerList;
+        this.isCtfMode = this.boardService.gameMode === GameMode.CTF;
     }
 
     ngOnInit() {
@@ -34,7 +38,6 @@ export class PlayerListComponent implements OnInit, OnDestroy {
                 this.playerList = players;
             });
         }
-        // doit changer ca ici.
         this.socketService.emit(SocketEvent.updatePlayersList);
     }
 

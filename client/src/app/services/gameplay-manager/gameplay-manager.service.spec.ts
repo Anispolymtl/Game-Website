@@ -8,7 +8,7 @@ import { GameActionsService } from '@app/services/game-actions/game-actions.serv
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ClickType, GameMode, ItemType, MouseButton, TileType } from '@common/constants';
+import { ClickType, DiceOption, GameMode, ItemType, MouseButton, TileType } from '@common/constants';
 import { GameStartResponse, Log, Player, PlayerLeftResponse, turnData, UpdateTileTypeResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject } from 'rxjs';
@@ -23,6 +23,32 @@ describe('GameplayManagerService', () => {
     let playerServiceSpy: jasmine.SpyObj<PlayerService>;
     let routerSpy: jasmine.SpyObj<Router>;
     const mockSocketCallbacks: Record<string, any> = {};
+
+    const mockPlayer: Player = {
+        id: 'mockId',
+        name: 'MockPlayer',
+        score: 0,
+        roomId: 'mockRoom',
+        isOrganizer: false,
+        isVirtual: false,
+        isReady: false,
+        isPlaying: false,
+        isWinner: false,
+        isActive: true,
+        inventory: [] as ItemType[],
+        attributes: {
+            health: 4,
+            attack: 4,
+            defense: 4,
+            speed: 4,
+            maxHealth: 6,
+            movement: 0,
+            action: 0,
+            evade: 2,
+            d4: DiceOption.NONE,
+            d6: DiceOption.NONE,
+        },
+    };
 
     beforeEach(() => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'off', 'emit']);
@@ -50,9 +76,15 @@ describe('GameplayManagerService', () => {
             'removeAvatarCoords',
             'moveSequence',
         ]);
-        playerServiceSpy = jasmine.createSpyObj('PlayerService', ['getPlayerList', 'setPlayerList', 'getPlayer'], {
-            getPlayer: { isOrganizer: true },
+
+        playerServiceSpy = jasmine.createSpyObj('PlayerService', ['setPlayerList', 'setCurrentPlayer'], {
+            getPlayerList: [],
+            getPlayer: mockPlayer,
+            playerList$: new BehaviorSubject<Player[]>([]),
+            currentPlayer$: new BehaviorSubject<Player>(mockPlayer),
+            maxPlayers: 6,
         });
+
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
         socketServiceSpy.on.and.callFake((event: string, callback: any) => {
@@ -125,6 +157,17 @@ describe('GameplayManagerService', () => {
     });
 
     it('should toggle debug mode when user is organizer', () => {
+        // Modifier le mock pour que le joueur soit organisateur
+        const organizerMockPlayer = {
+            ...mockPlayer,
+            isOrganizer: true,
+        };
+
+        // Mettre à jour le mock du service
+        Object.defineProperty(playerServiceSpy, 'getPlayer', {
+            get: () => organizerMockPlayer,
+        });
+
         socketServiceSpy.emit.and.callFake((event, value) => {
             if (event === SocketEvent.updateDebugMode) {
                 mockSocketCallbacks[SocketEvent.updateDebugMode](value);
@@ -132,9 +175,9 @@ describe('GameplayManagerService', () => {
         });
 
         service.isDebug = false;
-        service.enableDebug();
+        service.toggleDebugMode();
         expect(service.isDebug).toBeTrue();
-        service.enableDebug();
+        service.toggleDebugMode();
     });
 
     describe('Socket event handlers', () => {
@@ -205,6 +248,7 @@ describe('GameplayManagerService', () => {
 
             expect(service.isDebug).toBeFalse();
             expect(boardServiceSpy.loadBoard).toHaveBeenCalledWith(gameStartData.board, gameStartData.boardSize, gameStartData.gameMode);
+            expect(playerServiceSpy.setPlayerList).toHaveBeenCalledWith(gameStartData.playerList);
             expect(gameActionsServiceSpy.placeAvatars).toHaveBeenCalledWith(gameStartData.avatarPos);
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/game']);
             expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.playerJoined);

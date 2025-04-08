@@ -22,7 +22,6 @@ export enum SocketEvent {
     playerRemoved = 'player-removed',
     kickedFromGame = 'kicked-from-game',
     startGame = 'start-game',
-    getConnectedRoomId = 'get-connected-room-id',
     getPlayerList = 'get-player-list',
     requestAction = 'request-action',
     updateTileType = 'update-tile-type',
@@ -38,7 +37,15 @@ export enum SocketEvent {
     updateDiceResults = 'update-dice-results',
     updateDebugMode = 'update-debug-mode',
     playerLeft = 'player-left',
+    inventoryFull = 'inventoryFull',
+    itemRemoved = 'itemRemoved',
+    itemAdded = 'item-added',
+    itemRejected = 'item-rejected',
+    itemsDropped = 'items-dropped',
+    teamCombatError = 'teamCombatError',
+    ctfError = 'ctfError',
 }
+
 
 export enum ChatEvents {
     Validate = 'validate',

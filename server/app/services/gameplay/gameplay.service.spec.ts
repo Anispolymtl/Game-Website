@@ -2,6 +2,7 @@
 /* eslint-disable max-lines */
 import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import { Timer } from '@app-server/classes/timer/timer';
+import { GameEvents } from '@app-server/constants/game-events';
 import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { CombatService } from '@app-server/services/combat/combat.service';
@@ -13,8 +14,8 @@ import { SocketEvent } from '@common/socket-events';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
+import { ItemService } from '@app-server/services/item/item.service';
 import { GameplayService } from './gameplay.service';
-import { GameEvents } from '@app-server/constants/game-events';
 
 describe('GameplayService', () => {
     let gameplayService: GameplayService;
@@ -33,7 +34,8 @@ describe('GameplayService', () => {
         isReady: false,
         isPlaying: true,
         isWinner: false,
-        isActive: false
+        isActive: false,
+        inventory: [ItemType.NONE, ItemType.NONE]
     };
 
     const baseAttributes: Omit<Player['attributes'], 'attack' | 'defense' | 'speed' | 'movement' | 'action' | 'evade'> = {
@@ -103,6 +105,7 @@ describe('GameplayService', () => {
         gameMode: 'CLASSIC' as GameMode,
         timer: new Timer(server, 'roomId'),
         turnOrder: ['player1', 'player2'],
+        combatOrder: [player, player2],
         players: {
             player1: { player },
             player2: { player: player2 },
@@ -138,6 +141,7 @@ describe('GameplayService', () => {
         getPlayerData: jest.fn(),
         getActivePlayerIds: jest.fn()
     } as unknown as RoomInfo;
+
     const roomInfoMock3: RoomInfo = {
         ...roomInfoMock2,
         currentTurn: 0,
@@ -199,6 +203,7 @@ describe('GameplayService', () => {
         }
         return null;
     });
+
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
@@ -240,6 +245,13 @@ describe('GameplayService', () => {
                         attackAttempt: jest.fn()
                     },
                 },
+                {
+                    provide: ItemService,
+                    useValue: {
+                        handleItemsDrop: jest.fn(),
+                        handleCondItemEffect: jest.fn()
+                    },
+                }
             ],
         }).compile();
 
@@ -256,12 +268,20 @@ describe('GameplayService', () => {
 
     it('devrait récupérer les infos de la salle et le joueur', async () => {
         const ids = { room: 'room1', player: 'player1' };
-        roomService.getRoomInfo.mockReturnValue(roomInfoMock2);
-
+         // Mock the room info with proper player data
+        const mockRoom = {
+            ...roomInfoMock2,
+            getPlayer: jest.fn().mockReturnValue({
+                id: 'player1',
+                isWinner: false,
+            })
+        } as unknown as RoomInfo;
+    
+        roomService.getRoomInfo.mockReturnValue(mockRoom);
         await gameplayService.killPlayer(ids);
 
         expect(roomService.getRoomInfo).toHaveBeenCalledWith('room1');
-        expect(roomInfoMock2.getPlayer).toHaveBeenCalledWith('player1');
+        expect(mockRoom.getPlayer).toHaveBeenCalledWith('player1');
     });
 
     describe('killPlayer', () => {
@@ -270,6 +290,7 @@ describe('GameplayService', () => {
             const roomInfoMock = {
                 turnOrder: ['player1', 'player2', 'player3'],
                 currentTurn: 0,
+                combatOrder: [player, player2],
                 getPlayer: jest.fn().mockReturnValue({ id: 'player1' }),
             } as unknown as RoomInfo;
             roomService.getRoomInfo.mockReturnValue(roomInfoMock);
@@ -283,6 +304,7 @@ describe('GameplayService', () => {
             const roomInfoMock = {
                 turnOrder: ['player1', 'player2', 'player3'],
                 currentTurn: 0,
+                combatOrder: [player, player2],
                 getPlayer: jest.fn().mockReturnValue({ id: 'player2' }),
             } as unknown as RoomInfo;
             roomService.getRoomInfo.mockReturnValue(roomInfoMock);
@@ -325,7 +347,7 @@ describe('GameplayService', () => {
             } as unknown as RoomInfo;
 
             const leavingPlayerData = {
-                player: { isOrganizer: true, avatar: 1, name: 'Player1' },
+                player: { isOrganizer: true, avatar: 1, name: 'Player1', inventory: [ItemType.NONE, ItemType.NONE] },
                 coords: { current: { x: 0, y: 0 }, init: { x: 1, y: 1 } }
             } as unknown as PlayerData;
 
@@ -510,10 +532,10 @@ describe('GameplayService', () => {
     it('should call movementService.processValidMoves with the correct parameters', () => {
         const roomId = 'room1';
         const playerId = 'player1';
-        const speed = 5;
+        const movement = 5;
 
-        gameplayService.processValidMoves(roomId, playerId, speed);
-        expect(movementService.processValidMoves).toHaveBeenCalledWith(roomId, playerId, speed);
+        gameplayService.processValidMoves(roomId, playerId, movement);
+        expect(movementService.processValidMoves).toHaveBeenCalledWith(roomId, playerId, movement);
     });
 
     it('should sort players by speed and randomize order for equal speed', () => {

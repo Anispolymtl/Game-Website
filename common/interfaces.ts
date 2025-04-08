@@ -70,8 +70,13 @@ export interface Player {
     isPlaying: boolean;
     isWinner: boolean;
     isActive: boolean;
-    isInCombat?: boolean;
     attributes: PlayerAttributes;
+    inventory: ItemType[];
+    team?: 'WIZARDS' | 'WARRIORS';
+    isInCombat?: boolean;
+    startPosition?: Coords;
+    hasFlag?: boolean;
+    isAttacker?: boolean;
 }
 
 export interface PlayerAttributes {
@@ -156,4 +161,11 @@ export interface PlayerLeftResponse {
     avatar: number,
     playerCoords: PlayerCoords,
     name: string,
+    hasItems?:boolean,
+}
+
+export interface ItemPickedUpResponse {
+    type: ItemType,
+    coords: Coords,
+    rejected?: ItemType,
 }

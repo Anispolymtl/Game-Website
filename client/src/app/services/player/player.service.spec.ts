@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { PlayerService } from '@app/services/player/player.service';
+import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { DiceOption, emptyPlayer } from '@common/constants';
 import { AvatarImage, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
-import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 
 describe('PlayerService', () => {
     let service: PlayerService;
@@ -37,6 +37,7 @@ describe('PlayerService', () => {
                 d4: DiceOption.ATTACK,
                 d6: DiceOption.DEFENSE,
             },
+            inventory: [],
         };
 
         mockPlayerList = [mockPlayer];
@@ -136,7 +137,11 @@ describe('PlayerService', () => {
     });
 
     it('should update current player when receiving updateCurrentPlayer event', () => {
-        const updatedPlayer = { ...mockPlayer, name: 'Updated Player' };
+        const updatedPlayer = {
+            ...mockPlayer,
+            name: 'Updated Player',
+            hasFlag: undefined,
+        };
         spyOn(service['currentPlayerSubject'], 'next');
 
         service['updateCurrentPlayerListener'](updatedPlayer);

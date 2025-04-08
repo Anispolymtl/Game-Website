@@ -1,32 +1,36 @@
 /* eslint-disable max-lines */
+/* eslint-disable @typescript-eslint/no-magic-numbers */
 import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import {
     COMBAT_TURN_INTERMISSION_SEC,
     EVADE_CHANCE,
     EVADE_COMBAT_TURN_TIME_SEC,
+    ICE_DEBUFF,
     NON_EVADE_COMBAT_TURN_TIME_SEC,
-    WINNING_SCORE,
-    ICE_DEBUFF
+    WINNING_SCORE
 } from '@app-server/constants/constants';
 import { GameEvents } from '@app-server/constants/game-events';
+import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { CombatOption, DiceOption, DiceSides, TileType } from '@common/constants';
+import { CombatOption, DiceOption, DiceSides, GameMode, TileType } from '@common/constants';
 import { AttackResult, CombatResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CombatService } from './combat.service';
-/* eslint-disable @typescript-eslint/no-magic-numbers */
+
 describe('CombatService', () => {
     let combatService: CombatService;
     let roomService: jest.Mocked<RoomStateService>;
     let eventEmitter: jest.Mocked<EventEmitter2>;
+    let itemService: jest.Mocked<ItemService>;
 
     const roomId = 'room-1';
     const attackerId = 'player-1';
     const defenderId = 'player-2';
 
     const mockAttacker: Player = {
+
         id: attackerId,
         name: 'Attacker',
         isInCombat: false,
@@ -39,7 +43,8 @@ describe('CombatService', () => {
             speed: 4,
             evade: 2,
             d4: DiceOption.NONE
-        }
+        },
+        inventory: [],
     } as Player;
 
     const mockDefender: Player = {
@@ -55,7 +60,8 @@ describe('CombatService', () => {
             speed: 4,
             evade: 2,
             d4: DiceOption.NONE
-        }
+        },
+        inventory: [],
     } as Player;
 
     const mockRoomInfo = {
@@ -107,7 +113,7 @@ describe('CombatService', () => {
         isStarted: true,
         isLocked: false,
         boardSize: 'MEDIUM',
-        gameMode: 'NORMAL',
+        gameMode: GameMode.NORMAL,
         turnData: {},
         players: {
             [attackerId]: { player: mockAttacker, coords: { current: 0 } },
@@ -157,11 +163,17 @@ describe('CombatService', () => {
             emit: jest.fn()
         } as unknown as jest.Mocked<EventEmitter2>;
 
+        itemService = {
+            handleCondItemEffect: jest.fn(),
+            handleFonc2ItemEffect: jest.fn(),
+        } as unknown as jest.Mocked<ItemService>;
+
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 CombatService,
                 { provide: RoomStateService, useValue: roomService },
-                { provide: EventEmitter2, useValue: eventEmitter }
+                { provide: EventEmitter2, useValue: eventEmitter },
+                { provide: ItemService, useValue: itemService }
             ],
         }).compile();
 
@@ -544,26 +556,7 @@ describe('CombatService', () => {
         it('should select defender index 1 when currentAttacker is 0', () => {
             mockRoomInfo.combatOrder = [attackerId, defenderId];
             mockRoomInfo.currentAttacker = 0;
-            
-            const getPlayerDataSpy = jest.spyOn(mockRoomInfo, 'getPlayerData');
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            jest.spyOn(combatService as any, 'calculateAttack').mockReturnValue({
-              attackerRoll: 5,
-              defenderRoll: 6
-            });
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            jest.spyOn(combatService as any, 'emitAttackFailedMessage').mockImplementation();
-            
-            testPrivateMethod(combatService, 'attack', mockRoomInfo);
-            
-            expect(getPlayerDataSpy).toHaveBeenNthCalledWith(1, attackerId);
-            expect(getPlayerDataSpy).toHaveBeenNthCalledWith(2, defenderId);
-        });
-          
-        it('should select defender index 0 when currentAttacker is 1', () => {
-            mockRoomInfo.combatOrder = [attackerId, defenderId]; 
-            mockRoomInfo.currentAttacker = 1; 
-            
+
             const getPlayerDataSpy = jest.spyOn(mockRoomInfo, 'getPlayerData');
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             jest.spyOn(combatService as any, 'calculateAttack').mockReturnValue({
@@ -572,11 +565,30 @@ describe('CombatService', () => {
             });
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             jest.spyOn(combatService as any, 'emitAttackFailedMessage').mockImplementation();
-            
+
             testPrivateMethod(combatService, 'attack', mockRoomInfo);
-            
-            expect(getPlayerDataSpy).toHaveBeenNthCalledWith(1, defenderId); 
-            expect(getPlayerDataSpy).toHaveBeenNthCalledWith(2, attackerId); 
+
+            expect(getPlayerDataSpy).toHaveBeenNthCalledWith(1, attackerId);
+            expect(getPlayerDataSpy).toHaveBeenNthCalledWith(2, defenderId);
+        });
+
+        it('should select defender index 0 when currentAttacker is 1', () => {
+            mockRoomInfo.combatOrder = [attackerId, defenderId];
+            mockRoomInfo.currentAttacker = 1;
+
+            const getPlayerDataSpy = jest.spyOn(mockRoomInfo, 'getPlayerData');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            jest.spyOn(combatService as any, 'calculateAttack').mockReturnValue({
+                attackerRoll: 5,
+                defenderRoll: 6
+            });
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            jest.spyOn(combatService as any, 'emitAttackFailedMessage').mockImplementation();
+
+            testPrivateMethod(combatService, 'attack', mockRoomInfo);
+
+            expect(getPlayerDataSpy).toHaveBeenNthCalledWith(1, defenderId);
+            expect(getPlayerDataSpy).toHaveBeenNthCalledWith(2, attackerId);
         });
 
         it('should return empty message and emit success message when attack hits but does not kill', () => {
@@ -715,21 +727,21 @@ describe('CombatService', () => {
 
             mockAttacker.attributes.d4 = DiceOption.NONE;
             mockDefender.attributes.d4 = DiceOption.NONE;
-    
+
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue({ type: TileType.BASE });
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             jest.spyOn(combatService as any, 'rollDie')
                 .mockReturnValueOnce(6)
                 .mockReturnValueOnce(5);
-    
+
             const result = testPrivateMethod(combatService, 'calculateAttack', mockRoomInfo, attackerData, defenderData);
-    
+
             expect(result).toEqual({
                 attackerRoll: 6,
                 defenderRoll: 5
             });
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((combatService as any).rollDie).toHaveBeenNthCalledWith(
                 1, DiceSides.D6, mockAttacker.attributes.attack, false, DiceOption.ATTACK
@@ -739,7 +751,7 @@ describe('CombatService', () => {
                 2, DiceSides.D6, mockDefender.attributes.defense, false, DiceOption.DEFENSE
             );
         });
-    
+
         it('should use D4 for attacker and D6 for defender when only attacker has D4 option', () => {
             const attackerData = {
                 player: mockAttacker,
@@ -749,24 +761,24 @@ describe('CombatService', () => {
                 player: mockDefender,
                 coords: { current: 1 }
             };
-    
+
             mockAttacker.attributes.d4 = DiceOption.ATTACK;
             mockDefender.attributes.d4 = DiceOption.NONE; // No D4 for defender
-    
+
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue({ type: TileType.BASE });
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             jest.spyOn(combatService as any, 'rollDie')
                 .mockReturnValueOnce(4)
                 .mockReturnValueOnce(7);
-    
+
             const result = testPrivateMethod(combatService, 'calculateAttack', mockRoomInfo, attackerData, defenderData);
-    
+
             expect(result).toEqual({
                 attackerRoll: 4,
                 defenderRoll: 7
             });
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((combatService as any).rollDie).toHaveBeenNthCalledWith(
                 1, DiceSides.D4, mockAttacker.attributes.attack, false, DiceOption.ATTACK
@@ -776,7 +788,7 @@ describe('CombatService', () => {
                 2, DiceSides.D6, mockDefender.attributes.defense, false, DiceOption.DEFENSE
             );
         });
-    
+
         it('should use D6 for attacker and D4 for defender when only defender has D4 option', () => {
             const attackerData = {
                 player: mockAttacker,
@@ -786,24 +798,24 @@ describe('CombatService', () => {
                 player: mockDefender,
                 coords: { current: 1 }
             };
-    
+
             mockAttacker.attributes.d4 = DiceOption.NONE; // No D4 for attacker
             mockDefender.attributes.d4 = DiceOption.DEFENSE;
-    
+
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue({ type: TileType.BASE });
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             jest.spyOn(combatService as any, 'rollDie')
                 .mockReturnValueOnce(8)
                 .mockReturnValueOnce(3);
-    
+
             const result = testPrivateMethod(combatService, 'calculateAttack', mockRoomInfo, attackerData, defenderData);
-    
+
             expect(result).toEqual({
                 attackerRoll: 8,
                 defenderRoll: 3
             });
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((combatService as any).rollDie).toHaveBeenNthCalledWith(
                 1, DiceSides.D6, mockAttacker.attributes.attack, false, DiceOption.ATTACK
@@ -813,7 +825,7 @@ describe('CombatService', () => {
                 2, DiceSides.D4, mockDefender.attributes.defense, false, DiceOption.DEFENSE
             );
         });
-    
+
         it('should apply ICE debuff to both attacker and defender when both are on ICE tiles', () => {
             const attackerData = {
                 player: mockAttacker,
@@ -823,26 +835,26 @@ describe('CombatService', () => {
                 player: mockDefender,
                 coords: { current: 1 }
             };
-    
+
             mockAttacker.attributes.attack = 3;
             mockDefender.attributes.defense = 2;
             mockAttacker.attributes.d4 = DiceOption.NONE;
             mockDefender.attributes.d4 = DiceOption.NONE;
-    
+
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue({ type: TileType.ICE });
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             jest.spyOn(combatService as any, 'rollDie')
                 .mockReturnValueOnce(7)
                 .mockReturnValueOnce(5);
-    
+
             const result = testPrivateMethod(combatService, 'calculateAttack', mockRoomInfo, attackerData, defenderData);
-    
+
             expect(result).toEqual({
                 attackerRoll: 7,
                 defenderRoll: 5
             });
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((combatService as any).rollDie).toHaveBeenNthCalledWith(
                 1, DiceSides.D6, 3 + ICE_DEBUFF, false, DiceOption.ATTACK
@@ -862,27 +874,27 @@ describe('CombatService', () => {
                 player: mockDefender,
                 coords: { current: 1 }
             };
-    
+
             mockAttacker.attributes.attack = 3;
             mockDefender.attributes.defense = 2;
-    
+
             mockRoomInfo.getBoardTile = jest.fn().mockImplementation((tileIndex) => {
                 if (tileIndex === 0) return { type: TileType.ICE };
                 return { type: TileType.BASE };
             });
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             jest.spyOn(combatService as any, 'rollDie')
                 .mockReturnValueOnce(7)
                 .mockReturnValueOnce(5);
-    
+
             const result = testPrivateMethod(combatService, 'calculateAttack', mockRoomInfo, attackerData, defenderData);
-    
+
             expect(result).toEqual({
                 attackerRoll: 7,
                 defenderRoll: 5
             });
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((combatService as any).rollDie).toHaveBeenNthCalledWith(
                 1, DiceSides.D6, 3 + ICE_DEBUFF, false, DiceOption.ATTACK
@@ -892,7 +904,7 @@ describe('CombatService', () => {
                 2, DiceSides.D6, 2, false, DiceOption.DEFENSE
             );
         });
-    
+
         it('should apply ICE debuff only to defender when only defender is on ICE tile', () => {
             const attackerData = {
                 player: mockAttacker,
@@ -902,27 +914,27 @@ describe('CombatService', () => {
                 player: mockDefender,
                 coords: { current: 1 }
             };
-    
+
             mockAttacker.attributes.attack = 3;
             mockDefender.attributes.defense = 2;
-    
+
             mockRoomInfo.getBoardTile = jest.fn().mockImplementation((tileIndex) => {
                 if (tileIndex === 1) return { type: TileType.ICE };
                 return { type: TileType.BASE };
             });
-        
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             jest.spyOn(combatService as any, 'rollDie')
                 .mockReturnValueOnce(7)
                 .mockReturnValueOnce(5);
-    
+
             const result = testPrivateMethod(combatService, 'calculateAttack', mockRoomInfo, attackerData, defenderData);
-    
+
             expect(result).toEqual({
                 attackerRoll: 7,
                 defenderRoll: 5
             });
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((combatService as any).rollDie).toHaveBeenNthCalledWith(
                 1, DiceSides.D6, 3, false, DiceOption.ATTACK
@@ -942,26 +954,26 @@ describe('CombatService', () => {
                 player: mockDefender,
                 coords: { current: 1 }
             };
-    
+
             mockAttacker.attributes.attack = 3;
             mockDefender.attributes.defense = 2;
-            
+
             mockRoomInfo.isDebug = true;
-            
+
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue({ type: TileType.BASE });
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             jest.spyOn(combatService as any, 'rollDie')
-                .mockReturnValueOnce(9) 
-                .mockReturnValueOnce(3); 
-    
+                .mockReturnValueOnce(9)
+                .mockReturnValueOnce(3);
+
             const result = testPrivateMethod(combatService, 'calculateAttack', mockRoomInfo, attackerData, defenderData);
-    
+
             expect(result).toEqual({
                 attackerRoll: 9,
                 defenderRoll: 3
             });
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((combatService as any).rollDie).toHaveBeenNthCalledWith(
                 1, DiceSides.D6, 3, true, DiceOption.ATTACK
@@ -992,36 +1004,36 @@ describe('CombatService', () => {
 
         it('should handle dice options in debug mode differently for attack vs defense', () => {
             let result = testPrivateMethod(
-              combatService, 
-              'rollDie', 
-              DiceSides.D6, 
-              3, 
-              true, 
-              DiceOption.ATTACK
+                combatService,
+                'rollDie',
+                DiceSides.D6,
+                3,
+                true,
+                DiceOption.ATTACK
             );
             expect(result).toBe(DiceSides.D6 + 3);
-            
+
             result = testPrivateMethod(
-              combatService, 
-              'rollDie', 
-              DiceSides.D6, 
-              3, 
-              true, 
-              DiceOption.DEFENSE
+                combatService,
+                'rollDie',
+                DiceSides.D6,
+                3,
+                true,
+                DiceOption.DEFENSE
             );
             expect(result).toBe(1 + 3);
-            
+
             result = testPrivateMethod(
-              combatService, 
-              'rollDie', 
-              DiceSides.D6, 
-              3, 
-              true, 
-              undefined
+                combatService,
+                'rollDie',
+                DiceSides.D6,
+                3,
+                true,
+                undefined
             );
             expect(result).not.toBe(DiceSides.D6 + 3);
             expect(result).not.toBe(1 + 3);
-          });
+        });
     });
 
     describe('damagePlayer', () => {
@@ -1192,47 +1204,47 @@ describe('CombatService', () => {
 
     describe('attack method edge cases', () => {
         it('should handle attack that fails (defender wins)', () => {
-          mockRoomInfo.combatOrder = [attackerId, defenderId];
-          mockRoomInfo.currentAttacker = 0;
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          jest.spyOn(combatService as any, 'calculateAttack').mockReturnValue({
-            attackerRoll: 5,
-            defenderRoll: 10
-          });
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const emitAttackFailedSpy = jest.spyOn(combatService as any, 'emitAttackFailedMessage');
-          
-          const result = testPrivateMethod(combatService, 'attack', mockRoomInfo);
-          
-          expect(result).toBe('');
-          
-          expect(emitAttackFailedSpy).toHaveBeenCalledWith(
-            mockRoomInfo,
-            expect.objectContaining({ id: attackerId }),
-            expect.objectContaining({ id: defenderId })
-          );
+            mockRoomInfo.combatOrder = [attackerId, defenderId];
+            mockRoomInfo.currentAttacker = 0;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            jest.spyOn(combatService as any, 'calculateAttack').mockReturnValue({
+                attackerRoll: 5,
+                defenderRoll: 10
+            });
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const emitAttackFailedSpy = jest.spyOn(combatService as any, 'emitAttackFailedMessage');
+
+            const result = testPrivateMethod(combatService, 'attack', mockRoomInfo);
+
+            expect(result).toBe('');
+
+            expect(emitAttackFailedSpy).toHaveBeenCalledWith(
+                mockRoomInfo,
+                expect.objectContaining({ id: attackerId }),
+                expect.objectContaining({ id: defenderId })
+            );
         });
-        
+
         it('should handle attack that ties (also fails)', () => {
-          mockRoomInfo.combatOrder = [attackerId, defenderId];
-          mockRoomInfo.currentAttacker = 0;
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          jest.spyOn(combatService as any, 'calculateAttack').mockReturnValue({
-            attackerRoll: 7,
-            defenderRoll: 7 
-          });
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const emitAttackFailedSpy = jest.spyOn(combatService as any, 'emitAttackFailedMessage');
-          
-          const result = testPrivateMethod(combatService, 'attack', mockRoomInfo);
-          
-          expect(result).toBe('');
-          
-          expect(emitAttackFailedSpy).toHaveBeenCalledWith(
-            mockRoomInfo,
-            expect.objectContaining({ id: attackerId }),
-            expect.objectContaining({ id: defenderId })
-          );
+            mockRoomInfo.combatOrder = [attackerId, defenderId];
+            mockRoomInfo.currentAttacker = 0;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            jest.spyOn(combatService as any, 'calculateAttack').mockReturnValue({
+                attackerRoll: 7,
+                defenderRoll: 7
+            });
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const emitAttackFailedSpy = jest.spyOn(combatService as any, 'emitAttackFailedMessage');
+
+            const result = testPrivateMethod(combatService, 'attack', mockRoomInfo);
+
+            expect(result).toBe('');
+
+            expect(emitAttackFailedSpy).toHaveBeenCalledWith(
+                mockRoomInfo,
+                expect.objectContaining({ id: attackerId }),
+                expect.objectContaining({ id: defenderId })
+            );
         });
-      });
+    });
 });

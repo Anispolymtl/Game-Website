@@ -3,21 +3,21 @@
     top: 0px;
     right: 0px;
     margin: 20px;
-    padding: 10px;
-
+    padding: 15px;
     background-color: rgba(40, 40, 40, 0.7);
     border-radius: 8px;
     border-color: red;
     color: orange;
-
-    width: 325px;
-    height: 350px;
+    width: 450px;
+    height: auto;
+    max-height: 80vh;
+    overflow-y: auto;
 }
 
 .game-info {
     text-align: center;
     font-size: large;
-    margin: 0px;
+    margin: 0px 0px 10px 0px; // Added bottom margin
     padding: 5px;
 
     & p {
@@ -36,9 +36,8 @@
 .player-list {
     display: flex;
     flex-direction: column;
-    margin: 0px;
-    gap: 0px;
-    padding: 5px;
+    gap: 2px; // Reduced from 4px
+    padding: 3px; // Reduced from 5px
     padding-top: 0px;
     justify-content: center;
     align-items: center;
@@ -46,7 +45,21 @@
     &-title {
         font-size: large;
         margin: 0px;
-        padding: 5px;
+        padding: 3px; // Reduced from 5px
+    }
+    &.team-red {
+        border-left: 4px solid #ff4444;
+    }
+
+    &.team-blue {
+        border-left: 4px solid #4444ff;
+    }
+
+    .team-indicator {
+        font-size: 0.8em;
+        padding: 2px 6px;
+        border-radius: 4px;
+        margin-left: 8px;
     }
 }
 
@@ -54,34 +67,34 @@
     display: flex;
     flex-direction: row;
     justify-content: space-between;
-    align-items: space-between;
-
-    margin: 3px;
-    padding: 5px;
-
-    width: 100%;
-
-    border-radius: 8px;
+    align-items: center;
+    margin: 1px;
+    padding: 4px 8px;
+    width: calc(100% - 2px);
+    border-radius: 6px;
     border-style: solid;
     border-color: black;
-    border-width: 2px;
+    border-width: 1px;
+    transition: all 0.2s ease;
 
-    & p {
-        margin: 0px;
-        padding: 0px;
+    &.team-wizards {
+        background: linear-gradient(to right, rgba(255, 68, 68, 0.1), rgba(255, 68, 68, 0.2));
+        border-left: 4px solid #ff4444;
+    }
+
+    &.team-warriors {
+        background: linear-gradient(to right, rgba(68, 68, 255, 0.1), rgba(68, 68, 255, 0.2));
+        border-left: 4px solid #4444ff;
+    }
+
+    &.isOrganizer {
+        background-color: rgba(0, 123, 255, 0.1);
+        border-color: #007bff;
     }
 
     &.active-player {
         border-color: rgb(0, 255, 4);
-    }
-
-    &.isOrganizer {
-        background-color: #007bff4d;
-    }
-
-    &.current-player .player-name {
-        color: green;
-        font-weight: bold;
+        box-shadow: 0 0 5px rgba(0, 255, 4, 0.3);
     }
 }
 
@@ -111,8 +124,40 @@
     width: 100%;
 }
 
+.team-badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-left: 8px;
+    font-size: 0.8em;
+    font-weight: bold;
+
+    &.wizards {
+        background-color: rgba(255, 68, 68, 0.2);
+        color: #ff4444;
+        border: 1px solid #ff4444;
+    }
+
+    &.warriors {
+        background-color: rgba(68, 68, 255, 0.2);
+        color: #4444ff;
+        border: 1px solid #4444ff;
+    }
+}
+
 .organizer-label {
     font-size: 0.8em;
     color: #007bff;
     font-weight: bold;
+    margin-left: 8px;
+    background-color: rgba(0, 123, 255, 0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid #007bff;
+}
+
+.flag-icon {
+    width: 20px;
+    height: 20px;
+    margin-left: 8px;
+    vertical-align: middle;
 }
