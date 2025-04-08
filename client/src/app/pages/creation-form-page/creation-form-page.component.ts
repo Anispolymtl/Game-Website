@@ -230,11 +230,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     private roomLockedListener = (isLocked?: boolean) => {
         if (isLocked) {
             this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
-            const lockErrorLog: Log = this.setError('Salle verrouillée', "La salle a été verrouillée par l'hôte.");
-            this.notificationService.showLockError(lockErrorLog);
-            this.notificationService.showError(
-                this.setError('La salle a été verrouillée', 'De nouveaux joueurs ne pourront plus rejoindre la salle.'),
-            );
+            this.notificationService.showLockError(this.setError('La salle a été vérouillé.', 'Veuillez réessayer ou quitter vers le menu.'));
         }
     };
 
