@@ -77,6 +77,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
             this.server.to(this.room).emit(ChatEvents.RoomMessage, `${socket.id} : ${message}`);
         }
     }
+
     afterInit(): void {
         setInterval(() => {
             this.emitTime();

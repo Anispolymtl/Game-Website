@@ -67,11 +67,9 @@ export class GameLogService {
         this.updateFilteredLogs();
     }
 
-    // Méthode pour ajouter un log (en local)
     addLogEntry(entry: GameLogEntry): void {
         if (!entry.content) return;
 
-        // S'assurer que le timestamp est défini
         if (!entry.timestamp) {
             entry.timestamp = new Date().toLocaleTimeString('fr-FR', {
                 hour: '2-digit',
@@ -99,12 +97,10 @@ export class GameLogService {
     private updateFilteredLogs(): void {
         let filteredLogs = [...this.allLogs];
 
-        // Filtre par joueur si nécessaire
         if (this.currentFilter === 'player' && this.playerName) {
             filteredLogs = this.filterLogsByPlayer(filteredLogs);
         }
 
-        // Si l'onglet n'est pas actif, ne pas afficher de logs
         if (!this.isLogTabActive) {
             filteredLogs = [];
         }
@@ -115,9 +111,9 @@ export class GameLogService {
     private filterLogsByPlayer(logs: GameLogEntry[]): GameLogEntry[] {
         return logs.filter((log) => {
             if (log.playersInvolved && log.playersInvolved.length > 0) {
-                return log.playersInvolved.includes(this.playerName);
+                return log.playersInvolved.some((name) => name === this.playerName);
             }
-            return true;
+            return false;
         });
     }
 }

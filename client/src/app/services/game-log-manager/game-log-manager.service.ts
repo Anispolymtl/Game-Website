@@ -147,11 +147,11 @@ export class GameLogManagerService {
             const status = debugEnabled ? 'a activé' : 'a désactivé';
             const message = `${organizerName} ${status} le mode débogage`;
 
-            // Créer un log sans filtrage par joueur pour garantir sa visibilité
+            // Créer un log avec l'organisateur dans playersInvolved
             this.createLog({
                 content: message,
                 eventType: GameLogEventType.DebugMode,
-                playersInvolved: undefined, // Ne pas filtrer par joueur
+                playersInvolved: organizer ? [organizerName] : [], // Seul l'admin verra ce log dans "Mes logs"
             });
 
             // Également afficher dans la console pour debug
