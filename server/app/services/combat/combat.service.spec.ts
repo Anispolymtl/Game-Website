@@ -1,4 +1,5 @@
 /* eslint-disable max-lines */
+/* eslint-disable @typescript-eslint/no-magic-numbers */
 import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import {
     COMBAT_TURN_INTERMISSION_SEC,
@@ -9,6 +10,7 @@ import {
     WINNING_SCORE
 } from '@app-server/constants/constants';
 import { GameEvents } from '@app-server/constants/game-events';
+import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { CombatOption, DiceOption, DiceSides, GameMode, TileType } from '@common/constants';
 import { AttackResult, CombatResponse, Player } from '@common/interfaces';
@@ -16,11 +18,12 @@ import { SocketEvent } from '@common/socket-events';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CombatService } from './combat.service';
-/* eslint-disable @typescript-eslint/no-magic-numbers */
+
 describe('CombatService', () => {
     let combatService: CombatService;
     let roomService: jest.Mocked<RoomStateService>;
     let eventEmitter: jest.Mocked<EventEmitter2>;
+    let itemService: jest.Mocked<ItemService>;
 
     const roomId = 'room-1';
     const attackerId = 'player-1';
@@ -160,11 +163,17 @@ describe('CombatService', () => {
             emit: jest.fn()
         } as unknown as jest.Mocked<EventEmitter2>;
 
+        itemService = {
+            handleCondItemEffect: jest.fn(),
+            handleFonc2ItemEffect: jest.fn(),
+        } as unknown as jest.Mocked<ItemService>;
+
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 CombatService,
                 { provide: RoomStateService, useValue: roomService },
-                { provide: EventEmitter2, useValue: eventEmitter }
+                { provide: EventEmitter2, useValue: eventEmitter },
+                { provide: ItemService, useValue: itemService }
             ],
         }).compile();
 
