@@ -73,6 +73,7 @@ export class ItemService {
         tile.item = droppedItem.type;
         roomInfo.emitToRoom(SocketEvent.itemAdded, droppedItem);
         roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, playerId);
+        roomInfo.emitToRoom(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
     }
 
     handleItemsDrop(roomInfo: RoomInfo, playerId: string): void {
@@ -98,6 +99,7 @@ export class ItemService {
         }
         playerData.player.inventory.splice(0, playerData.player.inventory.length);
         roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, playerData.player, playerId);
+        roomInfo.emitToRoom(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
     }
 
     handleCondItemEffect(attacker: Player, defender: Player, add: boolean): void {
