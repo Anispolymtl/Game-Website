@@ -126,9 +126,9 @@ export class CombatService {
         roomInfo.emitToCombat(SocketEvent.combatDone, message);
         const attacker = roomInfo.getPlayer(roomInfo.combatOrder[0]);
         const defender = roomInfo.getPlayer(roomInfo.combatOrder[1]);
-        this.itemService.handleCondItemEffect(attacker, defender, false);
         this.resetAttributes(attacker.attributes, defender.attributes);
-        roomInfo.emitToCombat(SocketEvent.updateCombatants, { attacker, defender } as CombatResponse);
+        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, attacker, attacker.id);
+        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, defender, defender.id);
         delete roomInfo.combatOrder;
         delete roomInfo.currentAttacker;
         roomInfo.timer.loadPrimary();
@@ -201,6 +201,7 @@ export class CombatService {
                 endMessage = `${turnAttacker.player.name} remporte le combat!`;
                 this.increaseScore(roomInfo, turnAttacker.player);
                 this.emitCombatEndMessage(roomInfo, turnAttacker.player, turnDefender.player);
+                turnAttacker.player.isWinner = true;
                 this.eventEmitter.emit(GameEvents.PlayerDied, { player: turnDefender.player.id, room: roomInfo.id } as GameIds);
             } else {
                 this.emitAttackSuccessMessage(roomInfo, turnAttacker.player, turnDefender.player);
@@ -220,10 +221,10 @@ export class CombatService {
         let attackerBonus = 0;
         let defenderBonus = 0;
 
-        if(!attackerHasDebuffImmunity) {
+        if (!attackerHasDebuffImmunity) {
             attackerBonus = roomInfo.getBoardTile(attackerData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
         }
-        if(!defenderHasDebuffImmunity) {
+        if (!defenderHasDebuffImmunity) {
             defenderBonus = roomInfo.getBoardTile(defenderData.coords.current).type === TileType.ICE ? ICE_DEBUFF : 0;
         }
 

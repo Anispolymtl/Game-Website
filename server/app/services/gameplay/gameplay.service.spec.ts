@@ -105,6 +105,7 @@ describe('GameplayService', () => {
         gameMode: 'CLASSIC' as GameMode,
         timer: new Timer(server, 'roomId'),
         turnOrder: ['player1', 'player2'],
+        combatOrder: [player, player2],
         players: {
             player1: { player },
             player2: { player: player2 },
@@ -247,7 +248,8 @@ describe('GameplayService', () => {
                 {
                     provide: ItemService,
                     useValue: {
-                        handleItemsDrop: jest.fn()
+                        handleItemsDrop: jest.fn(),
+                        handleCondItemEffect: jest.fn()
                     },
                 }
             ],
@@ -266,12 +268,20 @@ describe('GameplayService', () => {
 
     it('devrait récupérer les infos de la salle et le joueur', async () => {
         const ids = { room: 'room1', player: 'player1' };
-        roomService.getRoomInfo.mockReturnValue(roomInfoMock2);
-
+         // Mock the room info with proper player data
+        const mockRoom = {
+            ...roomInfoMock2,
+            getPlayer: jest.fn().mockReturnValue({
+                id: 'player1',
+                isWinner: false,
+            })
+        } as unknown as RoomInfo;
+    
+        roomService.getRoomInfo.mockReturnValue(mockRoom);
         await gameplayService.killPlayer(ids);
 
         expect(roomService.getRoomInfo).toHaveBeenCalledWith('room1');
-        expect(roomInfoMock2.getPlayer).toHaveBeenCalledWith('player1');
+        expect(mockRoom.getPlayer).toHaveBeenCalledWith('player1');
     });
 
     describe('killPlayer', () => {
@@ -280,6 +290,7 @@ describe('GameplayService', () => {
             const roomInfoMock = {
                 turnOrder: ['player1', 'player2', 'player3'],
                 currentTurn: 0,
+                combatOrder: [player, player2],
                 getPlayer: jest.fn().mockReturnValue({ id: 'player1' }),
             } as unknown as RoomInfo;
             roomService.getRoomInfo.mockReturnValue(roomInfoMock);
@@ -293,6 +304,7 @@ describe('GameplayService', () => {
             const roomInfoMock = {
                 turnOrder: ['player1', 'player2', 'player3'],
                 currentTurn: 0,
+                combatOrder: [player, player2],
                 getPlayer: jest.fn().mockReturnValue({ id: 'player2' }),
             } as unknown as RoomInfo;
             roomService.getRoomInfo.mockReturnValue(roomInfoMock);

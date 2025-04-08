@@ -34,7 +34,18 @@ export class GameplayService {
         if (roomInfo.turnOrder[roomInfo.currentTurn] === ids.player) {
             this.invalidatePlayerTurn(player);
         }
-        this.itemService.handleItemsDrop(roomInfo, ids.player);
+
+        const attacker = roomInfo.getPlayer(roomInfo.combatOrder[0]);
+        const defender = roomInfo.getPlayer(roomInfo.combatOrder[1]);
+
+        this.itemService.handleCondItemEffect(attacker, defender, false);
+        if (attacker.isWinner) {
+            this.itemService.handleItemsDrop(roomInfo, defender.id);
+            attacker.isWinner = false;
+        } else {
+            this.itemService.handleItemsDrop(roomInfo, attacker.id);
+            defender.isWinner = false;
+        }
 
         this.movementService.returnPlayerToSpawn(roomInfo, ids.player);
     }

@@ -79,6 +79,10 @@ export class ItemService {
         for (const item of playerData.player.inventory) {
             if (item === ItemType.NONE) continue;
 
+            if(item === ItemType.ATTR1 || item === ItemType.ATTR2) {
+                this.handleAttrItemEffect(roomInfo, playerId, item, false);
+            }
+
             const nearestFreeCoords = this.findNearestFreeTile(roomInfo, playerData.coords.current, playerData.player.id);
 
             if (nearestFreeCoords) {
@@ -106,7 +110,7 @@ export class ItemService {
             } else {
                 defender.attributes.defense -= ITEM_BONUS_TWO;
             }
-        }
+        } 
     }
 
     handleFonc2ItemEffect(roomInfo: RoomInfo, playerId: string): boolean {
