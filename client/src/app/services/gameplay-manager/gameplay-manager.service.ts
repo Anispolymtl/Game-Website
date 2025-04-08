@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board/board.service';
+import { GameLogService } from '@app/services/chat/gamelog.service';
 import { GameActionsService } from '@app/services/game-actions/game-actions.service';
 import { ImageService } from '@app/services/image/image.service';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
@@ -50,6 +51,7 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly router: Router;
     private readonly popupService: TilePopupService;
     private readonly imageService: ImageService;
+    private readonly gameLogService: GameLogService;
 
     private isActionMode: BehaviorSubject<boolean>;
 
@@ -62,6 +64,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.gameActionsService = inject(GameActionsService);
         this.imageService = inject(ImageService);
         this.popupService = inject(TilePopupService);
+        this.gameLogService = inject(GameLogService);
 
         this.isActionMode = new BehaviorSubject<boolean>(false);
 
@@ -242,6 +245,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.boardService.loadBoard(game.board, game.boardSize, game.gameMode);
         this.playerService.setPlayerList(game.playerList);
         this.gameActionsService.placeAvatars(game.avatarPos);
+        this.gameLogService.resetLogs();
         this.router.navigate(['/game']);
         this.socketService.emit(SocketEvent.playerJoined);
     }

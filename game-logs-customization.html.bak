@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personnalisation des Game-Logs</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@8.13.10/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+        }
+        h1, h2, h3 {
+            color: #e67e22;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .section {
+            flex: 1;
+            min-width: 400px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .diagram {
+            margin: 20px 0;
+            background-color: white;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .code-example {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        pre {
+            margin: 0;
+        }
+        .example-img {
+            max-width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .interactive-demo {
+            border: 2px solid #e67e22;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #fef9e7;
+        }
+        .log-entry {
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 4px;
+            border-left: 3px solid transparent;
+        }
+        .log-death {
+            background-color: rgba(255, 0, 0, 0.1);
+            border-left-color: red;
+        }
+        .log-score {
+            background-color: rgba(0, 255, 0, 0.1);
+            border-left-color: green;
+        }
+        .log-combat {
+            background-color: rgba(255, 165, 0, 0.1);
+            border-left-color: orange;
+        }
+        .log-system {
+            background-color: rgba(100, 100, 100, 0.1);
+            border-left-color: gray;
+        }
+        .tab-container {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+        .tab.active {
+            border-bottom: 3px solid #e67e22;
+            font-weight: bold;
+        }
+        .content {
+            display: none;
+            padding: 15px 0;
+        }
+        .content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>Personnalisation des Game-Logs dans votre Application Angular</h1>
+    
+    <div class="section">
+        <h2>Structure actuelle des Game-Logs</h2>
+        <p>
+            Votre application utilise actuellement un système de logs avec une interface <code>GameLogEntry</code> qui 
+            contient plusieurs propriétés et un service <code>GameLogService</code> qui gère ces logs.
+        </p>
+        
+        <div class="diagram">
+            <div class="mermaid">
+classDiagram
+    class GameLogEntry {
+        +string content
+        +string? author
+        +GameLogEventType eventType
+        +string[]? playersInvolved
+        +string? timestamp
+    }
+    
+    class GameLogEventType {
+        <<enumeration>>
+        +TurnStart
+        +CombatStart
+        +CombatEnd
+        +DoorAction
+        +DebugMode
+        +PlayerLeave
+        +GameEnd
+        +PlayerAttack
+        +EscapeAttempt
+        +PlayerMove
+        +PlayerJoin
+        +GameStart
+        +TurnChange
+        +System
+    }
+    
+    class GameLogService {
+        -BehaviorSubject~GameLogEntry[]~ logs$
+        -GameLogEntry[] allLogs
+        -string playerName
+        -boolean isLogTabActive
+        -filter currentFilter
+        +Observable~GameLogEntry[]~ logs
+        +setPlayerName(name: string)
+        +getPlayerName(): string
+        +setLogTabActive(active: boolean)
+        +setFilter(filter: 'all' | 'player')
+        +addLogEntry(entry: GameLogEntry)
+        +clearLogs()
+        +resetLogs()
+        -updateFilteredLogs()
+        -filterLogsByPlayer(logs: GameLogEntry[])
+    }
+    
+    GameLogEntry -- GameLogEventType
+    GameLogService -- GameLogEntry
+            </div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Flux de génération et d'affichage des logs</h2>
+        <p>
+            Comprendre comment les logs sont générés et affichés est essentiel avant de les personnaliser.
+            Voici le flux de données depuis la génération d'un événement jusqu'à son affichage dans l'interface utilisateur.
+        </p>
+        
+        <div class="diagram">
+            <div class="mermaid">
+sequenceDiagram
+    participant Events as Événement de jeu
+    participant Manager as GameLogManager
+    participant Service as GameLogService
+    participant Component as PlayerChatComponent
+    participant DOM as DOM (HTML/CSS)
+    
+    Events->>Manager: Action de jeu (combat, mort, etc.)
+    Note over Manager: Création d'un GameLogEntry
+    Manager->>Service: addLogEntry(entry)
+    Note over Service: Stockage dans allLogs
+    Service->>Service: updateFilteredLogs()
+    Service->>Component: Émission via l'Observable logs$
+    Component->>DOM: Mise à jour du template Angular
+    Note over DOM: Affichage avec les classes CSS
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="section">
+            <h2>Personnalisation via les attributs HTML</h2>
+            <p>
+                Votre template actuel utilise déjà des attributs HTML pour identifier les types de logs:
+            </p>
+            <div class="code-example">
+                <pre><code>&lt;div class="chat-message" 
+     [attr.data-author]="log.author || 'Système'"
+     [attr.data-event-type]="log.eventType"&gt;
+    &lt;span class="message-timestamp"&gt;[{{ formatLogTimestamp(log.timestamp) }}]&lt;/span&gt;
+    &lt;span class="message-author"&gt;{{ log.author || 'Système' }}:&lt;/span&gt;
+    &lt;span class="message-content"&gt;{{ log.content }}&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+            <p>
+                Ceci permet de cibler les différents types de logs avec CSS pour les styliser:
+            </p>
+            <div class="code-example">
+                <pre><code>/* Player-chat.component.scss */
+.chat-message[data-event-type="combatEnd"],
+.chat-message[data-event-type="playerAttack"] {
+    background-color: rgba(255, 165, 0, 0.1);
+    border-left: 3px solid orange;
+}
+
+.chat-message[data-event-type="playerLeave"],
+.chat-message[data-event-type="gameEnd"] {
+    background-color: rgba(255, 0, 0, 0.1);
+    border-left: 3px solid red;
+}
+
+/* Utiliser ::before pour ajouter des icônes */
+.chat-message[data-event-type="combatEnd"]::before {
+    content: "⚔️ ";
+}
+
+.chat-message[data-event-type="playerLeave"]::before {
+    content: "🚪 ";
+}</code></pre>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Ajout d'icônes et d'éléments visuels</h2>
+            <p>
+                Pour ajouter des icônes personnalisées ou des éléments visuels plus complexes, modifiez le template HTML:
+            </p>
+            <div class="code-example">
+                <pre><code>&lt;div class="chat-message" 
+     [attr.data-author]="log.author || 'Système'"
+     [attr.data-event-type]="log.eventType"&gt;
+    &lt;span class="message-timestamp"&gt;[{{ formatLogTimestamp(log.timestamp) }}]&lt;/span&gt;
+    
+    &lt;!-- Ajout d'icônes conditionnelles basées sur eventType --&gt;
+    &lt;img *ngIf="log.eventType === 'playerAttack'" 
+        src="assets/icons/sword.png" class="log-icon" alt="Combat"&gt;
+    &lt;img *ngIf="log.eventType === 'playerLeave'" 
+        src="assets/icons/door.png" class="log-icon" alt="Départ"&gt;
+    
+    &lt;span class="message-author"&gt;{{ log.author || 'Système' }}:&lt;/span&gt;
+    &lt;span class="message-content"&gt;{{ log.content }}&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+            <div class="code-example">
+                <pre><code>/* CSS pour les icônes */
+.log-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 5px;
+    vertical-align: middle;
+}</code></pre>
+            </div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Extension de l'interface GameLogEntry</h2>
+        <p>
+            Pour plus de flexibilité, vous pouvez étendre l'interface GameLogEntry pour inclure des propriétés supplémentaires:
+        </p>
+        
+        <div class="diagram">
+            <div class="mermaid">
+classDiagram
+    class GameLogEntry {
+        +string content
+        +string? author
+        +GameLogEventType eventType
+        +string[]? playersInvolved
+        +string? timestamp
+        +LogSeverity severity
+        +string? iconPath
+        +any additionalData
+    }
+    
+    class LogSeverity {
+        <<enumeration>>
+        +INFO
+        +SUCCESS
+        +WARNING
+        +ERROR
+        +CRITICAL
+    }
+    
+    GameLogEntry -- LogSeverity
+            </div>
+        </div>
+        
+        <div class="code-example">
+            <pre><code>// Ajout au fichier gamelog.service.ts
+export enum LogSeverity {
+    INFO = 'info',
+    SUCCESS = 'success',
+    WARNING = 'warning',
+    ERROR = 'error',
+    CRITICAL = 'critical'
+}
+
+export interface GameLogEntry {
+    content: string;
+    author?: string;
+    eventType: GameLogEventType;
+    playersInvolved?: string[];
+    timestamp?: string;
+    severity?: LogSeverity;
+    iconPath?: string;
+    additionalData?: any; // Peut contenir des données de jeu supplémentaires
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Modification du GameLogManagerService pour les logs enrichis</h2>
+        <p>
+            Le service de gestion des logs peut être amélioré pour ajouter automatiquement
+            la sévérité et les icônes en fonction du type d'événement:
+        </p>
+        
+        <div class="diagram">
+            <div class="mermaid">
+flowchart TB
+    A[Event généré] --> B{Quel type d'événement?}
+    B -->|Combat| C[Assigner sévérité INFO + icône épée]
+    B -->|Mort| D[Assigner sévérité ERROR + icône crâne]
+    B -->|Score| E[Assigner sévérité SUCCESS + icône trophée]
+    C --> F[Créer GameLogEntry enrichi]
+    D --> F
+    E --> F
+    F --> G[Ajouter au GameLogService]
+            </div>
+        </div>
+        
+        <div class="code-example">
+            <pre><code>// Exemple d'implémentation dans GameLogManagerService
+private createEnhancedLogEntry(
+    content: string, 
+    eventType: GameLogEventType, 
+    author?: string, 
+    playersInvolved?: string[]
+): GameLogEntry {
+    
+    // Configuration par défaut
+    let severity = LogSeverity.INFO;
+    let iconPath = 'assets/icons/info.png';
+    
+    // Personnalisation selon le type d'événement
+    switch (eventType) {
+        case GameLogEventType.PlayerAttack:
+        case GameLogEventType.CombatStart:
+        case GameLogEventType.CombatEnd:
+            severity = LogSeverity.WARNING;
+            iconPath = 'assets/icons/sword.png';
+            break;
+            
+        case GameLogEventType.PlayerLeave:
+        case GameLogEventType.GameEnd:
+            severity = LogSeverity.ERROR;
+            iconPath = 'assets/icons/skull.png';
+            break;
+            
+        case GameLogEventType.TurnStart:
+        case GameLogEventType.TurnChange:
+            severity = LogSeverity.INFO;
+            iconPath = 'assets/icons/clock.png';
+            break;
+            
+        // Autres cas...
+    }
+    
+    return {
+        content,
+        author,
+        eventType,
+        playersInvolved,
+        timestamp: new Date().toLocaleTimeString('fr-FR'),
+        severity,
+        iconPath
+    };
+}</code></pre>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Exemple visuel interactif</h2>
+        <p>Voici comment les logs personnalisés pourraient apparaître dans votre interface:</p>
+        
+        <div class="interactive-demo">
+            <div class="tab-container">
+                <div class="tab active" onclick="switchTab('journal')">Journal</div>
+                <div class="tab" onclick="switchTab('chat')">Chat</div>
+            </div>
+            
+            <div id="journal-content" class="content active">
+                <div class="log-entry log-system">
+                    <span>[10:15:30]</span>
+                    <span><strong>Système:</strong></span>
+                    <span>Le tour de Jean commence.</span>
+                </div>
+                <div class="log-entry log-combat">
+                    <span>[10:15:45]</span>
+                    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAvklEQVR4nO2SMW7CQBBF3xIXOAI9HcqR8A2cOyPRIKWP0tNwAEdxT4PEMUCBchN6GgtZDrKzYzpX+qXRzszf1f5deCcoAL8QdNgQIYjsq0AZkXcJ7IDSvi1wAJ7M9IgD8FGnvJH3KTBap5zoYKIPJH/XQEpPF9PAzCLXwNqd7lOSI5UpeOZvTM+Al7UuDxS+BIsGXXvFsRLsGwRbYBxCYLhZPaNQArNQgomZHnFBqfOdnFu9S5CcM9C3YHjsIH4D6MFMzxDlpaMAAAAASUVORK5CYII=" class="log-icon" alt="Combat">
+                    <span><strong>Jean:</strong></span>
+                    <span>attaque le monstre et inflige 8 points de dégâts.</span>
+                </div>
+                <div class="log-entry log-death">
+                    <span>[10:16:12]</span>
+                    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAsTAAALEwEAmpwYAAAA30lEQVR4nKWTQQ6CMBBFX4lLPIJ7PYIn8AZm9yZuXHgEl3oCj+KeHR7BJQsNCROHacEWKuib/E07mf+nM1OoLwE8gR7ogCc90AIPYACGJNzGn4BrEvbxnhIcg/U2iS/JfSbBCtgl8SJZeybQbPMTmYT9Lz8n33+o0s4KqEqVKnLKUkmNcqmkRjk3NWWOaSQ1wELl0WiQq6/ihlmhJL/5E7Nzc9gwofx1iqR5xuZBG/zKqwusM35Tt3nGu8aKcIvdgHKAz4a7YHKAeZgzh2BKAJMhXAJMCTAZQi2A/wAd6k1LXnI3kwAAAABJRU5ErkJggg==" class="log-icon" alt="Mort">
+                    <span><strong>Système:</strong></span>
+                    <span>Le monstre est mort! Jean gagne 100 points d'expérience.</span>
+                </div>
+                <div class="log-entry log-score">
+                    <span>[10:16:30]</span>
+                    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAAsTAAALEwEAmpwYAAAA3UlEQVR4nK2TSwrCMBCGvxZP4BG6d+tCvIG9gFsRQcSNC8G9nsAjuG9vULyBS0sLKYTJOC2tmvQPH4TJ5MtkHokYM0ETcI/cARbABTgDk5YaIhPsmvKc0AJXoAdsvCm6qbQW+WgZsNbY+KX0lCaO1IWGb0pjHzqfGjYnYOmCR8UxFpkpTc+Z+ihH7CvXVCwRbStcZdP1gRdHHJSeBR8NfzwFeEbA2xzU2BmwScBRTaAEXhHwLgLONMoE+zKGXQRcSMBzlwHXwDEB79cEvHg3+D9yZ7qTQR1Oz9l/+r53v17lgQtEBwoAAAAASUVORK5CYII=" class="log-icon" alt="Score">
+                    <span><strong>Système:</strong></span>
+                    <span>Marie trouve un trésor contenant 50 pièces d'or!</span>
+                </div>
+                <div class="log-entry log-system">
+                    <span>[10:17:05]</span>
+                    <span><strong>Système:</strong></span>
+                    <span>Le tour de Marie commence.</span>
+                </div>
+            </div>
+            
+            <div id="chat-content" class="content">
+                <div class="log-entry">
+                    <span>[10:14:22]</span>
+                    <span><strong>Jean:</strong></span>
+                    <span>Bonjour tout le monde!</span>
+                </div>
+                <div class="log-entry">
+                    <span>[10:14:30]</span>
+                    <span><strong>Marie:</strong></span>
+                    <span>Salut Jean! Prêt pour l'aventure?</span>
+                </div>
+                <div class="log-entry">
+                    <span>[10:14:45]</span>
+                    <span><strong>Jean:</strong></span>
+                    <span>Oui, allons-y!</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Intégration avec Angular: Directive personnalisée</h2>
+        <p>
+            Vous pouvez créer une directive personnalisée pour automatiser le style des messages:
+        </p>
+        
+        <div class="diagram">
+            <div class="mermaid">
+flowchart LR
+    A[LogEntry généré] --> B[PlayerChatComponent]
+    B --> C[Template HTML]
+    C --> D[LogStyleDirective]
+    D --> E[Déterminer style en fonction du type]
+    E --> F[Appliquer classes CSS]
+    F --> G[Ajouter icône si nécessaire]
+            </div>
+        </div>
+        
+        <div class="code-example">
+            <pre><code>// log-style.directive.ts
+@Directive({
+  selector: '[appLogStyle]'
+})
+export class LogStyleDirective implements OnInit {
+  @Input() appLogStyle!: GameLogEntry;
+  
+  constructor(private el: ElementRef, private renderer: Renderer2) {}
+  
+  ngOnInit() {
+    if (!this.appLogStyle) return;
+    
+    const eventType = this.appLogStyle.eventType;
+    const severity = this.appLogStyle.severity || LogSeverity.INFO;
+    
+    // Ajouter les classes CSS
+    this.renderer.addClass(this.el.nativeElement, 'log-entry');
+    this.renderer.addClass(this.el.nativeElement, `log-${eventType}`);
+    this.renderer.addClass(this.el.nativeElement, `severity-${severity}`);
+    
+    // Ajouter une icône si spécifiée
+    if (this.appLogStyle.iconPath) {
+      const imgEl = this.renderer.createElement('img');
+      this.renderer.setAttribute(imgEl, 'src', this.appLogStyle.iconPath);
+      this.renderer.setAttribute(imgEl, 'class', 'log-icon');
+      this.renderer.setAttribute(imgEl, 'alt', eventType);
+      
+      // Insérer l'icône au début
+      const firstChild = this.el.nativeElement.firstChild;
+      this.renderer.insertBefore(this.el.nativeElement, imgEl, firstChild);
+    }
+  }
+}</code></pre>
+        </div>
+        
+        <p>Utilisation dans le template:</p>
+        
+        <div class="code-example">
+            <pre><code>&lt;div *ngFor="let log of logEntries" 
+     [appLogStyle]="log"
+     class="chat-message"&gt;
+    &lt;span class="message-timestamp"&gt;[{{ formatLogTimestamp(log.timestamp) }}]&lt;/span&gt;
+    &lt;span class="message-author"&gt;{{ log.author || 'Système' }}:&lt;/span&gt;
+    &lt;span class="message-content"&gt;{{ log.content }}&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+        </div>
+    </div>
+    
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'loose',
+            logLevel: 'debug',
+            flowchart: {
+                useMaxWidth: false,
+                htmlLabels: true
+            }
+        });
+        
+        // Ajouter un gestionnaire d'erreurs
+        mermaid.parseError = function(err, hash) {
+            console.error('Erreur Mermaid:', err);
+        };
+        
+        function switchTab(tabName) {
+            // Hide all content
+            document.querySelectorAll('.content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Deactivate all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Activate selected tab and content
+            document.getElementById(tabName + '-content').classList.add('active');
+            document.querySelectorAll('.tab').forEach(tab => {
+                if (tab.textContent.trim() === (tabName === 'journal' ? 'Journal' : 'Chat')) {
+                    tab.classList.add('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html> 

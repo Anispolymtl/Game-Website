@@ -4,9 +4,59 @@
     border-radius: 8px;
     border-color: red;
     color: orange;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
-/* Style par défaut et pour la page de jeu */
+.tabs-container {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #333;
+    padding-bottom: 5px;
+}
+
+.tab-button {
+    flex: 1;
+    padding: 8px;
+    background: none;
+    border: none;
+    color: orange;
+    cursor: pointer;
+    font-size: 1em;
+    transition: all 0.3s ease;
+    position: relative;
+
+    &:hover {
+        background-color: rgba(255, 165, 0, 0.2);
+    }
+
+    &.active {
+        background-color: rgba(255, 165, 0, 0.3);
+        border-radius: 4px;
+    }
+}
+
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    left: 5px;
+    background-color: red;
+    color: white;
+    border-radius: 50%;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: 0.75em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+
 :host.game-chat .player-chat-container,
 :host .player-chat-container {
     position: absolute;
@@ -17,7 +67,7 @@
     height: 350px;
 }
 
-/* Style spécifique pour la page d'attente */
+
 :host.wait-chat .player-chat-container {
     position: static;
     width: 100%;
@@ -52,18 +102,14 @@
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
-
     margin: 0px;
     padding: 5px;
-
     height: 75%;
     overflow-y: auto;
-
     border-width: 3px;
     border-color: black;
     border-style: solid;
     border-radius: 8px;
-
     background-color: white;
 }
 
@@ -85,25 +131,109 @@
     margin: 5px;
 }
 
-/* Styles pour les messages */
+
 .chat-message {
-    width: 100%;
-    padding: 2px 5px;
-    margin-bottom: 2px;
+    padding: 8px 12px;
+    margin: 6px 0;
+    border-radius: 6px;
+    border-left: 4px solid transparent;
+    background-color: rgba(245, 245, 245, 0.6);
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    position: relative;
+    padding-right: 48px;
+    
+    &:hover {
+        background-color: rgba(245, 245, 245, 0.9);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+    }
+
+    .log-icon {
+        width: 32px;
+        height: 32px;
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        vertical-align: middle;
+    }
+
+    .message-author {
+        font-weight: bold;
+        margin-right: 6px;
+        color: #333;
+    }
+    
+    .message-content {
+        strong {
+            font-weight: bold;
+        }
+    }
+    
+    .message-timestamp {
+        color: #777;
+        margin-right: 8px;
+    }
 }
 
-.message-timestamp {
-    color: #666;
-    font-size: 0.8em;
-    margin-right: 5px;
+.chat-message[data-event-type="playerAttack"],
+.chat-message[data-event-type="combatStart"],
+.chat-message[data-event-type="combatEnd"],
+.chat-message[data-event-type="escapeAttempt"] {
+    border-left-color: #f39c12;
+    background-color: rgba(243, 156, 18, 0.05);
 }
 
-.message-author {
-    font-weight: bold;
-    margin-right: 5px;
-    color: #333;
+.chat-message[data-event-type="playerLeave"],
+.chat-message[data-event-type="gameEnd"] {
+    border-left-color: #e74c3c;
+    background-color: rgba(231, 76, 60, 0.05);
 }
 
-.message-content {
-    color: #000;
+.chat-message[data-event-type="turnStart"],
+.chat-message[data-event-type="turnChange"] {
+    border-left-color: #3498db;
+    background-color: rgba(52, 152, 219, 0.05);
+}
+
+.chat-message[data-event-type="doorAction"] {
+    border-left-color: #8e44ad;
+    background-color: rgba(142, 68, 173, 0.05);
+}
+
+.chat-message[data-event-type="debugMode"] {
+    border-left-color: #2ecc71;
+    background-color: rgba(46, 204, 113, 0.05);
+}
+
+.chat-message[data-event-type="system"] {
+    border-left-color: #95a5a6;
+    background-color: rgba(149, 165, 166, 0.05);
+}
+
+.filter-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.filter-button {
+    padding: 4px 8px;
+    margin: 0 5px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    background-color: #f8f8f8;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.2s ease;
+    
+    &:hover {
+        background-color: #eee;
+    }
+    
+    &.active {
+        background-color: #ddd;
+        font-weight: bold;
+        border-color: #aaa;
+    }
 }
