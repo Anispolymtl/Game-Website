@@ -143,7 +143,7 @@ export class GameplayManagerService implements TileInteractionService {
 
     private removePlayer(leftResponse: PlayerLeftResponse) {
         this.boardService.removeAvatar(leftResponse.playerCoords.current);
-        if(leftResponse.hasItems) {
+        if (!leftResponse.hasItems) {
             this.boardService.updateTileItem(leftResponse.playerCoords.init, ItemType.NONE);
         }
         this.gameActionsService.removeAvatarCoords(leftResponse.avatar);

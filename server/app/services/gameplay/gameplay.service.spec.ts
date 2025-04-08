@@ -14,6 +14,7 @@ import { SocketEvent } from '@common/socket-events';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
+import { ItemService } from '@app-server/services/item/item.service';
 import { GameplayService } from './gameplay.service';
 
 describe('GameplayService', () => {
@@ -34,7 +35,7 @@ describe('GameplayService', () => {
         isPlaying: true,
         isWinner: false,
         isActive: false,
-        inventory: []
+        inventory: [ItemType.NONE, ItemType.NONE]
     };
 
     const baseAttributes: Omit<Player['attributes'], 'attack' | 'defense' | 'speed' | 'movement' | 'action' | 'evade'> = {
@@ -139,6 +140,7 @@ describe('GameplayService', () => {
         getPlayerData: jest.fn(),
         getActivePlayerIds: jest.fn()
     } as unknown as RoomInfo;
+
     const roomInfoMock3: RoomInfo = {
         ...roomInfoMock2,
         currentTurn: 0,
@@ -200,6 +202,7 @@ describe('GameplayService', () => {
         }
         return null;
     });
+
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
@@ -241,6 +244,12 @@ describe('GameplayService', () => {
                         attackAttempt: jest.fn()
                     },
                 },
+                {
+                    provide: ItemService,
+                    useValue: {
+                        handleItemsDrop: jest.fn()
+                    },
+                }
             ],
         }).compile();
 
@@ -326,7 +335,7 @@ describe('GameplayService', () => {
             } as unknown as RoomInfo;
 
             const leavingPlayerData = {
-                player: { isOrganizer: true, avatar: 1, name: 'Player1' },
+                player: { isOrganizer: true, avatar: 1, name: 'Player1', inventory: [ItemType.NONE, ItemType.NONE] },
                 coords: { current: { x: 0, y: 0 }, init: { x: 1, y: 1 } }
             } as unknown as PlayerData;
 

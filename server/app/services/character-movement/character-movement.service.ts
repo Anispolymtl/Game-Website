@@ -105,12 +105,12 @@ export class CharacterMovementService {
 
     processValidActions(roomId: string, playerId: string): Coords[] {
         const roomInfo = this.roomService.getRoomInfo(roomId);
-        const player = roomInfo.getPlayer(playerId);
+        const playerData = roomInfo.getPlayerData(playerId);
         const actions = [];
        
-        const actionsLeft = roomInfo.getPlayerAttributes(playerId).action;
+        const actionsLeft = playerData.player.attributes.action;
 
-        const currentCoords = roomInfo.getPlayerCoords(playerId).current;
+        const currentCoords = playerData.coords.current;
 
         for (const direction of Object.values(directions)) {
             const newCoords = this.helper.addCoords(currentCoords, direction);
@@ -120,7 +120,7 @@ export class CharacterMovementService {
             // items type 3 handling
             if ((tile.playerId && actionsLeft > 0) 
                     || (this.helper.isTileDoor(tile.type) && actionsLeft > 0) 
-                    || (this.helper.isTileDoor(tile.type) && player.inventory.includes(ItemType.FONC1))) {
+                    || (this.helper.isTileDoor(tile.type) && playerData.player.inventory.includes(ItemType.FONC1))) {
                 actions.push(newCoords);
             } 
         }
