@@ -22,7 +22,6 @@ import { ItemService } from './services/item/item.service';
 import { PlayerService } from './services/player/player.service';
 import { PreviewImageService } from './services/preview-image/preview-image.service';
 import { RoomStateService } from './services/room-state/room-state.service';
-import { ChatService } from './services/chat/chat.service';
 
 @Module({
     imports: [
@@ -46,7 +45,7 @@ import { ChatService } from './services/chat/chat.service';
     controllers: [GameInfoController, UploadController, UploadController],
     // cannot reduce the length of providers
     // eslint-disable-next-line max-len
-    providers: [Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService, ConnectionGateway, ConnectionService, GameplayGateway, PlayerService, GameplayService, RoomStateService, CharacterMovementService, CombatService, ItemService, ChatService],
+    providers: [Logger, BoardValidationService, BoardValidationLoggerService, GameInfoService, HelperService, PreviewImageService, ConnectionGateway, ConnectionService, GameplayGateway, PlayerService, GameplayService, RoomStateService, CharacterMovementService, CombatService, ItemService],
     exports: [GameInfoService],
 })
 export class AppModule {}
