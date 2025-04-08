@@ -57,15 +57,6 @@ export class GameLogManagerService {
             });
         });
 
-        this.socketService.on<{ player: string }>(SocketEvent.beginTurn, (data) => {
-            if (!data || !data.player) return;
-            this.createLog({
-                content: `Début du tour de ${data.player}`,
-                eventType: GameLogEventType.TurnStart,
-                playersInvolved: [data.player],
-            });
-        });
-
         this.socketService.on<CombatResponse>(SocketEvent.combatStarted, (data) => {
             if (!data || !data.attacker || !data.defender) return;
             this.createLog({
@@ -76,34 +67,35 @@ export class GameLogManagerService {
             });
         });
 
-        this.socketService.on<{ winner: Player; loser: Player }>(SocketEvent.combatDone, (data) => {
-            if (!data || !data.winner || !data.loser) return;
-            this.createLog({
-                content: `${data.winner.name} triomphe sur ${data.loser.name} en combat!`,
-                eventType: GameLogEventType.CombatEnd,
-                author: 'Combat',
-                playersInvolved: [data.winner.name, data.loser.name],
-            });
-        });
+        // this.socketService.on<{ winner: Player; loser: Player }>(SocketEvent.combatDone, (data) => {
+        //     if (!data || !data.winner || !data.loser) return;
+        //     this.createLog({
+        //         content: `${data.winner.name} triomphe sur ${data.loser.name} en combat!`,
+        //         eventType: GameLogEventType.CombatEnd,
+        //         author: 'Combat',
+        //         playersInvolved: [data.winner.name, data.loser.name],
+        //     });
+        // });
 
-        this.socketService.on<{ attacker: Player; defender: Player; attackRoll?: number; defenseRoll?: number; damage?: number }>(
-            SocketEvent.attackAttempt,
-            (data) => {
-                if (!data || !data.attacker || !data.defender) return;
+        // this.socketService.on<{ attacker: Player; defender: Player; attackRoll?: number; defenseRoll?: number; damage?: number }>(
+        //     SocketEvent.attackAttempt,
+        //     (data) => {
+        //         if (!data || !data.attacker || !data.defender) return;
 
-                const attackRoll = data.attackRoll || 0;
-                const defenseRoll = data.defenseRoll || 0;
-                const damage = data.damage || 0;
+        //         const attackRoll = data.attackRoll || 0;
+        //         const defenseRoll = data.defenseRoll || 0;
+        //         const damage = data.damage || 0;
 
-                this.createLog({
-                    content: `${data.attacker.name} attaque ${data.defender.name} (${attackRoll} vs ${defenseRoll}) et inflige ${damage} points de dégâts!`,
-                    eventType: GameLogEventType.PlayerAttack,
-                    author: 'Combat',
-                    playersInvolved: [data.attacker.name, data.defender.name],
-                });
-            },
-        );
+        //         this.createLog({
+        //             content: `${data.attacker.name} attaque ${data.defender.name} (${attackRoll} vs ${defenseRoll}) et inflige ${damage} points de dégâts!`,
+        //             eventType: GameLogEventType.PlayerAttack,
+        //             author: 'Combat',
+        //             playersInvolved: [data.attacker.name, data.defender.name],
+        //         });
+        //     },
+        // );
 
+        // log for evasion
         this.socketService.on<EvadeData>(SocketEvent.evadeAttempt, (data) => {
             if (!data || !data.player) return;
 
@@ -116,6 +108,7 @@ export class GameLogManagerService {
             });
         });
 
+        // log for door action
         this.socketService.on<TileUpdateData>(SocketEvent.updateTileType, (data) => {
             if (!data || !data.coords || !data.type) return;
 
@@ -134,11 +127,8 @@ export class GameLogManagerService {
             }
         });
 
+        // log for debug mode
         this.socketService.on<boolean>(SocketEvent.updateDebugMode, (isEnabled) => {
-            // Log pour debug dans la console
-            console.log('Événement updateDebugMode reçu:', isEnabled);
-
-            // Ne pas rejeter les valeurs non booléennes, coercition à un booléen
             const debugEnabled = Boolean(isEnabled);
 
             const organizer = this.playerService.getPlayerList.find((player) => player.isOrganizer);
@@ -147,15 +137,11 @@ export class GameLogManagerService {
             const status = debugEnabled ? 'a activé' : 'a désactivé';
             const message = `${organizerName} ${status} le mode débogage`;
 
-            // Créer un log avec l'organisateur dans playersInvolved
             this.createLog({
                 content: message,
                 eventType: GameLogEventType.DebugMode,
-                playersInvolved: organizer ? [organizerName] : [], // Seul l'admin verra ce log dans "Mes logs"
+                playersInvolved: organizer ? [organizerName] : [],
             });
-
-            // Également afficher dans la console pour debug
-            console.log('Log créé:', message);
         });
 
         this.socketService.on<PlayerLeftResponse>(SocketEvent.playerLeft, (data) => {

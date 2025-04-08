@@ -1,37 +1,31 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
-// Types d'événements possibles dans les logs de jeu
 export enum GameLogEventType {
-    // Messages globaux
-    TurnStart = 'turnStart', // Début de tour
-    CombatStart = 'combatStart', // Début de combat
-    CombatEnd = 'combatEnd', // Fin et résultat de combat
-    DoorAction = 'doorAction', // Ouverture/fermeture de porte
-    DebugMode = 'debugMode', // Activation/désactivation du mode débogage
-    PlayerLeave = 'playerLeave', // Abandon de partie
-    GameEnd = 'gameEnd', // Fin de partie
-
-    // Messages de combat spécifiques aux joueurs impliqués
-    PlayerAttack = 'playerAttack', // Attaque et résultat (jets de dés et calcul)
-    EscapeAttempt = 'escapeAttempt', // Tentative d'évasion et résultat
-
-    // Autres (conservés pour compatibilité)
+    TurnStart = 'turnStart',
+    CombatStart = 'combatStart',
+    CombatEnd = 'combatEnd',
+    DoorAction = 'doorAction',
+    DebugMode = 'debugMode',
+    PlayerLeave = 'playerLeave',
+    GameEnd = 'gameEnd',
+    PlayerAttack = 'playerAttack',
+    EscapeAttempt = 'escapeAttempt',
     PlayerMove = 'playerMove',
     PlayerJoin = 'playerJoin',
     GameStart = 'gameStart',
     TurnChange = 'turnChange',
     System = 'system',
+    FlagCaptured = 'flagCaptured',
+    ItemPickup = 'itemPickup',
 }
-
-// Interface pour une entrée de log
 export interface GameLogEntry {
     content: string;
     author?: string;
     eventType: GameLogEventType;
     playersInvolved?: string[];
     timestamp?: string;
-    actionDetail?: 'opened' | 'closed' | string;
+    actionDetail?: 'opened' | 'closed' | 'pickedUp' | 'dropped' | string;
 }
 
 @Injectable({
@@ -83,7 +77,6 @@ export class GameLogService {
         this.updateFilteredLogs();
     }
 
-    // Méthode pour vider tous les logs
     clearLogs(): void {
         this.allLogs = [];
         this.updateFilteredLogs();
