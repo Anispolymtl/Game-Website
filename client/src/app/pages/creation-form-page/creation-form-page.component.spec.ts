@@ -222,9 +222,14 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should emit leaveRoom when room is locked and player count is > 2', () => {
+        component.currentPlayer = {
+            ...fakePlayer,
+            roomId: 'testRoomId',
+        };
+
         component['roomLockedListener'](true);
 
-        expect(socketService.emit).toHaveBeenCalled();
+        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, 'testRoomId');
         expect(notificationPopupService.showLockError).toHaveBeenCalled();
     });
 

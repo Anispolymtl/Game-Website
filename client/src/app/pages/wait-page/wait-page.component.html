@@ -1,4 +1,4 @@
-<div class="wait-page-container">
+<div class="wait-page-container wait-page">
     <h2>Lobby</h2>
     <p>Access code :</p>
     <p>
@@ -31,22 +31,11 @@
             </ul>
         </div>
 
-        <div class="chat-container">
-            <h3>Chat</h3>
-            <div class="chat-messages" #chatMessages>
-                @for (message of messages; track message) {
-                    <div class="chat-message">
-                        <span class="chat-time">[{{ message.time }}]</span>
-                        <span class="chat-user">{{ message.user }}:</span>
-                        <span class="chat-text">{{ message.text }}</span>
-                    </div>
-                }
-            </div>
-            <div class="chat-input">
-                <input type="text" [(ngModel)]="newMessage" maxlength="200" placeholder="Tapez votre message..." (keydown.enter)="sendMessage()" />
-                <button (click)="sendMessage()">Envoyer</button>
-            </div>
+            <app-player-chat 
+                [gameSessionId]="accessCode" 
+                [playerName]="currentPlayer.name" 
+                class="chat-container wait-chat">
+            </app-player-chat>
         </div>
-    </div>
     <app-notification-popup></app-notification-popup>
 </div>

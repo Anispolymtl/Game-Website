@@ -90,4 +90,5 @@ export class SocketClientService {
     private isConnected(): boolean {
         return this.socket && this.socket.connected;
     }
+
 }

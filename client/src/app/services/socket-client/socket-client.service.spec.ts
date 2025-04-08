@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable no-console */
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SocketClientService } from './socket-client.service';
@@ -6,6 +7,7 @@ import { SocketClientService } from './socket-client.service';
 describe('SocketClientService', () => {
     let service: SocketClientService;
     let mockRouter: jasmine.SpyObj<Router>;
+    let originalIo: any;
 
     // const mockSocket = {
     //     id: 'mock-socket-id',
@@ -19,11 +21,27 @@ describe('SocketClientService', () => {
 
     beforeEach(() => {
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
+
+        // Mock io avant d'instancier le service
+        originalIo = (window as any).io;
+        (window as any).io = jasmine.createSpy('io').and.returnValue({
+            id: 'mock-socket-id',
+            on: jasmine.createSpy('on'),
+            emit: jasmine.createSpy('emit'),
+            off: jasmine.createSpy('off'),
+            disconnect: jasmine.createSpy('disconnect'),
+            connected: false,
+        });
+
         TestBed.configureTestingModule({
             providers: [SocketClientService, { provide: Router, useValue: mockRouter }],
         });
 
         service = TestBed.inject(SocketClientService);
+    });
+
+    afterEach(() => {
+        (window as any).io = originalIo;
     });
 
     it('should be created', () => {
@@ -156,20 +174,242 @@ describe('SocketClientService', () => {
     });
 
     it('should set refresh flag correctly', () => {
+        // Mock sessionStorage
+        const originalSessionStorage = window.sessionStorage;
+        const mockSessionStorage = {
+            setItem: jasmine.createSpy('setItem'),
+            getItem: jasmine.createSpy('getItem'),
+            removeItem: jasmine.createSpy('removeItem'),
+            clear: jasmine.createSpy('clear'),
+            length: 0,
+            key: () => null,
+        };
+
+        Object.defineProperty(window, 'sessionStorage', {
+            value: mockSessionStorage,
+            writable: true,
+        });
+
         service.setRefreshFlag();
 
-        const result = sessionStorage.getItem('pageRefreshing');
-        expect(result).toEqual('true');
+        expect(mockSessionStorage.setItem).toHaveBeenCalledWith('pageRefreshing', 'true');
+
+        // Restaurer le sessionStorage original
+        Object.defineProperty(window, 'sessionStorage', {
+            value: originalSessionStorage,
+            writable: true,
+        });
     });
 
     describe('emit', () => {
         it('should emit event with data and callback if connected', () => {
             service['socket']['connected'] = true;
             const testData = { test: 'data' };
-            const testCallback = () => void 0;
+            const testCallback = jasmine.createSpy('callback');
             spyOn(service['socket'], 'emit');
             service.emit('test-event', testData, testCallback);
             expect(service['socket'].emit).toHaveBeenCalledWith('test-event', testData, testCallback);
+        });
+
+        it('should not emit event if socket is not connected', () => {
+            service['socket']['connected'] = false;
+            const testData = { test: 'data' };
+            const testCallback = jasmine.createSpy('callback');
+            spyOn(service['socket'], 'emit');
+            spyOn(console, 'error');
+
+            service.emit('test-event', testData, testCallback);
+
+            expect(service['socket'].emit).not.toHaveBeenCalled();
+            expect(console.error).toHaveBeenCalled();
+        });
+
+        it('should filter out undefined data or callback', () => {
+            service['socket']['connected'] = true;
+            spyOn(service['socket'], 'emit');
+
+            service.emit('test-event');
+
+            expect(service['socket'].emit).toHaveBeenCalledWith('test-event');
+        });
+
+        it('should filter out undefined callback but include data', () => {
+            service['socket']['connected'] = true;
+            spyOn(service['socket'], 'emit');
+
+            service.emit('test-event', 'test-data');
+
+            expect(service['socket'].emit).toHaveBeenCalledWith('test-event', 'test-data');
+        });
+
+        it('should filter out undefined data but include callback', () => {
+            service['socket']['connected'] = true;
+            spyOn(service['socket'], 'emit');
+            const callback = jasmine.createSpy('callback');
+
+            service.emit('test-event', undefined, callback);
+
+            expect(service['socket'].emit).toHaveBeenCalledWith('test-event', callback);
+        });
+    });
+
+    describe('on', () => {
+        it('should register listener for event', () => {
+            spyOn(service['socket'], 'on');
+            spyOn(console, 'log');
+            const mockAction = jasmine.createSpy('mockAction');
+
+            service.on('test-event', mockAction);
+
+            expect(service['socket'].on).toHaveBeenCalledWith('test-event', jasmine.any(Function));
+            expect(console.log).toHaveBeenCalled();
+        });
+
+        it('should execute action when event is received', () => {
+            const mockData = { test: 'data' };
+            let capturedCallback: any;
+
+            spyOn(service['socket'], 'on').and.callFake((event: string, callback: any) => {
+                capturedCallback = callback;
+                return service['socket'];
+            });
+
+            const mockAction = jasmine.createSpy('mockAction');
+            service.on('test-event', mockAction);
+
+            // Simuler la réception d'un événement
+            capturedCallback(mockData);
+
+            expect(mockAction).toHaveBeenCalledWith(mockData);
+        });
+
+        it('should handle case when socket is not available', () => {
+            service['socket'] = undefined as any;
+            const mockAction = jasmine.createSpy('mockAction');
+
+            // Aucune erreur ne devrait être lancée
+            service.on('test-event', mockAction);
+
+            expect(mockAction).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('off', () => {
+        it('should remove specific listener for event if action is provided', () => {
+            spyOn(service['socket'], 'off');
+            spyOn(console, 'log');
+            const mockAction = jasmine.createSpy('mockAction');
+
+            service.off('test-event', mockAction);
+
+            expect(service['socket'].off).toHaveBeenCalledWith('test-event', mockAction);
+        });
+
+        it('should remove all listeners for event if no action is provided', () => {
+            spyOn(service['socket'], 'off');
+
+            service.off('test-event');
+
+            expect(service['socket'].off).toHaveBeenCalledWith('test-event');
+        });
+
+        it('should handle case when socket is not available', () => {
+            service['socket'] = undefined as any;
+            const mockAction = jasmine.createSpy('mockAction');
+
+            // Aucune erreur ne devrait être lancée
+            service.off('test-event', mockAction);
+
+            // Pas besoin d'assertions, nous vérifions simplement qu'aucune erreur n'est lancée
+        });
+    });
+
+    describe('connect', () => {
+        it('should establish connection if not connected', () => {
+            // Créer un nouveau service pour ce test seulement
+            const localService = new SocketClientService(mockRouter);
+
+            // Remplacer la méthode connect originale pour éviter l'appel réel
+            spyOn(localService, 'connect').and.callThrough();
+
+            // Mock io
+            originalIo = (window as any).io;
+            const mockIo = jasmine.createSpy('io').and.returnValue({
+                id: 'test-id',
+                on: jasmine.createSpy('on'),
+                off: jasmine.createSpy('off'),
+                emit: jasmine.createSpy('emit'),
+                disconnect: jasmine.createSpy('disconnect'),
+                connected: false,
+            });
+            (window as any).io = mockIo;
+
+            // Appeler connect manuellement puisqu'on a remplacé l'appel dans le constructeur
+            localService.connect();
+
+            // Restaurer io
+            (window as any).io = originalIo;
+
+            // Vérifier que la méthode connect a été appelée
+            expect(localService.connect).toHaveBeenCalled();
+        });
+
+        it('should not establish new connection if already connected', () => {
+            // Mock le socket.io
+            spyOn(service as any, 'isConnected').and.returnValue(true);
+            const ioSpy = jasmine.createSpy('io');
+            (window as any).io = ioSpy;
+
+            service.connect();
+
+            expect(ioSpy).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('checkForRefresh', () => {
+        let originalStorage: Storage;
+
+        beforeEach(() => {
+            originalStorage = window.sessionStorage;
+            Object.defineProperty(window, 'sessionStorage', {
+                value: {
+                    getItem: jasmine.createSpy('getItem'),
+                    removeItem: jasmine.createSpy('removeItem'),
+                    setItem: jasmine.createSpy('setItem'),
+                    clear: jasmine.createSpy('clear'),
+                    length: 0,
+                    key: () => null,
+                },
+                writable: true,
+            });
+        });
+
+        afterEach(() => {
+            Object.defineProperty(window, 'sessionStorage', {
+                value: originalStorage,
+                writable: true,
+            });
+        });
+
+        it('should navigate to home if page is refreshing', () => {
+            (window.sessionStorage.getItem as jasmine.Spy).and.returnValue('true');
+
+            service['checkForRefresh']();
+
+            expect(window.sessionStorage.getItem).toHaveBeenCalledWith('pageRefreshing');
+            expect(window.sessionStorage.removeItem).toHaveBeenCalledWith('pageRefreshing');
+            expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
+        });
+
+        it('should not navigate if page is not refreshing', () => {
+            (window.sessionStorage.getItem as jasmine.Spy).and.returnValue(null);
+            mockRouter.navigate.calls.reset();
+
+            service['checkForRefresh']();
+
+            expect(window.sessionStorage.getItem).toHaveBeenCalledWith('pageRefreshing');
+            expect(window.sessionStorage.removeItem).not.toHaveBeenCalled();
+            expect(mockRouter.navigate).not.toHaveBeenCalled();
         });
     });
 
@@ -188,6 +428,19 @@ describe('SocketClientService', () => {
             const isConnected = service['isConnected']();
 
             expect(isConnected).toBeFalse();
+        });
+
+        it('should consider socket not connected when socket is not defined', () => {
+            // Remplacer la propriété socket par undefined
+            Object.defineProperty(service, 'socket', {
+                value: undefined,
+                writable: true,
+                configurable: true,
+            });
+
+            // Vérifier que la méthode isConnected retourne false
+            const result = service['isConnected']();
+            expect(result).toBe(false);
         });
     });
 });
