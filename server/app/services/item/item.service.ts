@@ -22,6 +22,7 @@ export class ItemService {
 
                 if (tile.item === ItemType.FLAG) {
                     player.hasFlag = true;
+                    roomInfo.emitToRoom(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
                 }
 
                 if (tile.item === ItemType.ATTR1 || tile.item === ItemType.ATTR2) {
@@ -72,6 +73,7 @@ export class ItemService {
         tile.item = droppedItem.type;
         roomInfo.emitToRoom(SocketEvent.itemAdded, droppedItem);
         roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, playerId);
+        roomInfo.emitToRoom(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
     }
 
     handleItemsDrop(roomInfo: RoomInfo, playerId: string): void {
@@ -79,8 +81,12 @@ export class ItemService {
         for (const item of playerData.player.inventory) {
             if (item === ItemType.NONE) continue;
 
-            if(item === ItemType.ATTR1 || item === ItemType.ATTR2) {
+            if (item === ItemType.ATTR1 || item === ItemType.ATTR2) {
                 this.handleAttrItemEffect(roomInfo, playerId, item, false);
+            }
+
+            if (item === ItemType.FLAG) {
+                playerData.player.hasFlag = false;
             }
 
             const nearestFreeCoords = this.findNearestFreeTile(roomInfo, playerData.coords.current, playerData.player.id);
@@ -93,6 +99,7 @@ export class ItemService {
         }
         playerData.player.inventory.splice(0, playerData.player.inventory.length);
         roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, playerData.player, playerId);
+        roomInfo.emitToRoom(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
     }
 
     handleCondItemEffect(attacker: Player, defender: Player, add: boolean): void {
@@ -110,7 +117,7 @@ export class ItemService {
             } else {
                 defender.attributes.defense -= ITEM_BONUS_TWO;
             }
-        } 
+        }
     }
 
     handleFonc2ItemEffect(roomInfo: RoomInfo, playerId: string): boolean {

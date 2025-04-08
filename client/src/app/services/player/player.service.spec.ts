@@ -137,7 +137,11 @@ describe('PlayerService', () => {
     });
 
     it('should update current player when receiving updateCurrentPlayer event', () => {
-        const updatedPlayer = { ...mockPlayer, name: 'Updated Player' };
+        const updatedPlayer = {
+            ...mockPlayer,
+            name: 'Updated Player',
+            hasFlag: undefined,
+        };
         spyOn(service['currentPlayerSubject'], 'next');
 
         service['updateCurrentPlayerListener'](updatedPlayer);
