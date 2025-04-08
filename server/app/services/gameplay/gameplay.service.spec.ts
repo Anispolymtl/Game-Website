@@ -2,6 +2,7 @@
 /* eslint-disable max-lines */
 import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import { Timer } from '@app-server/classes/timer/timer';
+import { GameEvents } from '@app-server/constants/game-events';
 import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { CombatService } from '@app-server/services/combat/combat.service';
@@ -14,7 +15,6 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 import { GameplayService } from './gameplay.service';
-import { GameEvents } from '@app-server/constants/game-events';
 
 describe('GameplayService', () => {
     let gameplayService: GameplayService;
@@ -33,7 +33,8 @@ describe('GameplayService', () => {
         isReady: false,
         isPlaying: true,
         isWinner: false,
-        isActive: false
+        isActive: false,
+        inventory: []
     };
 
     const baseAttributes: Omit<Player['attributes'], 'attack' | 'defense' | 'speed' | 'movement' | 'action' | 'evade'> = {

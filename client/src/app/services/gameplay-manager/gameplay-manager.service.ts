@@ -7,6 +7,7 @@ import { GameLogService } from '@app/services/chat/gamelog.service';
 import { GameActionsService } from '@app/services/game-actions/game-actions.service';
 import { ImageService } from '@app/services/image/image.service';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
+import { PlayerInventoryService } from '@app/services/player-inventory/player-inventory.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { TilePopupService } from '@app/services/tile-popup/tile-popup.service';
@@ -25,6 +26,7 @@ import {
     AvatarWarp,
     Coords,
     GameStartResponse,
+    ItemPickedUpResponse,
     Log,
     Player,
     PlayerLeftResponse,
@@ -52,6 +54,7 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly popupService: TilePopupService;
     private readonly imageService: ImageService;
     private readonly gameLogService: GameLogService;
+    private readonly inventoryService: PlayerInventoryService;
 
     private isActionMode: BehaviorSubject<boolean>;
 
@@ -65,6 +68,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.imageService = inject(ImageService);
         this.popupService = inject(TilePopupService);
         this.gameLogService = inject(GameLogService);
+        this.inventoryService = inject(PlayerInventoryService);
 
         this.isActionMode = new BehaviorSubject<boolean>(false);
 
@@ -88,10 +92,12 @@ export class GameplayManagerService implements TileInteractionService {
 
     leaveGame(): void {
         this.socketService.emit(SocketEvent.leaveRoom);
+        this.isDebug = false;
         this.router.navigate(['/home']);
     }
 
     startGame(): void {
+        this.isDebug = false;
         this.socketService.emit(SocketEvent.startGame, this.isDebug);
     }
 
@@ -112,7 +118,7 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
-    enableDebug() {
+    toggleDebugMode() {
         if (this.playerService.getPlayer.isOrganizer) {
             this.socketService.emit(SocketEvent.updateDebugMode, !this.isDebug);
         }
@@ -129,6 +135,22 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.on(SocketEvent.nextTurn, (playerName: string) => this.updateCurrentPlayer(playerName));
         this.socketService.on(SocketEvent.updateDebugMode, (isDebug: boolean) => (this.isDebug = isDebug));
         this.socketService.on(SocketEvent.playerLeft, (leftResponse: PlayerLeftResponse) => this.removePlayer(leftResponse));
+        /// ////////////////////////////////////////
+        this.socketService.on(SocketEvent.itemRemoved, (coords: Coords) => {
+            this.boardService.updateTileItem(coords, ItemType.NONE);
+            // console.log('Item removed from tile:', coords);
+        });
+        // this.socketService.on(SocketEvent.itemPickedUp, (response: { item: ItemType; coords: Coords; playerId: string }) => {
+        //     // On ne fait que la mise à jour de l'inventaire pour le joueur concerné -> déja fait car emit seulement au joueur
+        //     this.inventoryService.addItem(response.item);
+        // });
+        this.socketService.on(SocketEvent.ctfError, (errorLog: Log) => {
+            this.notificationService.showError(errorLog);
+        });
+        // this.socketService.on(SocketEvent.inventoryFull, (response: { item: ItemType, coords: Coords }) => {});
+        /// ////////////////////////////////////////
+        this.socketService.on(SocketEvent.itemRemoved, (coords: Coords) => this.boardService.updateTileItem(coords, ItemType.NONE));
+        this.socketService.on(SocketEvent.itemAdded, (item: ItemPickedUpResponse) => this.boardService.updateTileItem(item.coords, item.type));
     }
 
     private removePlayer(leftResponse: PlayerLeftResponse) {
@@ -246,6 +268,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.playerService.setPlayerList(game.playerList);
         this.gameActionsService.placeAvatars(game.avatarPos);
         this.gameLogService.resetLogs();
+        this.inventoryService.resetInventory(); // Ajout de cette ligne
         this.router.navigate(['/game']);
         this.socketService.emit(SocketEvent.playerJoined);
     }

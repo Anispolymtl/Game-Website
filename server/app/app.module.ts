@@ -18,6 +18,7 @@ import { ConnectionService } from './services/connection/connection.service';
 import { GameInfoService } from './services/game-info/game-info.service';
 import { GameplayService } from './services/gameplay/gameplay.service';
 import { HelperService } from './services/helper/helper.service';
+import { ItemService } from './services/item/item.service';
 import { PlayerService } from './services/player/player.service';
 import { PreviewImageService } from './services/preview-image/preview-image.service';
 import { RoomStateService } from './services/room-state/room-state.service';

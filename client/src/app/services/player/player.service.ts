@@ -55,6 +55,7 @@ export class PlayerService {
 
     setCurrentPlayer(player: Player): void {
         this.currentPlayer = player;
+        this.currentPlayerSubject.next(player);
     }
 
     setPlayerList(players: Player[]): void {
