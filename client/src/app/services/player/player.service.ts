@@ -116,14 +116,6 @@ export class PlayerService {
         if (player) {
             this.currentPlayer = player;
             this.currentPlayerSubject.next(player);
-
-            const playerIndex = this.playersList.findIndex((p) => p.id === player.id);
-            if (playerIndex !== -1) {
-                this.playersList[playerIndex] = {
-                    ...player,
-                };
-                this.playerListSubject.next([...this.playersList]);
-            }
         }
     };
 
