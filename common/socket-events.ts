@@ -42,7 +42,6 @@ export enum SocketEvent {
     itemAdded = 'item-added',
     itemRejected = 'item-rejected',
     itemsDropped = 'items-dropped',
-    affectPlayerWithItem = 'affectPlayerWithItem',
     teamCombatError = 'teamCombatError',
     ctfError = 'ctfError',
 }
