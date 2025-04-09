@@ -78,6 +78,13 @@
                         @if (log.eventType === 'debugMode') {
                             <img src="assets/icons/debug_mode_icon_6x16.png" class="log-icon" alt="Debug"/>
                         }
+                        @if (log.eventType === 'itemPickup') {
+                            @if (log.itemName && log.itemName !== '0') {
+                                <img src="assets/items/{{log.itemName}}.png" class="log-icon" alt="Item"/>
+                            } @else {
+                                <img src="assets/items/1.png" class="log-icon" alt="Item par défaut"/>
+                            }
+                        }
 
                         <span class="message-author">{{ log.author || 'Système' }}:</span>
                         <span class="message-content">{{ log.content }}</span>

@@ -26,6 +26,7 @@ export interface GameLogEntry {
     playersInvolved?: string[];
     timestamp?: string;
     actionDetail?: 'opened' | 'closed' | 'pickedUp' | 'dropped' | string;
+    itemName?: string;
 }
 
 @Injectable({

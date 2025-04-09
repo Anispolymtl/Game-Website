@@ -229,9 +229,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     private roomLockedListener = (isLocked?: boolean) => {
         if (isLocked) {
-            this.notificationService.showError(
-                this.setError('La salle a été verrouillée', 'De nouveaux joueurs ne pourront plus rejoindre la salle.'),
-            );
+            this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+            this.notificationService.showLockError();
         }
     };
 

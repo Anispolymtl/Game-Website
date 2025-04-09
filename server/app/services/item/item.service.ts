@@ -1,5 +1,5 @@
 import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
-import { ItemType } from '@common/constants';
+import { ITEM_TYPE_TITLE, ItemType } from '@common/constants';
 import { Coords, ItemPickedUpResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
@@ -19,11 +19,14 @@ export class ItemService {
                     player.hasFlag = true;
                 }
 
+                roomInfo.emitToRoom(SocketEvent.itemPickedUp, {
+                    player: player.name,
+                    itemType: tile.item.toString(),
+                    itemName: ITEM_TYPE_TITLE[tile.item],
+                });
                 tile.item = ItemType.NONE;
                 roomInfo.emitToRoom(SocketEvent.itemRemoved, coords);
                 roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, playerId);
-
-                // ajouter le emit du journal de la salle
             } else {
                 this.handleInventoryFull(roomInfo, playerId, coords);
             }

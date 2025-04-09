@@ -98,8 +98,10 @@ export class SocketClientService {
     emit<T>(event: string, data?: T, callback?: Function): void {
         if (this.isConnected()) {
             if (event === SocketEvent.leaveRoom) {
+                // eslint-disable-next-line no-console
                 console.warn(`[DEBUG] Émission de ${SocketEvent.leaveRoom} avec données:`, data);
                 // Ajoutez une trace d'appel pour voir d'où vient l'appel
+                // eslint-disable-next-line no-console
                 console.trace("[DEBUG] Trace d'appel pour leaveRoom");
             }
             if (this.isDevMode) {
