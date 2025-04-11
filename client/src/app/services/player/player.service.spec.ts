@@ -245,11 +245,11 @@ describe('PlayerService', () => {
     });
 
     it('should setup socket listeners on reconnect', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const setupSocketListenersSpy = spyOn<any>(service, 'setupSocketListeners');
 
         // Trigger the connect event callback
-        const connectCallback = (mockSocketService.on as jasmine.Spy).calls.all()
-            .find((call) => call.args[0] === 'connect')?.args[1];
+        const connectCallback = (mockSocketService.on as jasmine.Spy).calls.all().find((call) => call.args[0] === 'connect')?.args[1];
 
         if (connectCallback) {
             connectCallback();
@@ -283,30 +283,30 @@ describe('PlayerService', () => {
         expect(mockSocketService.on).toHaveBeenCalledWith(SocketEvent.scoreIncreased, jasmine.any(Function));
     });
     it('should register increaseScoreListener correctly', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const spyOnScoreListener = spyOn<any>(service, 'increaseScoreListener');
         service['increaseScoreListener']('Player 1');
         expect(spyOnScoreListener).toHaveBeenCalledWith('Player 1');
     });
     it('should bind correct listeners to socket events', () => {
-        // Utiliser les types corrects pour les espions
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const updatePlayersListSpy = spyOn<any>(service, 'updatedPlayerListListener');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const updateCurrentPlayerSpy = spyOn<any>(service, 'updateCurrentPlayerListener');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const increaseScoreSpy = spyOn<any>(service, 'increaseScoreListener');
 
-        // Créer un type pour la map des listeners
         type ListenerMap = {
-            [key in SocketEvent]?: (data: any) => void;
+            [key in SocketEvent]?: (data: unknown) => void;
         };
 
-        // Simuler manuellement les événements socket
         const listenersMap: ListenerMap = {};
-        (mockSocketService.on as jasmine.Spy).and.callFake((event: string, cb: (data: any) => void) => {
+        (mockSocketService.on as jasmine.Spy).and.callFake((event: string, cb: (data: unknown) => void) => {
             listenersMap[event as SocketEvent] = cb;
         });
 
         service['setupSocketListeners']();
 
-        // Appeler manuellement les callbacks comme le ferait le socket
         const mockPlayers: Player[] = [mockPlayer];
         const mockPlayerName = mockPlayer.name;
 
