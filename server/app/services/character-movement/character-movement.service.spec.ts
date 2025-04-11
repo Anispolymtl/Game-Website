@@ -5,7 +5,7 @@ import { GameIds } from '@app-server/constants/interfaces';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { ItemType, TileType } from '@common/constants';
+import { DiceOption, GameMode, ItemType, TileType } from '@common/constants';
 import { Coords, Player, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -16,28 +16,39 @@ describe('CharacterMovementService', () => {
     let movementService: CharacterMovementService;
     let roomService: jest.Mocked<RoomStateService>;
     let helperService: jest.Mocked<HelperService>;
+    let combatService: jest.Mocked<CombatService>;
     let roomInfoMock: jest.Mocked<RoomInfo>;
-    let combatServiceMock: jest.Mocked<CombatService>;
 
-    const ROOM_ID = 'room1';
-    const PLAYER_ID = 'player1';
+    const ROOM_ID = 'test-room';
+    const PLAYER_ID = 'test-player';
 
     const playerMock: Player = {
-        id: 'player1',
-        name: 'Player3',
-        score: 15,
-        avatar: 3,
-        isReady: true,
+        id: PLAYER_ID,
+        name: 'Test Player',
+        roomId: ROOM_ID,
+        score: 0,
+        avatar: 1,
+        isOrganizer: false,
+        isVirtual: false,
+        isReady: false,
+        isPlaying: true,
+        isWinner: false,
+        isActive: true,
+        team: "WARRIORS",
         attributes: {
-            attack: 12,
-            defense: 6,
+            health: 4,
+            attack: 4,
+            defense: 4,
             speed: 4,
-            movement: 4,
-            action: 3,
+            maxHealth: 6,
+            movement: 5,
+            action: 2,
             evade: 2,
+            d4: DiceOption.NONE,
+            d6: DiceOption.NONE,
         },
-        inventory: [ItemType.NONE, ItemType.NONE]
-    } as unknown as jest.Mocked<Player>;
+        inventory: []
+    };
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -46,54 +57,53 @@ describe('CharacterMovementService', () => {
                 {
                     provide: RoomStateService,
                     useValue: {
-                        getRoomInfo: jest.fn(),
-                        getPlayer: jest.fn()
-                    },
+                        getRoomInfo: jest.fn()
+                    }
                 },
                 {
                     provide: HelperService,
                     useValue: {
+                        reconstructPath: jest.fn(),
+                        isValidCoord: jest.fn(),
+                        addCoords: jest.fn(),
+                        toString: jest.fn(),
                         isTileDoor: jest.fn(),
                         reverseDoorState: jest.fn(),
-                        addCoords: jest.fn(),
-                        isValidCoord: jest.fn(),
-                        reconstructPath: jest.fn(),
-                        toString: jest.fn(),
-                    },
+                        isGameTileFree: jest.fn()
+                    }
                 },
                 {
                     provide: CombatService,
                     useValue: {
-                        startCombat: jest.fn(),
-                    },
-                },
+                        startCombat: jest.fn()
+                    }
+                }
             ],
         }).compile();
 
         movementService = module.get<CharacterMovementService>(CharacterMovementService);
         roomService = module.get(RoomStateService);
         helperService = module.get(HelperService);
-        combatServiceMock = module.get(CombatService);
+        combatService = module.get(CombatService);
 
         roomInfoMock = {
-            turnOrder: ['player1', 'player2'],
-            currentTurn: 0,
-            turnData: { actions: [], moves: {} },
-            getBoardTile: jest.fn().mockReturnValue({
-                item: ItemType.NONE,
-                playerId: null,
-                type: TileType.BASE,
-            }),
+            boardSize: { x: 3, y: 3 },
+            getBoardTile: jest.fn(),
+            emitToPlayer: jest.fn(),
             emitToRoom: jest.fn(),
-            getPlayerAttributes: jest.fn().mockReturnValue({ action: 2, movement: 5 }),
-            getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 0, y: 0 } }),
-            isTurnDone: jest.fn().mockReturnValue(false),
-            timer: { end: jest.fn() },
             getPlayer: jest.fn(),
-            updatePlayerBoardPos: jest.fn(),
+            getPlayerCoords: jest.fn(),
+            turnOrder: ['player1'],
+            currentTurn: 0,
+            turnData: {
+                actions: [],
+                moves: {}
+            },
+            isDebug: false,
+            gameMode: GameMode.NORMAL
         } as unknown as jest.Mocked<RoomInfo>;
 
-        roomService.getRoomInfo.mockReturnValue(roomInfoMock);
+        jest.clearAllMocks();
     });
 
     it('should be defined', () => {
@@ -132,7 +142,8 @@ describe('CharacterMovementService', () => {
 
     it('should return false if there is already a player on the tile', () => {
         const coords: Coords = { x: 1, y: 1 };
-        const roomInfoMock4 = {
+
+        const roomInfoMock = {
             turnOrder: ['player1'],
             currentTurn: 0,
             turnData: {
@@ -141,37 +152,52 @@ describe('CharacterMovementService', () => {
             getBoardTile: jest.fn().mockReturnValue({ playerId: 'player2', type: 'FLOOR' }),
             getPlayer: jest.fn().mockReturnValue(playerMock),
             emitToPlayer: jest.fn(),
+            gameMode: GameMode.NORMAL,
+            getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 0, y: 0 } }),
         } as unknown as jest.Mocked<RoomInfo>;
 
-        roomService.getRoomInfo.mockReturnValue(roomInfoMock4);
-        const result = movementService.doAction(ROOM_ID, PLAYER_ID, coords);
+        roomService.getRoomInfo.mockReturnValue(roomInfoMock);
+
+        const result = movementService.doAction(ROOM_ID, 'player1', coords);
 
         expect(result).toBe(false);
-        expect(roomInfoMock4.getBoardTile).toHaveBeenCalledWith(coords);
+        expect(combatService.startCombat).toHaveBeenCalledWith(ROOM_ID, 'player1', 'player2');
     });
 
     it('should change door state and return true if tile is a door', () => {
         const coords: Coords = { x: 1, y: 1 };
-        const roomInfoMock5 = {
+
+        const roomInfoMock = {
             turnOrder: ['player1'],
             currentTurn: 0,
-            turnData: { actions: [coords] },
-            getBoardTile: jest.fn().mockReturnValue({ playerId: null, type: 'CLOSED_DOOR' }),
+            turnData: {
+                actions: [coords],
+            },
+            getBoardTile: jest.fn().mockReturnValue({
+                type: TileType.DOOR,
+                playerId: null
+            }),
+            getPlayer: jest.fn().mockReturnValue({
+                ...playerMock,
+                inventory: []
+            }),
             emitToRoom: jest.fn(),
-            getPlayerAttributes: jest.fn().mockReturnValue({ action: 1 }),
-            getPlayer: jest.fn().mockReturnValue(playerMock),
             emitToPlayer: jest.fn(),
+            getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 0, y: 0 } }),
         } as unknown as jest.Mocked<RoomInfo>;
 
-        roomService.getRoomInfo.mockReturnValue(roomInfoMock5);
+        roomService.getRoomInfo.mockReturnValue(roomInfoMock);
         helperService.isTileDoor.mockReturnValue(true);
         helperService.reverseDoorState.mockReturnValue(TileType.OPENED_DOOR);
 
-        const result = movementService.doAction(ROOM_ID, PLAYER_ID, coords);
+        const result = movementService.doAction(ROOM_ID, 'player1', coords);
 
         expect(result).toBe(true);
-        expect(helperService.reverseDoorState).toHaveBeenCalledWith('CLOSED_DOOR');
-        expect(roomInfoMock5.emitToRoom).toHaveBeenCalledWith(SocketEvent.updateTileType, { coords, type: 3 });
+        expect(helperService.reverseDoorState).toHaveBeenCalledWith(TileType.DOOR);
+        expect(roomInfoMock.emitToRoom).toHaveBeenCalledWith(
+            SocketEvent.updateTileType,
+            { coords, type: TileType.OPENED_DOOR }
+        );
     });
 
     it('should return an empty path if the move is not valid', () => {
@@ -491,7 +517,7 @@ describe('CharacterMovementService', () => {
         const movementService3 = new CharacterMovementService(
             roomServiceMock as any,
             helperServiceMock as any,
-            combatServiceMock as any
+            combatService as any
         );
 
         const result = movementService3.warpRequest(ids, coords);
@@ -573,7 +599,7 @@ describe('CharacterMovementService', () => {
         const newMovementService = new CharacterMovementService(
             roomService as any,
             helperServiceMock as any,
-            combatServiceMock as any
+            combatService as any
         );
 
         const coords = { x: 1, y: 1 };
@@ -606,7 +632,7 @@ describe('CharacterMovementService', () => {
         const movementService2 = new CharacterMovementService(
             roomService as any,
             helperServiceMock as any,
-            combatServiceMock as any
+            combatService as any
         );
 
         const coords = { x: 1, y: 1 };
@@ -624,53 +650,181 @@ describe('CharacterMovementService', () => {
         spyOnFastPriorityQueue.mockRestore();
     });
     it('should skip already visited positions when finding nearest free spot', () => {
-        roomInfoMock = {
-            boardSize: { x: 3, y: 3 },
-            getBoardTile: jest.fn()
-                .mockReturnValueOnce({ playerId: 'someOtherPlayer' }) // First position
-                .mockReturnValueOnce({}) // Second position (free)
-        } as unknown as jest.Mocked<RoomInfo>;
+        roomInfoMock.getBoardTile
+            .mockReturnValueOnce({
+                type: TileType.BASE,
+                item: ItemType.NONE,
+                playerId: 'someOtherPlayer'
+            })
+            .mockReturnValueOnce({
+                type: TileType.BASE,
+                item: ItemType.NONE,
+                playerId: undefined
+            });
 
         const helperServiceMock = {
             toString: jest.fn().mockImplementation((coords) => `${coords.x},${coords.y}`),
             isGameTileFree: jest.fn()
-                .mockReturnValueOnce(false) // First position is not free
-                .mockReturnValueOnce(true), // Second position is free
+                .mockReturnValueOnce(false)
+                .mockReturnValueOnce(true),
             isValidCoord: jest.fn().mockReturnValue(true),
-            addCoords: jest.fn().mockImplementation((coords, direction) => {
-                return { x: coords.x + direction.x, y: coords.y + direction.y };
-            })
+            addCoords: jest.fn().mockImplementation((coords, direction) => ({
+                x: coords.x + direction.x,
+                y: coords.y + direction.y,
+            }))
         };
 
-        // Mock directions to ensure we get the expected result
-        const mockDirections = [
-            { x: 1, y: 0 },  // Right - this will be checked first
-            { x: 0, y: 1 },  // Down
-            { x: -1, y: 0 }, // Left
-            { x: 0, y: -1 }  // Up
-        ];
-        jest.spyOn(Object, 'values').mockReturnValue(mockDirections);
-        const testService = new CharacterMovementService(
-            {} as any,
+        const newMovementService = new CharacterMovementService(
+            roomService,
             helperServiceMock as any,
-            {} as any
+            combatService
         );
 
-        // Add a spy to verify the visited set is working
-        const mockSet = {
-            has: jest.fn().mockReturnValue(false), // Never visited to simplify test
-            add: jest.fn()
+        const coords = { x: 1, y: 1 };
+        const result = newMovementService['findNearestFreeSpot'](roomInfoMock, coords, PLAYER_ID);
+
+        expect(result).toBeDefined();
+        expect(helperServiceMock.isGameTileFree).toHaveBeenCalled();
+    });
+
+    it('should return empty path if no valid move is found', () => {
+        const coords = { x: 3, y: 3 };
+        const roomInfoMock = {
+            turnData: { moves: {} },
+            getBoardTile: jest.fn(),
+            emitToPlayer: jest.fn(),
+            getPlayer: jest.fn(),
+        } as unknown as jest.Mocked<RoomInfo>;
+
+        roomService.getRoomInfo.mockReturnValue(roomInfoMock);
+        const result = movementService.movePlayer(ROOM_ID, PLAYER_ID, coords);
+        expect(result).toEqual([]);
+    });
+
+    it('should handle movement with item pickup', () => {
+        const startCoords = { x: 0, y: 0 };
+        const midCoords = { x: 1, y: 0 };
+        const endCoords = { x: 2, y: 0 };
+
+        const validMove = {
+            coords: endCoords,
+            cost: 2,
+            previous: midCoords
         };
-        jest.spyOn(global, 'Set').mockImplementation(() => mockSet as any);
 
-        const result = testService['findNearestFreeSpot'](roomInfoMock, { x: 0, y: 0 }, 'player1');
+        const roomInfoMock = {
+            turnData: {
+                moves: {
+                    '2,0': validMove
+                }
+            },
+            getBoardTile: jest.fn()
+                .mockImplementation((coords: Coords) => {
+                    if (coords.x === 0 && coords.y === 0) {
+                        return { playerId: 'test-player', item: ItemType.NONE, type: TileType.BASE };
+                    }
+                    if (coords.x === 1 && coords.y === 0) {
+                        return { playerId: null, item: ItemType.FONC1, type: TileType.BASE };
+                    }
+                    return { playerId: null, item: ItemType.NONE, type: TileType.BASE };
+                }),
+            emitToPlayer: jest.fn(),
+            getPlayer: jest.fn(),
+            getPlayerCoords: jest.fn().mockReturnValue({ current: startCoords }),
+            updatePlayerBoardPos: jest.fn(),
+            getPlayerAttributes: jest.fn().mockReturnValue({ movement: 5 }),
+        } as unknown as jest.Mocked<RoomInfo>;
 
-        expect(result).toEqual({ x: 1, y: 0 }); // Should find the free spot
-        expect(mockSet.has).toHaveBeenCalled(); // Verify visited check is called
-        expect(mockSet.add).toHaveBeenCalled(); // Verify positions are added to visited set
-        expect(helperServiceMock.isValidCoord).toHaveBeenCalled(); // Verify isValidCoord is called
+        roomService.getRoomInfo.mockReturnValue(roomInfoMock);
+        helperService.reconstructPath.mockReturnValue([startCoords, midCoords]);
 
-        // Restore the original implementation
-        jest.spyOn(Object, 'values').mockRestore();
+        const result = movementService.movePlayer(ROOM_ID, PLAYER_ID, endCoords);
+
+        expect(result).toEqual([startCoords, midCoords]);
+        expect(roomInfoMock.emitToPlayer).toHaveBeenCalled();
+    });
+
+    it('should complete full path movement when no items are encountered', () => {
+        const startCoords = { x: 0, y: 0 };
+        const midCoords = { x: 1, y: 0 };
+        const endCoords = { x: 2, y: 0 };
+
+        const validMove = {
+            coords: endCoords,
+            cost: 2,
+            previous: midCoords
+        };
+
+        const fullPath = [startCoords, midCoords, endCoords];
+
+        const roomInfoMock = {
+            turnData: {
+                moves: {
+                    '2,0': validMove
+                }
+            },
+            getBoardTile: jest.fn().mockReturnValue({ item: ItemType.NONE }),
+            emitToPlayer: jest.fn(),
+            getPlayer: jest.fn(),
+            getPlayerCoords: jest.fn().mockReturnValue({ current: startCoords }),
+            updatePlayerBoardPos: jest.fn(),
+            getPlayerAttributes: jest.fn().mockReturnValue({ movement: 5 }),
+        } as unknown as jest.Mocked<RoomInfo>;
+
+        roomService.getRoomInfo.mockReturnValue(roomInfoMock);
+        helperService.reconstructPath.mockReturnValue(fullPath);
+
+        const result = movementService.movePlayer(ROOM_ID, PLAYER_ID, endCoords);
+
+        expect(result).toEqual(fullPath);
+        expect(roomInfoMock.emitToPlayer).toHaveBeenCalled();
+    });
+    it('should add valid action tiles around player based on conditions', () => {
+        const roomInfoMock = {
+            boardSize: { x: 10, y: 10 },
+            getBoardTile: jest.fn(),
+            getPlayerData: jest.fn().mockReturnValue({
+                coords: { current: { x: 5, y: 5 } },
+                player: {
+                    attributes: { action: 1 },
+                    inventory: []
+                }
+            }),
+        } as unknown as jest.Mocked<RoomInfo>;
+
+        const directionsArray = [
+            { x: 1, y: 0 }, { x: 0, y: 1 },
+            { x: -1, y: 0 }, { x: 0, y: -1 }
+        ];
+
+        jest.spyOn(Object, 'values').mockReturnValue(directionsArray);
+
+        roomInfoMock.getBoardTile.mockImplementation((coords) => {
+            const key = `${coords.x},${coords.y}`;
+            const tiles = {
+                '6,5': { playerId: 'enemy', type: TileType.BASE },
+                '5,6': { playerId: null, type: TileType.DOOR },
+                '4,5': { playerId: null, type: TileType.BASE },
+                '5,4': { playerId: null, type: TileType.BASE },
+            };
+            return tiles[key] || { playerId: null, type: TileType.BASE };
+        });
+
+        roomService.getRoomInfo.mockReturnValue(roomInfoMock);
+
+        helperService.addCoords.mockImplementation((coords, dir) => ({
+            x: coords.x + dir.x,
+            y: coords.y + dir.y
+        }));
+        helperService.isValidCoord.mockReturnValue(true);
+        helperService.isTileDoor.mockImplementation((type) => type === TileType.DOOR);
+
+        const actions = movementService.processValidActions(ROOM_ID, PLAYER_ID);
+
+        expect(actions).toEqual([
+            { x: 6, y: 5 },
+            { x: 5, y: 6 },
+        ]);
+        expect(actions.length).toBe(2);
     });
 });

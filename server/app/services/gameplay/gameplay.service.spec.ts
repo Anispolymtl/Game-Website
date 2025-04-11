@@ -7,6 +7,7 @@ import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
+import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { DiceOption, GameMode, ItemType, TileType } from '@common/constants';
 import { Coords, Player } from '@common/interfaces';
@@ -14,7 +15,6 @@ import { SocketEvent } from '@common/socket-events';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
-import { ItemService } from '@app-server/services/item/item.service';
 import { GameplayService } from './gameplay.service';
 
 describe('GameplayService', () => {
@@ -268,7 +268,7 @@ describe('GameplayService', () => {
 
     it('devrait récupérer les infos de la salle et le joueur', async () => {
         const ids = { room: 'room1', player: 'player1' };
-         // Mock the room info with proper player data
+        // Mock the room info with proper player data
         const mockRoom = {
             ...roomInfoMock2,
             getPlayer: jest.fn().mockReturnValue({
@@ -276,7 +276,7 @@ describe('GameplayService', () => {
                 isWinner: false,
             })
         } as unknown as RoomInfo;
-    
+
         roomService.getRoomInfo.mockReturnValue(mockRoom);
         await gameplayService.killPlayer(ids);
 
@@ -686,6 +686,147 @@ describe('GameplayService', () => {
             movementService.doAction.mockReturnValue(false);
             const result = gameplayService.doAction('room1', 'player1', { x: 1, y: 1 });
             expect(result).toBe(false);
+        });
+    });
+
+    describe('startGame', () => {
+        it('should correctly initialize a game in CTF mode', () => {
+            const roomId = 'room1';
+            const roomInfoMock = {
+                ...roomInfoMock2,
+                gameMode: GameMode.CTF,
+                board: [[{ type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.NONE }]],
+                turnOrder: ['player1', 'player2'],
+                getPlayer: jest.fn().mockReturnValue({ name: 'Player1' }),
+                getBoardTile: jest.fn(),
+            } as unknown as RoomInfo;
+
+            jest.spyOn(roomService, 'getRoomInfo').mockReturnValue(roomInfoMock);
+            jest.spyOn(gameplayService as any, 'assignTeams').mockImplementation();
+            jest.spyOn(gameplayService as any, 'selectStartingPos').mockImplementation();
+            jest.spyOn(gameplayService as any, 'replaceRandomItems').mockImplementation();
+
+            const response = gameplayService.startGame(roomId, true);
+
+            expect(roomInfoMock.isDebug).toBe(true);
+            expect(gameplayService['assignTeams']).toHaveBeenCalledWith(roomInfoMock);
+        });
+    });
+
+    describe('checkCTFWinCondition', () => {
+        it('should set winner when player with flag returns to base', () => {
+            const roomInfo = {
+                gameMode: GameMode.CTF,
+                getPlayerData: jest.fn().mockReturnValue({
+                    player: { id: 'player1', hasFlag: true },
+                    coords: {
+                        current: { x: 0, y: 0 },
+                        init: { x: 0, y: 0 }
+                    }
+                })
+            } as unknown as RoomInfo;
+
+            gameplayService.checkCTFWinCondition(roomInfo, 'player1');
+            expect(roomInfo.winner).toBe('player1');
+        });
+    });
+
+    describe('assignTeams', () => {
+        it('should correctly assign teams in CTF mode', () => {
+            const players = [
+                { id: 'player1', team: undefined },
+                { id: 'player2', team: undefined },
+                { id: 'player3', team: undefined },
+                { id: 'player4', team: undefined }
+            ];
+
+            const roomInfo = {
+                gameMode: GameMode.CTF,
+                turnOrder: ['player1', 'player2', 'player3', 'player4'],
+                getPlayer: jest.fn((id) => players.find(p => p.id === id)),
+            } as unknown as RoomInfo;
+
+            jest.spyOn(helperService, 'shuffleArray').mockImplementation((arr) => [...arr]);
+
+            gameplayService['assignTeams'](roomInfo);
+
+            expect(roomInfo.getPlayer).toHaveBeenCalledTimes(4);
+
+            const wizardCount = players.filter(p => p.team === 'WIZARDS').length;
+            const warriorCount = players.filter(p => p.team === 'WARRIORS').length;
+
+            expect(wizardCount).toBe(2);
+            expect(warriorCount).toBe(2);
+            expect(helperService.shuffleArray).toHaveBeenCalledWith(['player1', 'player2', 'player3', 'player4']);
+        });
+
+        it('should not assign teams if not in CTF mode', () => {
+            const roomInfo = {
+                gameMode: GameMode.NORMAL,
+                turnOrder: ['player1', 'player2'],
+                getPlayer: jest.fn(),
+            } as unknown as RoomInfo;
+
+            gameplayService['assignTeams'](roomInfo);
+            expect(roomInfo.getPlayer).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('replaceRandomItems', () => {
+        it('devrait remplacer les items aléatoires sur le plateau', () => {
+            const board: GameBoardTile[][] = [
+                [{ type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.NONE }],
+                [{ type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.COND1 }]
+            ];
+
+            gameplayService['replaceRandomItems'](board);
+
+            // Vérifier que tous les ItemType.RAND ont été remplacés
+            board.forEach(row => {
+                row.forEach(tile => {
+                    expect(tile.item).not.toBe(ItemType.RAND);
+                });
+            });
+        });
+    });
+
+    describe('findStartingPos', () => {
+        it('devrait trouver toutes les positions de départ valides', () => {
+            const board: GameBoardTile[][] = [
+                [{ type: TileType.BASE, item: ItemType.START }, { type: TileType.BASE, item: ItemType.NONE }],
+                [{ type: TileType.BASE, item: ItemType.START }, { type: TileType.WALL, item: ItemType.NONE }]
+            ];
+
+            const startingPositions = gameplayService['findStartingPos'](board);
+
+            expect(startingPositions).toHaveLength(2);
+            expect(startingPositions).toContainEqual({ x: 0, y: 0 });
+            expect(startingPositions).toContainEqual({ x: 0, y: 1 });
+        });
+    });
+
+    describe('selectStartingPos', () => {
+        it('devrait attribuer correctement les positions de départ aux joueurs', () => {
+            const roomInfo = {
+                maxPlayers: 4,
+                turnOrder: ['player1', 'player2'],
+                board: [
+                    [{ type: TileType.BASE, item: ItemType.START }, { type: TileType.BASE, item: ItemType.START }],
+                    [{ type: TileType.BASE, item: ItemType.START }, { type: TileType.BASE, item: ItemType.START }]
+                ],
+                getBoardTile: jest.fn().mockReturnValue({}),
+                getPlayerData: jest.fn().mockReturnValue({ coords: {} }),
+                getPlayer: jest.fn().mockReturnValue({ avatar: 1 }),
+                getPlayerCoords: jest.fn().mockReturnValue({ init: { x: 0, y: 0 } }),
+            } as unknown as RoomInfo;
+
+            jest.spyOn(helperService, 'shuffleArray').mockImplementation((arr) => arr);
+
+            const result = gameplayService['selectStartingPos'](roomInfo);
+
+            expect(result).toHaveLength(2); // 2 joueurs
+            expect(roomInfo.getPlayerData).toHaveBeenCalledTimes(2);
+            expect(roomInfo.getBoardTile).toHaveBeenCalled();
         });
     });
 });
