@@ -168,22 +168,16 @@ export class GameplayGateway {
     }
 
     @SubscribeMessage(SocketEvent.itemRejected)
-    updateItemDroppedLocation(socket: Socket, item: ItemPickedUpResponse): void {
+    updateItemDropped(socket: Socket, item: ItemPickedUpResponse): void {
         const roomId = socket.data.roomId;
         if (!roomId) return;
 
         const roomInfo = this.roomService.getRoomInfo(roomId);
 
-        // console.log('Handling item rejection', item.type, "with coords: ", item.coords, "for player: ", socket.id);
         this.itemService.handleItemRejection(roomInfo, item, socket.id);
     }
 
-    // @SubscribeMessage(SocketEvent.affectPlayerWithItem)
-    // affectPlayerWithItem(socket: Socket): void {
-
-    // }
-
-    nextTurn(roomId: string): void {
+    private nextTurn(roomId: string): void {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const playerId = this.gameplayService.beginTurn(roomId);
         const player = roomInfo.getPlayer(playerId);
@@ -203,7 +197,7 @@ export class GameplayGateway {
         }, ROUND_CHANGE_TIMER_SEC);
     }
 
-    endTurn(playerId: string): void {
+    private endTurn(playerId: string): void {
         this.server.to(playerId).emit(SocketEvent.endTurn);
     }
 }

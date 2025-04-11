@@ -3,8 +3,9 @@ import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, Input, OnDe
 import { FormsModule } from '@angular/forms';
 import { ChatMessage } from '@app/interfaces/chat/chat-message.interface';
 import { ChatService } from '@app/services/chat/chat.service';
-import { GameLogEntry, GameLogService } from '@app/services/chat/gamelog.service';
 import { GameLogManagerService } from '@app/services/game-log-manager/game-log-manager.service';
+import { GameLogService } from '@app/services/game-logs/gamelog.service';
+import { GameLogEntry } from '@common/interfaces';
 import { Subscription } from 'rxjs';
 
 const TIME_PARTS_COUNT = 3;
@@ -41,7 +42,7 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
         private gameLogManager: GameLogManagerService,
         private cdr: ChangeDetectorRef,
     ) {}
-    // getters
+
     get unreadBadgeText(): string {
         return this.unreadMessageCount > MAX_VISIBLE_NOTIFICATIONS ? `${MAX_VISIBLE_NOTIFICATIONS}+` : this.unreadMessageCount.toString();
     }

@@ -99,10 +99,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
                 this.logger.log(`Socket ${socket.id} est toujours dans la salle socket.io ${gameSessionId} - nettoyage`);
                 socket.leave(gameSessionId);
             }
-
             this.chatService.leaveGameRoom(socket, gameSessionId);
         }
     }
+    
     private broadcastMessage(gameSessionId: string, message: ChatMessage): void {
         const roomSize = this.chatService.getRoomSize(gameSessionId);
 

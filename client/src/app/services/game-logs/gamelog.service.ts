@@ -1,33 +1,6 @@
 import { Injectable } from '@angular/core';
+import { GameLogEntry } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
-
-export enum GameLogEventType {
-    TurnStart = 'turnStart',
-    CombatStart = 'combatStart',
-    CombatEnd = 'combatEnd',
-    DoorAction = 'doorAction',
-    DebugMode = 'debugMode',
-    PlayerLeave = 'playerLeave',
-    GameEnd = 'gameEnd',
-    PlayerAttack = 'playerAttack',
-    EscapeAttempt = 'escapeAttempt',
-    PlayerMove = 'playerMove',
-    PlayerJoin = 'playerJoin',
-    GameStart = 'gameStart',
-    TurnChange = 'turnChange',
-    System = 'system',
-    FlagCaptured = 'flagCaptured',
-    ItemPickup = 'itemPickup',
-}
-export interface GameLogEntry {
-    content: string;
-    author?: string;
-    eventType: GameLogEventType;
-    playersInvolved?: string[];
-    timestamp?: string;
-    actionDetail?: 'opened' | 'closed' | 'pickedUp' | 'dropped' | string;
-    itemName?: string;
-}
 
 @Injectable({
     providedIn: 'root',

@@ -1,11 +1,16 @@
 import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
+import { directions, ITEM_BONUS_ONE, ITEM_BONUS_TWO } from '@app-server/constants/constants';
+import { HelperService } from '@app-server/services/helper/helper.service';
 import { ITEM_TYPE_TITLE, ItemType } from '@common/constants';
-import { Coords, ItemPickedUpResponse } from '@common/interfaces';
+import { Coords, ItemPickedUpResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ItemService {
+
+    constructor(
+        private readonly helper: HelperService) {}
 
     handleItemPickup(roomInfo: RoomInfo, playerId: string, coords: Coords): void {
         const tile = roomInfo.getBoardTile(coords);
@@ -17,6 +22,11 @@ export class ItemService {
 
                 if (tile.item === ItemType.FLAG) {
                     player.hasFlag = true;
+                    roomInfo.emitToRoom(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
+                }
+
+                if (tile.item === ItemType.ATTR1 || tile.item === ItemType.ATTR2) {
+                    this.handleAttrItemEffect(roomInfo, playerId, tile.item, true);
                 }
 
                 roomInfo.emitToRoom(SocketEvent.itemPickedUp, {
@@ -40,10 +50,6 @@ export class ItemService {
         roomInfo.emitToPlayer(SocketEvent.inventoryFull, itemPickedUp, playerId);
     }
 
-    // handleItemEffect(roomInfo: RoomInfo, playerId: string, item: ItemType): void {
-
-    // }
-
     handleItemRejection(roomInfo: RoomInfo, item: ItemPickedUpResponse, playerId: string): void {
         const tile = roomInfo.getBoardTile(item.coords);
         const player = roomInfo.getPlayer(playerId);
@@ -56,6 +62,10 @@ export class ItemService {
                 droppedItem.type = player.inventory[index];
                 player.inventory[index] = item.type;
 
+                if (droppedItem.type === ItemType.ATTR1 || droppedItem.type === ItemType.ATTR2) {
+                    this.handleAttrItemEffect(roomInfo, playerId, item.rejected, false);
+                }
+
                 if (item.type === ItemType.FLAG) {
                     player.hasFlag = true;
                 } else if (droppedItem.type === ItemType.FLAG) {
@@ -66,6 +76,106 @@ export class ItemService {
         tile.item = droppedItem.type;
         roomInfo.emitToRoom(SocketEvent.itemAdded, droppedItem);
         roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, playerId);
+        roomInfo.emitToRoom(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
     }
+
+    handleItemsDrop(roomInfo: RoomInfo, playerId: string): void {
+        const playerData = roomInfo.getPlayerData(playerId);
+        for (const item of playerData.player.inventory) {
+            if (item === ItemType.NONE) continue;
+
+            if (item === ItemType.ATTR1 || item === ItemType.ATTR2) {
+                this.handleAttrItemEffect(roomInfo, playerId, item, false);
+            }
+
+            if (item === ItemType.FLAG) {
+                playerData.player.hasFlag = false;
+            }
+
+            const nearestFreeCoords = this.findNearestFreeTile(roomInfo, playerData.coords.current, playerData.player.id);
+
+            if (nearestFreeCoords) {
+                const tile = roomInfo.getBoardTile(nearestFreeCoords);
+                tile.item = item;
+                roomInfo.emitToRoom(SocketEvent.itemAdded, { type: item, coords: nearestFreeCoords });
+            }
+        }
+        playerData.player.inventory.splice(0, playerData.player.inventory.length);
+        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, playerData.player, playerId);
+        roomInfo.emitToRoom(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
+    }
+
+    handleCondItemEffect(attacker: Player, defender: Player, add: boolean): void {
+        if (attacker.inventory.includes(ItemType.COND1)) {
+            if (add) {
+                attacker.attributes.attack += ITEM_BONUS_TWO;
+            } else {
+                attacker.attributes.attack -= ITEM_BONUS_TWO;
+            }
+        }
+
+        if (defender.inventory.includes(ItemType.COND2)) {
+            if (add) {
+                defender.attributes.defense += ITEM_BONUS_TWO;
+            } else {
+                defender.attributes.defense -= ITEM_BONUS_TWO;
+            }
+        }
+    }
+
+    handleFonc2ItemEffect(roomInfo: RoomInfo, playerId: string): boolean {
+        const player = roomInfo.getPlayer(playerId);
+        if (player.inventory.includes(ItemType.FONC2)) {
+            return true;
+        }
+        return false;
+    }
+
+
+    private handleAttrItemEffect(roomInfo: RoomInfo, playerId: string, item: ItemType, add: boolean): void {
+        const player = roomInfo.getPlayer(playerId);
+
+        if (item === ItemType.ATTR1 && add) {
+            player.attributes.movement += ITEM_BONUS_ONE;
+            player.attributes.attack += ITEM_BONUS_ONE;
+        } else if (item === ItemType.ATTR1 && !add) {
+            player.attributes.movement -= ITEM_BONUS_ONE;
+            player.attributes.attack -= ITEM_BONUS_ONE;
+        } else if (item === ItemType.ATTR2 && add) {
+            player.attributes.movement -= ITEM_BONUS_ONE;
+            player.attributes.defense += ITEM_BONUS_TWO;
+        } else if (item === ItemType.ATTR2 && !add) {
+            player.attributes.movement += ITEM_BONUS_ONE;
+            player.attributes.defense -= ITEM_BONUS_TWO;
+        }
+    }
+
+    private findNearestFreeTile(roomInfo: RoomInfo, coords: Coords, playerId: string): Coords {
+        const queue: Coords[] = [];
+        const visited = new Set<string>();
+
+        queue.push(coords);
+        visited.add(this.helper.toString(coords));
+
+        while (queue.length > 0) {
+            const currentCoords = queue.shift();
+
+            if (this.helper.isGameTileFree(roomInfo.getBoardTile(currentCoords), playerId)) {
+                return currentCoords;
+            }
+
+            for (const direction of Object.values(directions)) {
+                const newCoords = this.helper.addCoords(currentCoords, direction);
+                const newKey = this.helper.toString(newCoords);
+
+                if (this.helper.isValidCoord(newCoords, roomInfo.boardSize) && !visited.has(newKey)) {
+                    queue.push(newCoords);
+                    visited.add(newKey);
+                }
+            }
+        }
+        return null;
+    }
+
 
 }

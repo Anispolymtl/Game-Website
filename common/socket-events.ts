@@ -37,15 +37,13 @@ export enum SocketEvent {
     updateDiceResults = 'update-dice-results',
     updateDebugMode = 'update-debug-mode',
     playerLeft = 'player-left',
-    itemPickedUp = 'itemPickedUp',
     inventoryFull = 'inventoryFull',
     itemRemoved = 'itemRemoved',
     itemAdded = 'item-added',
     itemRejected = 'item-rejected',
-    inventoryUpdate = 'inventoryUpdate',
-    affectPlayerWithItem = 'affectPlayerWithItem',
-    flagPickedUp = 'flagPickedUp',
+    itemsDropped = 'items-dropped',
     teamCombatError = 'teamCombatError',
+    itemPickedUp = 'itemPickedUp',
     ctfError = 'ctfError',
 }
 

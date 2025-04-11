@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { GameLogEntry, GameLogEventType, GameLogService } from '@app/services/chat/gamelog.service';
+import { GameLogService } from '@app/services/game-logs/gamelog.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { TileType } from '@common/constants';
-import { CombatResponse, Log, Player, PlayerLeftResponse } from '@common/interfaces';
+import { GameLogEventType, TileType } from '@common/constants';
+import { CombatResponse, GameLogEntry, Log, Player, PlayerLeftResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
 // Définir la constante de points requis pour gagner

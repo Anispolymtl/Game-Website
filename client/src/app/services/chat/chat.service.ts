@@ -59,13 +59,15 @@ export class ChatService {
     }
 
     private setupSocketListeners(): void {
-        this.socketService.off(ChatEvents.NewMessage);
-
-        this.socketService.on<ChatMessage[]>(ChatEvents.NewMessage, (newMessages: ChatMessage[]) => {
-            if (!Array.isArray(newMessages) || newMessages.length === 0) return;
-
-            const currentMessages = this.messages$.value;
-            this.messages$.next([...currentMessages, ...newMessages]);
-        });
+        this.socketService.off(ChatEvents.NewMessage, this.newMessageListener);
+        this.socketService.on(ChatEvents.NewMessage, this.newMessageListener);
     }
+
+    private newMessageListener = (newMessages: ChatMessage[]) => {
+        if (!Array.isArray(newMessages) || newMessages.length === 0) return;
+
+        const currentMessages = this.messages$.value;
+        this.messages$.next([...currentMessages, ...newMessages]);
+    };
+
 }

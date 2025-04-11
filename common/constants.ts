@@ -88,6 +88,25 @@ export enum CombatOption {
     ATTACK = 'attack',
 }
 
+export enum GameLogEventType {
+    TurnStart = 'turnStart',
+    CombatStart = 'combatStart',
+    CombatEnd = 'combatEnd',
+    DoorAction = 'doorAction',
+    DebugMode = 'debugMode',
+    PlayerLeave = 'playerLeave',
+    GameEnd = 'gameEnd',
+    PlayerAttack = 'playerAttack',
+    EscapeAttempt = 'escapeAttempt',
+    PlayerMove = 'playerMove',
+    PlayerJoin = 'playerJoin',
+    GameStart = 'gameStart',
+    TurnChange = 'turnChange',
+    System = 'system',
+    FlagCaptured = 'flagCaptured',
+    ItemPickup = 'itemPickup',
+}
+
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
     0: 'Les joueurs se déplacent normalement sur cette tuile. Coute 1 point de mouvement.',
     1: 'Les joueurs se déplace plus lentement sur cette tuile. Coute 2 points de mouvement.',
@@ -121,12 +140,12 @@ export enum ItemType {
 
 export const ITEM_TYPE_DESCRIPTIONS: Record<ItemType, string> = {
     0: 'Vous ne posséder pas d\'item dans cet inventaire pour le moment.',
-    1: 'Donne +2 de dégâts et +1 de vitesse.',
-    2: 'Donne +4 de dégat et -1 de vitesse.',
-    3: 'Donne +3 de dégat et +1 de vitesse. Donne un débuff de -1 de vitesse à l\'adversaire.',
-    4: 'Donne +2 de défense et -1 de vitesse.',
-    5: `Donne +2 de vitesse à moins de 2 cases d\'un enemi.`,
-    6: 'Donne +1 de vie et +1 de d\'attaque sur la glace.',
+    1: 'Donne +1 de dégâts et +1 de mouvement',
+    2: 'Donne +2 de défense et -1 de mouvement.',
+    3: 'Donne +2 de dégat si le joueur est l\'attaquant.',
+    4: 'Donne +2 de défense si le joueur est attaqué.',
+    5: 'Ouvrir ou fermer une porte ne coute pas de point d\'action.',
+    6: 'Annule les effets négatifs de la glace.',
     7: 'Place un item aléatoire sur la tuile.',
     8: 'Place un point de départ de joueur sur la tuile.',
     9: 'Place un drapeau à capturé sur la tuile.',
@@ -138,7 +157,7 @@ export const ITEM_TYPE_TITLE: Record<ItemType, string> = {
     2: 'Bouclier',
     3: 'Coeur d\'opale noire',
     4: 'Bombe de poussière',
-    5: 'Sac de lapin',
+    5: 'Sac du serrurier',
     6: 'Sac du frigoriste',
     7: 'Random',
     8: 'Start',

@@ -105,7 +105,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
 
             if (response.success) {
                 this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
-                // socket.emit(SocketEvent.updateCurrentPlayer, this.playerService.getPlayer(socket.id, roomId));
+                socket.emit(SocketEvent.updateCurrentPlayer, this.playerService.getPlayer(socket.id, roomId));
             }
 
             socket.emit(SocketEvent.validateCurrentPlayer, response);
