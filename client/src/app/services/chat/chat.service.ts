@@ -69,5 +69,4 @@ export class ChatService {
         const currentMessages = this.messages$.value;
         this.messages$.next([...currentMessages, ...newMessages]);
     };
-
 }

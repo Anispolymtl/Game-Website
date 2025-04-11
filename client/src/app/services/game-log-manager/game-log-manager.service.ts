@@ -2,22 +2,9 @@ import { Injectable } from '@angular/core';
 import { GameLogService } from '@app/services/game-logs/gamelog.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { GameLogEventType, TileType } from '@common/constants';
-import { CombatResponse, GameLogEntry, Log, Player, PlayerLeftResponse } from '@common/interfaces';
+import { GameLogEventType, TileType, WINNING_SCORE } from '@common/constants';
+import { CombatResponse, EvadeData, GameLogEntry, Log, Player, PlayerLeftResponse, TileUpdateData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
-
-// Définir la constante de points requis pour gagner
-const WINNING_SCORE = 3;
-
-interface TileUpdateData {
-    type: number;
-    coords: { x: number; y: number };
-}
-
-interface EvadeData {
-    player: string;
-    success?: boolean;
-}
 
 @Injectable({
     providedIn: 'root',

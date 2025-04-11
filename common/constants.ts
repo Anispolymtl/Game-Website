@@ -46,7 +46,7 @@ export const BONUS_ATTRIBUTE_VALUE = 6;
 export const DEFAULT_IMAGE_INDEX = 0;
 
 export const DEFAULT_VIRTUAL_ID = 1;
-
+export const WINNING_SCORE = 3;
 
 export enum ClickType {
     UP = 0,

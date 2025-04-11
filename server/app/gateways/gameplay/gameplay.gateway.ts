@@ -177,7 +177,9 @@ export class GameplayGateway {
         this.itemService.handleItemRejection(roomInfo, item, socket.id);
     }
 
-    private nextTurn(roomId: string): void {
+
+    // Cannot be private for testing purposes
+    nextTurn(roomId: string): void {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const playerId = this.gameplayService.beginTurn(roomId);
         const player = roomInfo.getPlayer(playerId);
@@ -196,8 +198,9 @@ export class GameplayGateway {
             }, ROUND_TIMER_SEC);
         }, ROUND_CHANGE_TIMER_SEC);
     }
-
-    private endTurn(playerId: string): void {
+    
+    // Cannot be private for testing purposes
+    endTurn(playerId: string): void {
         this.server.to(playerId).emit(SocketEvent.endTurn);
     }
 }

@@ -179,3 +179,13 @@ export interface GameLogEntry {
     actionDetail?: 'opened' | 'closed' | 'pickedUp' | 'dropped' | string;
     itemName?: string;
 }
+
+export interface TileUpdateData {
+    type: number;
+    coords: { x: number; y: number };
+}
+
+export interface EvadeData {
+    player: string;
+    success?: boolean;
+}
