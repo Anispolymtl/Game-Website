@@ -17,13 +17,9 @@ export class NotificationPopupService {
         this.isLockError$ = this.isLockErrorSubject.asObservable();
     }
 
-    showLockError(log?: Log): void {
+    showLockError(log: Log): void {
         this.isLockErrorSubject.next(true);
-        const defaultLog: Log = {
-            title: 'La salle a été verrouillée',
-            errors: ['De nouveaux joueurs ne pourront plus rejoindre la salle.'],
-        };
-        this.errorLogSubject.next(log || defaultLog);
+        this.errorLogSubject.next(log);
     }
 
     showError(log: Log): void {

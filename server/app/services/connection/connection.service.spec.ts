@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { PlayerService } from '@app-server/services/player/player.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { JoinRoomResponse } from '@common/interfaces';
-import { Server, Socket } from 'socket.io';
+import { SocketEvent } from '@common/socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
+import { Server, Socket } from 'socket.io';
 import { ConnectionService } from './connection.service';
-import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 
 jest.mock('@app-server/services/room-state/room-state.service');
 
@@ -54,7 +55,11 @@ describe('Connection service', () => {
         playerService = module.get(PlayerService);
         gameplayService = module.get(GameplayService);
         socketMock = { id: 'mock-socket-id', data: { roomId: 'mock-room-id' }, join: jest.fn(), leave: jest.fn() };
-        serverMock = {to: jest.fn() } as unknown as jest.Mocked<Server>;
+        serverMock = {
+            to: jest.fn().mockReturnValue({
+                emit: jest.fn()
+            })
+        } as unknown as jest.Mocked<Server>;
     });
 
     it('should generate a room ID and join the room', () => {
@@ -103,16 +108,75 @@ describe('Connection service', () => {
         expect(result.error).toBe(`La salle ${roomId} que vous essayer de joindre est barré. Veuillez choisir une autre salle.`);
     });
 
-    it('should return false if roomId is not defined', () => {
-        socketMock.data.roomId = '';
-        const result = connectionService.handleDisconnect(socketMock as Socket, serverMock as Server);
-        expect(result).toBe(false);
+    describe('handleDisconnect', () => {
+        it('should return false when roomId is not defined in socket data', () => {
+            socketMock.data.roomId = undefined;
+            const result = connectionService.handleDisconnect(socketMock as Socket, serverMock as Server);
+            expect(result).toBeFalsy();
+        });
+
+        it('should return false when roomId is not valid', () => {
+            socketMock.data.roomId = 'invalid-room';
+            jest.spyOn(connectionService as any, 'isAccessCodeValid').mockReturnValue(false);
+            const result = connectionService.handleDisconnect(socketMock as Socket, serverMock as Server);
+            expect(result).toBeFalsy();
+        });
     });
 
-    it('should return false if roomId is not valid', () => {
-        connectionService['isAccessCodeValid'] = jest.fn().mockReturnValue(false);
-        const result = connectionService.handleDisconnect(socketMock as Socket, serverMock as Server);
-        expect(result).toBe(false);
+    describe('preStartLeaveRoom', () => {
+        it('should handle organizer disconnection correctly', () => {
+            const roomId = 'test-room';
+            socketMock.data.roomId = roomId;
+
+            jest.spyOn(playerService, 'isPlayerOrganizer').mockReturnValue(true);
+            jest.spyOn(playerService, 'removePlayer').mockReturnValue(true);
+            jest.spyOn(roomServiceMock, 'getRoomInfo').mockReturnValue({
+                getPlayerList: () => [],
+            } as any);
+
+            const result = (connectionService as any).preStartLeaveRoom(socketMock as Socket, roomId, serverMock as Server);
+
+            expect(result).toBeTruthy();
+            expect(socketMock.leave).toHaveBeenCalledWith(roomId);
+            expect(socketMock.data.roomId).toBeNull();
+            expect(serverMock.to).toHaveBeenCalledWith(roomId);
+            expect(serverMock.to(roomId).emit).toHaveBeenCalledWith(SocketEvent.playerRemoved, 'allPlayers');
+            expect(playerService.removePlayer).toHaveBeenCalled();
+            expect(roomServiceMock.deleteRoomCheck).toHaveBeenCalledWith(roomId);
+        });
+
+        it('should handle regular player disconnection correctly', () => {
+            const roomId = 'test-room';
+            socketMock.data.roomId = roomId;
+            const playerList = ['player1', 'player2'];
+
+            jest.spyOn(playerService, 'isPlayerOrganizer').mockReturnValue(false);
+            jest.spyOn(playerService, 'removePlayer').mockReturnValue(true);
+            jest.spyOn(roomServiceMock, 'getRoomInfo').mockReturnValue({
+                getPlayerList: () => playerList,
+            } as any);
+
+            const result = (connectionService as any).preStartLeaveRoom(socketMock as Socket, roomId, serverMock as Server);
+
+            expect(result).toBeTruthy();
+            expect(socketMock.leave).toHaveBeenCalledWith(roomId);
+            expect(socketMock.data.roomId).toBeNull();
+            expect(serverMock.to).toHaveBeenCalledWith(roomId);
+            expect(serverMock.to(roomId).emit).toHaveBeenCalledWith(SocketEvent.updatePlayersList, playerList);
+            expect(playerService.removePlayer).toHaveBeenCalled();
+            expect(roomServiceMock.deleteRoomCheck).toHaveBeenCalledWith(roomId);
+        });
+
+        it('should return false when player removal fails', () => {
+            const roomId = 'test-room';
+            jest.spyOn(playerService, 'removePlayer').mockReturnValue(false);
+
+            const result = (connectionService as any).preStartLeaveRoom(socketMock as Socket, roomId, serverMock as Server);
+
+            expect(result).toBeFalsy();
+            expect(socketMock.leave).not.toHaveBeenCalled();
+            expect(socketMock.data.roomId).not.toBeNull();
+        });
     });
 
     it('should call preStartLeaveRoom if the room has not started', () => {
