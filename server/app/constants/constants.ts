@@ -11,7 +11,6 @@ export const ITEM_BONUS_TWO = 2;
 
 export const EVADE_CHANCE = 0.3;
 export const ICE_DEBUFF = -2;
-export const WINNING_SCORE = 3;
 
 export const EVADE_COMBAT_TURN_TIME_SEC = 5;
 export const NON_EVADE_COMBAT_TURN_TIME_SEC = 3;
