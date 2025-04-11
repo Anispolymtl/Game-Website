@@ -133,13 +133,13 @@ describe('CombatService', () => {
         expect(service['socketService'].emit).not.toHaveBeenCalled();
     });
 
-    // it('should treat combatDone correctly', () => {
-    //     const mockMessage = 'message';
-    //     spyOn(service['snackBar'], 'open');
-    //     service['combatDone'](mockMessage);
-    //     expect(service.isInCombat).toBeFalse();
-    //     expect(service['snackBar'].open).toHaveBeenCalled();
-    // });
+    it('should treat combatDone correctly', () => {
+        const mockMessage = 'message';
+        // Ne pas créer un nouveau spy si snackBar est déjà un spy
+        service['combatDone'](mockMessage);
+        expect(service.isInCombat).toBeFalse();
+        expect(snackBarMock.open).toHaveBeenCalled();
+    });
 
     it('should update Dice results correctly', () => {
         jasmine.clock().install();
@@ -154,5 +154,28 @@ describe('CombatService', () => {
         expect(service.diceRolled).toBeFalse();
 
         jasmine.clock().uninstall();
+    });
+
+    it('should handle team combat error', () => {
+        // Créer d'abord le service pour s'assurer que configureSockets() est appelé
+        service = TestBed.inject(CombatService);
+
+        // Créer spy pour notificationService
+        const notificationServiceSpy = spyOn(service['notificationService'], 'showError');
+
+        // Trouver et exécuter le callback pour teamCombatError
+        const teamCombatErrorCallback = socketServiceMock.on.calls.all()
+            .find(call => call.args[0] === SocketEvent.teamCombatError)?.args[1] as (data: void) => void;
+
+        if (teamCombatErrorCallback) {
+            // Exécuter le callback avec undefined comme argument
+            teamCombatErrorCallback(undefined);
+        }
+
+        // Vérifier que showError a été appelé avec les bons paramètres
+        expect(notificationServiceSpy).toHaveBeenCalledWith({
+            title: 'Combat impossible',
+            errors: ['Vous ne pouvez pas attaquer un joueur de votre équipe!'],
+        });
     });
 });

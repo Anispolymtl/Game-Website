@@ -1,5 +1,5 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { CLOSE_POPUP_DELAY } from '@common/constants';
+import { CLOSE_POPUP_DELAY, CLOSE_POPUP_DELAY_TURN } from '@common/constants';
 import { Log } from '@common/interfaces';
 import { NotificationPopupService } from './notification-popup.service';
 
@@ -42,5 +42,24 @@ describe('NotificationPopupService', () => {
         service.errorLog$.subscribe((log) => {
             expect(log).toEqual({ title: '', errors: [] });
         });
+    }));
+
+    it('should show a turn notification and clear it after delay', fakeAsync(() => {
+        const message = "C'est ton tour !";
+        const expectedLog: Log = {
+            title: 'Notification',
+            errors: [message],
+        };
+
+        let currentLog: Log | undefined;
+        service.errorLog$.subscribe(log => {
+            currentLog = log;
+        });
+
+        service.showTurnNotification(message);
+        expect(currentLog).toEqual(expectedLog);
+
+        tick(CLOSE_POPUP_DELAY_TURN);
+        expect(currentLog).toEqual({ title: '', errors: [] });
     }));
 });

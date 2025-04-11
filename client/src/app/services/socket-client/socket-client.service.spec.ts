@@ -1,21 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { JoinRoomResponse } from '@common/interfaces';
+import { SocketEvent } from '@common/socket-events';
 import { SocketClientService } from './socket-client.service';
 
 describe('SocketClientService', () => {
     let service: SocketClientService;
     let mockRouter: jasmine.SpyObj<Router>;
-
-    // const mockSocket = {
-    //     id: 'mock-socket-id',
-    //     on: jasmine.createSpy('on'),
-    //     off: jasmine.createSpy('off'),
-    //     emit: jasmine.createSpy('emit'),
-    //     connect: jasmine.createSpy('connect'),
-    //     disconnect: jasmine.createSpy('disconnect'),
-    //     connected: true
-    // };
+    let fakeTimerId: NodeJS.Timeout;
 
     beforeEach(() => {
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
@@ -24,6 +16,8 @@ describe('SocketClientService', () => {
         });
 
         service = TestBed.inject(SocketClientService);
+        fakeTimerId = setTimeout(() => {}, 0); // Créer un vrai Timeout pour le typage
+        clearTimeout(fakeTimerId); // Le nettoyer immédiatement
     });
 
     it('should be created', () => {
@@ -37,105 +31,73 @@ describe('SocketClientService', () => {
         });
     });
 
-    // describe('joinRoom', () => {
-    //     // Create a spy for global setTimeout and clearTimeout
-    //     let setTimeoutSpy: jasmine.Spy;
-    //     let clearTimeoutSpy: jasmine.Spy;
-    //     let fakeTimerId: any; // Using 'any' to bypass TypeScript checking for timer ID
+    describe('joinRoom', () => {
+        let setTimeoutSpy: jasmine.Spy;
+        let clearTimeoutSpy: jasmine.Spy;
 
-    //     beforeEach(() => {
-    //       // Create spies for setTimeout and clearTimeout
-    //       fakeTimerId = {} as any; // Create a mock timer ID that works for both number and Timeout types
-    //       setTimeoutSpy = spyOn(window, 'setTimeout').and.returnValue(fakeTimerId);
-    //       clearTimeoutSpy = spyOn(window, 'clearTimeout');
-    //     });
+        beforeEach(() => {
+            setTimeoutSpy = spyOn(window, 'setTimeout').and.returnValue(fakeTimerId);
+            clearTimeoutSpy = spyOn(window, 'clearTimeout');
+        });
 
-    //     it('should resolve with success response when socket.emit callback succeeds', async () => {
-    //       // Arrange
-    //       const accessCode = 'test-access-code';
-    //       const successResponse: JoinRoomResponse = { success: true, roomId: 'test-room' , error: ''};
+        it('should resolve with success response when socket.emit succeeds', async () => {
+            const successResponse: JoinRoomResponse = { success: true, roomId: 'test-room', error: '' };
+            const emitSpy = spyOn(service['socket'], 'emit').and.callFake((event, code, callback) => {
+                callback(successResponse);
+                return service['socket'];
+            });
 
-    //       // Mock the socket.emit to immediately call the callback with success response
-    //       mockSocket.emit.and.callFake((event: string, code: string, callback: Function) => {
-    //         if (typeof callback === 'function') {
-    //           callback(successResponse);
-    //         }
-    //         return mockSocket;
-    //       });
+            const result = await service.joinRoom('test-code');
 
-    //       // Act
-    //       const result = await service.joinRoom(accessCode);
+            expect(result).toEqual(successResponse);
+            expect(emitSpy).toHaveBeenCalledWith(SocketEvent.joinRoom, 'test-code', jasmine.any(Function));
+            expect(clearTimeoutSpy).toHaveBeenCalledWith(fakeTimerId);
+        });
 
-    //       // Assert
-    //       expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvent.joinRoom, accessCode, jasmine.any(Function));
-    //       expect(result).toEqual(successResponse);
-    //       expect(setTimeoutSpy).toHaveBeenCalled();
-    //       expect(clearTimeoutSpy).toHaveBeenCalledWith(fakeTimerId);
-    //     });
+        it('should resolve with failure response when socket.emit returns failure', async () => {
+            const failureResponse: JoinRoomResponse = { success: false, roomId: '', error: 'Room not found' };
+            spyOn(service['socket'], 'emit').and.callFake((event, code, callback) => {
+                callback(failureResponse);
+                return service['socket'];
+            });
 
-    //     it('should resolve with failure response when socket.emit callback fails', async () => {
-    //       // Arrange
-    //       const accessCode = 'test-access-code';
-    //       const failureResponse: JoinRoomResponse = { success: false, roomId: '', error: 'Room not found' };
+            const result = await service.joinRoom('invalid-code');
 
-    //       // Mock the socket.emit to immediately call the callback with failure response
-    //       mockSocket.emit.and.callFake((event: string, code: string, callback: Function) => {
-    //         if (typeof callback === 'function') {
-    //           callback(failureResponse);
-    //         }
-    //         return mockSocket;
-    //       });
+            expect(result).toEqual(failureResponse);
+            expect(clearTimeoutSpy).toHaveBeenCalledWith(fakeTimerId);
+        });
 
-    //       // Act
-    //       const result = await service.joinRoom(accessCode);
+        it('should reject with timeout error when no response received', async () => {
+            spyOn(service['socket'], 'emit').and.callFake(() => service['socket']);
+            setTimeoutSpy.and.callFake((callback) => {
+                callback();
+                return fakeTimerId;
+            });
 
-    //       // Assert
-    //       expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvent.joinRoom, accessCode, jasmine.any(Function));
-    //       expect(result).toEqual(failureResponse);
-    //       expect(setTimeoutSpy).toHaveBeenCalled();
-    //       expect(clearTimeoutSpy).toHaveBeenCalledWith(fakeTimerId);
-    //     });
+            await expectAsync(service.joinRoom('test-code'))
+                .toBeRejectedWithError('Server connection timeout - no response received');
+        });
 
-    //     it('should reject with timeout error when socket.emit callback does not respond in time', async () => {
-    //       // Arrange
-    //       const accessCode = 'test-access-code';
+        it('should reject with connection error when socket.emit throws', async () => {
+            spyOn(service['socket'], 'emit').and.throwError('Socket error');
 
-    //       // Mock the socket.emit but don't call the callback
-    //       mockSocket.emit.and.returnValue(mockSocket);
+            await expectAsync(service.joinRoom('test-code'))
+                .toBeRejectedWithError('Failed to connect to server');
+            expect(clearTimeoutSpy).toHaveBeenCalledWith(fakeTimerId);
+        });
 
-    //       // Make setTimeout immediately execute the timeout callback
-    //       setTimeoutSpy.and.callFake((callback: Function) => {
-    //         callback(); // Execute the timeout callback immediately
-    //         return fakeTimerId;
-    //       });
+        it('should handle null access code', async () => {
+            const successResponse: JoinRoomResponse = { success: true, roomId: 'test-room', error: '' };
+            spyOn(service['socket'], 'emit').and.callFake((event, code, callback) => {
+                callback(successResponse);
+                return service['socket'];
+            });
 
-    //       // Act & Assert
-    //       try {
-    //         await service.joinRoom(accessCode);
-    //         fail('Should have thrown a timeout error');
-    //       } catch (error: any) {
-    //         expect(error.message).toBe('Server connection timeout - no response received');
-    //         expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvent.joinRoom, accessCode, jasmine.any(Function));
-    //       }
-    //     });
+            const result = await service.joinRoom(null);
 
-    //     it('should reject with error when socket.emit throws exception', async () => {
-    //       // Arrange
-    //       const accessCode = 'test-access-code';
-
-    //       // Mock the socket.emit to throw an error
-    //       mockSocket.emit.and.throwError('Socket error');
-
-    //       // Act & Assert
-    //       try {
-    //         await service.joinRoom(accessCode);
-    //         fail('Should have thrown an error');
-    //       } catch (error: any) {
-    //         expect(error.message).toBe('Failed to connect to server');
-    //         expect(clearTimeoutSpy).toHaveBeenCalledWith(fakeTimerId);
-    //       }
-    //     });
-    // });
+            expect(result).toEqual(successResponse);
+        });
+    });
 
     describe('disconnect', () => {
         it('should disconnect socket if connected', () => {
