@@ -4,6 +4,7 @@ import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { TileInteractionService } from '@app/interfaces/tile-interaction-service';
 import { BoardService } from '@app/services/board/board.service';
 import { GameActionsService } from '@app/services/game-actions/game-actions.service';
+import { GameLogService } from '@app/services/game-logs/gamelog.service';
 import { ImageService } from '@app/services/image/image.service';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerInventoryService } from '@app/services/player-inventory/player-inventory.service';
@@ -52,6 +53,7 @@ export class GameplayManagerService implements TileInteractionService {
     private readonly router: Router;
     private readonly popupService: TilePopupService;
     private readonly imageService: ImageService;
+    private readonly gameLogService: GameLogService;
     private readonly inventoryService: PlayerInventoryService;
 
     private isActionMode: BehaviorSubject<boolean>;
@@ -65,6 +67,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.gameActionsService = inject(GameActionsService);
         this.imageService = inject(ImageService);
         this.popupService = inject(TilePopupService);
+        this.gameLogService = inject(GameLogService);
         this.inventoryService = inject(PlayerInventoryService);
 
         this.isActionMode = new BehaviorSubject<boolean>(false);
@@ -257,6 +260,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.boardService.loadBoard(game.board, game.boardSize, game.gameMode);
         this.playerService.setPlayerList(game.playerList);
         this.gameActionsService.placeAvatars(game.avatarPos);
+        this.gameLogService.resetLogs();
         this.inventoryService.resetInventory(); // Ajout de cette ligne
         this.router.navigate(['/game']);
         this.socketService.emit(SocketEvent.playerJoined);

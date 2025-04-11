@@ -1,6 +1,110 @@
 <div class="player-chat-container">
-    <h1 class="chat-title">Messagerie</h1>
-    <div class="chat-messages-container"></div>
-    <input id="message" type="text" class="chat-input" placeholder="Entrez votre message" />
-    <button for="message" class="chat-button">Envoyer</button>
+    @if (isGamePage) {
+        <div class="tabs-container">
+            <button 
+                class="tab-button" 
+                [class.active]="activeTab === 'chat'"
+                (click)="switchTab('chat')">
+                Chat
+                @if (activeTab === 'log' && unreadMessageCount > 0) {
+                    <span class="notification-badge">{{ unreadBadgeText }}</span>
+                }
+            </button>
+            <button 
+                class="tab-button" 
+                [class.active]="activeTab === 'log'"
+                (click)="switchTab('log')">
+                Journal
+            </button>
+        </div>
+    }
+
+    <h1 class="chat-title">{{ activeTab === 'chat' ? 'Messagerie' : 'Journal de jeu' }}</h1>
+    
+    @if (activeTab === 'log') {
+        <div class="filter-container">
+            <button 
+                class="filter-button" 
+                [class.active]="currentFilter === 'all'"
+                (click)="setFilter('all')">
+                Tous les logs
+            </button>
+            <button 
+                class="filter-button" 
+                [class.active]="currentFilter === 'player'"
+                (click)="setFilter('player')">
+                Mes logs
+            </button>
+        </div>
+    }
+
+    <div #chatContainer class="chat-messages-container">
+        @if (activeTab === 'chat') {
+            @for (message of messages; track message) {
+                <div class="chat-message">
+                    <span class="message-timestamp">[{{ message.timestamp || '' }}]</span>
+                    <span class="message-author">{{ message.author || 'Inconnu' }}:</span>
+                    <span class="message-content">{{ message.content }}</span>
+                </div>
+            }
+        } @else {
+            @if (logEntries.length === 0) {
+                <div class="chat-message system-message">
+                    Aucune entrée dans le journal pour le moment.
+                </div>
+            } @else {
+                @for (log of logEntries; track log) {
+                    <div class="chat-message" 
+                         [attr.data-author]="log.author || 'Système'"
+                         [attr.data-event-type]="log.eventType">
+                        <span class="message-timestamp">[{{ formatLogTimestamp(log.timestamp) }}]</span>
+
+                        @if (log.eventType === 'playerAttack') {
+                            <img src="assets/icons/sword_icon_16x16.png" class="log-icon" alt="Attaque"/>
+                        }
+                        @if (log.eventType === "playerLeave" || log.eventType === "gameEnd") {
+                            <img src="assets/icons/skull_icon_16x16.png" class="log-icon" alt="Parti/Fin"/>
+                        }
+                        @if (log.eventType === 'combatStart' || log.eventType === 'combatEnd') {
+                            <img src="assets/icons/shield_icon_16x16.png" class="log-icon" alt="Combat"/>
+                        }
+                        @if (log.eventType === 'doorAction') {
+                            @if (log.actionDetail === 'opened') {
+                                <img src="assets/icons/door_open_icon_16x16.png" class="log-icon" alt="Porte"/>
+                            } @else{
+                            <img src="assets/icons/door_open_icon_16x16.png" class="log-icon" alt="Porte"/>
+                            }
+                        }
+                        @if (log.eventType === 'debugMode') {
+                            <img src="assets/icons/debug_mode_icon_6x16.png" class="log-icon" alt="Debug"/>
+                        }
+                        @if (log.eventType === 'itemPickup') {
+                            @if (log.itemName && log.itemName !== '0') {
+                                <img src="assets/items/{{log.itemName}}.png" class="log-icon" alt="Item"/>
+                            } @else {
+                                <img src="assets/items/1.png" class="log-icon" alt="Item par défaut"/>
+                            }
+                        }
+
+                        <span class="message-author">{{ log.author || 'Système' }}:</span>
+                        <span class="message-content">{{ log.content }}</span>
+                    </div>
+                }
+            }
+        }
+    </div>
+
+    @if (activeTab === 'chat') {
+        <div class="chat-input-container">
+            <input 
+                type="text" 
+                class="chat-input" 
+                placeholder="Entrez votre message..." 
+                [(ngModel)]="currentMessage" 
+                (keyup)="onMessageInput($event)"
+                maxlength="200"
+            />
+            <button class="chat-button" (click)="sendMessage()">Envoyer</button>
+        </div>
+    }
 </div>

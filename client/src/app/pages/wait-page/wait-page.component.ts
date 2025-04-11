@@ -3,6 +3,7 @@ import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
+import { PlayerChatComponent } from '@app/components/player-chat/player-chat.component';
 import { WaitRoomPlayerComponent } from '@app/components/wait-room-player/wait-room-player.component';
 import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
@@ -15,7 +16,8 @@ import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-wait-page',
-    imports: [CommonModule, FormsModule, NotificationPopupComponent, WaitRoomPlayerComponent],
+    standalone: true,
+    imports: [CommonModule, FormsModule, NotificationPopupComponent, WaitRoomPlayerComponent, PlayerChatComponent],
     templateUrl: './wait-page.component.html',
     styleUrls: ['./wait-page.component.scss'],
 })
@@ -44,8 +46,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.gameplayService = inject(GameplayManagerService);
 
         this.playersList = [];
-        this.messages = [];
-        this.newMessage = '';
         this.isRoomLocked = false;
         this.currentPlayer = this.playerService.getPlayer;
         this.maxPlayers = this.playerService.maxPlayers;
@@ -167,7 +167,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             };
             this.messages.push(message);
             this.newMessage = '';
-            this.scrollToBottom();
         }
     }
 
@@ -205,15 +204,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
     private saveAccessCode(): void {
         localStorage.setItem('accessCode', this.accessCode);
-    }
-
-    private scrollToBottom(): void {
-        setTimeout(() => {
-            const chatMessages = document.querySelector('.chat-messages');
-            if (chatMessages) {
-                chatMessages.scrollTop = chatMessages.scrollHeight;
-            }
-        }, 0);
     }
 
     private loadAccessCode(): void {
