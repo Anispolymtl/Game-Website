@@ -137,31 +137,58 @@ describe('NotificationPopupComponent', () => {
         expect(component.errorLog.errors).toEqual(['New error message']);
     });
 
-    // describe('retryToConnect', () => {
-    //     it('should retry to connect', () => {
-    //         component.isLockError = true;
-    //         component.retryToConnect();
-    //         expect(socketSpy.joinRoom).toHaveBeenCalledWith('123');
-    //     });
-    //     it('should throw an error if there is no roomId', async () => {
-    //         Object.defineProperty(playerServiceSpy, 'getPlayer', {
-    //             get: () => ({ ...playerMock, roomId: '' }),
-    //         });
+    describe('retryToConnect', () => {
+        it('should retry to connect', async () => {
+            socketSpy.joinRoom.and.returnValue(Promise.resolve({ success: true, roomId: '123', error: '' }));
+            component.isLockError = true;
+            await component.retryToConnect();
+            expect(socketSpy.joinRoom).toHaveBeenCalledWith('123');
+        });
 
-    //         await expectAsync(component.retryToConnect()).toBeRejectedWithError(Error, 'Error while reconnecting in creationForm');
-    //     });
-    //     it('should fail if response.success is false', async () => {
-    //         socketSpy.joinRoom.and.returnValue(Promise.resolve({ success: false, roomId: '123', error: 'Test error' }));
-    //         await component.retryToConnect();
-    //         expect(notificationPopupService.showLockError).toHaveBeenCalled();
-    //     });
-    //     it('should call closePopup if response.success is true', async () => {
-    //         socketSpy.joinRoom.and.returnValue(Promise.resolve({ success: true, roomId: '123', error: 'Test error' }));
-    //         spyOn(component, 'closePopup');
-    //         await component.retryToConnect();
-    //         expect(component.closePopup).toHaveBeenCalled();
-    //     });
-    // });
+        it('should throw an error if there is no roomId', async () => {
+            Object.defineProperty(playerServiceSpy, 'getPlayer', {
+                get: () => ({ ...playerMock, roomId: '' }),
+            });
+
+            await expectAsync(component.retryToConnect()).toBeRejectedWithError('Error while reconnecting in creationForm');
+        });
+
+        it('should show lock error if response.success is false', async () => {
+            socketSpy.joinRoom.and.returnValue(
+                Promise.resolve({
+                    success: false,
+                    roomId: '123',
+                    error: 'Test error',
+                }),
+            );
+            await component.retryToConnect();
+            expect(notificationPopupService.showLockError).toHaveBeenCalledWith({
+                title: 'Échec de la reconnexion.',
+                errors: [
+                    `La reconnexion à la salle 123 a échoué car elle est toujours vérouillé. 
+                        Veuillez réessayer ou quitter vers le menu.`,
+                ],
+            });
+        });
+
+        it('should call closePopup if response.success is true', async () => {
+            socketSpy.joinRoom.and.returnValue(
+                Promise.resolve({
+                    success: true,
+                    roomId: '123',
+                    error: '',
+                }),
+            );
+            spyOn(component, 'closePopup');
+            await component.retryToConnect();
+            expect(component.closePopup).toHaveBeenCalled();
+        });
+
+        it('should throw error when joinRoom throws', async () => {
+            socketSpy.joinRoom.and.rejectWith(new Error('Network error'));
+            await expectAsync(component.retryToConnect()).toBeRejectedWithError('Error while reconnecting in creationForm');
+        });
+    });
 
     describe('navigateToHome', () => {
         it('should emit leaveRoom event, navigate to home, and clear errors', () => {
