@@ -10,7 +10,6 @@ import { io, Socket } from 'socket.io-client';
 })
 export class SocketClientService {
     private socket: Socket;
-    private readonly isDevMode = process.env.NODE_ENV !== 'production';
 
     constructor(private router: Router) {
         this.connect();
@@ -63,33 +62,13 @@ export class SocketClientService {
 
     on<T>(event: string, action: (data: T) => void): void {
         if (this.socket) {
-            // Désactivation du lint pour les logs de débogage
-            if (this.isDevMode) {
-                // eslint-disable-next-line no-console
-                console.log(`SocketClientService: Adding listener for event: ${event}`);
-            }
-
-            this.socket.on(event, (data: T) => {
-                if (this.isDevMode) {
-                    // eslint-disable-next-line no-console
-                    console.log(`SocketClientService: Received event: ${event}`, data);
-                }
-                action(data);
-            });
+            this.socket.on(event, action);
         }
     }
 
-    off<T>(event: string, action?: (data: T) => void): void {
+    off<T>(event: string, action: (data: T) => void): void {
         if (this.socket) {
-            if (this.isDevMode) {
-                // eslint-disable-next-line no-console
-                console.log(`SocketClientService: Removing listener for event: ${event}`);
-            }
-            if (action) {
-                this.socket.off(event, action);
-            } else {
-                this.socket.off(event);
-            }
+            this.socket.off(event, action);
         }
     }
 
@@ -97,21 +76,7 @@ export class SocketClientService {
     // eslint-disable-next-line @typescript-eslint/ban-types
     emit<T>(event: string, data?: T, callback?: Function): void {
         if (this.isConnected()) {
-            if (event === SocketEvent.leaveRoom) {
-                // eslint-disable-next-line no-console
-                console.warn(`[DEBUG] Émission de ${SocketEvent.leaveRoom} avec données:`, data);
-                // Ajoutez une trace d'appel pour voir d'où vient l'appel
-                // eslint-disable-next-line no-console
-                console.trace("[DEBUG] Trace d'appel pour leaveRoom");
-            }
-            if (this.isDevMode) {
-                // eslint-disable-next-line no-console
-                console.log(`SocketClientService: Emitting event: ${event}`, data);
-            }
             this.socket.emit(event, ...[data, callback].filter((x) => x));
-        } else {
-            // eslint-disable-next-line no-console
-            console.error(`SocketClientService: Cannot emit event, socket not connected: ${event}`);
         }
     }
 
@@ -123,9 +88,6 @@ export class SocketClientService {
     }
 
     private isConnected(): boolean {
-        if (!this.socket) {
-            return false;
-        }
-        return this.socket.connected;
+        return this.socket && this.socket.connected;
     }
 }
