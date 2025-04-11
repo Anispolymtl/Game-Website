@@ -1,4 +1,4 @@
-import { BoardSizeKey, DiceOption, GameMode, ItemType, TileType } from "./constants";
+import { BoardSizeKey, DiceOption, GameLogEventType, GameMode, ItemType, TileType } from "./constants";
 
 export interface GameSize {
     readonly size: readonly [number, number];
@@ -168,4 +168,24 @@ export interface ItemPickedUpResponse {
     type: ItemType,
     coords: Coords,
     rejected?: ItemType,
+}
+
+export interface GameLogEntry {
+    content: string;
+    author?: string;
+    eventType: GameLogEventType;
+    playersInvolved?: string[];
+    timestamp?: string;
+    actionDetail?: 'opened' | 'closed' | 'pickedUp' | 'dropped' | string;
+    itemName?: string;
+}
+
+export interface TileUpdateData {
+    type: number;
+    coords: { x: number; y: number };
+}
+
+export interface EvadeData {
+    player: string;
+    success?: boolean;
 }
