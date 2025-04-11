@@ -181,10 +181,7 @@ describe('ChatService', () => {
         // Should have called leaveGameRoom first, then joinGameRoom
         expect(socketServiceSpy.emit).toHaveBeenCalledTimes(2);
         expect(socketServiceSpy.emit.calls.argsFor(0)).toEqual([ChatEvents.LeaveGameRoom]);
-        expect(socketServiceSpy.emit.calls.argsFor(1)).toEqual([
-            ChatEvents.JoinGameRoom,
-            { gameSessionId: secondRoomId, playerName }
-        ]);
+        expect(socketServiceSpy.emit.calls.argsFor(1)).toEqual([ChatEvents.JoinGameRoom, { gameSessionId: secondRoomId, playerName }]);
     });
 
     it('should not leave current room when joining the same room', () => {
@@ -200,9 +197,6 @@ describe('ChatService', () => {
 
         // Should not have called leaveGameRoom, only one joinGameRoom call
         expect(socketServiceSpy.emit).toHaveBeenCalledTimes(1);
-        expect(socketServiceSpy.emit).toHaveBeenCalledWith(
-            ChatEvents.JoinGameRoom,
-            { gameSessionId: gameRoomId, playerName }
-        );
+        expect(socketServiceSpy.emit).toHaveBeenCalledWith(ChatEvents.JoinGameRoom, { gameSessionId: gameRoomId, playerName });
     });
 });

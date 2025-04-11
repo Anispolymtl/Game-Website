@@ -16,14 +16,14 @@ describe('GameLogManagerService', () => {
     const mockPlayers = [
         { id: '1', name: 'Player1', score: 0, isPlaying: true, isOrganizer: false },
         { id: '2', name: 'Player2', score: 0, isPlaying: false, isOrganizer: true },
-        { id: '3', name: 'Player3', score: 0, isPlaying: false, isOrganizer: false }
+        { id: '3', name: 'Player3', score: 0, isPlaying: false, isOrganizer: false },
     ];
 
     beforeEach(() => {
         const gameLogSpy = jasmine.createSpyObj('GameLogService', ['addLogEntry', 'setPlayerName', 'getPlayerName']);
         const socketSpy = jasmine.createSpyObj('SocketClientService', ['on']);
         const playerSpy = jasmine.createSpyObj('PlayerService', [], {
-            getPlayerList: mockPlayers
+            getPlayerList: mockPlayers,
         });
 
         // Configure default behavior for the on method
@@ -34,8 +34,8 @@ describe('GameLogManagerService', () => {
                 GameLogManagerService,
                 { provide: GameLogService, useValue: gameLogSpy },
                 { provide: SocketClientService, useValue: socketSpy },
-                { provide: PlayerService, useValue: playerSpy }
-            ]
+                { provide: PlayerService, useValue: playerSpy },
+            ],
         });
 
         service = TestBed.inject(GameLogManagerService);
@@ -75,12 +75,14 @@ describe('GameLogManagerService', () => {
 
                 itemPickedUpCallback({ player: 'Player1', itemType: '1', itemName: 'Sword' });
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Player1 a ramassé Sword',
-                    eventType: GameLogEventType.ItemPickup,
-                    playersInvolved: ['Player1'],
-                    itemName: '1'
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Player1 a ramassé Sword',
+                        eventType: GameLogEventType.ItemPickup,
+                        playersInvolved: ['Player1'],
+                        itemName: '1',
+                    }),
+                );
             });
 
             it('should handle missing item name', () => {
@@ -88,10 +90,12 @@ describe('GameLogManagerService', () => {
 
                 itemPickedUpCallback({ player: 'Player1', itemType: '1', itemName: '' });
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Player1 a ramassé un item',
-                    eventType: GameLogEventType.ItemPickup
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Player1 a ramassé un item',
+                        eventType: GameLogEventType.ItemPickup,
+                    }),
+                );
             });
 
             it('should not create log when itemType is "0"', () => {
@@ -109,11 +113,13 @@ describe('GameLogManagerService', () => {
 
                 nextTurnCallback('Player2');
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Début du tour de Player2',
-                    eventType: GameLogEventType.TurnStart,
-                    playersInvolved: ['Player2']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Début du tour de Player2',
+                        eventType: GameLogEventType.TurnStart,
+                        playersInvolved: ['Player2'],
+                    }),
+                );
             });
 
             it('should not create log when player name is empty', () => {
@@ -131,15 +137,17 @@ describe('GameLogManagerService', () => {
 
                 combatStartedCallback({
                     attacker: { name: 'Player1', id: '1' },
-                    defender: { name: 'Player2', id: '2' }
+                    defender: { name: 'Player2', id: '2' },
                 });
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Un combat a commencé entre Player1 et Player2!',
-                    eventType: GameLogEventType.CombatStart,
-                    author: 'Combat',
-                    playersInvolved: ['Player1', 'Player2']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Un combat a commencé entre Player1 et Player2!',
+                        eventType: GameLogEventType.CombatStart,
+                        author: 'Combat',
+                        playersInvolved: ['Player1', 'Player2'],
+                    }),
+                );
             });
 
             it('should not create log when combat data is incomplete', () => {
@@ -157,12 +165,14 @@ describe('GameLogManagerService', () => {
 
                 evadeAttemptCallback({ player: 'Player1', success: true });
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Player1 tente de s\'évader et réussit!',
-                    eventType: GameLogEventType.EscapeAttempt,
-                    author: 'Combat',
-                    playersInvolved: ['Player1']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: "Player1 tente de s'évader et réussit!",
+                        eventType: GameLogEventType.EscapeAttempt,
+                        author: 'Combat',
+                        playersInvolved: ['Player1'],
+                    }),
+                );
             });
 
             it('should create log entry for failed evade', () => {
@@ -170,12 +180,14 @@ describe('GameLogManagerService', () => {
 
                 evadeAttemptCallback({ player: 'Player1', success: false });
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Player1 tente de s\'évader et échoue!',
-                    eventType: GameLogEventType.EscapeAttempt,
-                    author: 'Combat',
-                    playersInvolved: ['Player1']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: "Player1 tente de s'évader et échoue!",
+                        eventType: GameLogEventType.EscapeAttempt,
+                        author: 'Combat',
+                        playersInvolved: ['Player1'],
+                    }),
+                );
             });
 
             it('should not create log when player data is missing', () => {
@@ -193,12 +205,14 @@ describe('GameLogManagerService', () => {
 
                 updateTileTypeCallback({ coords: { x: 1, y: 1 }, type: TileType.OPENED_DOOR });
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Une porte a été ouverte par Player1',
-                    eventType: GameLogEventType.DoorAction,
-                    playersInvolved: ['Player1'],
-                    actionDetail: 'opened'
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Une porte a été ouverte par Player1',
+                        eventType: GameLogEventType.DoorAction,
+                        playersInvolved: ['Player1'],
+                        actionDetail: 'opened',
+                    }),
+                );
             });
 
             it('should create log entry for closing a door', () => {
@@ -206,12 +220,14 @@ describe('GameLogManagerService', () => {
 
                 updateTileTypeCallback({ coords: { x: 1, y: 1 }, type: TileType.DOOR });
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Une porte a été fermée par Player1',
-                    eventType: GameLogEventType.DoorAction,
-                    playersInvolved: ['Player1'],
-                    actionDetail: 'closed'
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Une porte a été fermée par Player1',
+                        eventType: GameLogEventType.DoorAction,
+                        playersInvolved: ['Player1'],
+                        actionDetail: 'closed',
+                    }),
+                );
             });
 
             it('should use "Un joueur" when no active player is found', () => {
@@ -219,18 +235,20 @@ describe('GameLogManagerService', () => {
                 Object.defineProperty(playerServiceSpy, 'getPlayerList', {
                     get: () => [
                         { id: '1', name: 'Player1', score: 0, isPlaying: false, isOrganizer: false },
-                        { id: '2', name: 'Player2', score: 0, isPlaying: false, isOrganizer: true }
-                    ]
+                        { id: '2', name: 'Player2', score: 0, isPlaying: false, isOrganizer: true },
+                    ],
                 });
 
                 updateTileTypeCallback({ coords: { x: 1, y: 1 }, type: TileType.DOOR });
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Une porte a été fermée par Un joueur',
-                    eventType: GameLogEventType.DoorAction,
-                    playersInvolved: undefined,
-                    actionDetail: 'closed'
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Une porte a été fermée par Un joueur',
+                        eventType: GameLogEventType.DoorAction,
+                        playersInvolved: undefined,
+                        actionDetail: 'closed',
+                    }),
+                );
             });
 
             it('should not create log for non-door tile types', () => {
@@ -248,11 +266,13 @@ describe('GameLogManagerService', () => {
 
                 updateDebugModeCallback(true);
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Player2 a activé le mode débogage',
-                    eventType: GameLogEventType.DebugMode,
-                    playersInvolved: ['Player2']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Player2 a activé le mode débogage',
+                        eventType: GameLogEventType.DebugMode,
+                        playersInvolved: ['Player2'],
+                    }),
+                );
             });
 
             it('should create log entry for disabling debug mode', () => {
@@ -260,11 +280,13 @@ describe('GameLogManagerService', () => {
 
                 updateDebugModeCallback(false);
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Player2 a désactivé le mode débogage',
-                    eventType: GameLogEventType.DebugMode,
-                    playersInvolved: ['Player2']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Player2 a désactivé le mode débogage',
+                        eventType: GameLogEventType.DebugMode,
+                        playersInvolved: ['Player2'],
+                    }),
+                );
             });
 
             it('should use "L\'organisateur" when no organizer is found', () => {
@@ -272,17 +294,19 @@ describe('GameLogManagerService', () => {
                 Object.defineProperty(playerServiceSpy, 'getPlayerList', {
                     get: () => [
                         { id: '1', name: 'Player1', score: 0, isPlaying: false, isOrganizer: false },
-                        { id: '2', name: 'Player2', score: 0, isPlaying: false, isOrganizer: false }
-                    ]
+                        { id: '2', name: 'Player2', score: 0, isPlaying: false, isOrganizer: false },
+                    ],
                 });
 
                 updateDebugModeCallback(true);
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'L\'organisateur a activé le mode débogage',
-                    eventType: GameLogEventType.DebugMode,
-                    playersInvolved: []
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: "L'organisateur a activé le mode débogage",
+                        eventType: GameLogEventType.DebugMode,
+                        playersInvolved: [],
+                    }),
+                );
             });
         });
 
@@ -292,11 +316,13 @@ describe('GameLogManagerService', () => {
 
                 playerLeftCallback({ name: 'Player3' });
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Player3 a abandonné la partie',
-                    eventType: GameLogEventType.PlayerLeave,
-                    playersInvolved: ['Player3']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Player3 a abandonné la partie',
+                        eventType: GameLogEventType.PlayerLeave,
+                        playersInvolved: ['Player3'],
+                    }),
+                );
             });
 
             it('should not create log when player name is missing', () => {
@@ -312,24 +338,28 @@ describe('GameLogManagerService', () => {
                 Object.defineProperty(playerServiceSpy, 'getPlayerList', {
                     get: () => [
                         { id: '1', name: 'Player1', score: WINNING_SCORE, isPlaying: true, isOrganizer: false },
-                        { id: '2', name: 'Player2', score: 0, isPlaying: false, isOrganizer: true }
-                    ]
+                        { id: '2', name: 'Player2', score: 0, isPlaying: false, isOrganizer: true },
+                    ],
                 });
 
                 playerLeftCallback({ name: 'Player3' });
 
                 // First call for player leaving
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Player3 a abandonné la partie',
-                    eventType: GameLogEventType.PlayerLeave
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Player3 a abandonné la partie',
+                        eventType: GameLogEventType.PlayerLeave,
+                    }),
+                );
 
                 // Second call for game end
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Fin de partie. Player1 remporte la victoire!',
-                    eventType: GameLogEventType.GameEnd,
-                    playersInvolved: ['Player1']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Fin de partie. Player1 remporte la victoire!',
+                        eventType: GameLogEventType.GameEnd,
+                        playersInvolved: ['Player1'],
+                    }),
+                );
             });
         });
 
@@ -340,17 +370,16 @@ describe('GameLogManagerService', () => {
 
                 startGameCallback({
                     isFinished: true,
-                    playerList: [
-                        winningPlayer,
-                        { id: '2', name: 'Player2', score: 0 }
-                    ]
+                    playerList: [winningPlayer, { id: '2', name: 'Player2', score: 0 }],
                 });
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Fin de partie. Player1 remporte la victoire!',
-                    eventType: GameLogEventType.GameEnd,
-                    playersInvolved: ['Player1']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Fin de partie. Player1 remporte la victoire!',
+                        eventType: GameLogEventType.GameEnd,
+                        playersInvolved: ['Player1'],
+                    }),
+                );
             });
 
             it('should not create log when game is not finished', () => {
@@ -368,8 +397,8 @@ describe('GameLogManagerService', () => {
                     isFinished: true,
                     playerList: [
                         { id: '1', name: 'Player1', score: 0 },
-                        { id: '2', name: 'Player2', score: 0 }
-                    ]
+                        { id: '2', name: 'Player2', score: 0 },
+                    ],
                 });
 
                 expect(gameLogServiceSpy.addLogEntry).not.toHaveBeenCalled();
@@ -388,12 +417,14 @@ describe('GameLogManagerService', () => {
 
                 combatInfoCallback('Player1 évite votre attaque');
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Player1 évite l\'attaque lancée par CurrentPlayer',
-                    eventType: GameLogEventType.PlayerAttack,
-                    author: 'Combat',
-                    playersInvolved: ['Player1']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: "Player1 évite l'attaque lancée par CurrentPlayer",
+                        eventType: GameLogEventType.PlayerAttack,
+                        author: 'Combat',
+                        playersInvolved: ['Player1'],
+                    }),
+                );
             });
 
             it('should format successful attack against current player message correctly', () => {
@@ -401,12 +432,14 @@ describe('GameLogManagerService', () => {
 
                 combatInfoCallback('Player1 vous attaque et réussit');
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Player1 réussit son attaque contre CurrentPlayer',
-                    eventType: GameLogEventType.PlayerAttack,
-                    author: 'Combat',
-                    playersInvolved: ['Player1']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Player1 réussit son attaque contre CurrentPlayer',
+                        eventType: GameLogEventType.PlayerAttack,
+                        author: 'Combat',
+                        playersInvolved: ['Player1'],
+                    }),
+                );
             });
 
             it('should format missed attack against current player message correctly', () => {
@@ -414,12 +447,14 @@ describe('GameLogManagerService', () => {
 
                 combatInfoCallback('Player1 vous attaque mais manque son coup');
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Player1 attaque CurrentPlayer mais manque son coup',
-                    eventType: GameLogEventType.PlayerAttack,
-                    author: 'Combat',
-                    playersInvolved: ['Player1']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Player1 attaque CurrentPlayer mais manque son coup',
+                        eventType: GameLogEventType.PlayerAttack,
+                        author: 'Combat',
+                        playersInvolved: ['Player1'],
+                    }),
+                );
             });
 
             it('should format successful attack by current player message correctly', () => {
@@ -427,12 +462,14 @@ describe('GameLogManagerService', () => {
 
                 combatInfoCallback('Votre attaque contre Player1 réussit');
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'CurrentPlayer frappe avec succès Player1',
-                    eventType: GameLogEventType.PlayerAttack,
-                    author: 'Combat',
-                    playersInvolved: ['Player1']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'CurrentPlayer frappe avec succès Player1',
+                        eventType: GameLogEventType.PlayerAttack,
+                        author: 'Combat',
+                        playersInvolved: ['Player1'],
+                    }),
+                );
             });
 
             // Fixed test to match actual implementation (undefined instead of empty array)
@@ -441,12 +478,14 @@ describe('GameLogManagerService', () => {
 
                 combatInfoCallback('Vous remportez le combat');
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'CurrentPlayer remporte le combat!',
-                    eventType: GameLogEventType.PlayerAttack,
-                    author: 'Combat',
-                    playersInvolved: undefined // Changed from [] to undefined
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'CurrentPlayer remporte le combat!',
+                        eventType: GameLogEventType.PlayerAttack,
+                        author: 'Combat',
+                        playersInvolved: undefined, // Changed from [] to undefined
+                    }),
+                );
             });
 
             // Fixed test to match actual implementation (undefined instead of empty array)
@@ -455,12 +494,14 @@ describe('GameLogManagerService', () => {
 
                 combatInfoCallback('Vous avez perdu le combat');
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'CurrentPlayer a perdu le combat',
-                    eventType: GameLogEventType.PlayerAttack,
-                    author: 'Combat',
-                    playersInvolved: undefined // Changed from [] to undefined
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'CurrentPlayer a perdu le combat',
+                        eventType: GameLogEventType.PlayerAttack,
+                        author: 'Combat',
+                        playersInvolved: undefined, // Changed from [] to undefined
+                    }),
+                );
             });
         });
 
@@ -470,12 +511,14 @@ describe('GameLogManagerService', () => {
 
                 combatDoneCallback('Player1 remporte le combat 1');
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Player1 remporte le combat',
-                    eventType: GameLogEventType.CombatEnd,
-                    author: 'Combat',
-                    playersInvolved: ['Player1']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Player1 remporte le combat',
+                        eventType: GameLogEventType.CombatEnd,
+                        author: 'Combat',
+                        playersInvolved: ['Player1'],
+                    }),
+                );
             });
 
             it('should create log entry for object format winner', () => {
@@ -483,12 +526,14 @@ describe('GameLogManagerService', () => {
 
                 combatDoneCallback({ winner: { name: 'Player1', id: '1' } });
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Player1 remporte le combat!',
-                    eventType: GameLogEventType.CombatEnd,
-                    author: 'Combat',
-                    playersInvolved: ['Player1']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Player1 remporte le combat!',
+                        eventType: GameLogEventType.CombatEnd,
+                        author: 'Combat',
+                        playersInvolved: ['Player1'],
+                    }),
+                );
             });
 
             it('should log game end if winner has winning score', () => {
@@ -496,24 +541,28 @@ describe('GameLogManagerService', () => {
                 Object.defineProperty(playerServiceSpy, 'getPlayerList', {
                     get: () => [
                         { id: '1', name: 'Player1', score: WINNING_SCORE, isPlaying: true, isOrganizer: false },
-                        { id: '2', name: 'Player2', score: 0, isPlaying: false, isOrganizer: true }
-                    ]
+                        { id: '2', name: 'Player2', score: 0, isPlaying: false, isOrganizer: true },
+                    ],
                 });
 
                 combatDoneCallback('Player1 remporte le combat 1');
 
                 // First call for combat winner
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Player1 remporte le combat',
-                    eventType: GameLogEventType.CombatEnd
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Player1 remporte le combat',
+                        eventType: GameLogEventType.CombatEnd,
+                    }),
+                );
 
                 // Second call for game end
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Fin de partie. Player1 remporte la victoire!',
-                    eventType: GameLogEventType.GameEnd,
-                    playersInvolved: ['Player1']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Fin de partie. Player1 remporte la victoire!',
+                        eventType: GameLogEventType.GameEnd,
+                        playersInvolved: ['Player1'],
+                    }),
+                );
             });
 
             it('should not create log when winner information is missing', () => {
@@ -532,29 +581,29 @@ describe('GameLogManagerService', () => {
             it('should log game end when kicked with winner info', () => {
                 const kickedFromGameCallback = getSocketCallback(SocketEvent.kickedFromGame);
                 Object.defineProperty(playerServiceSpy, 'getPlayerList', {
-                    get: () => [
-                        { id: '1', name: 'Player1', score: WINNING_SCORE, isPlaying: true, isOrganizer: false }
-                    ]
+                    get: () => [{ id: '1', name: 'Player1', score: WINNING_SCORE, isPlaying: true, isOrganizer: false }],
                 });
 
                 kickedFromGameCallback({
                     title: 'Player1 remporte la partie!',
-                    content: 'Game over reason'
+                    content: 'Game over reason',
                 });
 
-                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(jasmine.objectContaining({
-                    content: 'Fin de partie. Player1 remporte la victoire!',
-                    eventType: GameLogEventType.GameEnd,
-                    playersInvolved: ['Player1']
-                }));
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: 'Fin de partie. Player1 remporte la victoire!',
+                        eventType: GameLogEventType.GameEnd,
+                        playersInvolved: ['Player1'],
+                    }),
+                );
             });
 
-            it('should not log game end when title doesn\'t match winner pattern', () => {
+            it("should not log game end when title doesn't match winner pattern", () => {
                 const kickedFromGameCallback = getSocketCallback(SocketEvent.kickedFromGame);
 
                 kickedFromGameCallback({
                     title: 'Some other reason',
-                    content: 'Game over reason'
+                    content: 'Game over reason',
                 });
 
                 expect(gameLogServiceSpy.addLogEntry).not.toHaveBeenCalled();
@@ -563,9 +612,9 @@ describe('GameLogManagerService', () => {
     });
 
     // Helper function to get the callback for a specific socket event
-    function getSocketCallback(event: SocketEvent): Function {
+    const getSocketCallback = (event: SocketEvent): ((...args: unknown[]) => void) => {
         const callArgs = socketServiceSpy.on.calls.allArgs();
-        const eventCall = callArgs.find(args => args[0] === event);
-        return eventCall ? eventCall[1] : () => {};
-    }
+        const eventCall = callArgs.find((args) => args[0] === event);
+        return eventCall ? eventCall[1] : () => undefined;
+    };
 });

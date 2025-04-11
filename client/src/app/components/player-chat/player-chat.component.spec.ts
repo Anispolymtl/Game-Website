@@ -27,21 +27,18 @@ describe('PlayerChatComponent', () => {
             messages: messagesSubject.asObservable(),
         });
 
-        mockGameLogService = jasmine.createSpyObj('GameLogService',
-            ['setPlayerName', 'setLogTabActive', 'setFilter'],
-            { logs: logsSubject.asObservable() }
-        );
+        mockGameLogService = jasmine.createSpyObj('GameLogService', ['setPlayerName', 'setLogTabActive', 'setFilter'], {
+            logs: logsSubject.asObservable(),
+        });
 
-        mockGameLogManagerService = jasmine.createSpyObj('GameLogManagerService',
-            ['setCurrentPlayerName']
-        );
+        mockGameLogManagerService = jasmine.createSpyObj('GameLogManagerService', ['setCurrentPlayerName']);
 
         await TestBed.configureTestingModule({
             imports: [PlayerChatComponent, FormsModule],
             providers: [
                 { provide: ChatService, useValue: mockChatService },
                 { provide: GameLogService, useValue: mockGameLogService },
-                { provide: GameLogManagerService, useValue: mockGameLogManagerService }
+                { provide: GameLogManagerService, useValue: mockGameLogManagerService },
             ],
         }).compileComponents();
 
@@ -179,7 +176,7 @@ describe('PlayerChatComponent', () => {
     it('should subscribe to game logs', () => {
         const testLogs: GameLogEntry[] = [
             { content: 'Player1 joined the game', timestamp: '10:00:00', eventType: GameLogEventType.PlayerJoin, playersInvolved: ['Player1'] },
-            { content: 'Player2 joined the game', timestamp: '10:01:00', eventType: GameLogEventType.PlayerJoin, playersInvolved: ['Player2'] }
+            { content: 'Player2 joined the game', timestamp: '10:01:00', eventType: GameLogEventType.PlayerJoin, playersInvolved: ['Player2'] },
         ];
 
         logsSubject.next(testLogs);
@@ -214,9 +211,7 @@ describe('PlayerChatComponent', () => {
         expect(component.unreadMessageCount).toBe(0);
 
         // Simulate receiving new messages while in log tab
-        const initialMessages: ChatMessage[] = [
-            { author: 'Player1', content: 'Hello', timestamp: '10:00:00' }
-        ];
+        const initialMessages: ChatMessage[] = [{ author: 'Player1', content: 'Hello', timestamp: '10:00:00' }];
         messagesSubject.next(initialMessages);
         fixture.detectChanges();
 
@@ -226,7 +221,7 @@ describe('PlayerChatComponent', () => {
         const newMessages: ChatMessage[] = [
             { author: 'Player1', content: 'Hello', timestamp: '10:00:00' },
             { author: 'Player2', content: 'Hi', timestamp: '10:01:00' },
-            { author: 'Player3', content: 'Hey', timestamp: '10:02:00' }
+            { author: 'Player3', content: 'Hey', timestamp: '10:02:00' },
         ];
         messagesSubject.next(newMessages);
         fixture.detectChanges();

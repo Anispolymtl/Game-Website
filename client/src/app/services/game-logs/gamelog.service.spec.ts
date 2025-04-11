@@ -4,6 +4,12 @@ import { GameLogEntry } from '@common/interfaces';
 import { GameLogService } from './gamelog.service';
 
 describe('GameLogService', () => {
+    // Constants to avoid magic numbers
+    const TEST_LOG_COUNT = 3;
+    const TEST_YEAR = 2023;
+    const TEST_MONTH = 10;
+    const TEST_DAY = 30;
+
     let service: GameLogService;
 
     // Sample log entries for testing
@@ -12,7 +18,7 @@ describe('GameLogService', () => {
         author: 'System',
         eventType: GameLogEventType.System,
         playersInvolved: ['Player1'],
-        timestamp: '12:00:00'
+        timestamp: '12:00:00',
     };
 
     const mockLogEntry2: GameLogEntry = {
@@ -20,7 +26,7 @@ describe('GameLogService', () => {
         author: 'System',
         eventType: GameLogEventType.System,
         playersInvolved: ['Player2'],
-        timestamp: '12:01:00'
+        timestamp: '12:01:00',
     };
 
     const mockLogEntry3: GameLogEntry = {
@@ -28,12 +34,12 @@ describe('GameLogService', () => {
         author: 'System',
         eventType: GameLogEventType.System,
         playersInvolved: ['Player1', 'Player2'],
-        timestamp: '12:02:00'
+        timestamp: '12:02:00',
     };
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            providers: [GameLogService]
+            providers: [GameLogService],
         });
         service = TestBed.inject(GameLogService);
 
@@ -66,7 +72,7 @@ describe('GameLogService', () => {
             service.setPlayerName('Player1');
 
             let currentLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 currentLogs = logs;
             });
 
@@ -94,7 +100,7 @@ describe('GameLogService', () => {
             service.addLogEntry(mockLogEntry1);
 
             let currentLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 currentLogs = logs;
             });
 
@@ -109,7 +115,7 @@ describe('GameLogService', () => {
             service.setLogTabActive(false);
 
             let currentLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 currentLogs = logs;
             });
 
@@ -125,7 +131,7 @@ describe('GameLogService', () => {
             service.setLogTabActive(false);
 
             let inactiveLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 inactiveLogs = logs;
             });
             expect(inactiveLogs.length).toBe(0);
@@ -134,7 +140,7 @@ describe('GameLogService', () => {
             service.setLogTabActive(true);
 
             let activeLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 activeLogs = logs;
             });
             expect(activeLogs.length).toBe(2);
@@ -154,18 +160,18 @@ describe('GameLogService', () => {
             service.setFilter('all');
 
             let currentLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 currentLogs = logs;
             });
 
-            expect(currentLogs.length).toBe(3);
+            expect(currentLogs.length).toBe(TEST_LOG_COUNT);
         });
 
         it('should filter logs by player when filter is set to "player"', () => {
             service.setFilter('player');
 
             let currentLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 currentLogs = logs;
             });
 
@@ -180,11 +186,11 @@ describe('GameLogService', () => {
             service.setFilter('player');
 
             let currentLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 currentLogs = logs;
             });
 
-            expect(currentLogs.length).toBe(3);  // Changed from 0 to 3
+            expect(currentLogs.length).toBe(TEST_LOG_COUNT); // Changed from 0 to 3
             expect(currentLogs).toContain(mockLogEntry1);
             expect(currentLogs).toContain(mockLogEntry2);
             expect(currentLogs).toContain(mockLogEntry3);
@@ -196,7 +202,7 @@ describe('GameLogService', () => {
             service.addLogEntry(mockLogEntry1);
 
             let currentLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 currentLogs = logs;
             });
 
@@ -209,7 +215,7 @@ describe('GameLogService', () => {
             service.addLogEntry(mockLogEntry2);
 
             let currentLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 currentLogs = logs;
             });
 
@@ -224,13 +230,13 @@ describe('GameLogService', () => {
                 author: 'System',
                 eventType: GameLogEventType.System,
                 playersInvolved: [],
-                timestamp: '12:00:00'
+                timestamp: '12:00:00',
             };
 
             service.addLogEntry(emptyLogEntry);
 
             let currentLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 currentLogs = logs;
             });
 
@@ -242,18 +248,18 @@ describe('GameLogService', () => {
                 content: 'Test without timestamp',
                 author: 'System',
                 eventType: GameLogEventType.System,
-                playersInvolved: []
+                playersInvolved: [],
             };
 
             // Mock date for consistent testing
             jasmine.clock().install();
-            const baseTime = new Date(2023, 1, 1, 10, 30, 0);
+            const baseTime = new Date(TEST_YEAR, 1, 1, TEST_MONTH, TEST_DAY, 0);
             jasmine.clock().mockDate(baseTime);
 
             service.addLogEntry(logWithoutTimestamp);
 
             let currentLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 currentLogs = logs;
             });
 
@@ -272,7 +278,7 @@ describe('GameLogService', () => {
 
             // Verify logs are added
             let logsBeforeClear: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 logsBeforeClear = logs;
             });
             expect(logsBeforeClear.length).toBe(2);
@@ -282,7 +288,7 @@ describe('GameLogService', () => {
 
             // Verify logs are cleared
             let logsAfterClear: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 logsAfterClear = logs;
             });
             expect(logsAfterClear.length).toBe(0);
@@ -297,7 +303,7 @@ describe('GameLogService', () => {
 
             // Verify logs are added
             let logsBeforeReset: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 logsBeforeReset = logs;
             });
             expect(logsBeforeReset.length).toBe(2);
@@ -307,7 +313,7 @@ describe('GameLogService', () => {
 
             // Verify logs are reset
             let logsAfterReset: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 logsAfterReset = logs;
             });
             expect(logsAfterReset.length).toBe(0);
@@ -326,7 +332,7 @@ describe('GameLogService', () => {
             service.setFilter('player');
 
             let filteredLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 filteredLogs = logs;
             });
 
@@ -340,14 +346,14 @@ describe('GameLogService', () => {
                 content: 'Log without players',
                 author: 'System',
                 eventType: GameLogEventType.System,
-                timestamp: '12:10:00'
+                timestamp: '12:10:00',
             };
 
             service.addLogEntry(logWithoutPlayers);
             service.setFilter('player');
 
             let filteredLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 filteredLogs = logs;
             });
 
@@ -364,14 +370,14 @@ describe('GameLogService', () => {
                 author: 'System',
                 eventType: GameLogEventType.System,
                 playersInvolved: [],
-                timestamp: '12:10:00'
+                timestamp: '12:10:00',
             };
 
             service.addLogEntry(logWithEmptyPlayers);
             service.setFilter('player');
 
             let filteredLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 filteredLogs = logs;
             });
 
@@ -390,7 +396,7 @@ describe('GameLogService', () => {
             // Set player filter and check
             service.setFilter('player');
             let filteredLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 filteredLogs = logs;
             });
             expect(filteredLogs.length).toBe(1);
@@ -398,7 +404,7 @@ describe('GameLogService', () => {
             // Set tab inactive and check
             service.setLogTabActive(false);
             let inactiveLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 inactiveLogs = logs;
             });
             expect(inactiveLogs.length).toBe(0);
@@ -406,7 +412,7 @@ describe('GameLogService', () => {
             // Reactivate tab and check
             service.setLogTabActive(true);
             let reactivatedLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 reactivatedLogs = logs;
             });
             expect(reactivatedLogs.length).toBe(1);
@@ -426,7 +432,7 @@ describe('GameLogService', () => {
             service.addLogEntry(mockLogEntry3); // Player1 and Player2
 
             let currentLogs: GameLogEntry[] = [];
-            service.logs.subscribe(logs => {
+            service.logs.subscribe((logs) => {
                 currentLogs = logs;
             });
 
