@@ -97,7 +97,7 @@ describe('SocketClientService', () => {
         it('should resolve with success response when joining room succeeds', (done) => {
             const mockResponse: JoinRoomResponse = { success: true, roomId: '123', error: '' };
 
-            mockSocket.emit.and.callFake((callback: (response: JoinRoomResponse) => void) => {
+            mockSocket.emit.and.callFake((event: string, code: string, callback: (response: JoinRoomResponse) => void) => {
                 callback(mockResponse);
             });
 
@@ -112,7 +112,7 @@ describe('SocketClientService', () => {
         it('should resolve with failure response when joining room fails', (done) => {
             const mockResponse: JoinRoomResponse = { success: false, roomId: '', error: 'Room not found' };
 
-            mockSocket.emit.and.callFake((callback: (response: JoinRoomResponse) => void) => {
+            mockSocket.emit.and.callFake((event: string, code: string, callback: (response: JoinRoomResponse) => void) => {
                 callback(mockResponse);
             });
 
@@ -203,7 +203,7 @@ describe('SocketClientService', () => {
 
             service.on('test-event', mockHandler);
 
-            expect(mockSocket.on).toHaveBeenCalledWith('test-event');
+            expect(mockSocket.on).toHaveBeenCalledWith('test-event', mockHandler);
         });
 
         it('should not register an event handler if socket does not exist', () => {
