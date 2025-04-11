@@ -287,6 +287,6 @@ describe('Timer', () => {
         expect(timer.isPaused).toBe(false);
         const events = mockServer.getEmittedEvents(roomId);
         expect(events).toHaveLength(3);
-        expect(events.map(e => e.data)).toEqual([5, 4, 4]);
+        expect(events.map((e) => e.data)).toEqual([5, 4, 4]);
     });
 });

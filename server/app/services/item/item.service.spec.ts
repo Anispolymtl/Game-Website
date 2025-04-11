@@ -7,6 +7,12 @@ import { SocketEvent } from '@common/socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ItemService } from './item.service';
 
+const DEFAULT_ATTRIBUTE_VALUE = 3;
+const DEFAULT_MOVEMENT = DEFAULT_ATTRIBUTE_VALUE;
+const DEFAULT_ATTACK = DEFAULT_ATTRIBUTE_VALUE;
+const DEFAULT_DEFENSE = DEFAULT_ATTRIBUTE_VALUE;
+const DEFAULT_EVADE = DEFAULT_ATTRIBUTE_VALUE;
+
 describe('ItemService', () => {
     let service: ItemService;
     let helperService: HelperService;
@@ -47,14 +53,14 @@ describe('ItemService', () => {
             inventory: [],
             hasFlag: false,
             attributes: {
-                movement: 3,
-                attack: 3,
-                defense: 3,
+                movement: DEFAULT_MOVEMENT,
+                attack: DEFAULT_ATTACK,
+                defense: DEFAULT_DEFENSE,
                 speed: 4,
                 health: 100,
                 maxHealth: 100,
                 action: 2,
-                evade: 1,
+                evade: DEFAULT_EVADE,
                 d4: DiceOption.NONE,
                 d6: DiceOption.NONE,
             },
@@ -93,8 +99,8 @@ describe('ItemService', () => {
 
             service.handleItemPickup(mockRoomInfo, playerId, coords);
 
-            expect(mockPlayer.attributes.movement).toBe(3 + ITEM_BONUS_ONE);
-            expect(mockPlayer.attributes.attack).toBe(3 + ITEM_BONUS_ONE);
+            expect(mockPlayer.attributes.movement).toBe(DEFAULT_MOVEMENT + ITEM_BONUS_ONE);
+            expect(mockPlayer.attributes.attack).toBe(DEFAULT_ATTACK + ITEM_BONUS_ONE);
             expect(tile.item).toBe(ItemType.NONE);
         });
 
@@ -104,8 +110,8 @@ describe('ItemService', () => {
 
             service.handleItemPickup(mockRoomInfo, playerId, coords);
 
-            expect(mockPlayer.attributes.movement).toBe(3 - ITEM_BONUS_ONE);
-            expect(mockPlayer.attributes.defense).toBe(3 + ITEM_BONUS_TWO);
+            expect(mockPlayer.attributes.movement).toBe(DEFAULT_MOVEMENT - ITEM_BONUS_ONE);
+            expect(mockPlayer.attributes.defense).toBe(DEFAULT_DEFENSE + ITEM_BONUS_TWO);
             expect(tile.item).toBe(ItemType.NONE);
         });
 
@@ -129,9 +135,9 @@ describe('ItemService', () => {
             // Réinitialiser les attributs du joueur avant le test
             mockPlayer.attributes = {
                 ...mockPlayer.attributes,
-                movement: 3,
-                attack: 3,
-                defense: 3
+                movement: DEFAULT_MOVEMENT,
+                attack: DEFAULT_ATTACK,
+                defense: DEFAULT_DEFENSE
             };
 
             mockPlayer.inventory = [ItemType.ATTR1, ItemType.NONE];
@@ -151,8 +157,8 @@ describe('ItemService', () => {
 
             expect(mockPlayer.inventory[0]).toBe(ItemType.FLAG);
             expect(tile.item).toBe(ItemType.ATTR1);
-            expect(mockPlayer.attributes.movement).toBe(3);
-            expect(mockPlayer.attributes.attack).toBe(3);
+            expect(mockPlayer.attributes.movement).toBe(DEFAULT_MOVEMENT);
+            expect(mockPlayer.attributes.attack).toBe(DEFAULT_ATTACK);
         });
 
         it('should handle flag swap', () => {
@@ -183,9 +189,9 @@ describe('ItemService', () => {
             // Réinitialiser les attributs du joueur avant chaque test
             mockPlayer.attributes = {
                 ...mockPlayer.attributes,
-                movement: 3,
-                attack: 3,
-                defense: 3
+                movement: DEFAULT_MOVEMENT,
+                attack: DEFAULT_ATTACK,
+                defense: DEFAULT_DEFENSE
             };
         });
 
@@ -203,8 +209,8 @@ describe('ItemService', () => {
 
             expect(mockPlayer.inventory).toHaveLength(0);
             expect(mockPlayer.hasFlag).toBe(false);
-            expect(mockPlayer.attributes.movement).toBe(3);
-            expect(mockPlayer.attributes.attack).toBe(3);
+            expect(mockPlayer.attributes.movement).toBe(DEFAULT_MOVEMENT);
+            expect(mockPlayer.attributes.attack).toBe(DEFAULT_ATTACK);
             expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(
                 SocketEvent.itemAdded,
                 expect.any(Object)
@@ -219,7 +225,7 @@ describe('ItemService', () => {
 
             service.handleCondItemEffect(attacker, defender, true);
 
-            expect(attacker.attributes.attack).toBe(3 + ITEM_BONUS_TWO);
+            expect(attacker.attributes.attack).toBe(DEFAULT_ATTACK + ITEM_BONUS_TWO);
         });
 
         it('should apply COND2 effect', () => {
@@ -228,7 +234,7 @@ describe('ItemService', () => {
 
             service.handleCondItemEffect(attacker, defender, true);
 
-            expect(defender.attributes.defense).toBe(3 + ITEM_BONUS_TWO);
+            expect(defender.attributes.defense).toBe(DEFAULT_DEFENSE + ITEM_BONUS_TWO);
         });
 
         it('should remove effects when add is false', () => {
@@ -237,8 +243,8 @@ describe('ItemService', () => {
 
             service.handleCondItemEffect(attacker, defender, false);
 
-            expect(attacker.attributes.attack).toBe(3 - ITEM_BONUS_TWO);
-            expect(defender.attributes.defense).toBe(3 - ITEM_BONUS_TWO);
+            expect(attacker.attributes.attack).toBe(DEFAULT_ATTACK - ITEM_BONUS_TWO);
+            expect(defender.attributes.defense).toBe(DEFAULT_DEFENSE - ITEM_BONUS_TWO);
         });
     });
 
