@@ -1,5 +1,4 @@
 import { GameSize, Player } from "@common/interfaces";
-import { environment } from "../client/src/environments/environment";
 
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
