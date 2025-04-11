@@ -7,12 +7,11 @@ import {
     EVADE_COMBAT_TURN_TIME_SEC,
     ICE_DEBUFF,
     NON_EVADE_COMBAT_TURN_TIME_SEC,
-    WINNING_SCORE
 } from '@app-server/constants/constants';
 import { GameEvents } from '@app-server/constants/game-events';
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { CombatOption, DiceOption, DiceSides, GameMode, TileType } from '@common/constants';
+import { CombatOption, DiceOption, DiceSides, GameMode, TileType, WINNING_SCORE } from '@common/constants';
 import { AttackResult, CombatResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { EventEmitter2 } from '@nestjs/event-emitter';

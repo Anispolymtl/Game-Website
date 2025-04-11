@@ -46,7 +46,7 @@ export const BONUS_ATTRIBUTE_VALUE = 6;
 export const DEFAULT_IMAGE_INDEX = 0;
 
 export const DEFAULT_VIRTUAL_ID = 1;
-
+export const WINNING_SCORE = 3;
 
 export enum ClickType {
     UP = 0,
@@ -86,6 +86,25 @@ export enum DiceSides {
 export enum CombatOption {
     EVADE = 'evade',
     ATTACK = 'attack',
+}
+
+export enum GameLogEventType {
+    TurnStart = 'turnStart',
+    CombatStart = 'combatStart',
+    CombatEnd = 'combatEnd',
+    DoorAction = 'doorAction',
+    DebugMode = 'debugMode',
+    PlayerLeave = 'playerLeave',
+    GameEnd = 'gameEnd',
+    PlayerAttack = 'playerAttack',
+    EscapeAttempt = 'escapeAttempt',
+    PlayerMove = 'playerMove',
+    PlayerJoin = 'playerJoin',
+    GameStart = 'gameStart',
+    TurnChange = 'turnChange',
+    System = 'system',
+    FlagCaptured = 'flagCaptured',
+    ItemPickup = 'itemPickup',
 }
 
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
