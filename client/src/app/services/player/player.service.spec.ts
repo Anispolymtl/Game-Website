@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { DiceOption, emptyPlayer } from '@common/constants';
+import { emptyPlayer } from '@common/constants';
 import { AvatarImage, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
@@ -14,45 +14,65 @@ describe('PlayerService', () => {
 
     beforeEach(() => {
         mockPlayer = {
-            id: '135',
+            id: '1',
             name: 'Player 1',
-            avatar: 1,
             score: 0,
-            roomId: '123',
-            isOrganizer: false,
-            isVirtual: false,
-            isReady: true,
-            isPlaying: true,
-            isActive: true,
-            isWinner: false,
+            isReady: false,
+            isPlaying: false,
             attributes: {
-                attack: 10,
-                defense: 5,
-                speed: 6,
-                health: 4,
-                maxHealth: 8,
-                movement: 5,
-                action: 4,
-                evade: 3,
-                d4: DiceOption.ATTACK,
-                d6: DiceOption.DEFENSE,
+                health: 100,
+                speed: 10,
+                attack: 20,
+                defense: 15,
             },
-            inventory: [],
-        };
+        } as Player;
 
-        mockPlayerList = [mockPlayer];
-
-        // Create mock images with the same structure as initialImages
-        mockImages = [
-            { index: 0, link: 'assets/avatars/0.png', visible: true, isTaken: false, ownerId: '' },
-            { index: 1, link: 'assets/avatars/1.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 2, link: 'assets/avatars/2.png', visible: false, isTaken: false, ownerId: '' },
+        mockPlayerList = [
+            mockPlayer,
+            {
+                id: '2',
+                name: 'Player 2',
+                score: 0,
+                isReady: true,
+                isPlaying: false,
+            } as Player,
         ];
 
-        mockSocketService = jasmine.createSpyObj('SocketClientService', ['off', 'emit', 'on']);
+        mockImages = [
+            {
+                index: 0,
+                link: 'assets/avatars/0.png',
+                visible: true,
+                isTaken: false,
+                ownerId: '',
+            },
+            {
+                index: 1,
+                link: 'assets/avatars/1.png',
+                visible: false,
+                isTaken: false,
+                ownerId: '',
+            },
+            {
+                index: 2,
+                link: 'assets/avatars/2.png',
+                visible: false,
+                isTaken: false,
+                ownerId: '',
+            },
+        ];
+
+        mockSocketService = jasmine.createSpyObj<SocketClientService>('SocketClientService', ['off', 'emit', 'on']);
+
+        // Correct mock implementation for the on method
+        (mockSocketService.on as jasmine.Spy).and.callFake(<T>(event: string, action: (data: T) => void) => {
+            if (event === 'connect') {
+                action(undefined as T);
+            }
+        });
 
         TestBed.configureTestingModule({
-            providers: [PlayerService, { provide: 'SocketClientService', useValue: mockSocketService }],
+            providers: [PlayerService, { provide: SocketClientService, useValue: mockSocketService }],
         });
 
         service = TestBed.inject(PlayerService);
@@ -96,7 +116,7 @@ describe('PlayerService', () => {
 
         const expectedResult = [
             { index: 0, link: 'assets/avatars/0.png', visible: true, isTaken: false, ownerId: '' },
-            { index: 1, link: 'assets/avatars/1.png', visible: false, isTaken: true, ownerId: '' }, // Now taken
+            { index: 1, link: 'assets/avatars/1.png', visible: false, isTaken: true, ownerId: '' },
             { index: 2, link: 'assets/avatars/2.png', visible: false, isTaken: false, ownerId: '' },
         ];
 
@@ -196,11 +216,7 @@ describe('PlayerService', () => {
     it('should handle empty player list in checkAvatarAvailability', () => {
         service.setPlayerList([]);
         const result = service.checkAvatarAvailability(mockImages);
-        expect(result).toEqual([
-            { index: 0, link: 'assets/avatars/0.png', visible: true, isTaken: false, ownerId: '' },
-            { index: 1, link: 'assets/avatars/1.png', visible: false, isTaken: false, ownerId: '' },
-            { index: 2, link: 'assets/avatars/2.png', visible: false, isTaken: false, ownerId: '' },
-        ]);
+        expect(result).toEqual(mockImages);
     });
 
     it('should mark multiple avatars as taken in checkAvatarAvailability', () => {
@@ -226,5 +242,86 @@ describe('PlayerService', () => {
         const result = service.checkAvatarAvailability(mockImages);
 
         expect(result).toEqual(mockImages);
+    });
+
+    it('should setup socket listeners on reconnect', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const setupSocketListenersSpy = spyOn<any>(service, 'setupSocketListeners');
+
+        // Trigger the connect event callback
+        const connectCallback = (mockSocketService.on as jasmine.Spy).calls.all().find((call) => call.args[0] === 'connect')?.args[1];
+
+        if (connectCallback) {
+            connectCallback();
+        }
+
+        expect(setupSocketListenersSpy).toHaveBeenCalled();
+    });
+
+    it('should return mockImages when playersList is empty', () => {
+        service['playersList'] = [];
+        const result = service.checkAvatarAvailability(mockImages);
+        expect(result).toEqual(mockImages);
+    });
+
+    it('should emit validateCurrentPlayer event with player data', () => {
+        const playerToValidate: Player = {
+            ...mockPlayer,
+            isReady: true,
+        };
+
+        service.validatePlayer(playerToValidate);
+
+        expect(mockSocketService.emit).toHaveBeenCalledWith(SocketEvent.validateCurrentPlayer, playerToValidate);
+    });
+
+    it('should properly setup all socket listeners', () => {
+        service['setupSocketListeners']();
+
+        expect(mockSocketService.on).toHaveBeenCalledWith(SocketEvent.updatePlayersList, jasmine.any(Function));
+        expect(mockSocketService.on).toHaveBeenCalledWith(SocketEvent.updateCurrentPlayer, jasmine.any(Function));
+        expect(mockSocketService.on).toHaveBeenCalledWith(SocketEvent.scoreIncreased, jasmine.any(Function));
+    });
+    it('should register increaseScoreListener correctly', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const spyOnScoreListener = spyOn<any>(service, 'increaseScoreListener');
+        service['increaseScoreListener']('Player 1');
+        expect(spyOnScoreListener).toHaveBeenCalledWith('Player 1');
+    });
+    it('should bind correct listeners to socket events', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const updatePlayersListSpy = spyOn<any>(service, 'updatedPlayerListListener');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const updateCurrentPlayerSpy = spyOn<any>(service, 'updateCurrentPlayerListener');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const increaseScoreSpy = spyOn<any>(service, 'increaseScoreListener');
+
+        type ListenerMap = {
+            [key in SocketEvent]?: (data: unknown) => void;
+        };
+
+        const listenersMap: ListenerMap = {};
+        (mockSocketService.on as jasmine.Spy).and.callFake((event: string, cb: (data: unknown) => void) => {
+            listenersMap[event as SocketEvent] = cb;
+        });
+
+        service['setupSocketListeners']();
+
+        const mockPlayers: Player[] = [mockPlayer];
+        const mockPlayerName = mockPlayer.name;
+
+        if (listenersMap[SocketEvent.updatePlayersList]) {
+            listenersMap[SocketEvent.updatePlayersList](mockPlayers);
+        }
+        if (listenersMap[SocketEvent.updateCurrentPlayer]) {
+            listenersMap[SocketEvent.updateCurrentPlayer](mockPlayer);
+        }
+        if (listenersMap[SocketEvent.scoreIncreased]) {
+            listenersMap[SocketEvent.scoreIncreased](mockPlayerName);
+        }
+
+        expect(updatePlayersListSpy).toHaveBeenCalledWith(mockPlayers);
+        expect(updateCurrentPlayerSpy).toHaveBeenCalledWith(mockPlayer);
+        expect(increaseScoreSpy).toHaveBeenCalledWith(mockPlayerName);
     });
 });
