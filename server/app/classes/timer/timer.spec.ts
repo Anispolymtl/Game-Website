@@ -224,4 +224,69 @@ describe('Timer', () => {
         advanceTimersByMs(TIMER_REFRESH_MS * 10);
         expect(callback).not.toHaveBeenCalled();
     });
+
+    test('should pause timer correctly', () => {
+        const callback = jest.fn();
+        timer.set(callback, 5);
+
+        // Premier événement émis lors du set
+        advanceTimersByMs(TIMER_REFRESH_MS);
+        timer.pause();
+
+        // @ts-ignore - accessing private property for testing
+        expect(timer.isPaused).toBe(true);
+        const events = mockServer.getEmittedEvents(roomId);
+        expect(events[1]).toEqual({
+            event: SocketEvent.timerUpdate,
+            data: 4  // Le compte est décrémenté après le premier TIMER_REFRESH_MS
+        });
+    });
+
+    test('should not resume timer if not paused', () => {
+        const callback = jest.fn();
+        timer.set(callback, 5);
+
+        // Premier événement émis lors du set
+        advanceTimersByMs(TIMER_REFRESH_MS);
+        timer.resume();
+
+        // @ts-ignore - accessing private property for testing
+        expect(timer.isPaused).toBe(false);
+        const events = mockServer.getEmittedEvents(roomId);
+        expect(events).toHaveLength(1);
+        expect(events[0]).toEqual({
+            event: SocketEvent.timerUpdate,
+            data: 5
+        });
+    });
+
+    test('should not resume timer if complete', () => {
+        const callback = jest.fn();
+        timer.set(callback, 5);
+        timer.pause();
+        timer.end();
+
+        timer.resume();
+
+        // @ts-ignore - accessing private property for testing
+        expect(timer.isPaused).toBe(false);
+        expect(callback).toHaveBeenCalled();
+    });
+
+    test('should resume timer correctly when paused', () => {
+        const callback = jest.fn();
+        timer.set(callback, 5);  // Premier événement (5)
+
+        advanceTimersByMs(TIMER_REFRESH_MS);  // Deuxième événement (4)
+        timer.pause();  // Troisième événement (4)
+
+        timer.resume();
+        advanceTimersByMs(TIMER_REFRESH_MS);  // Quatrième événement (3)
+
+        // @ts-ignore - accessing private property for testing
+        expect(timer.isPaused).toBe(false);
+        const events = mockServer.getEmittedEvents(roomId);
+        expect(events).toHaveLength(3);
+        expect(events.map((e) => e.data)).toEqual([5, 4, 4]);
+    });
 });
