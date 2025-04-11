@@ -154,25 +154,31 @@ describe('NotificationPopupComponent', () => {
         });
 
         it('should show lock error if response.success is false', async () => {
-            socketSpy.joinRoom.and.returnValue(Promise.resolve({
-                success: false,
-                roomId: '123',
-                error: 'Test error'
-            }));
+            socketSpy.joinRoom.and.returnValue(
+                Promise.resolve({
+                    success: false,
+                    roomId: '123',
+                    error: 'Test error',
+                }),
+            );
             await component.retryToConnect();
             expect(notificationPopupService.showLockError).toHaveBeenCalledWith({
                 title: 'Échec de la reconnexion.',
-                errors: [`La reconnexion à la salle 123 a échoué car elle est toujours vérouillé. 
-                        Veuillez réessayer ou quitter vers le menu.`]
+                errors: [
+                    `La reconnexion à la salle 123 a échoué car elle est toujours vérouillé. 
+                        Veuillez réessayer ou quitter vers le menu.`,
+                ],
             });
         });
 
         it('should call closePopup if response.success is true', async () => {
-            socketSpy.joinRoom.and.returnValue(Promise.resolve({
-                success: true,
-                roomId: '123',
-                error: ''
-            }));
+            socketSpy.joinRoom.and.returnValue(
+                Promise.resolve({
+                    success: true,
+                    roomId: '123',
+                    error: '',
+                }),
+            );
             spyOn(component, 'closePopup');
             await component.retryToConnect();
             expect(component.closePopup).toHaveBeenCalled();

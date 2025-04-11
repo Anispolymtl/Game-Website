@@ -24,19 +24,15 @@ describe('PlayerInventoryComponent', () => {
         } as Player);
 
         playerServiceSpy = jasmine.createSpyObj('PlayerService', [], {
-            currentPlayer$: mockCurrentPlayer$
+            currentPlayer$: mockCurrentPlayer$,
         });
 
         await TestBed.configureTestingModule({
-            imports: [
-                PlayerInventoryComponent,
-                InventoryTileComponent,
-                InventoryFullPopupComponent
-            ],
+            imports: [PlayerInventoryComponent, InventoryTileComponent, InventoryFullPopupComponent],
             providers: [
                 { provide: SocketClientService, useValue: socketServiceSpy },
-                { provide: PlayerService, useValue: playerServiceSpy }
-            ]
+                { provide: PlayerService, useValue: playerServiceSpy },
+            ],
         }).compileComponents();
 
         fixture = TestBed.createComponent(PlayerInventoryComponent);
@@ -61,14 +57,11 @@ describe('PlayerInventoryComponent', () => {
 
             // Assert
             expect(component.inventoryFull).toBeFalse();
-            expect(socketServiceSpy.emit).toHaveBeenCalledWith(
-                SocketEvent.itemRejected,
-                {
-                    type: ItemType.ATTR2,
-                    coords: { x: 1, y: 2 },
-                    rejected: rejectedItem
-                }
-            );
+            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.itemRejected, {
+                type: ItemType.ATTR2,
+                coords: { x: 1, y: 2 },
+                rejected: rejectedItem,
+            });
         });
     });
 
@@ -77,7 +70,7 @@ describe('PlayerInventoryComponent', () => {
             // Setup
             const mockResponse = {
                 type: ItemType.ATTR1,
-                coords: { x: 3, y: 4 }
+                coords: { x: 3, y: 4 },
             };
 
             // Simulate the socket event
@@ -96,18 +89,12 @@ describe('PlayerInventoryComponent', () => {
 
     describe('lifecycle hooks', () => {
         it('should subscribe to inventoryFull event on init', () => {
-            expect(socketServiceSpy.on).toHaveBeenCalledWith(
-                SocketEvent.inventoryFull,
-                jasmine.any(Function)
-            );
+            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.inventoryFull, jasmine.any(Function));
         });
 
         it('should unsubscribe from inventoryFull event on destroy', () => {
             component.ngOnDestroy();
-            expect(socketServiceSpy.off).toHaveBeenCalledWith(
-                SocketEvent.inventoryFull,
-                jasmine.any(Function)
-            );
+            expect(socketServiceSpy.off).toHaveBeenCalledWith(SocketEvent.inventoryFull, jasmine.any(Function));
         });
     });
 });

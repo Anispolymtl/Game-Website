@@ -1,4 +1,3 @@
-
 import { TestBed } from '@angular/core/testing';
 import { PlayerService } from '@app/services/player/player.service';
 import { ItemType } from '@common/constants';
@@ -18,14 +17,11 @@ describe('PlayerInventoryService', () => {
         } as Player;
 
         playerServiceSpy = jasmine.createSpyObj('PlayerService', ['setCurrentPlayer'], {
-            getPlayer: mockPlayer
+            getPlayer: mockPlayer,
         });
 
         TestBed.configureTestingModule({
-            providers: [
-                PlayerInventoryService,
-                { provide: PlayerService, useValue: playerServiceSpy }
-            ]
+            providers: [PlayerInventoryService, { provide: PlayerService, useValue: playerServiceSpy }],
         });
 
         service = TestBed.inject(PlayerInventoryService);
@@ -118,4 +114,3 @@ describe('PlayerInventoryService', () => {
         });
     });
 });
-

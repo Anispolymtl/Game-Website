@@ -23,8 +23,8 @@ describe('PlayerService', () => {
                 health: 100,
                 speed: 10,
                 attack: 20,
-                defense: 15
-            }
+                defense: 15,
+            },
         } as Player;
 
         mockPlayerList = [
@@ -34,8 +34,8 @@ describe('PlayerService', () => {
                 name: 'Player 2',
                 score: 0,
                 isReady: true,
-                isPlaying: false
-            } as Player
+                isPlaying: false,
+            } as Player,
         ];
 
         mockImages = [
@@ -44,22 +44,22 @@ describe('PlayerService', () => {
                 link: 'assets/avatars/0.png',
                 visible: true,
                 isTaken: false,
-                ownerId: ''
+                ownerId: '',
             },
             {
                 index: 1,
                 link: 'assets/avatars/1.png',
                 visible: false,
                 isTaken: false,
-                ownerId: ''
+                ownerId: '',
             },
             {
                 index: 2,
                 link: 'assets/avatars/2.png',
                 visible: false,
                 isTaken: false,
-                ownerId: ''
-            }
+                ownerId: '',
+            },
         ];
 
         mockSocketService = jasmine.createSpyObj<SocketClientService>('SocketClientService', ['off', 'emit', 'on']);
@@ -72,10 +72,7 @@ describe('PlayerService', () => {
         });
 
         TestBed.configureTestingModule({
-            providers: [
-                PlayerService,
-                { provide: SocketClientService, useValue: mockSocketService }
-            ],
+            providers: [PlayerService, { provide: SocketClientService, useValue: mockSocketService }],
         });
 
         service = TestBed.inject(PlayerService);
@@ -120,7 +117,7 @@ describe('PlayerService', () => {
         const expectedResult = [
             { index: 0, link: 'assets/avatars/0.png', visible: true, isTaken: false, ownerId: '' },
             { index: 1, link: 'assets/avatars/1.png', visible: false, isTaken: true, ownerId: '' },
-            { index: 2, link: 'assets/avatars/2.png', visible: false, isTaken: false, ownerId: '' }
+            { index: 2, link: 'assets/avatars/2.png', visible: false, isTaken: false, ownerId: '' },
         ];
 
         expect(result).toEqual(expectedResult);
@@ -232,7 +229,7 @@ describe('PlayerService', () => {
         const expectedResult = [
             { index: 0, link: 'assets/avatars/0.png', visible: true, isTaken: false, ownerId: '' },
             { index: 1, link: 'assets/avatars/1.png', visible: false, isTaken: true, ownerId: '' },
-            { index: 2, link: 'assets/avatars/2.png', visible: false, isTaken: true, ownerId: '' }
+            { index: 2, link: 'assets/avatars/2.png', visible: false, isTaken: true, ownerId: '' },
         ];
 
         expect(result).toEqual(expectedResult);
@@ -251,10 +248,8 @@ describe('PlayerService', () => {
         const setupSocketListenersSpy = spyOn<any>(service, 'setupSocketListeners');
 
         // Trigger the connect event callback
-        const connectCallback = (mockSocketService.on as jasmine.Spy).calls
-            .all()
-            .find(call => call.args[0] === 'connect')
-            ?.args[1];
+        const connectCallback = (mockSocketService.on as jasmine.Spy).calls.all()
+            .find((call) => call.args[0] === 'connect')?.args[1];
 
         if (connectCallback) {
             connectCallback();
@@ -272,32 +267,20 @@ describe('PlayerService', () => {
     it('should emit validateCurrentPlayer event with player data', () => {
         const playerToValidate: Player = {
             ...mockPlayer,
-            isReady: true
+            isReady: true,
         };
 
         service.validatePlayer(playerToValidate);
 
-        expect(mockSocketService.emit).toHaveBeenCalledWith(
-            SocketEvent.validateCurrentPlayer,
-            playerToValidate
-        );
+        expect(mockSocketService.emit).toHaveBeenCalledWith(SocketEvent.validateCurrentPlayer, playerToValidate);
     });
 
     it('should properly setup all socket listeners', () => {
         service['setupSocketListeners']();
 
-        expect(mockSocketService.on).toHaveBeenCalledWith(
-            SocketEvent.updatePlayersList,
-            jasmine.any(Function)
-        );
-        expect(mockSocketService.on).toHaveBeenCalledWith(
-            SocketEvent.updateCurrentPlayer,
-            jasmine.any(Function)
-        );
-        expect(mockSocketService.on).toHaveBeenCalledWith(
-            SocketEvent.scoreIncreased,
-            jasmine.any(Function)
-        );
+        expect(mockSocketService.on).toHaveBeenCalledWith(SocketEvent.updatePlayersList, jasmine.any(Function));
+        expect(mockSocketService.on).toHaveBeenCalledWith(SocketEvent.updateCurrentPlayer, jasmine.any(Function));
+        expect(mockSocketService.on).toHaveBeenCalledWith(SocketEvent.scoreIncreased, jasmine.any(Function));
     });
     it('should register increaseScoreListener correctly', () => {
         const spyOnScoreListener = spyOn<any>(service, 'increaseScoreListener');
@@ -305,30 +288,40 @@ describe('PlayerService', () => {
         expect(spyOnScoreListener).toHaveBeenCalledWith('Player 1');
     });
     it('should bind correct listeners to socket events', () => {
-        const updatePlayersListSpy = spyOn(service as any, 'updatedPlayerListListener');
-        const updateCurrentPlayerSpy = spyOn(service as any, 'updateCurrentPlayerListener');
-        const increaseScoreSpy = spyOn(service as any, 'increaseScoreListener');
+        // Utiliser les types corrects pour les espions
+        const updatePlayersListSpy = spyOn<any>(service, 'updatedPlayerListListener');
+        const updateCurrentPlayerSpy = spyOn<any>(service, 'updateCurrentPlayerListener');
+        const increaseScoreSpy = spyOn<any>(service, 'increaseScoreListener');
 
-        // Simule manuellement les événements socket
-        const listenersMap: Record<string, any> = {};
-        (mockSocketService.on as jasmine.Spy).and.callFake((event: string, cb: any) => {
-            listenersMap[event] = cb;
+        // Créer un type pour la map des listeners
+        type ListenerMap = {
+            [key in SocketEvent]?: (data: any) => void;
+        };
+
+        // Simuler manuellement les événements socket
+        const listenersMap: ListenerMap = {};
+        (mockSocketService.on as jasmine.Spy).and.callFake((event: string, cb: (data: any) => void) => {
+            listenersMap[event as SocketEvent] = cb;
         });
 
         service['setupSocketListeners']();
 
-        // Appelle manuellement les callbacks comme le ferait le socket
+        // Appeler manuellement les callbacks comme le ferait le socket
         const mockPlayers: Player[] = [mockPlayer];
         const mockPlayerName = mockPlayer.name;
 
-        listenersMap[SocketEvent.updatePlayersList](mockPlayers);
-        listenersMap[SocketEvent.updateCurrentPlayer](mockPlayer);
-        listenersMap[SocketEvent.scoreIncreased](mockPlayerName);
+        if (listenersMap[SocketEvent.updatePlayersList]) {
+            listenersMap[SocketEvent.updatePlayersList](mockPlayers);
+        }
+        if (listenersMap[SocketEvent.updateCurrentPlayer]) {
+            listenersMap[SocketEvent.updateCurrentPlayer](mockPlayer);
+        }
+        if (listenersMap[SocketEvent.scoreIncreased]) {
+            listenersMap[SocketEvent.scoreIncreased](mockPlayerName);
+        }
 
         expect(updatePlayersListSpy).toHaveBeenCalledWith(mockPlayers);
         expect(updateCurrentPlayerSpy).toHaveBeenCalledWith(mockPlayer);
         expect(increaseScoreSpy).toHaveBeenCalledWith(mockPlayerName);
     });
-
-
 });

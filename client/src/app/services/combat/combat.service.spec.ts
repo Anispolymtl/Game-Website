@@ -164,8 +164,9 @@ describe('CombatService', () => {
         const notificationServiceSpy = spyOn(service['notificationService'], 'showError');
 
         // Trouver et exécuter le callback pour teamCombatError
-        const teamCombatErrorCallback = socketServiceMock.on.calls.all()
-            .find(call => call.args[0] === SocketEvent.teamCombatError)?.args[1] as (data: void) => void;
+        const teamCombatErrorCallback = socketServiceMock.on.calls.all().find((call) => call.args[0] === SocketEvent.teamCombatError)?.args[1] as (
+            data: void,
+        ) => void;
 
         if (teamCombatErrorCallback) {
             // Exécuter le callback avec undefined comme argument

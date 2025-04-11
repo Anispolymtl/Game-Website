@@ -9,10 +9,7 @@ describe('InventoryFullPopupComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [
-                InventoryFullPopupComponent,
-                InventoryTileComponent
-            ]
+            imports: [InventoryFullPopupComponent, InventoryTileComponent],
         }).compileComponents();
 
         fixture = TestBed.createComponent(InventoryFullPopupComponent);

@@ -7,7 +7,8 @@ import { SocketClientService } from './socket-client.service';
 describe('SocketClientService', () => {
     let service: SocketClientService;
     let mockRouter: jasmine.SpyObj<Router>;
-    let fakeTimerId: NodeJS.Timeout;
+    // Définir le type Timer au lieu de NodeJS.Timeout
+    let fakeTimerId: ReturnType<typeof setTimeout>;
 
     beforeEach(() => {
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
@@ -16,8 +17,11 @@ describe('SocketClientService', () => {
         });
 
         service = TestBed.inject(SocketClientService);
-        fakeTimerId = setTimeout(() => {}, 0); // Créer un vrai Timeout pour le typage
-        clearTimeout(fakeTimerId); // Le nettoyer immédiatement
+        // Ajouter un commentaire pour justifier la fonction vide
+        fakeTimerId = setTimeout(() => {
+            // Cette fonction est intentionnellement vide car elle est utilisée uniquement pour le typage
+        }, 0);
+        clearTimeout(fakeTimerId);
     });
 
     it('should be created', () => {
@@ -74,15 +78,13 @@ describe('SocketClientService', () => {
                 return fakeTimerId;
             });
 
-            await expectAsync(service.joinRoom('test-code'))
-                .toBeRejectedWithError('Server connection timeout - no response received');
+            await expectAsync(service.joinRoom('test-code')).toBeRejectedWithError('Server connection timeout - no response received');
         });
 
         it('should reject with connection error when socket.emit throws', async () => {
             spyOn(service['socket'], 'emit').and.throwError('Socket error');
 
-            await expectAsync(service.joinRoom('test-code'))
-                .toBeRejectedWithError('Failed to connect to server');
+            await expectAsync(service.joinRoom('test-code')).toBeRejectedWithError('Failed to connect to server');
             expect(clearTimeoutSpy).toHaveBeenCalledWith(fakeTimerId);
         });
 

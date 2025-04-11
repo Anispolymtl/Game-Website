@@ -52,7 +52,7 @@ describe('NotificationPopupService', () => {
         };
 
         let currentLog: Log | undefined;
-        service.errorLog$.subscribe(log => {
+        service.errorLog$.subscribe((log) => {
             currentLog = log;
         });
 
