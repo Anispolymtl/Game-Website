@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import { TestBed } from '@angular/core/testing';
 import { GameLogService } from '@app/services/game-logs/gamelog.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -70,7 +71,6 @@ describe('GameLogManagerService', () => {
 
         describe('ItemPickedUp event', () => {
             it('should create log entry when item is picked up', () => {
-                // Find the callback for itemPickedUp
                 const itemPickedUpCallback = getSocketCallback(SocketEvent.itemPickedUp);
 
                 itemPickedUpCallback({ player: 'Player1', itemType: '1', itemName: 'Sword' });
@@ -344,7 +344,6 @@ describe('GameLogManagerService', () => {
 
                 playerLeftCallback({ name: 'Player3' });
 
-                // First call for player leaving
                 expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
                     jasmine.objectContaining({
                         content: 'Player3 a abandonné la partie',
@@ -352,7 +351,6 @@ describe('GameLogManagerService', () => {
                     }),
                 );
 
-                // Second call for game end
                 expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
                     jasmine.objectContaining({
                         content: 'Fin de partie. Player1 remporte la victoire!',
@@ -404,8 +402,6 @@ describe('GameLogManagerService', () => {
                 expect(gameLogServiceSpy.addLogEntry).not.toHaveBeenCalled();
             });
         });
-
-        // Update only the failing tests in the CombatInfo event section
 
         describe('CombatInfo event', () => {
             beforeEach(() => {
@@ -472,7 +468,6 @@ describe('GameLogManagerService', () => {
                 );
             });
 
-            // Fixed test to match actual implementation (undefined instead of empty array)
             it('should format win combat message correctly', () => {
                 const combatInfoCallback = getSocketCallback(SocketEvent.combatInfo);
 
@@ -483,12 +478,11 @@ describe('GameLogManagerService', () => {
                         content: 'CurrentPlayer remporte le combat!',
                         eventType: GameLogEventType.PlayerAttack,
                         author: 'Combat',
-                        playersInvolved: undefined, // Changed from [] to undefined
+                        playersInvolved: undefined,
                     }),
                 );
             });
 
-            // Fixed test to match actual implementation (undefined instead of empty array)
             it('should format lose combat message correctly', () => {
                 const combatInfoCallback = getSocketCallback(SocketEvent.combatInfo);
 
@@ -499,7 +493,7 @@ describe('GameLogManagerService', () => {
                         content: 'CurrentPlayer a perdu le combat',
                         eventType: GameLogEventType.PlayerAttack,
                         author: 'Combat',
-                        playersInvolved: undefined, // Changed from [] to undefined
+                        playersInvolved: undefined,
                     }),
                 );
             });
@@ -547,7 +541,6 @@ describe('GameLogManagerService', () => {
 
                 combatDoneCallback('Player1 remporte le combat 1');
 
-                // First call for combat winner
                 expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
                     jasmine.objectContaining({
                         content: 'Player1 remporte le combat',
@@ -555,7 +548,6 @@ describe('GameLogManagerService', () => {
                     }),
                 );
 
-                // Second call for game end
                 expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
                     jasmine.objectContaining({
                         content: 'Fin de partie. Player1 remporte la victoire!',
@@ -611,7 +603,6 @@ describe('GameLogManagerService', () => {
         });
     });
 
-    // Helper function to get the callback for a specific socket event
     const getSocketCallback = (event: SocketEvent): ((...args: unknown[]) => void) => {
         const callArgs = socketServiceSpy.on.calls.allArgs();
         const eventCall = callArgs.find((args) => args[0] === event);
