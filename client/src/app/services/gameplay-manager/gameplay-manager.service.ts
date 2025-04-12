@@ -27,7 +27,7 @@ import {
     Log,
     Player,
     PlayerLeftResponse,
-    turnData,
+    TurnData,
     UpdateTileTypeResponse,
 } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
@@ -124,7 +124,7 @@ export class GameplayManagerService implements TileInteractionService {
     private configureSockets() {
         this.socketService.on(SocketEvent.updateTileType, (res: UpdateTileTypeResponse) => this.boardService.updateTileType(res.coords, res.type));
         this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.gameActionsService.moveSequence(avatarMoves));
-        this.socketService.on(SocketEvent.sendTurnData, (data: turnData) => this.processTurnData(data));
+        this.socketService.on(SocketEvent.sendTurnData, (data: TurnData) => this.processTurnData(data));
         this.socketService.on(SocketEvent.startGame, (game: GameStartResponse) => this.gameStarted(game));
         this.socketService.on(SocketEvent.endTurn, () => this.endTurn());
         this.socketService.on(SocketEvent.kickedFromGame, (kickedLog: Log) => this.kicked(kickedLog));
@@ -155,7 +155,7 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
-    private processTurnData(data: turnData) {
+    private processTurnData(data: TurnData) {
         this.isActionMode.next(false);
         this.isTurn = true;
 

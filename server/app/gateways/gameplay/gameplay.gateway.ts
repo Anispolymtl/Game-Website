@@ -42,7 +42,7 @@ export class GameplayGateway {
         this.gameplayService.processValidMoves(ids.room, ids.player, roomInfo.getPlayerAttributes(ids.player).movement);
 
         if (!this.roomService.getRoomInfo(ids.room).isTurnDone()) {
-            this.server.to(ids.player).emit(SocketEvent.sendTurnData, roomInfo.turnData);
+            this.server.to(ids.player).emit(SocketEvent.sendTurnData, roomInfo.TurnData);
         }
     }
 

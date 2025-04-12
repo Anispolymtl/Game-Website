@@ -9,7 +9,7 @@ import { NotificationPopupService } from '@app/services/notification-popup/notif
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ClickType, DiceOption, GameMode, ItemType, MouseButton, TileType } from '@common/enums';
-import { GameStartResponse, Log, Player, PlayerLeftResponse, turnData, UpdateTileTypeResponse } from '@common/interfaces';
+import { GameStartResponse, Log, Player, PlayerLeftResponse, TurnData, UpdateTileTypeResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject } from 'rxjs';
 import { GameplayManagerService } from './gameplay-manager.service';
@@ -197,7 +197,7 @@ describe('GameplayManagerService', () => {
         });
 
         it('should handle sendTurnData event', () => {
-            const newTurnData: turnData = {
+            const newTurnData: TurnData = {
                 moves: {
                     coord1: { coords: { x: 1, y: 2 }, cost: 1 },
                 },

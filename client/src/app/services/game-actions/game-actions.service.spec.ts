@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { BoardService } from '@app/services/board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { AvatarMoves, AvatarWarp, Coords, ValidMove, turnData } from '@common/interfaces';
+import { AvatarMoves, AvatarWarp, Coords, TurnData, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { GameActionsService } from './game-actions.service';
 
@@ -54,8 +54,8 @@ describe('GameActionsService', () => {
     });
 
     describe('processTurnData', () => {
-        it('should set turnData and update valid moves', () => {
-            const newTurnData: turnData = {
+        it('should set TurnData and update valid moves', () => {
+            const newTurnData: TurnData = {
                 moves: {
                     coord1: { coords: { x: 1, y: 1 }, cost: 1 },
                 },
@@ -64,7 +64,7 @@ describe('GameActionsService', () => {
 
             service.processTurnData(newTurnData);
 
-            expect((service as any).turnData).toEqual(newTurnData);
+            expect((service as any).TurnData).toEqual(newTurnData);
             expect((service as any).updateValidMoves).toHaveBeenCalledWith(newTurnData.moves);
         });
 
@@ -83,21 +83,21 @@ describe('GameActionsService', () => {
             spyOn<any>(service, 'updateValidActions');
             spyOn<any>(service, 'updateValidMoves');
 
-            (service as any).turnData = {
+            (service as any).TurnData = {
                 moves: { coord1: { coords: { x: 1, y: 1 }, cost: 1 } },
             };
 
             service.updateMoveAction(false);
 
             expect((service as any).updateValidActions).toHaveBeenCalledWith(false);
-            expect((service as any).updateValidMoves).toHaveBeenCalledWith((service as any).turnData.moves);
+            expect((service as any).updateValidMoves).toHaveBeenCalledWith((service as any).TurnData.moves);
         });
 
         it('should update valid actions when switching to action mode', () => {
             spyOn<any>(service, 'updateValidActions');
             spyOn<any>(service, 'removeValidMoves');
 
-            (service as any).turnData = {
+            (service as any).TurnData = {
                 moves: { coord1: { coords: { x: 1, y: 1 }, cost: 1 } },
                 actions: [{ x: 2, y: 2 }],
             };
@@ -112,7 +112,7 @@ describe('GameActionsService', () => {
             spyOn<any>(service, 'updateValidActions');
             spyOn<any>(service, 'updateValidMoves');
 
-            (service as any).turnData = { actions: [{ x: 2, y: 2 }] }; // No moves
+            (service as any).TurnData = { actions: [{ x: 2, y: 2 }] }; // No moves
 
             service.updateMoveAction(false);
 
@@ -131,13 +131,13 @@ describe('GameActionsService', () => {
             expect((service as any).updateValidActions).toHaveBeenCalledWith(false);
             expect((service as any).removeValidMoves).toHaveBeenCalled();
             expect((service as any).validMovesArray).toEqual([]);
-            expect((service as any).turnData).toEqual({});
+            expect((service as any).TurnData).toEqual({});
         });
     });
 
     describe('requestAction', () => {
         it('should emit action request for valid action coordinates', () => {
-            (service as any).turnData = {
+            (service as any).TurnData = {
                 actions: [{ x: 2, y: 2 }],
             };
             const actionCoords = { x: 2, y: 2 };
@@ -150,7 +150,7 @@ describe('GameActionsService', () => {
         });
 
         it('should not emit action request for invalid action coordinates', () => {
-            (service as any).turnData = {
+            (service as any).TurnData = {
                 actions: [{ x: 2, y: 2 }],
             };
             const invalidCoords = { x: 5, y: 5 };
@@ -160,8 +160,8 @@ describe('GameActionsService', () => {
             expect(socketServiceSpy.emit).not.toHaveBeenCalled();
         });
 
-        it('should not emit when turnData actions is undefined', () => {
-            (service as any).turnData = { moves: {} };
+        it('should not emit when TurnData actions is undefined', () => {
+            (service as any).TurnData = { moves: {} };
 
             const actionCoords = { x: 2, y: 2 };
             service.requestAction(actionCoords);
@@ -274,7 +274,7 @@ describe('GameActionsService', () => {
                 '2-2': { coords: { x: 2, y: 2 }, cost: 2, previous: { x: 1, y: 1 } },
             };
 
-            (service as any).turnData = { moves: validMoves };
+            (service as any).TurnData = { moves: validMoves };
             (service as any).validMovesArray = [
                 { x: 1, y: 1 },
                 { x: 2, y: 2 },
@@ -301,7 +301,7 @@ describe('GameActionsService', () => {
                 '1-1': { coords: { x: 1, y: 1 }, cost: 1 },
             };
 
-            (service as any).turnData = { moves: validMoves };
+            (service as any).TurnData = { moves: validMoves };
             (service as any).validMovesArray = [{ x: 1, y: 1 }];
 
             spyOn<any>(service, 'reconstructPath');
@@ -312,8 +312,8 @@ describe('GameActionsService', () => {
             expect(boardServiceSpy.updateIsPath).not.toHaveBeenCalled();
         });
 
-        it('should not attempt to render path if turnData.moves is undefined', () => {
-            (service as any).turnData = {};
+        it('should not attempt to render path if TurnData.moves is undefined', () => {
+            (service as any).TurnData = {};
             (service as any).validMovesArray = [{ x: 1, y: 1 }];
 
             spyOn<any>(service, 'reconstructPath');
@@ -364,7 +364,7 @@ describe('GameActionsService', () => {
                 { x: 1, y: 1 },
                 { x: 2, y: 2 },
             ];
-            (service as any).turnData = { moves: {}, actions: [] };
+            (service as any).TurnData = { moves: {}, actions: [] };
 
             spyOn<any>(service, 'removeValidMoves');
             spyOn<any>(service, 'updateValidActions');
@@ -377,7 +377,7 @@ describe('GameActionsService', () => {
             expect((service as any).updateValidActions).toHaveBeenCalledWith(false);
             expect((service as any).validMovesArray).toEqual([]);
             expect((service as any).currentPath).toEqual([]);
-            expect((service as any).turnData).toEqual({});
+            expect((service as any).TurnData).toEqual({});
         });
     });
 
@@ -497,7 +497,7 @@ describe('GameActionsService', () => {
 
     describe('private method: updateValidActions', () => {
         it('should update action cells when action mode is enabled', () => {
-            (service as any).turnData = {
+            (service as any).TurnData = {
                 actions: [
                     { x: 3, y: 3 },
                     { x: 4, y: 4 },
@@ -517,7 +517,7 @@ describe('GameActionsService', () => {
         });
 
         it('should update action cells when action mode is disabled', () => {
-            (service as any).turnData = {
+            (service as any).TurnData = {
                 actions: [
                     { x: 3, y: 3 },
                     { x: 4, y: 4 },
@@ -536,12 +536,12 @@ describe('GameActionsService', () => {
             ]);
         });
 
-        it('should do nothing when turnData or actions are undefined', () => {
-            (service as any).turnData = undefined;
+        it('should do nothing when TurnData or actions are undefined', () => {
+            (service as any).TurnData = undefined;
             (service as any).updateValidActions(true);
             expect(boardServiceSpy.updateIsAction).not.toHaveBeenCalled();
 
-            (service as any).turnData = {};
+            (service as any).TurnData = {};
             (service as any).updateValidActions(true);
             expect(boardServiceSpy.updateIsAction).not.toHaveBeenCalled();
         });

@@ -2,7 +2,7 @@ import { Timer } from '@app-server/classes/timer/timer';
 import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
 import { BoardSizeKey, GameSizeConfig } from '@common/constants';
 import { GameMode } from '@common/enums';
-import { Coords, GameInfo, Player, PlayerAttributes, PlayerCoords, turnData } from '@common/interfaces';
+import { Coords, GameInfo, Player, PlayerAttributes, PlayerCoords, TurnData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Server } from 'socket.io';
 
@@ -16,7 +16,7 @@ export class RoomInfo {
     gameMode: GameMode;
     timer: Timer;
     turnOrder: string[];
-    turnData: turnData;
+    TurnData: TurnData;
     players: Record<string, PlayerData>;
     board: GameBoardTile[][];
     winner?: string;
@@ -32,7 +32,7 @@ export class RoomInfo {
     constructor(gameInfo: GameInfo, server: Server, roomId: string) {
         this.roomId = roomId;
         this.server = server;
-        this.turnData = {};
+        this.TurnData = {};
         this.isStarted = false;
         this.isLocked = false;
         this.isDebug = false;
@@ -84,7 +84,7 @@ export class RoomInfo {
     }
 
     isTurnDone(): boolean {
-        return Object.keys(this.turnData.moves).length === 0 && this.turnData.actions.length === 0 && !this.isDebug;
+        return Object.keys(this.TurnData.moves).length === 0 && this.TurnData.actions.length === 0 && !this.isDebug;
     }
 
     getActivePlayerIds(): string[] {

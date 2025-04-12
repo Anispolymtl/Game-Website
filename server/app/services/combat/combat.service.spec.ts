@@ -114,7 +114,7 @@ describe('CombatService', () => {
         isLocked: false,
         boardSize: 'MEDIUM',
         gameMode: GameMode.NORMAL,
-        turnData: {},
+        TurnData: {},
         players: {
             [attackerId]: { player: mockAttacker, coords: { current: 0 } },
             [defenderId]: { player: mockDefender, coords: { current: 1 } }

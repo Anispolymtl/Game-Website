@@ -37,7 +37,7 @@ describe('GameplayGateway unit tests', () => {
       currentTurn: 1,
       turnOrder: ['Alice', 'Bob'],
       isTurnDone: jest.fn(),
-      turnData: { someData: 123 },
+      TurnData: { someData: 123 },
       getPlayerAttributes: jest.fn(),
       getPlayer: jest.fn().mockReturnValue({
         name: 'Bob',
@@ -206,7 +206,7 @@ describe('GameplayGateway unit tests', () => {
     expect(spyNextTurn).toHaveBeenCalledWith('roomA');
   });
 
-  it('requestAction : calls doAction and sends turnData if true', () => {
+  it('requestAction : calls doAction and sends TurnData if true', () => {
     gameplayServiceMock.doAction.mockReturnValue(true);
     const spySend = jest.spyOn(gateway, 'sendTurnData').mockImplementation(() => {});
     gateway.requestAction(clientSocket, { x: 2, y: 3 });
@@ -248,7 +248,7 @@ describe('GameplayGateway unit tests', () => {
       expect(gameplayServiceMock.processValidMoves).not.toHaveBeenCalled();
       expect(mockServer.to).not.toHaveBeenCalled();
     });
-    it('sendTurnData : processes valid moves and emits turnData when turn is not done', () => {
+    it('sendTurnData : processes valid moves and emits TurnData when turn is not done', () => {
       const mockPlayer = { isActive: true };
       const mockPlayerAttributes = { movement: 5 };
 
@@ -268,7 +268,7 @@ describe('GameplayGateway unit tests', () => {
       expect(mockRoomInfo.isTurnDone).toHaveBeenCalled();
 
       expect(mockServer.to).toHaveBeenCalledWith('p1');
-      expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.sendTurnData, mockRoomInfo.turnData);
+      expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.sendTurnData, mockRoomInfo.TurnData);
     });
     it('sendTurnData : processes valid moves but does not emit when turn is done', () => {
       const mockPlayer = { isActive: true } as unknown as Player;
@@ -448,7 +448,7 @@ describe('GameplayGateway unit tests', () => {
           end: jest.fn(),
         } as Partial<Timer> as Timer,
         isTurnDone: jest.fn().mockReturnValue(false),
-        turnData: {},
+        TurnData: {},
         getPlayer: jest.fn().mockReturnValue({ name: 'Alice' }),
         emitToPlayer: jest.fn(),
         getPlayerAttoributes: jest.fn().mockReturnValue({ movement: 5 }),
