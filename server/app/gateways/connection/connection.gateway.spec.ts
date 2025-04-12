@@ -1,4 +1,4 @@
-import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { ConnectionService } from '@app-server/services/connection/connection.service';
 import { PlayerService } from '@app-server/services/player/player.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';

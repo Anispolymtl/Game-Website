@@ -1,4 +1,4 @@
-import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { ITEM_BONUS_ONE, ITEM_BONUS_TWO } from '@app-server/constants/constants';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { DiceOption, ItemType } from '@common/enums';

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable max-lines */
-import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { Timer } from '@app-server/classes/timer/timer';
 import { GameEvents } from '@app-server/constants/game-events';
 import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';

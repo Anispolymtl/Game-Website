@@ -2,18 +2,18 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable no-unused-vars */
-import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { Timer } from '@app-server/classes/timer/timer';
 import { PLAYER_JOIN_WAIT_MS, ROUND_CHANGE_TIMER_SEC, ROUND_TIMER_SEC } from '@app-server/constants/constants';
 import { GameIds } from '@app-server/constants/interfaces';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
+import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { Coords, GameStartResponse, Player, PlayerAttributes } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 import { GameplayGateway } from './gameplay.gateway';
-import { ItemService } from '@app-server/services/item/item.service';
 
 describe('GameplayGateway unit tests', () => {
   let gateway: GameplayGateway;
@@ -50,7 +50,7 @@ describe('GameplayGateway unit tests', () => {
         attributes: undefined,
       }),
       emitToPlayer: jest.fn(),
-      getBoardTile: jest.fn().mockReturnValue({ 
+      getBoardTile: jest.fn().mockReturnValue({
         item: 'NONE' // or whatever value matches your ItemType.NONE
       })
     } as unknown as jest.Mocked<RoomInfo>;
@@ -84,7 +84,7 @@ describe('GameplayGateway unit tests', () => {
         GameplayGateway,
         { provide: GameplayService, useValue: gameplayServiceMock },
         { provide: RoomStateService, useValue: roomStateServiceMock },
-        { provide: ItemService, useValue: itemServiceMock},
+        { provide: ItemService, useValue: itemServiceMock },
       ],
     }).compile();
 

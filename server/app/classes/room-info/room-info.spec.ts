@@ -3,7 +3,7 @@ import { GameMode } from '@common/enums';
 import { Coords, GameInfo, Player, turnData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Server } from 'socket.io';
-import { RoomInfo } from './roomInfo';
+import { RoomInfo } from './room-info';
 
 describe('RoomInfo', () => {
     let roomInfo: RoomInfo;

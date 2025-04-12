@@ -1,4 +1,4 @@
-import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { Timer } from '@app-server/classes/timer/timer';
 import { GameInfoService } from '@app-server/services/game-info/game-info.service';
 import { DiceOption, GameMode } from '@common/enums';
