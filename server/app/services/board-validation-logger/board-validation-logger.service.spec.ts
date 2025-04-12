@@ -11,7 +11,7 @@ import {
 	tooManyItemsTitle,
 	tooManyTotalItemsTitle
 } from '@app-server/constants/titles';
-import { ItemType } from '@common/constants';
+import { ItemType } from '@common/enums';
 import { GameSize, Log, ValidityChecker } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BoardValidationLoggerService } from './board-validation-logger.service';

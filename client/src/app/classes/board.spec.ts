@@ -1,4 +1,5 @@
-import { ItemType, TileType, ValidBoardSizes } from '@common/constants';
+import { ValidBoardSizes } from '@common/constants';
+import { ItemType, TileType } from '@common/enums';
 import { BoardTile, Coords } from '@common/interfaces';
 import { Board } from './board';
 

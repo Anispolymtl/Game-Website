@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { BoardHelperService } from '@app/services/board-helper/board-helper.service';
 import { BoardService } from '@app/services/board/board.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
-import { ItemType, TERRAIN_TILES, TileType } from '@common/constants';
+import { TERRAIN_TILES } from '@common/constants';
+import { ItemType, TileType } from '@common/enums';
 import { Coords } from '@common/interfaces';
 import { ItemService } from './item.service';
 

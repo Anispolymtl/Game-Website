@@ -11,7 +11,8 @@ import {
 import { GameEvents } from '@app-server/constants/game-events';
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { CombatOption, DiceOption, DiceSides, GameMode, TileType, WINNING_SCORE } from '@common/constants';
+import { WINNING_SCORE } from '@common/constants';
+import { CombatOption, DiceOption, DiceSides, GameMode, TileType } from '@common/enums';
 import { AttackResult, CombatResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { EventEmitter2 } from '@nestjs/event-emitter';

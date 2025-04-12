@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { InventoryTileComponent } from '@app/components/inventory-tile/inventory-tile.component';
-import { ItemType } from '@common/constants';
+import { ItemType } from '@common/enums';
 import { InventoryFullPopupComponent } from './inventory-full-popup.component';
 
 describe('InventoryFullPopupComponent', () => {

@@ -1,6 +1,6 @@
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { GameInfoService } from '@app-server/services/game-info/game-info.service';
-import { GameMode } from '@common/constants';
+import { GameMode } from '@common/enums';
 import { HttpStatus } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { plainToClass } from 'class-transformer';
@@ -286,12 +286,12 @@ describe('GameInfoController', () => {
                 expect(code).toBe(HttpStatus.NOT_FOUND);
                 return res;
             };
-    
+
             res.send = (data) => {
                 expect(data.message).toBe('Not found');
                 return res;
             };
-    
+
             await controller.getGameInfoById('nonexistent-id', res);
         });
     });

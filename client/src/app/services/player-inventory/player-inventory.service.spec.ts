@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PlayerService } from '@app/services/player/player.service';
-import { ItemType } from '@common/constants';
+import { ItemType } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { PlayerInventoryService } from './player-inventory.service';
 

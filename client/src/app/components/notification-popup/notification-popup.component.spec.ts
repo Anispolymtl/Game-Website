@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { DiceOption } from '@common/constants';
+import { DiceOption } from '@common/enums';
 import { Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject, of } from 'rxjs';

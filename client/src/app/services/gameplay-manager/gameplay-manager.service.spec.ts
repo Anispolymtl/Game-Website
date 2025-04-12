@@ -8,7 +8,7 @@ import { GameActionsService } from '@app/services/game-actions/game-actions.serv
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ClickType, DiceOption, GameMode, ItemType, MouseButton, TileType } from '@common/constants';
+import { ClickType, DiceOption, GameMode, ItemType, MouseButton, TileType } from '@common/enums';
 import { GameStartResponse, Log, Player, PlayerLeftResponse, turnData, UpdateTileTypeResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject } from 'rxjs';

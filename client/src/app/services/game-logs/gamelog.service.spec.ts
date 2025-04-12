@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { GameLogEventType } from '@common/constants';
+import { GameLogEventType } from '@common/enums';
 import { GameLogEntry } from '@common/interfaces';
 import { GameLogService } from './gamelog.service';
 

@@ -5,7 +5,7 @@ import { BoardHelperService } from '@app/services/board-helper/board-helper.serv
 import { BoardService } from '@app/services/board/board.service';
 import { ItemService } from '@app/services/item/item.service';
 import { PaintingToolService } from '@app/services/painting/painting-tool.service';
-import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/enums';
 import { Coords } from '@common/interfaces';
 
 describe('PaintingServiceService', () => {

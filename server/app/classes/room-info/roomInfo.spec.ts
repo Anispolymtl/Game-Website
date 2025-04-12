@@ -1,5 +1,5 @@
 import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
-import { GameMode } from '@common/constants';
+import { GameMode } from '@common/enums';
 import { Coords, GameInfo, Player, turnData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Server } from 'socket.io';

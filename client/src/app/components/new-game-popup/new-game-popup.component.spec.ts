@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board/board.service';
-import { GameMode } from '@common/constants';
+import { GameMode } from '@common/enums';
 import { NewGamePopupComponent } from './new-game-popup.component';
 
 describe('NewGamePopupComponent', () => {

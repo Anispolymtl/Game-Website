@@ -1,7 +1,7 @@
 import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import { ITEM_BONUS_ONE, ITEM_BONUS_TWO } from '@app-server/constants/constants';
 import { HelperService } from '@app-server/services/helper/helper.service';
-import { DiceOption, ItemType } from '@common/constants';
+import { DiceOption, ItemType } from '@common/enums';
 import { Coords, ItemPickedUpResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Test, TestingModule } from '@nestjs/testing';

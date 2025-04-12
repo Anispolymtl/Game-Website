@@ -2,7 +2,7 @@ import { BoardTileDto } from '@app-server/model/dto/board-tile.dto';
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { BoardValidationLoggerService } from '@app-server/services/board-validation-logger/board-validation-logger.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
-import { GameMode, ItemType, TileType } from '@common/constants';
+import { GameMode, ItemType, TileType } from '@common/enums';
 import { Log } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BoardValidationService } from './board-validation.service';

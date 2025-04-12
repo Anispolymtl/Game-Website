@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { BoardService } from '@app/services/board/board.service';
-import { ItemType, TileType } from '@common/constants';
+import { ItemType, TileType } from '@common/enums';
 import { Coords } from '@common/interfaces';
 
 import { BoardHelperService } from './board-helper.service';

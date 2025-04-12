@@ -5,7 +5,7 @@ import { ChatMessage } from '@app/interfaces/chat/chat-message.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameLogManagerService } from '@app/services/game-log-manager/game-log-manager.service';
 import { GameLogService } from '@app/services/game-logs/gamelog.service';
-import { GameLogEventType } from '@common/constants';
+import { GameLogEventType } from '@common/enums';
 import { GameLogEntry } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerChatComponent } from './player-chat.component';

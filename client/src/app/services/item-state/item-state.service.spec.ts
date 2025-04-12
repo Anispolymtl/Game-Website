@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
-import { GameMode, GAMEPLAY_ITEMS, ItemType } from '@common/constants';
+import { GAMEPLAY_ITEMS } from '@common/constants';
+import { GameMode, ItemType } from '@common/enums';
 import { ItemStateService } from './item-state.service';
 
 describe('ItemStateService', () => {

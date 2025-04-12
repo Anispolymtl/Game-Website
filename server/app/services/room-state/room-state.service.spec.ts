@@ -1,7 +1,7 @@
 import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import { Timer } from '@app-server/classes/timer/timer';
 import { GameInfoService } from '@app-server/services/game-info/game-info.service';
-import { DiceOption, GameMode } from '@common/constants';
+import { DiceOption, GameMode } from '@common/enums';
 import { GameInfo, Player } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';

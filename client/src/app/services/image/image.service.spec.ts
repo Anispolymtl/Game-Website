@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ItemType, SERVER_URL, TileType } from '@common/constants';
+import { SERVER_URL } from '@common/constants';
+import { ItemType, TileType } from '@common/enums';
 import { ImageService } from './image.service';
 
 describe('ImageService', () => {

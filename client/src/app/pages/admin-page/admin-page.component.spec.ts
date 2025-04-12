@@ -1,11 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Routes, provideRouter, RouterLink } from '@angular/router';
-import { AdminPageService } from '@app/services/admin-page/admin-page.service';
-import { GameInfo } from '@common/interfaces';
-import { GameMode } from '@common/constants';
-import { AdminPageComponent } from './admin-page.component';
-import { BehaviorSubject } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, RouterLink, Routes } from '@angular/router';
+import { AdminPageService } from '@app/services/admin-page/admin-page.service';
+import { GameMode } from '@common/enums';
+import { GameInfo } from '@common/interfaces';
+import { BehaviorSubject } from 'rxjs';
+import { AdminPageComponent } from './admin-page.component';
 
 const routes: Routes = [];
 
