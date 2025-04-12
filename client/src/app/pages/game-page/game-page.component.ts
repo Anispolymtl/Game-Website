@@ -51,7 +51,6 @@ export class GamePageComponent implements OnDestroy {
         this.gameplayService = inject(GameplayManagerService);
         this.playerService = inject(PlayerService);
 
-        // Initialiser les données pour le chat
         this.roomId = this.playerService.getPlayer.roomId;
         this.playerName = this.playerService.getPlayer.name;
 
@@ -81,7 +80,7 @@ export class GamePageComponent implements OnDestroy {
     }
 
     updateActionMode(isActionMode: boolean) {
-        this.actionButtonText = isActionMode ? this.actionTextDefault : this.movementTextDefault;
+        this.actionButtonText = isActionMode ? this.movementTextDefault : this.actionTextDefault;
     }
 
     onAction(event: MouseEvent) {
