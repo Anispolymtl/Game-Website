@@ -1,4 +1,4 @@
-import { ItemType, TileType } from '@common/constants';
+import { ItemType, TileType } from '@common/enums';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
 @Schema({ _id: false })

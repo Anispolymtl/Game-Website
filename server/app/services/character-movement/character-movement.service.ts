@@ -4,7 +4,7 @@ import { GameIds } from '@app-server/constants/interfaces';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { GameMode, ItemType } from '@common/constants';
+import { GameMode, ItemType } from '@common/enums';
 import { AvatarWarp, Coords, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
@@ -107,7 +107,7 @@ export class CharacterMovementService {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const playerData = roomInfo.getPlayerData(playerId);
         const actions = [];
-       
+
         const actionsLeft = playerData.player.attributes.action;
 
         const currentCoords = playerData.coords.current;
@@ -118,11 +118,11 @@ export class CharacterMovementService {
 
             const tile = roomInfo.getBoardTile(newCoords);
             // Items type 3 handling
-            if ((tile.playerId && actionsLeft > 0) 
-                    || (this.helper.isTileDoor(tile.type) && actionsLeft > 0) 
-                    || (this.helper.isTileDoor(tile.type) && playerData.player.inventory.includes(ItemType.FONC1))) {
+            if ((tile.playerId && actionsLeft > 0)
+                || (this.helper.isTileDoor(tile.type) && actionsLeft > 0)
+                || (this.helper.isTileDoor(tile.type) && playerData.player.inventory.includes(ItemType.FONC1))) {
                 actions.push(newCoords);
-            } 
+            }
         }
 
         return actions;

@@ -1,12 +1,13 @@
 import { GameBoardTile } from '@app-server/constants/interfaces';
 import { BoardTile } from '@app-server/model/database/board-tile.schema';
-import { BoardSizeKey, ItemType, TileType, ValidBoardSizes } from '@common/constants';
+import { BoardSizeKey, ValidBoardSizes } from '@common/constants';
+import { ItemType, TileType } from '@common/enums';
 import { Coords, ValidMove } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class HelperService {
-    
+
     isBoardEmpty(board: BoardTile[][]): boolean {
         return board.length === 1 && board[0].length === 0;
     }

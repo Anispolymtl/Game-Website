@@ -3,7 +3,8 @@ import { Component, ElementRef, inject, Input, OnDestroy, OnInit, signal, ViewCh
 import { ImageService } from '@app/services/image/image.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { PaintingToolService } from '@app/services/painting/painting-tool.service';
-import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType } from '@common/constants';
+import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE } from '@common/constants';
+import { ItemType } from "@common/enums";
 import { Subscription } from 'rxjs';
 
 @Component({

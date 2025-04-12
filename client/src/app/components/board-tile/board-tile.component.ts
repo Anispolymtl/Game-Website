@@ -5,7 +5,7 @@ import { VisualBoardTile } from '@app/interfaces/interfaces';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ClickEventService } from '@app/services/click-event/click-event.service';
 import { ImageService } from '@app/services/image/image.service';
-import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/enums';
 import { Observable, Subscription } from 'rxjs';
 
 @Component({

@@ -5,14 +5,12 @@ import { BoardValidationLoggerService } from '@app-server/services/board-validat
 import { HelperService } from '@app-server/services/helper/helper.service';
 import {
     DOOR_TILES,
-    GameMode,
     GAMEPLAY_ITEMS,
     GameSizeConfig,
-    ItemType,
     TERRAIN_TILES,
-    TileType,
     ValidBoardSizes
 } from '@common/constants';
+import { GameMode, ItemType, TileType } from '@common/enums';
 import { Coords, GameSize, Log, ValidityChecker } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 

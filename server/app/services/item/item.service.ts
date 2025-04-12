@@ -1,7 +1,8 @@
 import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
 import { directions, ITEM_BONUS_ONE, ITEM_BONUS_TWO } from '@app-server/constants/constants';
 import { HelperService } from '@app-server/services/helper/helper.service';
-import { ITEM_TYPE_TITLE, ItemType } from '@common/constants';
+import { ITEM_TYPE_TITLE } from '@common/constants';
+import { ItemType } from '@common/enums';
 import { Coords, ItemPickedUpResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';

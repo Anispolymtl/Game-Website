@@ -1,4 +1,5 @@
-import { BoardSizeKey, GameMode, ValidBoardSizes } from '@common/constants';
+import { BoardSizeKey, ValidBoardSizes } from '@common/constants';
+import { GameMode } from '@common/enums';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsArray, IsBoolean, IsDate, IsDefined, IsEnum, IsOptional, IsString, ValidateNested } from 'class-validator';

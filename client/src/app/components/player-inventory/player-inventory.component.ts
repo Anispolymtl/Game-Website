@@ -4,7 +4,7 @@ import { InventoryFullPopupComponent } from '@app/components/inventory-full-popu
 import { InventoryTileComponent } from '@app/components/inventory-tile/inventory-tile.component';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ItemType } from '@common/constants';
+import { ItemType } from '@common/enums';
 import { Coords, ItemPickedUpResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 

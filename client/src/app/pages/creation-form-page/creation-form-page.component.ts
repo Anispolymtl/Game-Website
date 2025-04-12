@@ -14,13 +14,13 @@ import {
     BONUS_ATTRIBUTE_VALUE,
     DEFAULT_ATTRIBUTE_VALUE,
     DEFAULT_IMAGE_INDEX,
-    DiceOption,
     initialAttributes,
     initialImages,
     KICK_REDIRECT_DELAY,
     MAX_LENGTH_NAME,
     MIN_LENGTH_NAME,
 } from '@common/constants';
+import { DiceOption } from '@common/enums';
 import { AvatarImage, JoinRoomResponse, Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Subscription } from 'rxjs';

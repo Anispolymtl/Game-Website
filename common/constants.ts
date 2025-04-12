@@ -1,5 +1,6 @@
 import { GameSize, Player } from "@common/interfaces";
 import { environment } from "../client/src/environments/environment";
+import { DiceOption, ItemType, TileType } from "./enums";
 
 export const BOARD_VISUAL_HEIGHT = '45em';
 export const BOARD_VISUAL_WIDTH = '45em';
@@ -48,64 +49,7 @@ export const DEFAULT_IMAGE_INDEX = 0;
 export const DEFAULT_VIRTUAL_ID = 1;
 export const WINNING_SCORE = 3;
 
-export enum ClickType {
-    UP = 0,
-    DOWN = 1,
-    ENTER = 2,
-    DRAG = 3,
-    DROP = 4,
-    DRAGEND = 5,
-    LEAVE = 6,
-}
 
-export enum GameMode {
-    NORMAL = 'Classic',
-    CTF = 'Capture The Flag',
-}
-
-export enum TileType {
-    BASE = 0,
-    WATER = 1,
-    ICE = 2,
-    OPENED_DOOR = 3,
-    WALL = 4,
-    DOOR = 5,
-}
-
-export enum DiceOption {
-    NONE = 'None',
-    ATTACK = 'Attack',
-    DEFENSE = 'Defense',
-}
-
-export enum DiceSides {
-    D4 = 4,
-    D6 = 6,
-}
-
-export enum CombatOption {
-    EVADE = 'evade',
-    ATTACK = 'attack',
-}
-
-export enum GameLogEventType {
-    TurnStart = 'turnStart',
-    CombatStart = 'combatStart',
-    CombatEnd = 'combatEnd',
-    DoorAction = 'doorAction',
-    DebugMode = 'debugMode',
-    PlayerLeave = 'playerLeave',
-    GameEnd = 'gameEnd',
-    PlayerAttack = 'playerAttack',
-    EscapeAttempt = 'escapeAttempt',
-    PlayerMove = 'playerMove',
-    PlayerJoin = 'playerJoin',
-    GameStart = 'gameStart',
-    TurnChange = 'turnChange',
-    System = 'system',
-    FlagCaptured = 'flagCaptured',
-    ItemPickup = 'itemPickup',
-}
 
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
     0: 'Les joueurs se déplacent normalement sur cette tuile. Coute 1 point de mouvement.',
@@ -125,18 +69,7 @@ export const TILE_TYPE_TITLE: Record<TileType, string> = {
     5: 'Porte fermée',
 }
 
-export enum ItemType {
-    NONE = 0,
-    ATTR1 = 1,
-    ATTR2 = 2,
-    COND1 = 3,
-    COND2 = 4,
-    FONC1 = 5,
-    FONC2 = 6,
-    RAND = 7,
-    START = 8,
-    FLAG = 9,
-}
+
 
 export const ITEM_TYPE_DESCRIPTIONS: Record<ItemType, string> = {
     0: 'Vous ne posséder pas d\'item dans cet inventaire pour le moment.',
@@ -185,11 +118,6 @@ export const DOOR_TILES = [
     TileType.OPENED_DOOR,
 ];
 
-export enum MouseButton {
-    NONE = -1,
-    LEFT = 0,
-    RIGHT = 2,
-}
 
 export const ValidBoardSizes = {
     SMALL: [10, 10],

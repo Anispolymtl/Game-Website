@@ -1,4 +1,4 @@
-import { TileType } from '@common/constants';
+import { TileType } from '@common/enums';
 
 export const TIMER_REFRESH_MS = 1000;
 export const PLAYER_JOIN_WAIT_MS = 10000;

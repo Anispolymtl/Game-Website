@@ -1,7 +1,8 @@
 import { ChangeDetectorRef, Component, EventEmitter, Output, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board/board.service';
-import { BoardSizeKey, GameMode } from '@common/constants';
+import { BoardSizeKey } from '@common/constants';
+import { GameMode } from '@common/enums';
 
 @Component({
     selector: 'app-new-game-popup',

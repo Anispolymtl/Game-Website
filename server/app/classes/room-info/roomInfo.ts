@@ -1,6 +1,7 @@
 import { Timer } from '@app-server/classes/timer/timer';
 import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
-import { BoardSizeKey, GameMode, GameSizeConfig } from '@common/constants';
+import { BoardSizeKey, GameSizeConfig } from '@common/constants';
+import { GameMode } from '@common/enums';
 import { Coords, GameInfo, Player, PlayerAttributes, PlayerCoords, turnData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Server } from 'socket.io';

@@ -12,15 +12,12 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { TilePopupService } from '@app/services/tile-popup/tile-popup.service';
 import {
-    ClickType,
     ITEM_TYPE_DESCRIPTIONS,
     ITEM_TYPE_TITLE,
-    ItemType,
-    MouseButton,
     TILE_TYPE_DESCRIPTIONS,
     TILE_TYPE_TITLE,
-    TileType,
 } from '@common/constants';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/enums';
 import {
     AvatarMoves,
     AvatarWarp,

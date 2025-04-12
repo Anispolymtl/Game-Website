@@ -5,7 +5,7 @@ import { GameIds } from '@app-server/constants/interfaces';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { GameMode, ItemType } from '@common/constants';
+import { GameMode, ItemType } from '@common/enums';
 import { Coords, ItemPickedUpResponse, Log } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { OnEvent } from '@nestjs/event-emitter';
@@ -198,7 +198,7 @@ export class GameplayGateway {
             }, ROUND_TIMER_SEC);
         }, ROUND_CHANGE_TIMER_SEC);
     }
-    
+
     // Cannot be private for testing purposes
     endTurn(playerId: string): void {
         this.server.to(playerId).emit(SocketEvent.endTurn);

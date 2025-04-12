@@ -1,4 +1,5 @@
-import { BoardSizeKey, DiceOption, GameLogEventType, GameMode, ItemType, TileType } from "./constants";
+import { BoardSizeKey } from "./constants";
+import { DiceOption, GameLogEventType, GameMode, ItemType, TileType } from "./enums";
 
 export interface GameSize {
     readonly size: readonly [number, number];
@@ -161,7 +162,7 @@ export interface PlayerLeftResponse {
     avatar: number,
     playerCoords: PlayerCoords,
     name: string,
-    hasItems?:boolean,
+    hasItems?: boolean,
 }
 
 export interface ItemPickedUpResponse {

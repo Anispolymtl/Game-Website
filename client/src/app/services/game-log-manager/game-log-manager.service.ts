@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { GameLogService } from '@app/services/game-logs/gamelog.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { GameLogEventType, TileType, WINNING_SCORE } from '@common/constants';
+import { WINNING_SCORE } from '@common/constants';
+import { GameLogEventType, TileType } from '@common/enums';
 import { CombatResponse, EvadeData, GameLogEntry, Log, Player, PlayerLeftResponse, TileUpdateData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
