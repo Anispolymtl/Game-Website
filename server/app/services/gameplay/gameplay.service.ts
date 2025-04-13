@@ -161,7 +161,7 @@ export class GameplayService {
         }
 
         roomInfo.getPlayerList().forEach((player: Player) => {
-            if (player.isActive) roomInfo.emitToPlayer(SocketEvent.kickedFromGame, endGameLog, player.id);
+            if (player.isActive) roomInfo.emitToPlayer(SocketEvent.KickedFromGame, endGameLog, player.id);
         });
 
         this.roomService.deleteRoom(roomId);
@@ -184,7 +184,7 @@ export class GameplayService {
         const itemsOnBoard = new Set<ItemType>();
         board.forEach((row) => {
             row.forEach((tile) => {
-                if (tile.item !== ItemType.RAND && tile.item !== ItemType.NONE && tile.item !== ItemType.FLAG && tile.item !== ItemType.START) {
+                if (tile.item !== ItemType.RANDOM && tile.item !== ItemType.NONE && tile.item !== ItemType.FLAG && tile.item !== ItemType.START) {
                     itemsOnBoard.add(tile.item);
                 }
             });
@@ -194,7 +194,7 @@ export class GameplayService {
         Object.values(ItemType).filter((item) =>
             typeof item === 'number' &&
             item !== ItemType.NONE &&
-            item !== ItemType.RAND &&
+            item !== ItemType.RANDOM &&
             item !== ItemType.START &&
             item !== ItemType.FLAG
         ).forEach((item) => {
@@ -205,7 +205,7 @@ export class GameplayService {
 
         board.forEach((row) => {
             row.forEach((tile) => {
-                if (tile.item === ItemType.RAND) {
+                if (tile.item === ItemType.RANDOM) {
                     if (availableItems.length > 0) {
                         const randomIndex = Math.floor(Math.random() * availableItems.length);
                         tile.item = availableItems[randomIndex];
@@ -221,13 +221,13 @@ export class GameplayService {
     private updatePlayerLeaving(roomInfo: RoomInfo, leavingPlayerData: PlayerData): void {
         if (leavingPlayerData.player.isOrganizer && roomInfo.isDebug) {
             roomInfo.isDebug = false;
-            roomInfo.emitToRoom(SocketEvent.updateDebugMode, roomInfo.isDebug);
+            roomInfo.emitToRoom(SocketEvent.UpdateDebugMode, roomInfo.isDebug);
         }
         if (leavingPlayerData.coords.current) {
             delete roomInfo.getBoardTile(leavingPlayerData.coords.current).playerId;
         }
         roomInfo.getBoardTile(leavingPlayerData.coords.init).item = ItemType.NONE;
-        roomInfo.emitToRoom(SocketEvent.playerLeft, {
+        roomInfo.emitToRoom(SocketEvent.PlayerLeft, {
             playerCoords: leavingPlayerData.coords,
             avatar: leavingPlayerData.player.avatar,
             name: leavingPlayerData.player.name,
@@ -244,7 +244,7 @@ export class GameplayService {
             title: 'Vous allez être redirigé à l\'accueil',
             errors: ['Il ne reste plus assez de joueurs pour continuer la partie']
         };
-        roomInfo.emitToPlayer(SocketEvent.kickedFromGame, kickedLog, playerId);
+        roomInfo.emitToPlayer(SocketEvent.KickedFromGame, kickedLog, playerId);
         const lastPlayerSocket = server.sockets.sockets.get(playerId);
         lastPlayerSocket.leave(roomInfo.id);
         delete lastPlayerSocket.data.roomId;

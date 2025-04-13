@@ -21,7 +21,7 @@ import {
     MIN_LENGTH_NAME,
 } from '@common/constants';
 import { DiceOption } from '@common/enums';
-import { AvatarImage, JoinRoomResponse, Log, Player } from '@common/interfaces';
+import { AvatarImage, BasicAttributes, JoinRoomResponse, Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Subscription } from 'rxjs';
 
@@ -46,7 +46,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     characterForm: FormGroup;
     currentImg: number;
     images: AvatarImage[];
-    attributes: { name: string; key: string; description: string }[];
+    //attributes: { name: string; key: string; description: string }[];
+    attributes: BasicAttributes[] = initialAttributes;
     currentPlayer: Player;
     isValidated: boolean;
 
@@ -116,9 +117,9 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         if (this.playerListSubscription) {
             this.playerListSubscription.unsubscribe();
         }
-        this.socketService.off(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
-        this.socketService.off(SocketEvent.roomLocked, this.roomLockedListener);
-        this.socketService.off(SocketEvent.playerRemoved, this.hasBeenKickedListener);
+        this.socketService.off(SocketEvent.ValidateCurrentPlayer, this.validatePlayerListener);
+        this.socketService.off(SocketEvent.RoomLocked, this.roomLockedListener);
+        this.socketService.off(SocketEvent.PlayerRemoved, this.hasBeenKickedListener);
     }
 
     resetAttributes(): void {
@@ -191,13 +192,13 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     private setupSocketListener(): void {
-        this.socketService.off(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
-        this.socketService.off(SocketEvent.roomLocked, this.roomLockedListener);
-        this.socketService.off(SocketEvent.playerRemoved, this.hasBeenKickedListener);
+        this.socketService.off(SocketEvent.ValidateCurrentPlayer, this.validatePlayerListener);
+        this.socketService.off(SocketEvent.RoomLocked, this.roomLockedListener);
+        this.socketService.off(SocketEvent.PlayerRemoved, this.hasBeenKickedListener);
 
-        this.socketService.on(SocketEvent.validateCurrentPlayer, this.validatePlayerListener);
-        this.socketService.on(SocketEvent.roomLocked, this.roomLockedListener);
-        this.socketService.on(SocketEvent.playerRemoved, this.hasBeenKickedListener);
+        this.socketService.on(SocketEvent.ValidateCurrentPlayer, this.validatePlayerListener);
+        this.socketService.on(SocketEvent.RoomLocked, this.roomLockedListener);
+        this.socketService.on(SocketEvent.PlayerRemoved, this.hasBeenKickedListener);
     }
 
     private setError(title: string, error: string): Log {
@@ -229,7 +230,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     private roomLockedListener = (isLocked?: boolean) => {
         if (isLocked) {
-            this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+            this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
             this.notificationService.showLockError(this.setError('La salle a été vérouillé.', 'Veuillez réessayer ou quitter vers le menu.'));
         }
     };
@@ -237,13 +238,13 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     private hasBeenKickedListener = (playerId?: string) => {
         let errorLog: Log = { title: '', errors: [] };
         if (playerId && playerId === this.currentPlayer.id) {
-            this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+            this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
             errorLog = this.setError('Vous allez être redirigé vers le menu.', 'Raison: Vous avez été exclu de la partie.');
             setTimeout(() => {
                 this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);
         } else if (playerId && playerId === 'allPlayers') {
-            this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+            this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
             errorLog = this.setError('Vous allez être redirigé vers le menu.', "Raison: L'hôte s'est déconnecté de la partie.");
             setTimeout(() => {
                 this.router.navigate(['/home']);

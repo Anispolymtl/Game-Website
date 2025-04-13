@@ -18,8 +18,8 @@ export class NewGamePopupComponent {
     displayItemsCountText: string;
 
     size: BoardSizeKey;
-    selectedMode: GameMode;
 
+    private selectedMode: GameMode;
     private readonly router: Router;
     private readonly boardService: BoardService;
     private readonly cdr: ChangeDetectorRef;

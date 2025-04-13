@@ -59,13 +59,13 @@ export enum GameLogEventType {
 
 export enum ItemType {
     NONE = 0,
-    ATTR1 = 1,
-    ATTR2 = 2,
-    COND1 = 3,
-    COND2 = 4,
-    FONC1 = 5,
-    FONC2 = 6,
-    RAND = 7,
+    ATTRIBUTE1 = 1,
+    ATTRIBUTE2 = 2,
+    CONDITION1 = 3,
+    CONDITION2 = 4,
+    FUNCTION1 = 5,
+    FUNCTION2 = 6,
+    RANDOM = 7,
     START = 8,
     FLAG = 9,
 }

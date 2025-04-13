@@ -88,14 +88,14 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     leaveGame(): void {
-        this.socketService.emit(SocketEvent.leaveRoom);
+        this.socketService.emit(SocketEvent.LeaveRoom);
         this.isDebug = false;
         this.router.navigate(['/home']);
     }
 
     startGame(): void {
         this.isDebug = false;
-        this.socketService.emit(SocketEvent.startGame, this.isDebug);
+        this.socketService.emit(SocketEvent.StartGame, this.isDebug);
     }
 
     getActionModeObservable() {
@@ -111,34 +111,32 @@ export class GameplayManagerService implements TileInteractionService {
 
     endTurnRequest() {
         if (this.isTurn) {
-            this.socketService.emit(SocketEvent.endTurn);
+            this.socketService.emit(SocketEvent.EndTurn);
         }
     }
 
     toggleDebugMode() {
         if (this.playerService.getPlayer.isOrganizer) {
-            this.socketService.emit(SocketEvent.updateDebugMode, !this.isDebug);
+            this.socketService.emit(SocketEvent.UpdateDebugMode, !this.isDebug);
         }
     }
 
     private configureSockets() {
-        this.socketService.on(SocketEvent.updateTileType, (res: UpdateTileTypeResponse) => this.boardService.updateTileType(res.coords, res.type));
-        this.socketService.on(SocketEvent.movePlayer, (avatarMoves: AvatarMoves) => this.gameActionsService.moveSequence(avatarMoves));
-        this.socketService.on(SocketEvent.sendTurnData, (data: TurnData) => this.processTurnData(data));
-        this.socketService.on(SocketEvent.startGame, (game: GameStartResponse) => this.gameStarted(game));
-        this.socketService.on(SocketEvent.endTurn, () => this.endTurn());
-        this.socketService.on(SocketEvent.kickedFromGame, (kickedLog: Log) => this.kicked(kickedLog));
-        this.socketService.on(SocketEvent.warpPlayer, (avatarWarp: AvatarWarp) => this.gameActionsService.warpPlayer(avatarWarp));
-        this.socketService.on(SocketEvent.nextTurn, (playerName: string) => this.updateCurrentPlayer(playerName));
-        this.socketService.on(SocketEvent.updateDebugMode, (isDebug: boolean) => (this.isDebug = isDebug));
-        this.socketService.on(SocketEvent.playerLeft, (leftResponse: PlayerLeftResponse) => this.removePlayer(leftResponse));
-        /// ////////////////////////////////////////
-        this.socketService.on(SocketEvent.ctfError, (errorLog: Log) => {
+        this.socketService.on(SocketEvent.UpdateTileType, (res: UpdateTileTypeResponse) => this.boardService.updateTileType(res.coords, res.type));
+        this.socketService.on(SocketEvent.MovePlayer, (avatarMoves: AvatarMoves) => this.gameActionsService.moveSequence(avatarMoves));
+        this.socketService.on(SocketEvent.SendTurnData, (data: TurnData) => this.processTurnData(data));
+        this.socketService.on(SocketEvent.StartGame, (game: GameStartResponse) => this.gameStarted(game));
+        this.socketService.on(SocketEvent.EndTurn, () => this.endTurn());
+        this.socketService.on(SocketEvent.KickedFromGame, (kickedLog: Log) => this.kicked(kickedLog));
+        this.socketService.on(SocketEvent.WarpPlayer, (avatarWarp: AvatarWarp) => this.gameActionsService.warpPlayer(avatarWarp));
+        this.socketService.on(SocketEvent.NextTurn, (playerName: string) => this.updateCurrentPlayer(playerName));
+        this.socketService.on(SocketEvent.UpdateDebugMode, (isDebug: boolean) => (this.isDebug = isDebug));
+        this.socketService.on(SocketEvent.PlayerLeft, (leftResponse: PlayerLeftResponse) => this.removePlayer(leftResponse));
+        this.socketService.on(SocketEvent.CtfError, (errorLog: Log) => {
             this.notificationService.showError(errorLog);
         });
-        /// ////////////////////////////////////////
-        this.socketService.on(SocketEvent.itemRemoved, (coords: Coords) => this.boardService.updateTileItem(coords, ItemType.NONE));
-        this.socketService.on(SocketEvent.itemAdded, (item: ItemPickedUpResponse) => this.boardService.updateTileItem(item.coords, item.type));
+        this.socketService.on(SocketEvent.ItemRemoved, (coords: Coords) => this.boardService.updateTileItem(coords, ItemType.NONE));
+        this.socketService.on(SocketEvent.ItemAdded, (item: ItemPickedUpResponse) => this.boardService.updateTileItem(item.coords, item.type));
     }
 
     private removePlayer(leftResponse: PlayerLeftResponse) {
@@ -230,7 +228,7 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private warpRequest(coords: Coords) {
-        if (!this.gameActionsService.isMoving && this.isDebug) this.socketService.emit(SocketEvent.warpPlayer, coords);
+        if (!this.gameActionsService.isMoving && this.isDebug) this.socketService.emit(SocketEvent.WarpPlayer, coords);
     }
 
     private handleLeftClick(clickEvent: TileClickEvent): void {
@@ -258,8 +256,8 @@ export class GameplayManagerService implements TileInteractionService {
         this.playerService.setPlayerList(game.playerList);
         this.gameActionsService.placeAvatars(game.avatarPos);
         this.gameLogService.resetLogs();
-        this.inventoryService.resetInventory(); // Ajout de cette ligne
+        this.inventoryService.resetInventory();
         this.router.navigate(['/game']);
-        this.socketService.emit(SocketEvent.playerJoined);
+        this.socketService.emit(SocketEvent.PlayerJoined);
     }
 }

@@ -16,7 +16,7 @@ import { SocketEvent } from '@common/socket-events';
     imports: [CommonModule, FormsModule],
 })
 export class AccessCodePopupComponent implements OnDestroy {
-    @Output() cancelled = new EventEmitter<{ isCanceled: boolean }>();
+    @Output() cancelled = new EventEmitter<boolean>();
 
     accessCode: string;
     errorMessage: string;
@@ -33,9 +33,8 @@ export class AccessCodePopupComponent implements OnDestroy {
         this.socketClientService = inject(SocketClientService);
         this.router = inject(Router);
         this.playerService = inject(PlayerService);
-        // Must be 2 different event otherwise the setCurrentPlayer runs every time the room is updated, which we dont want.
-        this.socketClientService.on(SocketEvent.roomJoined, this.roomJoinedListener);
-        this.socketClientService.on(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
+        this.socketClientService.on(SocketEvent.RoomJoined, this.roomJoinedListener);
+        this.socketClientService.on(SocketEvent.UpdateCurrentPlayer, this.playerUpdateListener);
     }
 
     async joinGame(event?: KeyboardEvent): Promise<void> {
@@ -58,8 +57,8 @@ export class AccessCodePopupComponent implements OnDestroy {
     }
 
     ngOnDestroy() {
-        this.socketClientService.off(SocketEvent.roomJoined, this.roomJoinedListener);
-        this.socketClientService.off(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
+        this.socketClientService.off(SocketEvent.RoomJoined, this.roomJoinedListener);
+        this.socketClientService.off(SocketEvent.UpdateCurrentPlayer, this.playerUpdateListener);
     }
 
     isAccessCodeValid(accessCode: string): boolean {
@@ -71,9 +70,7 @@ export class AccessCodePopupComponent implements OnDestroy {
     }
 
     closePopup(): void {
-        this.cancelled.emit({
-            isCanceled: true,
-        });
+        this.cancelled.emit(true);
     }
 
     private roomJoinedListener = (response?: JoinRoomResponse) => {

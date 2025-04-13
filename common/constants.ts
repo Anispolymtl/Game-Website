@@ -31,7 +31,7 @@ export const API_IMAGE_URL = `${SERVER_URL}/api/public`;
 export const API_URL_TEMP = `${SERVER_URL}/api/upload`;
 
 export const SECONDS_PER_MINUTE = 60;
-export const TIMER_30_SECONDS = 30;
+//export const TIMER_30_SECONDS = 30;
 
 export const CLOSE_POPUP_DELAY = 8000;
 export const CLOSE_POPUP_DELAY_TURN = 3000;
@@ -98,13 +98,13 @@ export const ITEM_TYPE_TITLE: Record<ItemType, string> = {
 }
 
 export const GAMEPLAY_ITEMS = [
-    ItemType.ATTR1,
-    ItemType.ATTR2,
-    ItemType.COND1,
-    ItemType.COND2,
-    ItemType.FONC1,
-    ItemType.FONC2,
-    ItemType.RAND,
+    ItemType.ATTRIBUTE1,
+    ItemType.ATTRIBUTE2,
+    ItemType.CONDITION1,
+    ItemType.CONDITION2,
+    ItemType.FUNCTION1,
+    ItemType.FUNCTION2,
+    ItemType.RANDOM,
 ];
 
 export const TERRAIN_TILES = [

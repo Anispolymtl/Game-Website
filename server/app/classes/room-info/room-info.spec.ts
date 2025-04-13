@@ -68,9 +68,9 @@ describe('RoomInfo', () => {
 
     describe('emitToRoom', () => {
         it('should call the server.to method with the correct roomId', () => {
-            roomInfo.emitToRoom(SocketEvent.endTurn, roomInfo);
+            roomInfo.emitToRoom(SocketEvent.EndTurn, roomInfo);
             expect(mockServer.to).toHaveBeenCalledWith(roomId);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.endTurn, roomInfo);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.EndTurn, roomInfo);
         });
     });
 
@@ -277,12 +277,12 @@ describe('RoomInfo', () => {
         it('should emit an event to each player in the combat order', () => {
             const playerIds = ['player1', 'player2', 'player3'];
             roomInfo.combatOrder = playerIds;
-            roomInfo.emitToCombat(SocketEvent.combatInfo, 'combat data');
+            roomInfo.emitToCombat(SocketEvent.CombatInfo, 'combat data');
             playerIds.forEach((playerId) => {
                 expect(mockServer.to).toHaveBeenCalledWith(playerId);
             });
             expect(mockServer.emit).toHaveBeenCalledTimes(playerIds.length);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.combatInfo, 'combat data');
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.CombatInfo, 'combat data');
         });
     });
     describe('isPostStartEmpty', () => {
@@ -324,20 +324,20 @@ describe('RoomInfo', () => {
             const playerId = 'player123';
             const testData = { message: 'test message' };
 
-            roomInfo.emitToPlayer(SocketEvent.endTurn, testData, playerId);
+            roomInfo.emitToPlayer(SocketEvent.EndTurn, testData, playerId);
 
             expect(mockServer.to).toHaveBeenCalledWith(playerId);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.endTurn, testData);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.EndTurn, testData);
         });
 
         it('should work with different event types and data', () => {
             const playerId = 'player456';
             const testData = 'string data';
 
-            roomInfo.emitToPlayer(SocketEvent.kickedFromGame, testData, playerId);
+            roomInfo.emitToPlayer(SocketEvent.KickedFromGame, testData, playerId);
 
             expect(mockServer.to).toHaveBeenCalledWith(playerId);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.kickedFromGame, testData);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.KickedFromGame, testData);
         });
     });
 });

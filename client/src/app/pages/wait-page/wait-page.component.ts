@@ -26,7 +26,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     playersList: Player[];
     messages: { user: string; text: string; time: string }[];
     newMessage: string;
-    maxPlayers: number; // Ajouter un compteur pour le nombre de joueurs dans la vue
+    maxPlayers: number;
     isRoomLocked: boolean;
     currentPlayer: Player;
 
@@ -81,17 +81,17 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             this.playerListSubscription.unsubscribe();
         }
 
-        this.socketService.off(SocketEvent.roomAutoLock, this.lockRoomListener);
-        this.socketService.off(SocketEvent.roomLocked, this.lockRoomListener);
-        this.socketService.off(SocketEvent.roomUnlocked, this.unlockRoomListener);
-        this.socketService.off(SocketEvent.playerRemoved, this.hasBeenKickedListener);
+        this.socketService.off(SocketEvent.RoomAutoLock, this.lockRoomListener);
+        this.socketService.off(SocketEvent.RoomLocked, this.lockRoomListener);
+        this.socketService.off(SocketEvent.RoomUnlocked, this.unlockRoomListener);
+        this.socketService.off(SocketEvent.PlayerRemoved, this.hasBeenKickedListener);
     }
 
     configureSockets(): void {
-        this.socketService.on(SocketEvent.roomAutoLock, this.lockRoomListener);
-        this.socketService.on(SocketEvent.roomLocked, this.lockRoomListener);
-        this.socketService.on(SocketEvent.roomUnlocked, this.unlockRoomListener);
-        this.socketService.on(SocketEvent.playerRemoved, this.hasBeenKickedListener);
+        this.socketService.on(SocketEvent.RoomAutoLock, this.lockRoomListener);
+        this.socketService.on(SocketEvent.RoomLocked, this.lockRoomListener);
+        this.socketService.on(SocketEvent.RoomUnlocked, this.unlockRoomListener);
+        this.socketService.on(SocketEvent.PlayerRemoved, this.hasBeenKickedListener);
     }
 
     lockRoom(): void {
@@ -104,13 +104,13 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             );
         }
 
-        this.socketService.emit(SocketEvent.toggleRoomLock);
+        this.socketService.emit(SocketEvent.ToggleRoomLock);
     }
 
     unlockRoom(): void {
         if (this.playersList.length === this.maxPlayers) {
             if (!this.playerService.isAllPlayersReady()) {
-                this.socketService.emit(SocketEvent.toggleRoomLock);
+                this.socketService.emit(SocketEvent.ToggleRoomLock);
             } else {
                 this.errorService.showError(
                     this.setError(
@@ -120,7 +120,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
                 );
             }
         } else {
-            this.socketService.emit(SocketEvent.toggleRoomLock);
+            this.socketService.emit(SocketEvent.ToggleRoomLock);
         }
     }
 
@@ -172,16 +172,14 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
     private hasBeenKickedListener = (playerId?: string) => {
         if (playerId && playerId === this.currentPlayer.id) {
-            this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+            this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
             this.errorService.showError(this.setError('Vous allez être redirigé vers le menu.', 'Raison: Vous avez été exclu de la partie.'));
-            // Changez la redirection vers la page d'accueil dans le notification service
             setTimeout(() => {
                 this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);
         } else if (playerId && playerId === 'allPlayers') {
-            this.socketService.emit(SocketEvent.leaveRoom, this.currentPlayer.roomId);
+            this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
             this.errorService.showError(this.setError('Vous allez être redirigé vers le menu.', "Raison: L'hôte s'est déconnecté de la partie."));
-            // Changez la redirection vers la page d'accueil dans le notification service
             setTimeout(() => {
                 this.router.navigate(['/home']);
             }, KICK_REDIRECT_DELAY);

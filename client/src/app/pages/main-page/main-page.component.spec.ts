@@ -61,7 +61,7 @@ describe('MainPageComponent', () => {
     });
 
     it('should cancel join page', () => {
-        component.cancelJoinGame({ isCanceled: true });
+        component.cancelJoinGame(true);
         expect(component.showJoinGamePopup).toBeFalse();
     });
 });

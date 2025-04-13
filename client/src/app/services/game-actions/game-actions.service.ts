@@ -67,13 +67,13 @@ export class GameActionsService {
     requestAction(coords: Coords): void {
         if (!this.TurnData.actions || !this.TurnData.actions.some((validAction: Coords) => this.helper.isEqual(coords, validAction))) return;
 
-        this.socketService.emit(SocketEvent.requestAction, coords);
+        this.socketService.emit(SocketEvent.RequestAction, coords);
         this.updateValidActions(false);
     }
 
     requestMove(coords: Coords): void {
         if (this.validMovesArray.some((move) => this.helper.isEqual(move, coords))) {
-            this.socketService.emit(SocketEvent.movePlayer, coords, (isValid: boolean) => {
+            this.socketService.emit(SocketEvent.MovePlayer, coords, (isValid: boolean) => {
                 if (isValid) {
                     this.removeValidMoves();
                     this.validMovesArray = [];

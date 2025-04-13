@@ -93,7 +93,7 @@ describe('AdminPageComponent', () => {
             size: 'SMALL',
             board: [],
         };
-        component.handleVisibilityChange({ updatedGame });
+        component.handleVisibilityChange(updatedGame);
 
         expect(mockAdminPageService.updateGame).toHaveBeenCalledWith(updatedGame);
     });

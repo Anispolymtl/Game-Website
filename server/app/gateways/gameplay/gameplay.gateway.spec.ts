@@ -147,7 +147,7 @@ describe('GameplayGateway unit tests', () => {
     const result = gateway.movePlayer(clientSocket, { x: 1, y: 1 });
     expect(result).toBe(true);
     expect(mockServer.to).toHaveBeenCalledWith('roomA');
-    expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.movePlayer, {
+    expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.MovePlayer, {
       avatar: 42,
       moves: [{ x: 1, y: 1 }],
     });
@@ -183,7 +183,7 @@ describe('GameplayGateway unit tests', () => {
       gateway.startGame(clientSocket, false);
       expect(gameplayServiceMock.startGame).toHaveBeenCalledWith('roomA', false);
       expect(mockServer.to).toHaveBeenCalledWith('roomA');
-      expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.startGame, expect.anything());
+      expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.StartGame, expect.anything());
       expect(mockRoomInfo.isStarted).toBe(false);
       jest.advanceTimersByTime(PLAYER_JOIN_WAIT_MS);
       expect(mockRoomInfo.isStarted).toBe(true);
@@ -219,10 +219,10 @@ describe('GameplayGateway unit tests', () => {
     gateway.nextTurn('roomA');
     expect(gameplayServiceMock.beginTurn).toHaveBeenCalledWith('roomA');
     expect(mockServer.to).toHaveBeenCalledWith('roomA');
-    expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.nextTurn, 'Bob');
+    expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.NextTurn, 'Bob');
     expect(mockRoomInfo.getPlayer).toHaveBeenCalledWith('p2');
     expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-      SocketEvent.updateCurrentPlayer,
+      SocketEvent.UpdateCurrentPlayer,
       expect.anything(),
       'p2'
     );
@@ -231,7 +231,7 @@ describe('GameplayGateway unit tests', () => {
   it('endTurn : emits event to given player', () => {
     gateway.endTurn('p2');
     expect(mockServer.to).toHaveBeenCalledWith('p2');
-    expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.endTurn);
+    expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.EndTurn);
   });
   describe('sendTurnData', () => {
     beforeEach(() => {});
@@ -268,7 +268,7 @@ describe('GameplayGateway unit tests', () => {
       expect(mockRoomInfo.isTurnDone).toHaveBeenCalled();
 
       expect(mockServer.to).toHaveBeenCalledWith('p1');
-      expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.sendTurnData, mockRoomInfo.TurnData);
+      expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.SendTurnData, mockRoomInfo.TurnData);
     });
     it('sendTurnData : processes valid moves but does not emit when turn is done', () => {
       const mockPlayer = { isActive: true } as unknown as Player;
@@ -338,7 +338,7 @@ describe('GameplayGateway unit tests', () => {
     gateway.nextTurn('roomA');
 
     expect(mockServer.to).toHaveBeenCalledWith('roomA');
-    expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.nextTurn, 'Bob');
+    expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.NextTurn, 'Bob');
     expect(spySendTurnData).toHaveBeenCalledWith({ player: 'p2', room: 'roomA' });
 
     expect(mockTimer.set).toHaveBeenCalledWith(expect.any(Function), ROUND_TIMER_SEC);
@@ -498,7 +498,7 @@ describe('GameplayGateway unit tests', () => {
 
       expect(mockRoomInfo.getPlayer).toHaveBeenCalledWith('socket-id');
       expect(mockRoomInfo.isDebug).toBe(true);
-      expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(SocketEvent.updateDebugMode, true);
+      expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(SocketEvent.UpdateDebugMode, true);
     });
 
     it('should not update debug mode if player is not organizer', () => {

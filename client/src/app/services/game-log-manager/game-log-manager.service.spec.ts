@@ -57,22 +57,22 @@ describe('GameLogManagerService', () => {
 
     describe('Socket Listeners', () => {
         it('should register all required socket event listeners on initialization', () => {
-            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.itemPickedUp, jasmine.any(Function));
-            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.nextTurn, jasmine.any(Function));
-            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.combatStarted, jasmine.any(Function));
-            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.evadeAttempt, jasmine.any(Function));
-            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.updateTileType, jasmine.any(Function));
-            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.updateDebugMode, jasmine.any(Function));
-            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.playerLeft, jasmine.any(Function));
-            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.startGame, jasmine.any(Function));
-            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.combatInfo, jasmine.any(Function));
-            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.combatDone, jasmine.any(Function));
-            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.kickedFromGame, jasmine.any(Function));
+            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.ItemPickedUp, jasmine.any(Function));
+            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.NextTurn, jasmine.any(Function));
+            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.CombatStarted, jasmine.any(Function));
+            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.EvadeAttempt, jasmine.any(Function));
+            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.UpdateTileType, jasmine.any(Function));
+            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.UpdateDebugMode, jasmine.any(Function));
+            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.PlayerLeft, jasmine.any(Function));
+            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.StartGame, jasmine.any(Function));
+            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.CombatInfo, jasmine.any(Function));
+            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.CombatDone, jasmine.any(Function));
+            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.KickedFromGame, jasmine.any(Function));
         });
 
         describe('ItemPickedUp event', () => {
             it('should create log entry when item is picked up', () => {
-                const itemPickedUpCallback = getSocketCallback(SocketEvent.itemPickedUp);
+                const itemPickedUpCallback = getSocketCallback(SocketEvent.ItemPickedUp);
 
                 itemPickedUpCallback({ player: 'Player1', itemType: '1', itemName: 'Sword' });
 
@@ -87,7 +87,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should handle missing item name', () => {
-                const itemPickedUpCallback = getSocketCallback(SocketEvent.itemPickedUp);
+                const itemPickedUpCallback = getSocketCallback(SocketEvent.ItemPickedUp);
 
                 itemPickedUpCallback({ player: 'Player1', itemType: '1', itemName: '' });
 
@@ -100,7 +100,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should not create log when itemType is "0"', () => {
-                const itemPickedUpCallback = getSocketCallback(SocketEvent.itemPickedUp);
+                const itemPickedUpCallback = getSocketCallback(SocketEvent.ItemPickedUp);
 
                 itemPickedUpCallback({ player: 'Player1', itemType: '0', itemName: 'Something' });
 
@@ -110,7 +110,7 @@ describe('GameLogManagerService', () => {
 
         describe('NextTurn event', () => {
             it('should create log entry for next turn', () => {
-                const nextTurnCallback = getSocketCallback(SocketEvent.nextTurn);
+                const nextTurnCallback = getSocketCallback(SocketEvent.NextTurn);
 
                 nextTurnCallback('Player2');
 
@@ -124,7 +124,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should not create log when player name is empty', () => {
-                const nextTurnCallback = getSocketCallback(SocketEvent.nextTurn);
+                const nextTurnCallback = getSocketCallback(SocketEvent.NextTurn);
 
                 nextTurnCallback('');
 
@@ -134,7 +134,7 @@ describe('GameLogManagerService', () => {
 
         describe('CombatStarted event', () => {
             it('should create log entry when combat starts', () => {
-                const combatStartedCallback = getSocketCallback(SocketEvent.combatStarted);
+                const combatStartedCallback = getSocketCallback(SocketEvent.CombatStarted);
 
                 combatStartedCallback({
                     attacker: { name: 'Player1', id: '1' },
@@ -152,7 +152,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should not create log when combat data is incomplete', () => {
-                const combatStartedCallback = getSocketCallback(SocketEvent.combatStarted);
+                const combatStartedCallback = getSocketCallback(SocketEvent.CombatStarted);
 
                 combatStartedCallback({ attacker: { name: 'Player1', id: '1' } });
 
@@ -162,7 +162,7 @@ describe('GameLogManagerService', () => {
 
         describe('EvadeAttempt event', () => {
             it('should create log entry for successful evade', () => {
-                const evadeAttemptCallback = getSocketCallback(SocketEvent.evadeAttempt);
+                const evadeAttemptCallback = getSocketCallback(SocketEvent.EvadeAttempt);
 
                 evadeAttemptCallback({ player: 'Player1', success: true });
 
@@ -177,7 +177,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should create log entry for failed evade', () => {
-                const evadeAttemptCallback = getSocketCallback(SocketEvent.evadeAttempt);
+                const evadeAttemptCallback = getSocketCallback(SocketEvent.EvadeAttempt);
 
                 evadeAttemptCallback({ player: 'Player1', success: false });
 
@@ -192,7 +192,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should not create log when player data is missing', () => {
-                const evadeAttemptCallback = getSocketCallback(SocketEvent.evadeAttempt);
+                const evadeAttemptCallback = getSocketCallback(SocketEvent.EvadeAttempt);
 
                 evadeAttemptCallback({ success: true });
 
@@ -202,7 +202,7 @@ describe('GameLogManagerService', () => {
 
         describe('UpdateTileType event', () => {
             it('should create log entry for opening a door', () => {
-                const updateTileTypeCallback = getSocketCallback(SocketEvent.updateTileType);
+                const updateTileTypeCallback = getSocketCallback(SocketEvent.UpdateTileType);
 
                 updateTileTypeCallback({ coords: { x: 1, y: 1 }, type: TileType.OPENED_DOOR });
 
@@ -217,7 +217,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should create log entry for closing a door', () => {
-                const updateTileTypeCallback = getSocketCallback(SocketEvent.updateTileType);
+                const updateTileTypeCallback = getSocketCallback(SocketEvent.UpdateTileType);
 
                 updateTileTypeCallback({ coords: { x: 1, y: 1 }, type: TileType.DOOR });
 
@@ -232,7 +232,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should use "Un joueur" when no active player is found', () => {
-                const updateTileTypeCallback = getSocketCallback(SocketEvent.updateTileType);
+                const updateTileTypeCallback = getSocketCallback(SocketEvent.UpdateTileType);
                 Object.defineProperty(playerServiceSpy, 'getPlayerList', {
                     get: () => [
                         { id: '1', name: 'Player1', score: 0, isPlaying: false, isOrganizer: false },
@@ -253,7 +253,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should not create log for non-door tile types', () => {
-                const updateTileTypeCallback = getSocketCallback(SocketEvent.updateTileType);
+                const updateTileTypeCallback = getSocketCallback(SocketEvent.UpdateTileType);
 
                 updateTileTypeCallback({ coords: { x: 1, y: 1 }, type: TileType.WALL });
 
@@ -263,7 +263,7 @@ describe('GameLogManagerService', () => {
 
         describe('UpdateDebugMode event', () => {
             it('should create log entry for enabling debug mode', () => {
-                const updateDebugModeCallback = getSocketCallback(SocketEvent.updateDebugMode);
+                const updateDebugModeCallback = getSocketCallback(SocketEvent.UpdateDebugMode);
 
                 updateDebugModeCallback(true);
 
@@ -277,7 +277,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should create log entry for disabling debug mode', () => {
-                const updateDebugModeCallback = getSocketCallback(SocketEvent.updateDebugMode);
+                const updateDebugModeCallback = getSocketCallback(SocketEvent.UpdateDebugMode);
 
                 updateDebugModeCallback(false);
 
@@ -291,7 +291,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should use "L\'organisateur" when no organizer is found', () => {
-                const updateDebugModeCallback = getSocketCallback(SocketEvent.updateDebugMode);
+                const updateDebugModeCallback = getSocketCallback(SocketEvent.UpdateDebugMode);
                 Object.defineProperty(playerServiceSpy, 'getPlayerList', {
                     get: () => [
                         { id: '1', name: 'Player1', score: 0, isPlaying: false, isOrganizer: false },
@@ -313,7 +313,7 @@ describe('GameLogManagerService', () => {
 
         describe('PlayerLeft event', () => {
             it('should create log entry when player leaves', () => {
-                const playerLeftCallback = getSocketCallback(SocketEvent.playerLeft);
+                const playerLeftCallback = getSocketCallback(SocketEvent.PlayerLeft);
 
                 playerLeftCallback({ name: 'Player3' });
 
@@ -327,7 +327,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should not create log when player name is missing', () => {
-                const playerLeftCallback = getSocketCallback(SocketEvent.playerLeft);
+                const playerLeftCallback = getSocketCallback(SocketEvent.PlayerLeft);
 
                 playerLeftCallback({});
 
@@ -335,7 +335,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should log game end if a player has winning score', () => {
-                const playerLeftCallback = getSocketCallback(SocketEvent.playerLeft);
+                const playerLeftCallback = getSocketCallback(SocketEvent.PlayerLeft);
                 Object.defineProperty(playerServiceSpy, 'getPlayerList', {
                     get: () => [
                         { id: '1', name: 'Player1', score: WINNING_SCORE, isPlaying: true, isOrganizer: false },
@@ -364,7 +364,7 @@ describe('GameLogManagerService', () => {
 
         describe('StartGame event', () => {
             it('should log game end if a player has winning score', () => {
-                const startGameCallback = getSocketCallback(SocketEvent.startGame);
+                const startGameCallback = getSocketCallback(SocketEvent.StartGame);
                 const winningPlayer = { id: '1', name: 'Player1', score: WINNING_SCORE };
 
                 startGameCallback({
@@ -382,7 +382,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should not create log when game is not finished', () => {
-                const startGameCallback = getSocketCallback(SocketEvent.startGame);
+                const startGameCallback = getSocketCallback(SocketEvent.StartGame);
 
                 startGameCallback({ isFinished: false });
 
@@ -390,7 +390,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should not create log when no winner is found', () => {
-                const startGameCallback = getSocketCallback(SocketEvent.startGame);
+                const startGameCallback = getSocketCallback(SocketEvent.StartGame);
 
                 startGameCallback({
                     isFinished: true,
@@ -410,7 +410,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should format evade message correctly', () => {
-                const combatInfoCallback = getSocketCallback(SocketEvent.combatInfo);
+                const combatInfoCallback = getSocketCallback(SocketEvent.CombatInfo);
 
                 combatInfoCallback('Player1 évite votre attaque');
 
@@ -425,7 +425,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should format successful attack against current player message correctly', () => {
-                const combatInfoCallback = getSocketCallback(SocketEvent.combatInfo);
+                const combatInfoCallback = getSocketCallback(SocketEvent.CombatInfo);
 
                 combatInfoCallback('Player1 vous attaque et réussit');
 
@@ -440,7 +440,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should format missed attack against current player message correctly', () => {
-                const combatInfoCallback = getSocketCallback(SocketEvent.combatInfo);
+                const combatInfoCallback = getSocketCallback(SocketEvent.CombatInfo);
 
                 combatInfoCallback('Player1 vous attaque mais manque son coup');
 
@@ -455,7 +455,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should format successful attack by current player message correctly', () => {
-                const combatInfoCallback = getSocketCallback(SocketEvent.combatInfo);
+                const combatInfoCallback = getSocketCallback(SocketEvent.CombatInfo);
 
                 combatInfoCallback('Votre attaque contre Player1 réussit');
 
@@ -470,7 +470,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should format win combat message correctly', () => {
-                const combatInfoCallback = getSocketCallback(SocketEvent.combatInfo);
+                const combatInfoCallback = getSocketCallback(SocketEvent.CombatInfo);
 
                 combatInfoCallback('Vous remportez le combat');
 
@@ -485,7 +485,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should format lose combat message correctly', () => {
-                const combatInfoCallback = getSocketCallback(SocketEvent.combatInfo);
+                const combatInfoCallback = getSocketCallback(SocketEvent.CombatInfo);
 
                 combatInfoCallback('Vous avez perdu le combat');
 
@@ -502,7 +502,7 @@ describe('GameLogManagerService', () => {
 
         describe('CombatDone event', () => {
             it('should create log entry for string format winner', () => {
-                const combatDoneCallback = getSocketCallback(SocketEvent.combatDone);
+                const combatDoneCallback = getSocketCallback(SocketEvent.CombatDone);
 
                 combatDoneCallback('Player1 remporte le combat 1');
 
@@ -517,7 +517,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should create log entry for object format winner', () => {
-                const combatDoneCallback = getSocketCallback(SocketEvent.combatDone);
+                const combatDoneCallback = getSocketCallback(SocketEvent.CombatDone);
 
                 combatDoneCallback({ winner: { name: 'Player1', id: '1' } });
 
@@ -532,7 +532,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should log game end if winner has winning score', () => {
-                const combatDoneCallback = getSocketCallback(SocketEvent.combatDone);
+                const combatDoneCallback = getSocketCallback(SocketEvent.CombatDone);
                 Object.defineProperty(playerServiceSpy, 'getPlayerList', {
                     get: () => [
                         { id: '1', name: 'Player1', score: WINNING_SCORE, isPlaying: true, isOrganizer: false },
@@ -559,7 +559,7 @@ describe('GameLogManagerService', () => {
             });
 
             it('should not create log when winner information is missing', () => {
-                const combatDoneCallback = getSocketCallback(SocketEvent.combatDone);
+                const combatDoneCallback = getSocketCallback(SocketEvent.CombatDone);
 
                 combatDoneCallback({});
                 gameLogServiceSpy.addLogEntry.calls.reset();
@@ -572,7 +572,7 @@ describe('GameLogManagerService', () => {
 
         describe('KickedFromGame event', () => {
             it('should log game end when kicked with winner info', () => {
-                const kickedFromGameCallback = getSocketCallback(SocketEvent.kickedFromGame);
+                const kickedFromGameCallback = getSocketCallback(SocketEvent.KickedFromGame);
                 Object.defineProperty(playerServiceSpy, 'getPlayerList', {
                     get: () => [{ id: '1', name: 'Player1', score: WINNING_SCORE, isPlaying: true, isOrganizer: false }],
                 });
@@ -592,7 +592,7 @@ describe('GameLogManagerService', () => {
             });
 
             it("should not log game end when title doesn't match winner pattern", () => {
-                const kickedFromGameCallback = getSocketCallback(SocketEvent.kickedFromGame);
+                const kickedFromGameCallback = getSocketCallback(SocketEvent.KickedFromGame);
 
                 kickedFromGameCallback({
                     title: 'Some other reason',

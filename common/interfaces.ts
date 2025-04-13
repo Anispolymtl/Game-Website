@@ -94,6 +94,12 @@ export interface PlayerAttributes {
     randomValue?: number;
 }
 
+export interface BasicAttributes {
+    name: string;
+    key: string;
+    description: string;
+}
+
 export interface JoinRoomResponse {
     success: boolean;
     roomId: string;

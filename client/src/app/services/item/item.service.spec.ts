@@ -39,7 +39,7 @@ describe('ItemService', () => {
     describe('updateTileItem', () => {
         it('should update item state and board if conditions are met', () => {
             const coords: Coords = { x: 1, y: 1 };
-            const item = ItemType.RAND;
+            const item = ItemType.RANDOM;
 
             mockItemStateService.isItemAtCap.and.returnValue(false);
             mockBoardService.getTileType.and.returnValue(TERRAIN_TILES[0]);
@@ -56,7 +56,7 @@ describe('ItemService', () => {
 
         it('should not update if item is at cap', () => {
             const coords: Coords = { x: 1, y: 1 };
-            const item = ItemType.RAND;
+            const item = ItemType.RANDOM;
 
             mockItemStateService.isItemAtCap.and.returnValue(true);
 
@@ -68,7 +68,7 @@ describe('ItemService', () => {
 
         it('should not update if tile is not a terrain tile', () => {
             const coords: Coords = { x: 1, y: 1 };
-            const item = ItemType.RAND;
+            const item = ItemType.RANDOM;
 
             mockItemStateService.isItemAtCap.and.returnValue(false);
             mockBoardService.getTileType.and.returnValue(TileType.WALL);
@@ -84,7 +84,7 @@ describe('ItemService', () => {
         it('should move an item if move is valid', () => {
             const initCoords: Coords = { x: 1, y: 1 };
             const finalCoords: Coords = { x: 2, y: 2 };
-            const item = ItemType.RAND;
+            const item = ItemType.RANDOM;
 
             mockBoardService.getTileType.and.returnValue(TERRAIN_TILES[0]);
             mockItemStateService.isItemAtCap.and.returnValue(false);

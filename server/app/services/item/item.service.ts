@@ -23,21 +23,21 @@ export class ItemService {
 
                 if (tile.item === ItemType.FLAG) {
                     player.hasFlag = true;
-                    roomInfo.emitToRoom(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
+                    roomInfo.emitToRoom(SocketEvent.UpdatePlayersList, roomInfo.getPlayerList());
                 }
 
-                if (tile.item === ItemType.ATTR1 || tile.item === ItemType.ATTR2) {
+                if (tile.item === ItemType.ATTRIBUTE1 || tile.item === ItemType.ATTRIBUTE2) {
                     this.handleAttrItemEffect(roomInfo, playerId, tile.item, true);
                 }
 
-                roomInfo.emitToRoom(SocketEvent.itemPickedUp, {
+                roomInfo.emitToRoom(SocketEvent.ItemPickedUp, {
                     player: player.name,
                     itemType: tile.item.toString(),
                     itemName: ITEM_TYPE_TITLE[tile.item],
                 });
                 tile.item = ItemType.NONE;
-                roomInfo.emitToRoom(SocketEvent.itemRemoved, coords);
-                roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, playerId);
+                roomInfo.emitToRoom(SocketEvent.ItemRemoved, coords);
+                roomInfo.emitToPlayer(SocketEvent.UpdateCurrentPlayer, player, playerId);
             } else {
                 this.handleInventoryFull(roomInfo, playerId, coords);
             }
@@ -48,7 +48,7 @@ export class ItemService {
         const tile = roomInfo.getBoardTile(coords);
         const itemPickedUp: ItemPickedUpResponse = { type: tile.item, coords };
 
-        roomInfo.emitToPlayer(SocketEvent.inventoryFull, itemPickedUp, playerId);
+        roomInfo.emitToPlayer(SocketEvent.InventoryFull, itemPickedUp, playerId);
     }
 
     handleItemRejection(roomInfo: RoomInfo, item: ItemPickedUpResponse, playerId: string): void {
@@ -63,7 +63,7 @@ export class ItemService {
                 droppedItem.type = player.inventory[index];
                 player.inventory[index] = item.type;
 
-                if (droppedItem.type === ItemType.ATTR1 || droppedItem.type === ItemType.ATTR2) {
+                if (droppedItem.type === ItemType.ATTRIBUTE1 || droppedItem.type === ItemType.ATTRIBUTE2) {
                     this.handleAttrItemEffect(roomInfo, playerId, item.rejected, false);
                 }
 
@@ -75,9 +75,9 @@ export class ItemService {
             }
         }
         tile.item = droppedItem.type;
-        roomInfo.emitToRoom(SocketEvent.itemAdded, droppedItem);
-        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, playerId);
-        roomInfo.emitToRoom(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
+        roomInfo.emitToRoom(SocketEvent.ItemAdded, droppedItem);
+        roomInfo.emitToPlayer(SocketEvent.UpdateCurrentPlayer, player, playerId);
+        roomInfo.emitToRoom(SocketEvent.UpdatePlayersList, roomInfo.getPlayerList());
     }
 
     handleItemsDrop(roomInfo: RoomInfo, playerId: string): void {
@@ -85,7 +85,7 @@ export class ItemService {
         for (const item of playerData.player.inventory) {
             if (item === ItemType.NONE) continue;
 
-            if (item === ItemType.ATTR1 || item === ItemType.ATTR2) {
+            if (item === ItemType.ATTRIBUTE1 || item === ItemType.ATTRIBUTE2) {
                 this.handleAttrItemEffect(roomInfo, playerId, item, false);
             }
 
@@ -98,16 +98,16 @@ export class ItemService {
             if (nearestFreeCoords) {
                 const tile = roomInfo.getBoardTile(nearestFreeCoords);
                 tile.item = item;
-                roomInfo.emitToRoom(SocketEvent.itemAdded, { type: item, coords: nearestFreeCoords });
+                roomInfo.emitToRoom(SocketEvent.ItemAdded, { type: item, coords: nearestFreeCoords });
             }
         }
         playerData.player.inventory.splice(0, playerData.player.inventory.length);
-        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, playerData.player, playerId);
-        roomInfo.emitToRoom(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
+        roomInfo.emitToPlayer(SocketEvent.UpdateCurrentPlayer, playerData.player, playerId);
+        roomInfo.emitToRoom(SocketEvent.UpdatePlayersList, roomInfo.getPlayerList());
     }
 
     handleCondItemEffect(attacker: Player, defender: Player, add: boolean): void {
-        if (attacker.inventory.includes(ItemType.COND1)) {
+        if (attacker.inventory.includes(ItemType.CONDITION1)) {
             if (add) {
                 attacker.attributes.attack += ITEM_BONUS_TWO;
             } else {
@@ -115,7 +115,7 @@ export class ItemService {
             }
         }
 
-        if (defender.inventory.includes(ItemType.COND2)) {
+        if (defender.inventory.includes(ItemType.CONDITION2)) {
             if (add) {
                 defender.attributes.defense += ITEM_BONUS_TWO;
             } else {
@@ -124,9 +124,9 @@ export class ItemService {
         }
     }
 
-    handleFonc2ItemEffect(roomInfo: RoomInfo, playerId: string): boolean {
+    handleFUNCTION2ItemEffect(roomInfo: RoomInfo, playerId: string): boolean {
         const player = roomInfo.getPlayer(playerId);
-        if (player.inventory.includes(ItemType.FONC2)) {
+        if (player.inventory.includes(ItemType.FUNCTION2)) {
             return true;
         }
         return false;
@@ -136,16 +136,16 @@ export class ItemService {
     private handleAttrItemEffect(roomInfo: RoomInfo, playerId: string, item: ItemType, add: boolean): void {
         const player = roomInfo.getPlayer(playerId);
 
-        if (item === ItemType.ATTR1 && add) {
+        if (item === ItemType.ATTRIBUTE1 && add) {
             player.attributes.movement += ITEM_BONUS_ONE;
             player.attributes.attack += ITEM_BONUS_ONE;
-        } else if (item === ItemType.ATTR1 && !add) {
+        } else if (item === ItemType.ATTRIBUTE1 && !add) {
             player.attributes.movement -= ITEM_BONUS_ONE;
             player.attributes.attack -= ITEM_BONUS_ONE;
-        } else if (item === ItemType.ATTR2 && add) {
+        } else if (item === ItemType.ATTRIBUTE2 && add) {
             player.attributes.movement -= ITEM_BONUS_ONE;
             player.attributes.defense += ITEM_BONUS_TWO;
-        } else if (item === ItemType.ATTR2 && !add) {
+        } else if (item === ItemType.ATTRIBUTE2 && !add) {
             player.attributes.movement += ITEM_BONUS_ONE;
             player.attributes.defense -= ITEM_BONUS_TWO;
         }

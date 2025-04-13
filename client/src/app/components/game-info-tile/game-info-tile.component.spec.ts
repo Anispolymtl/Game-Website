@@ -87,7 +87,8 @@ describe('GameInfoTileComponent', () => {
 
         component.onVisibilityChange(updatedGame);
 
-        expect(spy).toHaveBeenCalledWith({ updatedGame: { ...updatedGame, visibility: !mockGame.visibility } });
+        const expectedGame = { ...updatedGame, visibility: !mockGame.visibility };
+        expect(spy).toHaveBeenCalledWith(expectedGame);
     });
 
     it('should handle game selection for visible game', fakeAsync(() => {

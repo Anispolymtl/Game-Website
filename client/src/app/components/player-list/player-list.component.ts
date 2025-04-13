@@ -38,7 +38,7 @@ export class PlayerListComponent implements OnInit, OnDestroy {
                 this.playerList = players;
             });
         }
-        this.socketService.emit(SocketEvent.updatePlayersList);
+        this.socketService.emit(SocketEvent.UpdatePlayersList);
     }
 
     ngOnDestroy(): void {

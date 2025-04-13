@@ -7,7 +7,7 @@ import { InventoryTileComponent } from './inventory-tile.component';
 describe('InventoryTileComponent', () => {
     let component: InventoryTileComponent;
     let fixture: ComponentFixture<InventoryTileComponent>;
-    const mockType = ItemType.ATTR1;
+    const mockType = ItemType.ATTRIBUTE1;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({

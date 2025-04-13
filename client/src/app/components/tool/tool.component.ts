@@ -19,7 +19,7 @@ export class ToolComponent implements OnInit, OnDestroy {
 
     readonly defaultBoxShadow: string;
 
-    toolSubscription: Subscription;
+    private toolSubscription: Subscription;
     tileDescription: string;
     tileTitle: string;
 

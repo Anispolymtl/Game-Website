@@ -34,7 +34,7 @@ describe('ImageService', () => {
 
     describe('getItemImage', () => {
         it('should return the correct image path for a given item type', () => {
-            const tileItem = ItemType.ATTR1;
+            const tileItem = ItemType.ATTRIBUTE1;
             const expectedPath = `./assets/items/${tileItem}.png`;
             expect(service.getItemImage(tileItem)).toBe(expectedPath);
         });

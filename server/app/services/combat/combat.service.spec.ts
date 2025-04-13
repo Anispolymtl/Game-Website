@@ -165,7 +165,7 @@ describe('CombatService', () => {
 
         itemService = {
             handleCondItemEffect: jest.fn(),
-            handleFonc2ItemEffect: jest.fn(),
+            handleFUNCTION2ItemEffect: jest.fn(),
         } as unknown as jest.Mocked<ItemService>;
 
         const module: TestingModule = await Test.createTestingModule({
@@ -203,17 +203,17 @@ describe('CombatService', () => {
             expect(mockRoomInfo.timer.savePrimary).toHaveBeenCalled();
 
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.updateCurrentPlayer,
+                SocketEvent.UpdateCurrentPlayer,
                 mockAttacker,
                 attackerId
             );
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.updateCurrentPlayer,
+                SocketEvent.UpdateCurrentPlayer,
                 mockDefender,
                 defenderId
             );
             expect(mockRoomInfo.emitToCombat).toHaveBeenCalledWith(
-                SocketEvent.combatStarted,
+                SocketEvent.CombatStarted,
                 { attacker: mockAttacker, defender: mockDefender }
             );
 
@@ -307,7 +307,7 @@ describe('CombatService', () => {
 
             const expectedMessage = `${mockAttacker.name} a quitté le jeu, ${mockDefender.name} remporte la partie!`;
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 expectedMessage,
                 defenderId
             );
@@ -335,7 +335,7 @@ describe('CombatService', () => {
             testPrivateMethod(combatService, 'initiateAttack', mockRoomInfo);
 
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.beginAttackTurn,
+                SocketEvent.BeginAttackTurn,
                 null,
                 attackerId
             );
@@ -428,7 +428,7 @@ describe('CombatService', () => {
             testPrivateMethod(combatService, 'finishCombat', mockRoomInfo, endMessage);
 
             expect(mockRoomInfo.emitToCombat).toHaveBeenCalledWith(
-                SocketEvent.combatDone,
+                SocketEvent.CombatDone,
                 endMessage
             );
 
@@ -486,7 +486,7 @@ describe('CombatService', () => {
             testPrivateMethod(combatService, 'combatTurn', mockRoomInfo, CombatOption.ATTACK);
 
             expect(mockRoomInfo.emitToCombat).toHaveBeenCalledWith(
-                SocketEvent.updateCombatants,
+                SocketEvent.UpdateCombatants,
                 {
                     attacker: mockAttacker,
                     defender: mockDefender,
@@ -523,7 +523,7 @@ describe('CombatService', () => {
 
             expect(result).toBe(`${mockAttacker.name} s'évade!`);
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 'Votre tentative d\'évasion réussit!',
                 attackerId
             );
@@ -537,7 +537,7 @@ describe('CombatService', () => {
             expect(result).toBe('');
             expect(mockAttacker.attributes.evade).toBe(1);
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 'Votre tentative d\'évasion échoue!',
                 attackerId
             );
@@ -602,7 +602,7 @@ describe('CombatService', () => {
 
             expect(result).toBe('');
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 `Votre attaque contre ${mockDefender.name} a réussit!`,
                 attackerId
             );
@@ -637,7 +637,7 @@ describe('CombatService', () => {
 
             expect(result).toBe('');
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 `${mockDefender.name} évite votre attaque!`,
                 attackerId
             );
@@ -675,7 +675,7 @@ describe('CombatService', () => {
             });
 
             expect(mockRoomInfo.emitToCombat).toHaveBeenCalledWith(
-                SocketEvent.updateDiceResults,
+                SocketEvent.UpdateDiceResults,
                 expect.any(Object)
             );
         });
@@ -1073,7 +1073,7 @@ describe('CombatService', () => {
 
             expect(mockAttacker.score).toBe(1);
             expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(
-                SocketEvent.scoreIncreased,
+                SocketEvent.ScoreIncreased,
                 mockAttacker.name
             );
         });
@@ -1098,7 +1098,7 @@ describe('CombatService', () => {
             testPrivateMethod(combatService, 'emitDiceResults', mockRoomInfo, diceResults);
 
             expect(mockRoomInfo.emitToCombat).toHaveBeenCalledWith(
-                SocketEvent.updateDiceResults,
+                SocketEvent.UpdateDiceResults,
                 {
                     attackerRoll: 8,
                     defenderRoll: 6
@@ -1116,7 +1116,7 @@ describe('CombatService', () => {
             testPrivateMethod(combatService, 'emitDiceResults', mockRoomInfo, diceResults);
 
             expect(mockRoomInfo.emitToCombat).toHaveBeenCalledWith(
-                SocketEvent.updateDiceResults,
+                SocketEvent.UpdateDiceResults,
                 {
                     attackerRoll: 6,
                     defenderRoll: 8
@@ -1130,12 +1130,12 @@ describe('CombatService', () => {
             testPrivateMethod(combatService, 'emitAttackSuccessMessage', mockRoomInfo, mockAttacker, mockDefender);
 
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 `Votre attaque contre ${mockDefender.name} a réussit!`,
                 attackerId
             );
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 `${mockAttacker.name} vous attaque et réussit!`,
                 defenderId
             );
@@ -1145,12 +1145,12 @@ describe('CombatService', () => {
             testPrivateMethod(combatService, 'emitAttackFailedMessage', mockRoomInfo, mockAttacker, mockDefender);
 
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 `${mockDefender.name} évite votre attaque!`,
                 attackerId
             );
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 `${mockAttacker.name} vous attaque, mais il manque son coup!`,
                 defenderId
             );
@@ -1160,12 +1160,12 @@ describe('CombatService', () => {
             testPrivateMethod(combatService, 'emitEvadeSuccessMessage', mockRoomInfo, mockAttacker, mockDefender);
 
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 'Votre tentative d\'évasion réussit!',
                 attackerId
             );
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 `${mockAttacker.name} s'évade!`,
                 defenderId
             );
@@ -1175,12 +1175,12 @@ describe('CombatService', () => {
             testPrivateMethod(combatService, 'emitEvadeFailedMessage', mockRoomInfo, mockAttacker, mockDefender);
 
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 'Votre tentative d\'évasion échoue!',
                 attackerId
             );
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 `${mockAttacker.name} tente s'évader, mais échoue!`,
                 defenderId
             );
@@ -1190,12 +1190,12 @@ describe('CombatService', () => {
             testPrivateMethod(combatService, 'emitCombatEndMessage', mockRoomInfo, mockAttacker, mockDefender);
 
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 'Vous remportez le combat! :)))))',
                 attackerId
             );
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.combatInfo,
+                SocketEvent.CombatInfo,
                 'Vous avez perdu le combat! :(((((',
                 defenderId
             );

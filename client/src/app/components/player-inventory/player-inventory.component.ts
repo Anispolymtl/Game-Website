@@ -36,17 +36,17 @@ export class PlayerInventoryComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
-        this.socketService.on(SocketEvent.inventoryFull, this.inventoryFullListener);
+        this.socketService.on(SocketEvent.InventoryFull, this.inventoryFullListener);
     }
 
     ngOnDestroy() {
-        this.socketService.off(SocketEvent.inventoryFull, this.inventoryFullListener);
+        this.socketService.off(SocketEvent.InventoryFull, this.inventoryFullListener);
     }
 
     onItemRejection(item: ItemType): void {
         this.inventoryFull = false;
         const rejectedItem: ItemPickedUpResponse = { type: this.itemPickedUp, coords: this.itemCoords, rejected: item };
-        this.socketService.emit(SocketEvent.itemRejected, rejectedItem);
+        this.socketService.emit(SocketEvent.ItemRejected, rejectedItem);
     }
 
     private inventoryFullListener = (item: ItemPickedUpResponse) => {

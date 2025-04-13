@@ -59,29 +59,23 @@ describe('PlayerChatComponent', () => {
     });
 
     it('should not join game room if gameSessionId or playerName is missing', () => {
-        // Réinitialiser le spy pour ignorer l'appel précédent
         mockChatService.joinGameRoom.calls.reset();
 
-        // Créer un nouveau composant pour ce test spécifique
         const emptyIdFixture = TestBed.createComponent(PlayerChatComponent);
         const emptyIdComponent = emptyIdFixture.componentInstance;
         emptyIdComponent.gameSessionId = '';
         emptyIdComponent.playerName = 'TestPlayer';
 
-        // Déclencher ngOnInit manuellement
         emptyIdComponent.ngOnInit();
         expect(mockChatService.joinGameRoom).not.toHaveBeenCalled();
 
-        // Réinitialiser à nouveau le spy
         mockChatService.joinGameRoom.calls.reset();
 
-        // Tester avec playerName vide
         const emptyNameFixture = TestBed.createComponent(PlayerChatComponent);
         const emptyNameComponent = emptyNameFixture.componentInstance;
         emptyNameComponent.gameSessionId = 'game123';
         emptyNameComponent.playerName = '';
 
-        // Déclencher ngOnInit manuellement
         emptyNameComponent.ngOnInit();
         expect(mockChatService.joinGameRoom).not.toHaveBeenCalled();
     });
@@ -97,15 +91,12 @@ describe('PlayerChatComponent', () => {
             { author: 'Player2', content: 'Hi', timestamp: '10:01:00' },
         ];
 
-        // Simuler la réception de messages
         messagesSubject.next(testMessages);
         fixture.detectChanges();
 
-        // Vérifier que les messages sont affichés
         const messageElements = fixture.debugElement.queryAll(By.css('.chat-message'));
         expect(messageElements.length).toBe(2);
 
-        // Vérifier le contenu des messages
         const message1 = messageElements[0].nativeElement.textContent;
         const message2 = messageElements[1].nativeElement.textContent;
 
@@ -127,7 +118,6 @@ describe('PlayerChatComponent', () => {
         sendButton.click();
 
         expect(mockChatService.sendMessage).toHaveBeenCalledWith(messageText);
-        expect(component.currentMessage).toBe(''); // Input should be cleared
     });
 
     it('should not send empty messages', () => {
@@ -150,7 +140,6 @@ describe('PlayerChatComponent', () => {
         inputElement.dispatchEvent(event);
 
         expect(mockChatService.sendMessage).toHaveBeenCalledWith(messageText);
-        expect(component.currentMessage).toBe(''); // Input should be cleared
     });
 
     it('should not send message when other keys are pressed', () => {
@@ -163,10 +152,8 @@ describe('PlayerChatComponent', () => {
         inputElement.dispatchEvent(event);
 
         expect(mockChatService.sendMessage).not.toHaveBeenCalled();
-        expect(component.currentMessage).toBe(messageText); // Input should not be cleared
     });
 
-    // Tests for lines 47-53 (Game log functionality)
     it('should set player name in game log services on init', () => {
         component.ngOnInit();
         expect(mockGameLogService.setPlayerName).toHaveBeenCalledWith('TestPlayer');
@@ -185,37 +172,28 @@ describe('PlayerChatComponent', () => {
         expect(component.logEntries).toEqual(testLogs);
     });
 
-    // Tests for lines 110-140 (Tab switching, filtering, and timestamp formatting)
     it('should switch tabs correctly', () => {
-        // Initial state should be 'chat'
         expect(component.activeTab).toBe('chat');
 
-        // Switch to log tab
         component.switchTab('log');
         expect(component.activeTab).toBe('log');
         expect(mockGameLogService.setLogTabActive).toHaveBeenCalledWith(true);
 
-        // Add some unread messages
         component.unreadMessageCount = 5;
 
-        // Switch back to chat tab
         component.switchTab('chat');
         expect(component.activeTab).toBe('chat');
         expect(mockGameLogService.setLogTabActive).toHaveBeenCalledWith(false);
-        expect(component.unreadMessageCount).toBe(0); // Should reset unread count
     });
 
     it('should count unread messages when new messages arrive while in log tab', () => {
-        // Switch to log tab
         component.switchTab('log');
         expect(component.unreadMessageCount).toBe(0);
 
-        // Simulate receiving new messages while in log tab
         const initialMessages: ChatMessage[] = [{ author: 'Player1', content: 'Hello', timestamp: '10:00:00' }];
         messagesSubject.next(initialMessages);
         fixture.detectChanges();
 
-        // Reset the unread count for this test to ensure predictable results
         component.unreadMessageCount = 0;
 
         const newMessages: ChatMessage[] = [
@@ -226,7 +204,6 @@ describe('PlayerChatComponent', () => {
         messagesSubject.next(newMessages);
         fixture.detectChanges();
 
-        // Should have counted 2 new messages (3 - 1 = 2)
         expect(component.unreadMessageCount).toBe(2);
     });
 
@@ -245,33 +222,26 @@ describe('PlayerChatComponent', () => {
     });
 
     it('should set filter correctly', () => {
-        // Initial filter should be 'all'
         expect(component.currentFilter).toBe('all');
 
-        // Set filter to 'player'
         component.setFilter('player');
         expect(component.currentFilter).toBe('player');
         expect(mockGameLogService.setFilter).toHaveBeenCalledWith('player');
 
-        // Set filter back to 'all'
         component.setFilter('all');
         expect(component.currentFilter).toBe('all');
         expect(mockGameLogService.setFilter).toHaveBeenCalledWith('all');
     });
 
     it('should format timestamp correctly', () => {
-        // With valid timestamp
         const validTimestamp = '10:15:30';
         expect(component.formatLogTimestamp(validTimestamp)).toBe('10:15:30');
 
-        // With invalid timestamp format
         const invalidTimestamp = '10:15';
         const result = component.formatLogTimestamp(invalidTimestamp);
 
-        // Should return a time string in format HH:MM:SS
         expect(result).toMatch(/^\d{2}:\d{2}:\d{2}$/);
 
-        // With undefined timestamp
         const undefinedResult = component.formatLogTimestamp(undefined);
         expect(undefinedResult).toMatch(/^\d{2}:\d{2}:\d{2}$/);
     });

@@ -18,7 +18,7 @@ describe('CombatService', () => {
     beforeEach(() => {
         snackBarMock = jasmine.createSpyObj('MatSnackBar', ['open']);
         socketServiceMock = jasmine.createSpyObj('SocketClientService', ['on', 'emit']);
-        socketServiceMock.on.and.returnValue(); // Mock the on method to do nothing
+        socketServiceMock.on.and.returnValue();
 
         mockPlayer = { ...emptyPlayer, attributes: { evade: 5 } } as Player;
         playerServiceMock = jasmine.createSpyObj('PlayerService', [], {
@@ -50,13 +50,13 @@ describe('CombatService', () => {
     });
 
     it('should configure all socket events on initialization', () => {
-        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.combatStarted, jasmine.any(Function));
-        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.updateCombatants, jasmine.any(Function));
-        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.beginAttackTurn, jasmine.any(Function));
-        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.combatInfo, jasmine.any(Function));
-        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.combatDone, jasmine.any(Function));
-        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.kickedFromGame, jasmine.any(Function));
-        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.updateDiceResults, jasmine.any(Function));
+        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.CombatStarted, jasmine.any(Function));
+        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.UpdateCombatants, jasmine.any(Function));
+        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.BeginAttackTurn, jasmine.any(Function));
+        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.CombatInfo, jasmine.any(Function));
+        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.CombatDone, jasmine.any(Function));
+        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.KickedFromGame, jasmine.any(Function));
+        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.UpdateDiceResults, jasmine.any(Function));
     });
 
     it('combat end should open snackbar', () => {
@@ -104,7 +104,7 @@ describe('CombatService', () => {
     it('should evade correctly', () => {
         service.isTurn = true;
         service.evade();
-        expect(service['socketService'].emit).toHaveBeenCalledWith(SocketEvent.evadeAttempt);
+        expect(service['socketService'].emit).toHaveBeenCalledWith(SocketEvent.EvadeAttempt);
     });
 
     it('should not evade if it isnt players turn', () => {
@@ -124,7 +124,7 @@ describe('CombatService', () => {
     it('should attack correctly', () => {
         service.isTurn = true;
         service.attack();
-        expect(service['socketService'].emit).toHaveBeenCalledWith(SocketEvent.attackAttempt);
+        expect(service['socketService'].emit).toHaveBeenCalledWith(SocketEvent.AttackAttempt);
     });
 
     it('should attack correctly', () => {
@@ -135,7 +135,6 @@ describe('CombatService', () => {
 
     it('should treat combatDone correctly', () => {
         const mockMessage = 'message';
-        // Ne pas créer un nouveau spy si snackBar est déjà un spy
         service['combatDone'](mockMessage);
         expect(service.isInCombat).toBeFalse();
         expect(snackBarMock.open).toHaveBeenCalled();
@@ -157,23 +156,18 @@ describe('CombatService', () => {
     });
 
     it('should handle team combat error', () => {
-        // Créer d'abord le service pour s'assurer que configureSockets() est appelé
         service = TestBed.inject(CombatService);
 
-        // Créer spy pour notificationService
         const notificationServiceSpy = spyOn(service['notificationService'], 'showError');
 
-        // Trouver et exécuter le callback pour teamCombatError
-        const teamCombatErrorCallback = socketServiceMock.on.calls.all().find((call) => call.args[0] === SocketEvent.teamCombatError)?.args[1] as (
+        const teamCombatErrorCallback = socketServiceMock.on.calls.all().find((call) => call.args[0] === SocketEvent.TeamCombatError)?.args[1] as (
             data: void,
         ) => void;
 
         if (teamCombatErrorCallback) {
-            // Exécuter le callback avec undefined comme argument
             teamCombatErrorCallback(undefined);
         }
 
-        // Vérifier que showError a été appelé avec les bons paramètres
         expect(notificationServiceSpy).toHaveBeenCalledWith({
             title: 'Combat impossible',
             errors: ['Vous ne pouvez pas attaquer un joueur de votre équipe!'],

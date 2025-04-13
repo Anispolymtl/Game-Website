@@ -146,7 +146,7 @@ describe('ConnectionGateway', () => {
 
             gateway.validateCurrentPlayer(mockSocket as Socket, player);
             expect(mockServer.to(player.roomId)).toBeTruthy();
-            expect(mockServer.to(player.roomId).emit).toBeCalledWith(SocketEvent.roomAutoLock, 'roomLocked');
+            expect(mockServer.to(player.roomId).emit).toBeCalledWith(SocketEvent.RoomAutoLock, 'roomLocked');
         });
         it('should throw error when validation fails', () => {
             const player: Player = {
@@ -208,7 +208,7 @@ describe('ConnectionGateway', () => {
             await gateway.handleAvatarSelected(mockSocket as Socket, emptyPlayer);
             expect(playerService.handleAvatarSelected.calledWith(mockSocket, emptyPlayer)).toBeTruthy();
             expect(mockServer.to).toBeCalledWith(emptyPlayer.roomId);
-            expect(mockServer.to(emptyPlayer.roomId).emit).toBeCalledWith(SocketEvent.updatePlayersList, [{} as unknown as Player]);
+            expect(mockServer.to(emptyPlayer.roomId).emit).toBeCalledWith(SocketEvent.UpdatePlayersList, [{} as unknown as Player]);
         });
         it('should throw an error if the function fails', async () => {
             playerService.handleAvatarSelected.throws(new Error('Test error'));
@@ -222,7 +222,7 @@ describe('ConnectionGateway', () => {
 
             expect(playerService.toggleRoomLock.calledWith(mockSocket.data.roomId)).toBeTruthy();
             expect(mockServer.to).toBeCalledWith(mockSocket.data.roomId);
-            expect(mockServer.to(mockSocket.data.roomId).emit).toBeCalledWith(SocketEvent.roomLocked, 'roomLocked');
+            expect(mockServer.to(mockSocket.data.roomId).emit).toBeCalledWith(SocketEvent.RoomLocked, 'roomLocked');
         });
 
         it('should emit roomUnlocked event when room is unlocked', () => {
@@ -231,7 +231,7 @@ describe('ConnectionGateway', () => {
 
             expect(playerService.toggleRoomLock.calledWith(mockSocket.data.roomId)).toBeTruthy();
             expect(mockServer.to).toBeCalledWith(mockSocket.data.roomId);
-            expect(mockServer.to(mockSocket.data.roomId).emit).toBeCalledWith(SocketEvent.roomUnlocked, 'roomUnlocked');
+            expect(mockServer.to(mockSocket.data.roomId).emit).toBeCalledWith(SocketEvent.RoomUnlocked, 'roomUnlocked');
         });
 
         it('should throw error when playerService.toggleRoomLock throws', () => {
@@ -290,7 +290,7 @@ describe('ConnectionGateway', () => {
 
             expect(mockRoomService.has.calledWith(roomId)).toBeTruthy();
             expect(mockRoomService.getPlayerList.calledWith(roomId)).toBeTruthy();
-            expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvent.updatePlayersList, mockPlayerList);
+            expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvent.UpdatePlayersList, mockPlayerList);
         });
 
         it('should not emit updatePlayersList event when room does not exist', () => {

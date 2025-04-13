@@ -37,7 +37,7 @@ describe('NewGamePopupComponent', () => {
             expect(component.displayPlayerCountText).toBe('');
             expect(component.displayItemsCountText).toBe('');
             expect(component.size).toBe('SMALL');
-            expect(component.selectedMode).toBe(GameMode.CTF);
+            expect((component as any).selectedMode).toBe(GameMode.CTF);
         });
     });
 
@@ -48,7 +48,7 @@ describe('NewGamePopupComponent', () => {
 
             component.handleModeSelection(event);
 
-            expect(component.selectedMode).toBe(GameMode.CTF);
+            expect((component as any).selectedMode).toBe(GameMode.CTF);
         });
 
         it('should set mode to NORMAL when Classic is selected', () => {
@@ -57,7 +57,7 @@ describe('NewGamePopupComponent', () => {
 
             component.handleModeSelection(event);
 
-            expect(component.selectedMode).toBe(GameMode.NORMAL);
+            expect((component as any).selectedMode).toBe(GameMode.NORMAL);
         });
     });
 
@@ -136,7 +136,7 @@ describe('NewGamePopupComponent', () => {
             component.onSubmit(event);
             tick();
 
-            expect(mockBoardService.loadEmptyGameInfo).toHaveBeenCalledWith(component.size, component.selectedMode);
+            expect(mockBoardService.loadEmptyGameInfo).toHaveBeenCalledWith(component.size, (component as any).selectedMode);
         }));
 
         it('should navigate to edit route on successful board load', fakeAsync(() => {

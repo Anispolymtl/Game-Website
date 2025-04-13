@@ -230,7 +230,7 @@ describe('CreationFormPageComponent', () => {
 
         component['roomLockedListener'](true);
 
-        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, 'testRoomId');
+        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom, 'testRoomId');
         expect(notificationPopupService.showLockError).toHaveBeenCalled();
     });
 
@@ -241,7 +241,7 @@ describe('CreationFormPageComponent', () => {
 
         component['hasBeenKickedListener'](fakePlayer.id);
 
-        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, fakePlayer.roomId);
+        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom, fakePlayer.roomId);
         tick(KICK_REDIRECT_DELAY);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
         expect(notificationPopupService.showError).toHaveBeenCalledWith(mockError);
@@ -254,7 +254,7 @@ describe('CreationFormPageComponent', () => {
 
         component['hasBeenKickedListener']('allPlayers');
 
-        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, fakePlayer.roomId);
+        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom, fakePlayer.roomId);
         tick(KICK_REDIRECT_DELAY);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
         expect(notificationPopupService.showError).toHaveBeenCalledWith(mockError);
@@ -265,9 +265,9 @@ describe('CreationFormPageComponent', () => {
         component.ngOnDestroy();
 
         expect(subscriptionSpy).toHaveBeenCalled();
-        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.validateCurrentPlayer, component['validatePlayerListener']);
-        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.roomLocked, component['roomLockedListener']);
-        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.playerRemoved, component['hasBeenKickedListener']);
+        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.ValidateCurrentPlayer, component['validatePlayerListener']);
+        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.RoomLocked, component['roomLockedListener']);
+        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.PlayerRemoved, component['hasBeenKickedListener']);
     });
 
     it('should return the name form control', () => {
@@ -312,13 +312,13 @@ describe('CreationFormPageComponent', () => {
     it('should set up socket listeners correctly', () => {
         component['setupSocketListener']();
 
-        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.validateCurrentPlayer, component['validatePlayerListener']);
-        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.roomLocked, component['roomLockedListener']);
-        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.playerRemoved, component['hasBeenKickedListener']);
+        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.ValidateCurrentPlayer, component['validatePlayerListener']);
+        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.RoomLocked, component['roomLockedListener']);
+        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.PlayerRemoved, component['hasBeenKickedListener']);
 
-        expect(socketService.on).toHaveBeenCalledWith(SocketEvent.validateCurrentPlayer, component['validatePlayerListener']);
-        expect(socketService.on).toHaveBeenCalledWith(SocketEvent.roomLocked, component['roomLockedListener']);
-        expect(socketService.on).toHaveBeenCalledWith(SocketEvent.playerRemoved, component['hasBeenKickedListener']);
+        expect(socketService.on).toHaveBeenCalledWith(SocketEvent.ValidateCurrentPlayer, component['validatePlayerListener']);
+        expect(socketService.on).toHaveBeenCalledWith(SocketEvent.RoomLocked, component['roomLockedListener']);
+        expect(socketService.on).toHaveBeenCalledWith(SocketEvent.PlayerRemoved, component['hasBeenKickedListener']);
     });
 
     it('should create a Log object with the provided title and error', () => {

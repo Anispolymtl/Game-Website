@@ -13,7 +13,7 @@ describe('PlayerInventoryService', () => {
         mockPlayer = {
             id: 'test-id',
             name: 'Test Player',
-            inventory: [ItemType.ATTR1, ItemType.FONC1],
+            inventory: [ItemType.ATTRIBUTE1, ItemType.FUNCTION1],
         } as Player;
 
         playerServiceSpy = jasmine.createSpyObj('PlayerService', ['setCurrentPlayer'], {
@@ -33,42 +33,32 @@ describe('PlayerInventoryService', () => {
 
     describe('removeItem', () => {
         it('should remove item at valid slot index', () => {
-            // Arrange
             const slotIndex = 0;
-            const expectedInventory = [ItemType.NONE, ItemType.FONC1];
+            const expectedInventory = [ItemType.NONE, ItemType.FUNCTION1];
             const expectedPlayer = { ...mockPlayer, inventory: expectedInventory };
 
-            // Act
             service.removeItem(slotIndex);
 
-            // Assert
             expect(playerServiceSpy.setCurrentPlayer).toHaveBeenCalledWith(expectedPlayer);
         });
 
         it('should not modify inventory for invalid slot index (negative)', () => {
-            // Act
             service.removeItem(-1);
 
-            // Assert
             expect(playerServiceSpy.setCurrentPlayer).not.toHaveBeenCalled();
         });
 
         it('should not modify inventory for invalid slot index (too large)', () => {
-            // Act
             service.removeItem(mockPlayer.inventory.length);
 
-            // Assert
             expect(playerServiceSpy.setCurrentPlayer).not.toHaveBeenCalled();
         });
 
         it('should create new inventory array without modifying original', () => {
-            // Arrange
             const originalInventory = [...mockPlayer.inventory];
 
-            // Act
             service.removeItem(0);
 
-            // Assert
             expect(mockPlayer.inventory).toEqual(originalInventory);
             expect(playerServiceSpy.setCurrentPlayer).toHaveBeenCalled();
             const calledPlayer = playerServiceSpy.setCurrentPlayer.calls.first().args[0];
@@ -78,25 +68,19 @@ describe('PlayerInventoryService', () => {
 
     describe('resetInventory', () => {
         it('should reset inventory to empty slots', () => {
-            // Arrange
             const expectedInventory = [ItemType.NONE, ItemType.NONE];
             const expectedPlayer = { ...mockPlayer, inventory: expectedInventory };
 
-            // Act
             service.resetInventory();
 
-            // Assert
             expect(playerServiceSpy.setCurrentPlayer).toHaveBeenCalledWith(expectedPlayer);
         });
 
         it('should create new inventory array without modifying original', () => {
-            // Arrange
             const originalInventory = [...mockPlayer.inventory];
 
-            // Act
             service.resetInventory();
 
-            // Assert
             expect(mockPlayer.inventory).toEqual(originalInventory);
             expect(playerServiceSpy.setCurrentPlayer).toHaveBeenCalled();
             const calledPlayer = playerServiceSpy.setCurrentPlayer.calls.first().args[0];
@@ -104,10 +88,8 @@ describe('PlayerInventoryService', () => {
         });
 
         it('should maintain inventory size of 2 slots', () => {
-            // Act
             service.resetInventory();
 
-            // Assert
             expect(playerServiceSpy.setCurrentPlayer).toHaveBeenCalled();
             const calledPlayer = playerServiceSpy.setCurrentPlayer.calls.first().args[0];
             expect(calledPlayer.inventory.length).toBe(2);

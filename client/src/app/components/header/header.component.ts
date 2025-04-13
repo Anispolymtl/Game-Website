@@ -24,7 +24,7 @@ export class HeaderComponent {
     }
 
     async navigateToHome(): Promise<void> {
-        this.socketService.emit(SocketEvent.leaveRoom);
+        this.socketService.emit(SocketEvent.LeaveRoom);
         await this.router.navigate(['/home']);
         this.notificationService.clearError();
     }

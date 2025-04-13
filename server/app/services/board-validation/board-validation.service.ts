@@ -191,7 +191,7 @@ export class BoardValidationService {
 
     private validateItemCount() {
         for (const item of GAMEPLAY_ITEMS) {
-            if (item !== ItemType.RAND) {
+            if (item !== ItemType.RANDOM) {
                 this.checker.itemCount[item]--;
             } else {
                 this.checker.itemCount[item] -= this.sizeConfig.maxItems;

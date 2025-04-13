@@ -14,7 +14,7 @@ import { Observable, Subscription } from 'rxjs';
     styleUrl: './notification-popup.component.scss',
 })
 export class NotificationPopupComponent implements OnDestroy {
-    errorLog$: Observable<Log>;
+    private errorLog$: Observable<Log>;
     isVisible: boolean;
     isLockError: boolean;
     errorLog: Log;
@@ -56,7 +56,7 @@ export class NotificationPopupComponent implements OnDestroy {
     }
 
     navigateToHome(): void {
-        this.socketService.emit(SocketEvent.leaveRoom, this.playerService.getPlayer.roomId);
+        this.socketService.emit(SocketEvent.LeaveRoom, this.playerService.getPlayer.roomId);
         this.router.navigate(['/home']);
         this.notificationService.clearError();
     }

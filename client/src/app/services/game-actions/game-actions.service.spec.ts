@@ -145,7 +145,7 @@ describe('GameActionsService', () => {
 
             service.requestAction(actionCoords);
 
-            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.requestAction, actionCoords);
+            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.RequestAction, actionCoords);
             expect((service as any).updateValidActions).toHaveBeenCalledWith(false);
         });
 
@@ -176,7 +176,7 @@ describe('GameActionsService', () => {
             (service as any).validMovesArray = [moveCoords];
 
             socketServiceSpy.emit.and.callFake((event, coords, callback) => {
-                if (event === SocketEvent.movePlayer && callback) {
+                if (event === SocketEvent.MovePlayer && callback) {
                     callback(true);
                 }
                 return undefined;
@@ -186,7 +186,7 @@ describe('GameActionsService', () => {
 
             service.requestMove(moveCoords);
 
-            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.movePlayer, moveCoords, jasmine.any(Function));
+            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.MovePlayer, moveCoords, jasmine.any(Function));
             expect((service as any).removeValidMoves).toHaveBeenCalled();
             expect((service as any).validMovesArray).toEqual([]);
         });

@@ -171,7 +171,7 @@ describe('GameplayService', () => {
         }),
     } as unknown as RoomInfo;
 
-    jest.mock('@app-server/classes/room-info/roomInfo', () => ({
+    jest.mock('@app-server/classes/room-info/room-info', () => ({
         roomInfo: jest.fn().mockImplementation(() => roomInfoMock2),
     }));
 
@@ -326,7 +326,7 @@ describe('GameplayService', () => {
             gameplayService['kickLastPlayer'](roomInfo, 'player1', server4);
 
             expect(roomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.kickedFromGame,
+                SocketEvent.KickedFromGame,
                 expect.objectContaining({ title: expect.any(String), errors: expect.any(Array) }),
                 'player1'
             );
@@ -376,7 +376,7 @@ describe('GameplayService', () => {
 
             gameplayService.finishGame('room1');
 
-            expect(roomInfo.emitToPlayer).toHaveBeenCalledWith(SocketEvent.kickedFromGame, expect.any(Object), 'player1');
+            expect(roomInfo.emitToPlayer).toHaveBeenCalledWith(SocketEvent.KickedFromGame, expect.any(Object), 'player1');
             expect(roomService.deleteRoom).toHaveBeenCalledWith('room1');
         });
     });
@@ -695,7 +695,7 @@ describe('GameplayService', () => {
                 ...roomInfoMock2,
                 gameMode: GameMode.CTF,
                 isDebug: false,
-                board: [[{ type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.NONE }]],
+                board: [[{ type: TileType.BASE, item: ItemType.RANDOM }, { type: TileType.BASE, item: ItemType.NONE }]],
                 turnOrder: ['player1', 'player2'],
                 getPlayer: jest.fn().mockReturnValue({ name: 'Player1' }),
                 getBoardTile: jest.fn(),
@@ -780,15 +780,15 @@ describe('GameplayService', () => {
     describe('replaceRandomItems', () => {
         it('should replace random items on the board', () => {
             const board: GameBoardTile[][] = [
-                [{ type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.NONE }],
-                [{ type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.COND1 }]
+                [{ type: TileType.BASE, item: ItemType.RANDOM }, { type: TileType.BASE, item: ItemType.NONE }],
+                [{ type: TileType.BASE, item: ItemType.RANDOM }, { type: TileType.BASE, item: ItemType.CONDITION1 }]
             ];
 
             gameplayService['replaceRandomItems'](board);
 
             board.forEach((row) => {
                 row.forEach((tile) => {
-                    expect(tile.item).not.toBe(ItemType.RAND);
+                    expect(tile.item).not.toBe(ItemType.RANDOM);
                 });
             });
         });

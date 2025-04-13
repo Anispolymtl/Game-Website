@@ -83,7 +83,7 @@ describe('BoardHelperService', () => {
 
     describe('hasTileObject', () => {
         it('should return true if the tile has an item', () => {
-            boardServiceMock.getTileItem.and.returnValue(ItemType.RAND);
+            boardServiceMock.getTileItem.and.returnValue(ItemType.RANDOM);
             expect(service.hasTileObject(coords)).toBeTrue();
         });
 

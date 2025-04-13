@@ -70,9 +70,9 @@ export class ConnectionService {
             const roomInfo = this.roomService.getRoomInfo(roomId);
 
             if (isOrganizer) {
-                server.to(roomId).emit(SocketEvent.playerRemoved, 'allPlayers');
-            } else if(roomInfo) {
-                server.to(roomId).emit(SocketEvent.updatePlayersList, roomInfo.getPlayerList());
+                server.to(roomId).emit(SocketEvent.PlayerRemoved, 'allPlayers');
+            } else if (roomInfo) {
+                server.to(roomId).emit(SocketEvent.UpdatePlayersList, roomInfo.getPlayerList());
                 // if (roomInfo.playerCount < MIN_ROOM_PLAYERS) roomInfo.isLocked = false;
             }
         }

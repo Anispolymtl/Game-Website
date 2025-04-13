@@ -1,15 +1,15 @@
 import {
-	descriptionTitle,
-	doorPlacementTitle,
-	flagTitle,
-	itemOnStructureTitle,
-	nameTakenTitle,
+	DESCRIPTION_TITLE,
+	DOOR_PLACEMENT_TITLE,
+	FLAG_TITLE,
+	ITEM_ON_STRUCTURE_TITLE,
+	NAME_TAKEN_TITLE,
 	nameTitle,
-	nonAccessibleTileTitle,
-	notEnoughStartingPos,
-	terrainPercentTitle,
-	tooManyItemsTitle,
-	tooManyTotalItemsTitle
+	NON_ACCESSIBLE_TILE_TITLE,
+	NOT_ENOUGH_STARTING_POS,
+	TERRAIN_PERCENT_TITLE,
+	TOO_MANY_ITEMS_TITLE,
+	TOO_MANY_TOTAL_ITEMS_TITLE
 } from '@app-server/constants/titles';
 import { ItemType } from '@common/enums';
 import { GameSize, Log, ValidityChecker } from '@common/interfaces';
@@ -73,7 +73,7 @@ describe('BoardValidationLoggerService', () => {
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
-		expect(logs).toEqual(expect.arrayContaining([{ title: descriptionTitle, errors: [] }]));
+		expect(logs).toEqual(expect.arrayContaining([{ title: DESCRIPTION_TITLE, errors: [] }]));
 	});
 
 	it('should log terrain percentage errors', () => {
@@ -81,7 +81,7 @@ describe('BoardValidationLoggerService', () => {
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
-		expect(logs).toEqual(expect.arrayContaining([{ title: terrainPercentTitle, errors: [] }]));
+		expect(logs).toEqual(expect.arrayContaining([{ title: TERRAIN_PERCENT_TITLE, errors: [] }]));
 	});
 
 	it('should log tile accessibility errors', () => {
@@ -89,7 +89,7 @@ describe('BoardValidationLoggerService', () => {
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
-		expect(logs).toEqual(expect.arrayContaining([{ title: nonAccessibleTileTitle, errors: [] }]));
+		expect(logs).toEqual(expect.arrayContaining([{ title: NON_ACCESSIBLE_TILE_TITLE, errors: [] }]));
 	});
 
 	it('should log door placement errors', () => {
@@ -100,7 +100,7 @@ describe('BoardValidationLoggerService', () => {
 		expect(logs).toEqual(
 			expect.arrayContaining([
 				{
-					title: doorPlacementTitle,
+					title: DOOR_PLACEMENT_TITLE,
 
 					errors: ['x: 2, y: 9'],
 				},
@@ -116,7 +116,7 @@ describe('BoardValidationLoggerService', () => {
 		expect(logs).toEqual(
 			expect.arrayContaining([
 				{
-					title: notEnoughStartingPos,
+					title: NOT_ENOUGH_STARTING_POS,
 					errors: ['Il vous manque 2 positions de départ.'],
 				},
 			]),
@@ -128,7 +128,7 @@ describe('BoardValidationLoggerService', () => {
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
-		expect(logs).toEqual(expect.arrayContaining([{ title: flagTitle, errors: [] }]));
+		expect(logs).toEqual(expect.arrayContaining([{ title: FLAG_TITLE, errors: [] }]));
 	});
 
 	it('should log total item errors', () => {
@@ -139,7 +139,7 @@ describe('BoardValidationLoggerService', () => {
 		expect(logs).toEqual(
 			expect.arrayContaining([
 				{
-					title: tooManyTotalItemsTitle,
+					title: TOO_MANY_TOTAL_ITEMS_TITLE,
 					errors: ['Vous devez retirer 5 items'],
 				},
 			]),
@@ -151,7 +151,7 @@ describe('BoardValidationLoggerService', () => {
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
-		expect(logs).toEqual(expect.arrayContaining([{ title: nameTakenTitle, errors: [] }]));
+		expect(logs).toEqual(expect.arrayContaining([{ title: NAME_TAKEN_TITLE, errors: [] }]));
 	});
 
 	it('should log item on structures', () => {
@@ -159,19 +159,19 @@ describe('BoardValidationLoggerService', () => {
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
-		expect(logs).toEqual(expect.arrayContaining([{ title: itemOnStructureTitle, errors: [] }]));
+		expect(logs).toEqual(expect.arrayContaining([{ title: ITEM_ON_STRUCTURE_TITLE, errors: [] }]));
 	});
 
 	it('should log if too many specific gameplay items', () => {
-		checker.itemCount = { ...createItemCount(), [ItemType.ATTR1]: 4 };
+		checker.itemCount = { ...createItemCount(), [ItemType.ATTRIBUTE1]: 4 };
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
 		expect(logs).toEqual(
 			expect.arrayContaining([
 				{
-					title: tooManyItemsTitle,
-					errors: [`4 ${ItemType[ItemType.ATTR1]}`],
+					title: TOO_MANY_ITEMS_TITLE,
+					errors: [`4 ${ItemType[ItemType.ATTRIBUTE1]}`],
 				}
 			])
 		);
