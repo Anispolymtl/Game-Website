@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE } from '@common/constants';
-import { ItemType } from "@common/enums";
+import { ItemType } from '@common/enums';
 
 @Component({
     selector: 'app-inventory-tile',
@@ -16,18 +16,18 @@ export class InventoryTileComponent implements OnInit, OnChanges {
     hoveredItemType: ItemType | null;
     itemDescription: string;
     itemTitle: string;
-    //itemImage: string;
+    // itemImage: string;
 
-    //tileHeight: string;
-    //tileWidth: string;
+    // tileHeight: string;
+    // tileWidth: string;
 
     constructor() {
         this.hoveredItemType = null;
         this.itemDescription = '';
         this.itemTitle = '';
-        //this.itemImage = '';
-        //this.tileHeight = ITEM_TILE_HEIGHT;
-        //this.tileWidth = ITEM_TILE_WIDTH;
+        // this.itemImage = '';
+        // this.tileHeight = ITEM_TILE_HEIGHT;
+        // this.tileWidth = ITEM_TILE_WIDTH;
     }
 
     ngOnInit() {

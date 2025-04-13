@@ -46,7 +46,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     characterForm: FormGroup;
     currentImg: number;
     images: AvatarImage[];
-    //attributes: { name: string; key: string; description: string }[];
+    // attributes: { name: string; key: string; description: string }[];
     attributes: BasicAttributes[] = initialAttributes;
     currentPlayer: Player;
     isValidated: boolean;

@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, WritableSignal,
 import { ImageService } from '@app/services/image/image.service';
 import { PaintingToolService } from '@app/services/painting/painting-tool.service';
 import { TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE } from '@common/constants';
-import { TileType } from "@common/enums";
+import { TileType } from '@common/enums';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -19,7 +19,6 @@ export class ToolComponent implements OnInit, OnDestroy {
 
     readonly defaultBoxShadow: string;
 
-    private toolSubscription: Subscription;
     tileDescription: string;
     tileTitle: string;
 
@@ -29,6 +28,7 @@ export class ToolComponent implements OnInit, OnDestroy {
     heldBoxShadow: string;
     hoveredToolName: string | null;
 
+    private toolSubscription: Subscription;
     private readonly imageService: ImageService;
     private readonly paintService: PaintingToolService;
     private readonly cdr: ChangeDetectorRef;

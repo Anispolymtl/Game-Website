@@ -11,12 +11,7 @@ import { PlayerInventoryService } from '@app/services/player-inventory/player-in
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { TilePopupService } from '@app/services/tile-popup/tile-popup.service';
-import {
-    ITEM_TYPE_DESCRIPTIONS,
-    ITEM_TYPE_TITLE,
-    TILE_TYPE_DESCRIPTIONS,
-    TILE_TYPE_TITLE,
-} from '@common/constants';
+import { ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE } from '@common/constants';
 import { ClickType, ItemType, MouseButton, TileType } from '@common/enums';
 import {
     AvatarMoves,
@@ -27,7 +22,7 @@ import {
     Log,
     Player,
     PlayerLeftResponse,
-    TurnData,
+    turnData,
     UpdateTileTypeResponse,
 } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
@@ -124,7 +119,7 @@ export class GameplayManagerService implements TileInteractionService {
     private configureSockets() {
         this.socketService.on(SocketEvent.UpdateTileType, (res: UpdateTileTypeResponse) => this.boardService.updateTileType(res.coords, res.type));
         this.socketService.on(SocketEvent.MovePlayer, (avatarMoves: AvatarMoves) => this.gameActionsService.moveSequence(avatarMoves));
-        this.socketService.on(SocketEvent.SendTurnData, (data: TurnData) => this.processTurnData(data));
+        this.socketService.on(SocketEvent.SendturnData, (data: turnData) => this.processturnData(data));
         this.socketService.on(SocketEvent.StartGame, (game: GameStartResponse) => this.gameStarted(game));
         this.socketService.on(SocketEvent.EndTurn, () => this.endTurn());
         this.socketService.on(SocketEvent.KickedFromGame, (kickedLog: Log) => this.kicked(kickedLog));
@@ -153,11 +148,11 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
-    private processTurnData(data: TurnData) {
+    private processturnData(data: turnData) {
         this.isActionMode.next(false);
         this.isTurn = true;
 
-        this.gameActionsService.processTurnData(data);
+        this.gameActionsService.processturnData(data);
     }
 
     private endTurn() {

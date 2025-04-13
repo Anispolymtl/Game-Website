@@ -1,6 +1,6 @@
 import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
 import { GameMode } from '@common/enums';
-import { Coords, GameInfo, Player, TurnData } from '@common/interfaces';
+import { Coords, GameInfo, Player, turnData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Server } from 'socket.io';
 import { RoomInfo } from './room-info';
@@ -88,14 +88,14 @@ describe('RoomInfo', () => {
 
     describe('isTurnDone', () => {
         it('should return true when all moves and actions have been made', () => {
-            const TurnDataMock = { moves: [], actions: [] } as unknown as TurnData;
-            roomInfo.TurnData = TurnDataMock;
+            const turnDataMock = { moves: [], actions: [] } as unknown as turnData;
+            roomInfo.turnData = turnDataMock;
             expect(roomInfo.isTurnDone()).toBe(true);
         });
         it('should return false when there are still moves or actions to be made', () => {
             const actionDataMock: Coords[] = [{ x: 1, y: 2 }];
-            const TurnDataMock = { moves: {}, actions: actionDataMock } as unknown as TurnData;
-            roomInfo.TurnData = TurnDataMock;
+            const turnDataMock = { moves: {}, actions: actionDataMock } as unknown as turnData;
+            roomInfo.turnData = turnDataMock;
             expect(roomInfo.isTurnDone()).toBe(false);
         });
     });

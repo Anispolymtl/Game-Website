@@ -17,7 +17,7 @@ export enum SocketEvent {
     RoomLocked = 'room-has-been-locked',
     RoomUnlocked = 'room-has-been-unlocked',
     MovePlayer = 'move-player',
-    SendTurnData = 'send-turn-data',
+    SendturnData = 'send-turn-data',
     KickPlayerFromRoom = 'kick-player-from-room',
     PlayerRemoved = 'player-removed',
     KickedFromGame = 'kicked-from-game',

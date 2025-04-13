@@ -23,7 +23,7 @@ export class GameplayGateway {
     ) {}
 
     @OnEvent(GameEvents.SendData)
-    sendTurnData(ids: GameIds): void {
+    sendturnData(ids: GameIds): void {
         const roomInfo = this.roomService.getRoomInfo(ids.room);
         const player = roomInfo.getPlayer(ids.player);
 
@@ -42,7 +42,7 @@ export class GameplayGateway {
         this.gameplayService.processValidMoves(ids.room, ids.player, roomInfo.getPlayerAttributes(ids.player).movement);
 
         if (!this.roomService.getRoomInfo(ids.room).isTurnDone()) {
-            this.server.to(ids.player).emit(SocketEvent.SendTurnData, roomInfo.TurnData);
+            this.server.to(ids.player).emit(SocketEvent.SendturnData, roomInfo.turnData);
         }
     }
 
@@ -69,7 +69,7 @@ export class GameplayGateway {
                 if (tile.item !== ItemType.NONE && tile.item !== ItemType.START) {
                     this.itemService.handleItemPickup(roomInfo, socket.id, finalPosition);
                 }
-                if (!roomInfo.timer.unhold()) this.sendTurnData({ player: socket.id, room: roomId });
+                if (!roomInfo.timer.unhold()) this.sendturnData({ player: socket.id, room: roomId });
             }, path.length * MOVE_INTERVAL_MS);
         }
 
@@ -117,7 +117,7 @@ export class GameplayGateway {
     requestAction(socket: Socket, coords: Coords): void {
         const roomId = socket.data.roomId;
         const isAction = this.gameplayService.doAction(roomId, socket.id, coords);
-        if (isAction) this.sendTurnData({ player: socket.id, room: roomId });
+        if (isAction) this.sendturnData({ player: socket.id, room: roomId });
     }
 
     @SubscribeMessage(SocketEvent.EvadeAttempt)
@@ -152,7 +152,7 @@ export class GameplayGateway {
 
         const ids = { player: socket.id, room: roomId };
         const isValid = this.gameplayService.warpRequest(ids, coords);
-        if (isValid) this.sendTurnData(ids);
+        if (isValid) this.sendturnData(ids);
     }
 
     @SubscribeMessage(SocketEvent.UpdateDebugMode)
@@ -190,7 +190,7 @@ export class GameplayGateway {
         const timer: Timer = roomInfo.timer;
 
         timer.set(() => {
-            this.sendTurnData({ player: playerId, room: roomId });
+            this.sendturnData({ player: playerId, room: roomId });
 
             timer.set(() => {
                 this.endTurn(playerId);

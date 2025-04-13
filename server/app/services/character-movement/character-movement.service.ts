@@ -26,7 +26,7 @@ export class CharacterMovementService {
 
         if (roomInfo.turnOrder[roomInfo.currentTurn] !== playerId) return true;
 
-        if (!roomInfo.TurnData.actions.some((validAction: Coords) => coords.x === validAction.x && coords.y === validAction.y)) return true;
+        if (!roomInfo.turnData.actions.some((validAction: Coords) => coords.x === validAction.x && coords.y === validAction.y)) return true;
 
         const tile = roomInfo.getBoardTile(coords);
         const player = roomInfo.getPlayer(playerId);
@@ -57,12 +57,12 @@ export class CharacterMovementService {
     movePlayer(roomId: string, playerId: string, coords: Coords): Coords[] {
 
         const roomInfo = this.roomService.getRoomInfo(roomId);
-        const validMove = Object.values(roomInfo.TurnData.moves)
+        const validMove = Object.values(roomInfo.turnData.moves)
             .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
         const path: Coords[] = [];
 
         if (validMove) {
-            const fullPath = this.helper.reconstructPath(coords, roomInfo.TurnData.moves);
+            const fullPath = this.helper.reconstructPath(coords, roomInfo.turnData.moves);
 
             for (let i = 0; i < fullPath.length; i++) {
                 const currentCoords = fullPath[i];
@@ -89,10 +89,10 @@ export class CharacterMovementService {
 
     processValidMoves(roomId: string, playerId: string, movement: number): void {
         const roomInfo = this.roomService.getRoomInfo(roomId);
-        roomInfo.TurnData.actions = this.processValidActions(roomId, playerId);
+        roomInfo.turnData.actions = this.processValidActions(roomId, playerId);
         const pq = new FastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
 
-        roomInfo.TurnData.moves = {} as Record<string, ValidMove>;
+        roomInfo.turnData.moves = {} as Record<string, ValidMove>;
 
         pq.add({ coords: roomInfo.getPlayerCoords(playerId).current, cost: 0 });
 
@@ -211,10 +211,10 @@ export class CharacterMovementService {
             const current = pq.poll();
             const key = this.helper.toString(current.coords);
 
-            if (roomInfo.TurnData.moves[key] !== undefined && roomInfo.TurnData.moves[key].cost <= current.cost) {
+            if (roomInfo.turnData.moves[key] !== undefined && roomInfo.turnData.moves[key].cost <= current.cost) {
                 continue;
             } else if (current.previous !== undefined) {
-                roomInfo.TurnData.moves[key] = { ...current };
+                roomInfo.turnData.moves[key] = { ...current };
             }
 
             for (const direction of Object.values(directions)) {
@@ -239,7 +239,7 @@ export class CharacterMovementService {
         const newKey = this.helper.toString(newCoords);
 
         let isValid = tile.playerId === undefined;
-        isValid = isValid && (!roomInfo.TurnData.moves[newKey] || newMoveCost < roomInfo.TurnData.moves[newKey].cost);
+        isValid = isValid && (!roomInfo.turnData.moves[newKey] || newMoveCost < roomInfo.turnData.moves[newKey].cost);
 
         return isValid ? { coords: { ...newCoords }, cost: newMoveCost, previous: { ...current.coords } } : null;
     }

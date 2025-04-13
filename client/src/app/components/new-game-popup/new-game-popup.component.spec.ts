@@ -37,6 +37,7 @@ describe('NewGamePopupComponent', () => {
             expect(component.displayPlayerCountText).toBe('');
             expect(component.displayItemsCountText).toBe('');
             expect(component.size).toBe('SMALL');
+            /* eslint-disable @typescript-eslint/no-explicit-any */
             expect((component as any).selectedMode).toBe(GameMode.CTF);
         });
     });
@@ -56,7 +57,7 @@ describe('NewGamePopupComponent', () => {
             Object.defineProperty(event, 'target', { value: { value: 'Classique' } });
 
             component.handleModeSelection(event);
-
+            /* eslint-disable @typescript-eslint/no-explicit-any */
             expect((component as any).selectedMode).toBe(GameMode.NORMAL);
         });
     });
@@ -135,7 +136,7 @@ describe('NewGamePopupComponent', () => {
 
             component.onSubmit(event);
             tick();
-
+            /* eslint-disable @typescript-eslint/no-explicit-any */
             expect(mockBoardService.loadEmptyGameInfo).toHaveBeenCalledWith(component.size, (component as any).selectedMode);
         }));
 

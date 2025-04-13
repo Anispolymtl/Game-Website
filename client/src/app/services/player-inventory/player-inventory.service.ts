@@ -6,7 +6,6 @@ import { ItemType } from '@common/enums';
     providedIn: 'root',
 })
 export class PlayerInventoryService {
-
     constructor(private playerService: PlayerService) {}
 
     removeItem(slot: number): void {

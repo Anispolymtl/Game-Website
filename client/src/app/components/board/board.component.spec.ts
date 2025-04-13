@@ -148,13 +148,6 @@ describe('BoardComponent', () => {
         });
     });
 
-
-
-
-
-
-
-
     it('should unsubscribe from screenshot subscription on destroy', () => {
         createComponent();
         const unsubscribeSpy = spyOn(component['screenshotSubscription'], 'unsubscribe');

@@ -37,7 +37,7 @@ describe('GameplayGateway unit tests', () => {
       currentTurn: 1,
       turnOrder: ['Alice', 'Bob'],
       isTurnDone: jest.fn(),
-      TurnData: { someData: 123 },
+      turnData: { someData: 123 },
       getPlayerAttributes: jest.fn(),
       getPlayer: jest.fn().mockReturnValue({
         name: 'Bob',
@@ -206,9 +206,9 @@ describe('GameplayGateway unit tests', () => {
     expect(spyNextTurn).toHaveBeenCalledWith('roomA');
   });
 
-  it('requestAction : calls doAction and sends TurnData if true', () => {
+  it('requestAction : calls doAction and sends turnData if true', () => {
     gameplayServiceMock.doAction.mockReturnValue(true);
-    const spySend = jest.spyOn(gateway, 'sendTurnData').mockImplementation(() => {});
+    const spySend = jest.spyOn(gateway, 'sendturnData').mockImplementation(() => {});
     gateway.requestAction(clientSocket, { x: 2, y: 3 });
     expect(spySend).toHaveBeenCalled();
   });
@@ -233,22 +233,22 @@ describe('GameplayGateway unit tests', () => {
     expect(mockServer.to).toHaveBeenCalledWith('p2');
     expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.EndTurn);
   });
-  describe('sendTurnData', () => {
+  describe('sendturnData', () => {
     beforeEach(() => {});
-    it('sendTurnData : does nothing if room is missing', () => {
+    it('sendturnData : does nothing if room is missing', () => {
       roomStateServiceMock.getPlayerAttributes.mockReturnValue({ movement: 0 } as any);
-      gateway.sendTurnData({ playerId: 'p1', roomId: 'roomA' } as unknown as GameIds);
+      gateway.sendturnData({ playerId: 'p1', roomId: 'roomA' } as unknown as GameIds);
       expect(mockServer.to).not.toHaveBeenCalled();
     });
-    it('sendTurnData : calls finishGame if there is a winner', () => {
+    it('sendturnData : calls finishGame if there is a winner', () => {
       mockRoomInfo.winner = 'Alice';
       mockRoomInfo.getPlayer.mockReturnValue({ isActive: true } as unknown as Player);
-      gateway.sendTurnData({ player: 'p1', room: 'roomA' } as unknown as GameIds);
+      gateway.sendturnData({ player: 'p1', room: 'roomA' } as unknown as GameIds);
       expect(gameplayServiceMock.finishGame).toHaveBeenCalledWith('roomA');
       expect(gameplayServiceMock.processValidMoves).not.toHaveBeenCalled();
       expect(mockServer.to).not.toHaveBeenCalled();
     });
-    it('sendTurnData : processes valid moves and emits TurnData when turn is not done', () => {
+    it('sendturnData : processes valid moves and emits turnData when turn is not done', () => {
       const mockPlayer = { isActive: true };
       const mockPlayerAttributes = { movement: 5 };
 
@@ -257,7 +257,7 @@ describe('GameplayGateway unit tests', () => {
       mockRoomInfo.winner = undefined;
       mockRoomInfo.isTurnDone.mockReturnValue(false); // Turn is not done
 
-      gateway.sendTurnData({ player: 'p1', room: 'roomA' } as unknown as GameIds);
+      gateway.sendturnData({ player: 'p1', room: 'roomA' } as unknown as GameIds);
 
       expect(gameplayServiceMock.processValidMoves).toHaveBeenCalledWith(
         'roomA',
@@ -268,16 +268,16 @@ describe('GameplayGateway unit tests', () => {
       expect(mockRoomInfo.isTurnDone).toHaveBeenCalled();
 
       expect(mockServer.to).toHaveBeenCalledWith('p1');
-      expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.SendTurnData, mockRoomInfo.TurnData);
+      expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.SendturnData, mockRoomInfo.turnData);
     });
-    it('sendTurnData : processes valid moves but does not emit when turn is done', () => {
+    it('sendturnData : processes valid moves but does not emit when turn is done', () => {
       const mockPlayer = { isActive: true } as unknown as Player;
       const mockPlayerAttributes = { movement: 5 } as unknown as PlayerAttributes;
       mockRoomInfo.getPlayer.mockReturnValue(mockPlayer);
       mockRoomInfo.getPlayerAttributes.mockReturnValue(mockPlayerAttributes);
       mockRoomInfo.winner = undefined;
       mockRoomInfo.isTurnDone.mockReturnValue(true);
-      gateway.sendTurnData({ player: 'p1', room: 'roomA' } as unknown as GameIds);
+      gateway.sendturnData({ player: 'p1', room: 'roomA' } as unknown as GameIds);
       expect(gameplayServiceMock.processValidMoves).toHaveBeenCalledWith(
         'roomA',
         'p1',
@@ -304,18 +304,18 @@ describe('GameplayGateway unit tests', () => {
       expect(gameplayServiceMock.evadeAttempt).toHaveBeenCalledWith('roomA', 'client1');
     });
   });
-  it('movePlayer : should, after the delay, if unhold() = false then sendTurnData is called', () => {
+  it('movePlayer : should, after the delay, if unhold() = false then sendturnData is called', () => {
     gameplayServiceMock.movePlayer.mockReturnValue([{ x: 10, y: 10 }]);
     roomStateServiceMock.getPlayer.mockReturnValue({ avatar: 42 } as any);
 
-    const spySendTurnData = jest.spyOn(gateway, 'sendTurnData').mockImplementation(() => {});
+    const spySendturnData = jest.spyOn(gateway, 'sendturnData').mockImplementation(() => {});
     gateway.movePlayer(clientSocket, { x: 10, y: 10 });
     // eslint-disable-next-line @typescript-eslint/no-magic-numbers
     jest.advanceTimersByTime(150);
-    expect(spySendTurnData).toHaveBeenCalledWith({ player: 'client1', room: 'roomA' });
+    expect(spySendturnData).toHaveBeenCalledWith({ player: 'client1', room: 'roomA' });
   });
 
-  it('nextTurn : after ROUND_CHANGE_TIMER_SEC, beginTurn, sendTurnData and on set un second timer', () => {
+  it('nextTurn : after ROUND_CHANGE_TIMER_SEC, beginTurn, sendturnData and on set un second timer', () => {
     const mockTimer = {
       set: jest.fn((callback, timeMs) => {
         if (timeMs === ROUND_CHANGE_TIMER_SEC) {
@@ -333,13 +333,13 @@ describe('GameplayGateway unit tests', () => {
     roomStateServiceMock.getRoomInfo.mockReturnValue(mockRoom as any);
     gameplayServiceMock.beginTurn.mockReturnValue('p2');
 
-    const spySendTurnData = jest.spyOn(gateway, 'sendTurnData').mockImplementation(() => {});
+    const spySendturnData = jest.spyOn(gateway, 'sendturnData').mockImplementation(() => {});
 
     gateway.nextTurn('roomA');
 
     expect(mockServer.to).toHaveBeenCalledWith('roomA');
     expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.NextTurn, 'Bob');
-    expect(spySendTurnData).toHaveBeenCalledWith({ player: 'p2', room: 'roomA' });
+    expect(spySendturnData).toHaveBeenCalledWith({ player: 'p2', room: 'roomA' });
 
     expect(mockTimer.set).toHaveBeenCalledWith(expect.any(Function), ROUND_TIMER_SEC);
   });
@@ -413,7 +413,7 @@ describe('GameplayGateway unit tests', () => {
   });
 
   describe('warpRequest', () => {
-    it('should call gameplayService.warpRequest and sendTurnData if warp is valid', () => {
+    it('should call gameplayService.warpRequest and sendturnData if warp is valid', () => {
       const mockSocket = {
         id: 'socket-id',
         data: { roomId: 'room-id' },
@@ -448,7 +448,7 @@ describe('GameplayGateway unit tests', () => {
           end: jest.fn(),
         } as Partial<Timer> as Timer,
         isTurnDone: jest.fn().mockReturnValue(false),
-        TurnData: {},
+        turnData: {},
         getPlayer: jest.fn().mockReturnValue({ name: 'Alice' }),
         emitToPlayer: jest.fn(),
         getPlayerAttoributes: jest.fn().mockReturnValue({ movement: 5 }),

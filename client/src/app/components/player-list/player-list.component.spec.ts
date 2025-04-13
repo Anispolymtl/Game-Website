@@ -5,15 +5,19 @@ import { SocketClientService } from '@app/services/socket-client/socket-client.s
 import { DiceOption, GameMode } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
-import { BehaviorSubject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { PlayerListComponent } from './player-list.component';
 
 describe('PlayerListComponent', () => {
+    const BOARD_SIZE = 10;
+    const RANDOM_VALUE = 0.5;
+
     let component: PlayerListComponent;
     let fixture: ComponentFixture<PlayerListComponent>;
     let playerServiceMock: jasmine.SpyObj<PlayerService>;
     let boardServiceMock: jasmine.SpyObj<BoardService>;
     let socketServiceMock: jasmine.SpyObj<SocketClientService>;
+    let playerListSubject: Subject<Player[]>;
 
     const mockPlayers: Player[] = [
         {
@@ -38,8 +42,8 @@ describe('PlayerListComponent', () => {
                 action: 2,
                 evade: 1,
                 d4: DiceOption.NONE,
-                d6: DiceOption.NONE
-            }
+                d6: DiceOption.NONE,
+            },
         },
         {
             id: 'player2',
@@ -63,22 +67,21 @@ describe('PlayerListComponent', () => {
                 action: 2,
                 evade: 1,
                 d4: DiceOption.NONE,
-                d6: DiceOption.NONE
-            }
-        }
+                d6: DiceOption.NONE,
+            },
+        },
     ];
 
-    const playerListSubject = new BehaviorSubject<Player[]>(mockPlayers);
-
     beforeEach(async () => {
+        playerListSubject = new Subject<Player[]>();
         playerServiceMock = jasmine.createSpyObj('PlayerService', ['getPlayerList'], {
-            playerList$: playerListSubject.asObservable()
+            playerList$: playerListSubject.asObservable(),
+            getPlayerList: mockPlayers,
         });
-        Object.defineProperty(playerServiceMock, 'getPlayerList', { get: () => mockPlayers });
 
         boardServiceMock = jasmine.createSpyObj('BoardService', [], {
-            size: [10, 10],
-            gameMode: GameMode.CTF
+            size: [BOARD_SIZE, BOARD_SIZE],
+            gameMode: GameMode.CTF,
         });
 
         socketServiceMock = jasmine.createSpyObj('SocketClientService', ['emit']);
@@ -88,8 +91,8 @@ describe('PlayerListComponent', () => {
             providers: [
                 { provide: PlayerService, useValue: playerServiceMock },
                 { provide: BoardService, useValue: boardServiceMock },
-                { provide: SocketClientService, useValue: socketServiceMock }
-            ]
+                { provide: SocketClientService, useValue: socketServiceMock },
+            ],
         }).compileComponents();
 
         fixture = TestBed.createComponent(PlayerListComponent);
@@ -103,7 +106,7 @@ describe('PlayerListComponent', () => {
     describe('initialization', () => {
         it('should initialize with correct game size', () => {
             fixture.detectChanges();
-            expect(component.gameSize).toEqual([10, 10]);
+            expect(component.gameSize).toEqual([BOARD_SIZE, BOARD_SIZE]);
         });
 
         it('should initialize with player list from service', () => {
@@ -133,31 +136,34 @@ describe('PlayerListComponent', () => {
     describe('player list updates', () => {
         it('should update player list when new data is received', () => {
             fixture.detectChanges();
-            const newPlayers = [...mockPlayers, {
-                id: 'player3',
-                name: 'Player 3',
-                team: 'WIZARDS',
-                score: 0,
-                isOrganizer: false,
-                isVirtual: false,
-                isReady: false,
-                isPlaying: false,
-                isWinner: false,
-                isActive: false,
-                inventory: [],
-                attributes: {
-                    speed: 5,
-                    health: 100,
-                    maxHealth: 100,
-                    attack: 10,
-                    defense: 5,
-                    movement: 3,
-                    action: 2,
-                    evade: 1,
-                    d4: DiceOption.NONE,
-                    d6: DiceOption.NONE
-                }
-            }];
+            const newPlayers = [
+                ...mockPlayers,
+                {
+                    id: 'player3',
+                    name: 'Player 3',
+                    team: 'WIZARDS',
+                    score: 0,
+                    isOrganizer: false,
+                    isVirtual: false,
+                    isReady: false,
+                    isPlaying: false,
+                    isWinner: false,
+                    isActive: false,
+                    inventory: [],
+                    attributes: {
+                        speed: 5,
+                        health: 100,
+                        maxHealth: 100,
+                        attack: 10,
+                        defense: 5,
+                        movement: 3,
+                        action: 2,
+                        evade: 1,
+                        d4: DiceOption.NONE,
+                        d6: DiceOption.NONE,
+                    },
+                },
+            ];
             playerListSubject.next(newPlayers as Player[]);
             fixture.detectChanges();
             expect(component.playerList).toEqual(jasmine.arrayContaining(newPlayers));
@@ -169,8 +175,8 @@ describe('PlayerListComponent', () => {
             const testPlayers = [...mockPlayers]; // Use only the initial mock players
             playerListSubject.next(testPlayers);
             fixture.detectChanges();
-            const wizardsTeam = component.playerList.filter(p => p.team === 'WIZARDS');
-            const warriorsTeam = component.playerList.filter(p => p.team === 'WARRIORS');
+            const wizardsTeam = component.playerList.filter((p) => p.team === 'WIZARDS');
+            const warriorsTeam = component.playerList.filter((p) => p.team === 'WARRIORS');
             expect(wizardsTeam.length).toBe(1);
             expect(warriorsTeam.length).toBe(1);
             expect(wizardsTeam[0].name).toBe('Player 1');
@@ -186,7 +192,7 @@ describe('PlayerListComponent', () => {
             const testPlayers: Player[] = [
                 { ...mockPlayers[0], id: 'player1', attributes: { ...mockPlayers[0].attributes, speed: 3 } },
                 { ...mockPlayers[0], id: 'player2', attributes: { ...mockPlayers[0].attributes, speed: 7 } },
-                { ...mockPlayers[0], id: 'player3', attributes: { ...mockPlayers[0].attributes, speed: 5 } }
+                { ...mockPlayers[0], id: 'player3', attributes: { ...mockPlayers[0].attributes, speed: 5 } },
             ];
 
             const sortedPlayers = component.orderPlayerList(testPlayers);
@@ -207,8 +213,8 @@ describe('PlayerListComponent', () => {
                     attributes: {
                         ...mockPlayers[0].attributes,
                         speed: 5,
-                        randomValue: 0.8
-                    }
+                        randomValue: 0.8,
+                    },
                 },
                 {
                     ...mockPlayers[0],
@@ -216,8 +222,8 @@ describe('PlayerListComponent', () => {
                     attributes: {
                         ...mockPlayers[0].attributes,
                         speed: 5,
-                        randomValue: 0.3
-                    }
+                        randomValue: 0.3,
+                    },
                 },
                 {
                     ...mockPlayers[0],
@@ -225,9 +231,9 @@ describe('PlayerListComponent', () => {
                     attributes: {
                         ...mockPlayers[0].attributes,
                         speed: 5,
-                        randomValue: 0.5
-                    }
-                }
+                        randomValue: 0.5,
+                    },
+                },
             ];
 
             const sortedPlayers = component.orderPlayerList(testPlayers);
@@ -245,11 +251,11 @@ describe('PlayerListComponent', () => {
             // Create players with same speed but no randomValues
             const testPlayers: Player[] = [
                 { ...mockPlayers[0], id: 'player1', attributes: { ...mockPlayers[0].attributes, speed: 5 } },
-                { ...mockPlayers[0], id: 'player2', attributes: { ...mockPlayers[0].attributes, speed: 5 } }
+                { ...mockPlayers[0], id: 'player2', attributes: { ...mockPlayers[0].attributes, speed: 5 } },
             ];
 
             // Just spy on Math.random to verify it's called
-            const randomSpy = spyOn(Math, 'random').and.returnValue(0.5);
+            const randomSpy = spyOn(Math, 'random').and.returnValue(RANDOM_VALUE);
 
             component.orderPlayerList(testPlayers);
 
@@ -263,18 +269,19 @@ describe('PlayerListComponent', () => {
             fixture.detectChanges();
 
             const originalArray = [...mockPlayers];
-            const originalIds = originalArray.map(p => p.id);
+            const originalIds = originalArray.map((p) => p.id);
 
             component.orderPlayerList(originalArray);
 
             // Check that the original array wasn't modified
-            expect(originalArray.map(p => p.id)).toEqual(originalIds);
+            expect(originalArray.map((p) => p.id)).toEqual(originalIds);
         });
     });
 
     describe('cleanup', () => {
         it('should unsubscribe from playerList$ on destroy', () => {
             fixture.detectChanges();
+            /* eslint-disable @typescript-eslint/no-explicit-any */
             const subscription = (component as any).playerListSubscription;
             spyOn(subscription, 'unsubscribe');
             component.ngOnDestroy();

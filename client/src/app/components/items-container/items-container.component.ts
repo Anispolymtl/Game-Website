@@ -10,10 +10,10 @@ import { GameMode, ItemType } from '@common/enums';
     styleUrl: './items-container.component.scss',
 })
 export class ItemsContainerComponent {
-    private boardService = inject(BoardService);
-
     isCtf: boolean;
     itemType = ItemType;
+
+    private boardService = inject(BoardService);
 
     constructor() {
         this.isCtf = this.boardService.gameMode === GameMode.CTF;

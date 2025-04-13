@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { BoardService } from '@app/services//board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { AvatarMoves, AvatarWarp, Coords, TurnData, ValidMove } from '@common/interfaces';
+import { AvatarMoves, AvatarWarp, Coords, turnData, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
 
@@ -13,7 +13,7 @@ export class GameActionsService {
     isMoving: boolean;
 
     private currentPath: Coords[];
-    private TurnData: TurnData;
+    private turnData: turnData;
     private validMovesArray: Coords[];
     private avatarCoords: Record<number, Coords>;
 
@@ -25,7 +25,7 @@ export class GameActionsService {
         this.isMoving = false;
         this.currentPath = [];
         this.validMovesArray = [];
-        this.TurnData = {};
+        this.turnData = {};
         this.avatarCoords = {} as Record<number, Coords>;
     }
 
@@ -40,17 +40,17 @@ export class GameActionsService {
         });
     }
 
-    processTurnData(data: TurnData): void {
-        this.TurnData = data;
+    processturnData(data: turnData): void {
+        this.turnData = data;
 
-        if (this.TurnData.moves) this.updateValidMoves(this.TurnData.moves);
+        if (this.turnData.moves) this.updateValidMoves(this.turnData.moves);
     }
 
     updateMoveAction(isActionMode: boolean): void {
         if (!isActionMode) {
-            if (!this.TurnData.moves) return;
+            if (!this.turnData.moves) return;
             this.updateValidActions(false);
-            this.updateValidMoves(this.TurnData.moves);
+            this.updateValidMoves(this.turnData.moves);
         } else {
             this.removeValidMoves();
             this.updateValidActions(true);
@@ -61,11 +61,11 @@ export class GameActionsService {
         this.updateValidActions(false);
         this.removeValidMoves();
         this.validMovesArray = [];
-        this.TurnData = {};
+        this.turnData = {};
     }
 
     requestAction(coords: Coords): void {
-        if (!this.TurnData.actions || !this.TurnData.actions.some((validAction: Coords) => this.helper.isEqual(coords, validAction))) return;
+        if (!this.turnData.actions || !this.turnData.actions.some((validAction: Coords) => this.helper.isEqual(coords, validAction))) return;
 
         this.socketService.emit(SocketEvent.RequestAction, coords);
         this.updateValidActions(false);
@@ -103,8 +103,8 @@ export class GameActionsService {
     }
 
     renderPath(coords: Coords): void {
-        if (this.TurnData.moves && this.validMovesArray.some((move) => this.helper.isEqual(move, coords))) {
-            this.reconstructPath(coords, this.TurnData.moves).forEach((path: Coords) => {
+        if (this.turnData.moves && this.validMovesArray.some((move) => this.helper.isEqual(move, coords))) {
+            this.reconstructPath(coords, this.turnData.moves).forEach((path: Coords) => {
                 this.boardService.updateIsPath(path, true);
             });
         }
@@ -124,7 +124,7 @@ export class GameActionsService {
         this.updateValidActions(false);
         this.validMovesArray = [];
         this.currentPath = [];
-        this.TurnData = {};
+        this.turnData = {};
     }
 
     private removeValidMoves(): void {
@@ -149,9 +149,9 @@ export class GameActionsService {
     }
 
     private updateValidActions(isAction: boolean): void {
-        if (!this.TurnData || !this.TurnData.actions) return;
+        if (!this.turnData || !this.turnData.actions) return;
 
-        this.TurnData.actions.forEach((coords: Coords) => {
+        this.turnData.actions.forEach((coords: Coords) => {
             this.boardService.updateIsAction(coords, isAction);
             this.currentPath.push(coords);
         });

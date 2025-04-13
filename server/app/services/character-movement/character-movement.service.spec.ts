@@ -96,7 +96,7 @@ describe('CharacterMovementService', () => {
         const testRoomInfo = {
             turnOrder: ['player2', 'player1'],
             currentTurn: 0,
-            TurnData: { actions: [{ x: 1, y: 1 }] },
+            turnData: { actions: [{ x: 1, y: 1 }] },
             getBoardTile: jest.fn(),
         } as unknown as jest.Mocked<RoomInfo>;
 
@@ -110,7 +110,7 @@ describe('CharacterMovementService', () => {
         const roomInfoMock3 = {
             turnOrder: ['player1'],
             currentTurn: 0,
-            TurnData: {
+            turnData: {
                 actions: [{ x: 1, y: 1 }],
             },
             getBoardTile: jest.fn(),
@@ -127,7 +127,7 @@ describe('CharacterMovementService', () => {
         const testRoomInfo2 = {
             turnOrder: ['player1'],
             currentTurn: 0,
-            TurnData: {
+            turnData: {
                 actions: [targetPosition],
             },
             getBoardTile: jest.fn().mockReturnValue({ playerId: 'player2', type: 'FLOOR' }),
@@ -148,7 +148,7 @@ describe('CharacterMovementService', () => {
         const testRoomInfo3 = {
             turnOrder: ['player1'],
             currentTurn: 0,
-            TurnData: {
+            turnData: {
                 actions: [movePosition],
             },
             getBoardTile: jest.fn().mockReturnValue({
@@ -181,7 +181,7 @@ describe('CharacterMovementService', () => {
     it('should return an empty path if the move is not valid', () => {
         const coords: Coords = { x: 2, y: 2 };
         const roomInfoMock6 = {
-            TurnData: { moves: {} },
+            turnData: { moves: {} },
             getPlayer: jest.fn().mockReturnValue(playerMock),
             emitToPlayer: jest.fn(),
         } as unknown as jest.Mocked<RoomInfo>;
@@ -202,7 +202,7 @@ describe('CharacterMovementService', () => {
 
         const roomInfoMock7 = {
             // eslint-disable-next-line @typescript-eslint/naming-convention
-            TurnData: { moves: { '2,2': validMove } },
+            turnData: { moves: { '2,2': validMove } },
             getPlayer: jest.fn().mockReturnValue(playerMock),
             emitToPlayer: jest.fn(),
             getBoardTile: jest.fn().mockReturnValue({
@@ -232,7 +232,7 @@ describe('CharacterMovementService', () => {
         jest.spyOn(movementService, 'moveDjikstra' as any).mockImplementation();
 
         const roomInfoMock8 = {
-            TurnData: { moves: {} },
+            turnData: { moves: {} },
             getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 1, y: 1 } }),
             isTurnDone: jest.fn().mockReturnValue(false),
         } as unknown as jest.Mocked<RoomInfo>;
@@ -247,7 +247,7 @@ describe('CharacterMovementService', () => {
     //     const roomInfoMock9 = {
     //         isTurnDone: jest.fn().mockReturnValue(true),
     //         timer: { end: jest.fn() },
-    //         TurnData: { moves: {} },
+    //         turnData: { moves: {} },
     //         getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 1, y: 1 } }),
     //         getPlayerAttributes: jest.fn().mockReturnValue({ action: 1 }),
     //         getPlayerData: jest.fn()
@@ -261,7 +261,7 @@ describe('CharacterMovementService', () => {
 
     // it('should not add actions if player has no action points and doesnt have the FUNCTION2 item ', () => {
     //     const roomInfoMock10 = {
-    //         TurnData: { actions: [] },
+    //         turnData: { actions: [] },
     //         getPlayerAttributes: jest.fn().mockReturnValue({ action: 0 }),
     //         getPlayerCoords: jest.fn(),
     //         getPlayerData: jest.fn()
@@ -269,12 +269,12 @@ describe('CharacterMovementService', () => {
 
     //     roomService.getRoomInfo.mockReturnValue(roomInfoMock10);
     //     movementService.processValidActions(ROOM_ID, PLAYER_ID);
-    //     expect(roomInfoMock10.TurnData.actions).toEqual([]);
+    //     expect(roomInfoMock10.turnData.actions).toEqual([]);
     // });
 
     // it('should add valid actions if player has actions remaining', () => {
     //     const roomInfoMock11 = {
-    //         TurnData: { actions: [] },
+    //         turnData: { actions: [] },
     //         boardSize: { width: 10, height: 10 },
     //         getPlayerAttributes: jest.fn().mockReturnValue({ action: 1 }),
     //         getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 5, y: 5 } }),
@@ -294,7 +294,7 @@ describe('CharacterMovementService', () => {
 
     // it('should add an action if the tile is a door', () => {
     //     const roomInfoMock12 = {
-    //         TurnData: { actions: [] },
+    //         turnData: { actions: [] },
     //         boardSize: { width: 10, height: 10 },
     //         getPlayerAttributes: jest.fn().mockReturnValue({ action: 1 }),
     //         getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 5, y: 5 } }),
@@ -365,7 +365,7 @@ describe('CharacterMovementService', () => {
         const roomInfoMock16 = {
             getBoardTile: jest.fn().mockReturnValue({ type: TileType.BASE, item: ItemType.NONE }),
             boardSize: { x: 5, y: 5 },
-            TurnData: {
+            turnData: {
                 moves: {
                     // eslint-disable-next-line @typescript-eslint/naming-convention
                     '1,1': { coords: { x: 1, y: 1 }, cost: 0, previous: null },
@@ -393,7 +393,7 @@ describe('CharacterMovementService', () => {
         const roomInfoMock17 = {
             getBoardTile: jest.fn().mockReturnValue({ type: 'BASE', item: 'NONE' }),
             boardSize: { x: 5, y: 5 },
-            TurnData: { moves: {} },
+            turnData: { moves: {} },
             getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 1, y: 1 } }),
             getPlayerAttributes: jest.fn().mockReturnValue({ action: 1 }),
         } as unknown as jest.Mocked<RoomInfo>;
@@ -402,14 +402,14 @@ describe('CharacterMovementService', () => {
         expect(result).toBeNull();
     });
 
-    it('should correctly add valid moves to roomInfo.TurnData.moves', () => {
+    it('should correctly add valid moves to roomInfo.turnData.moves', () => {
         const startCoords = { x: 1, y: 1 };
         const currentMove: ValidMove = { coords: startCoords, cost: 0 };
         const pq = new fastPriorityQueue<ValidMove>((a, b) => a.cost < b.cost);
         pq.add(currentMove);
 
         const roomInfoMock18 = {
-            TurnData: { moves: {} },
+            turnData: { moves: {} },
             getBoardTile: jest.fn().mockReturnValue({ type: TileType.BASE, playerId: undefined }),
             boardSize: { x: 5, y: 5 },
         } as unknown as jest.Mocked<RoomInfo>;
@@ -423,13 +423,13 @@ describe('CharacterMovementService', () => {
 
         movementService['moveDjikstra'](pq, 2, roomInfoMock18);
         const expectedKey = '2,1';
-        expect(roomInfoMock18.TurnData.moves[expectedKey]).toEqual({
+        expect(roomInfoMock18.turnData.moves[expectedKey]).toEqual({
             coords: { x: 2, y: 1 },
             cost: 1,
             previous: { x: 1, y: 1 },
         });
 
-        Object.values(roomInfoMock18.TurnData.moves).forEach((move) => {
+        Object.values(roomInfoMock18.turnData.moves).forEach((move) => {
             expect(move.cost).toBeGreaterThanOrEqual(0);
         });
     });
@@ -670,7 +670,7 @@ describe('CharacterMovementService', () => {
     it('should return empty path if no valid move is found', () => {
         const targetPosition = { x: 3, y: 3 };  // Renommé de coords
         const testRoomInfo6 = {  // Renommé de roomInfoMock
-            TurnData: { moves: {} },
+            turnData: { moves: {} },
             getBoardTile: jest.fn(),
             emitToPlayer: jest.fn(),
             getPlayer: jest.fn(),
@@ -693,7 +693,7 @@ describe('CharacterMovementService', () => {
         };
 
         const testRoomInfo7 = {
-            TurnData: {
+            turnData: {
                 moves: {
                     movePos2x0y: validMove  // Renommé en format camelCase
                 }
@@ -738,7 +738,7 @@ describe('CharacterMovementService', () => {
         const fullPath = [startCoords, midCoords, endCoords];
 
         const testRoomInfo8 = {  // Renommé de roomInfoMock
-            TurnData: {
+            turnData: {
                 moves: {
                     movePos2x0y: validMove  // Renommé en format camelCase
                 }

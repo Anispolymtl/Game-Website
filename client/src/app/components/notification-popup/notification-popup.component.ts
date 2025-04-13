@@ -14,10 +14,10 @@ import { Observable, Subscription } from 'rxjs';
     styleUrl: './notification-popup.component.scss',
 })
 export class NotificationPopupComponent implements OnDestroy {
-    private errorLog$: Observable<Log>;
     isVisible: boolean;
     isLockError: boolean;
     errorLog: Log;
+    private errorLog$: Observable<Log>;
 
     private isLockErrorSubscription: Subscription;
 
