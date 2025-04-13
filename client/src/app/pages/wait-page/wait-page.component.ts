@@ -24,12 +24,10 @@ import { Subscription } from 'rxjs';
 export class WaitPageComponent implements OnInit, OnDestroy {
     accessCode: string;
     playersList: Player[];
-    messages: { user: string; text: string; time: string }[];
-    newMessage: string;
-    maxPlayers: number;
     isRoomLocked: boolean;
     currentPlayer: Player;
 
+    private maxPlayers: number;
     private playerListSubscription: Subscription;
 
     private readonly gameplayService: GameplayManagerService;
@@ -151,23 +149,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         }
 
         this.gameplayService.startGame();
-    }
-
-    sendMessage(): void {
-        const gmtDate = new Date();
-        const hours = String(gmtDate.getUTCHours()).padStart(2, '0');
-        const minutes = String(gmtDate.getUTCMinutes()).padStart(2, '0');
-        const seconds = String(gmtDate.getUTCSeconds()).padStart(2, '0');
-        const utcTime = `${hours}:${minutes}:${seconds}`;
-        if (this.newMessage.trim()) {
-            const message = {
-                user: this.currentPlayer.name,
-                text: this.newMessage.trim(),
-                time: utcTime,
-            };
-            this.messages.push(message);
-            this.newMessage = '';
-        }
     }
 
     private hasBeenKickedListener = (playerId?: string) => {

@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { BoardService } from '@app/services/board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { AvatarMoves, AvatarWarp, Coords, turnData, ValidMove } from '@common/interfaces';
+import { AvatarMoves, AvatarWarp, Coords, TurnData, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { GameActionsService } from './game-actions.service';
 
@@ -53,26 +53,26 @@ describe('GameActionsService', () => {
         expect(service).toBeTruthy();
     });
 
-    describe('processturnData', () => {
-        it('should set turnData and update valid moves', () => {
-            const newturnData: turnData = {
+    describe('processTurnData', () => {
+        it('should set TurnData and update valid moves', () => {
+            const newTurnData: TurnData = {
                 moves: {
                     coord1: { coords: { x: 1, y: 1 }, cost: 1 },
                 },
             };
             spyOn<any>(service, 'updateValidMoves');
 
-            service.processturnData(newturnData);
+            service.processTurnData(newTurnData);
 
-            expect((service as any).turnData).toEqual(newturnData);
-            expect((service as any).updateValidMoves).toHaveBeenCalledWith(newturnData.moves);
+            expect((service as any).turnData).toEqual(newTurnData);
+            expect((service as any).updateValidMoves).toHaveBeenCalledWith(newTurnData.moves);
         });
 
         it('should not call updateValidMoves when moves is undefined', () => {
-            const newturnData = { actions: [{ x: 2, y: 2 }] };
+            const newTurnData = { actions: [{ x: 2, y: 2 }] };
             spyOn<any>(service, 'updateValidMoves');
 
-            service.processturnData(newturnData);
+            service.processTurnData(newTurnData);
 
             expect((service as any).updateValidMoves).not.toHaveBeenCalled();
         });

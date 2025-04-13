@@ -115,7 +115,7 @@ describe('AdminPageComponent', () => {
         component.handleNewGame();
         expect(component.showNewGamePopup).toBeTrue();
 
-        component.cancelNewGame({ isCanceled: true });
+        component.cancelNewGame(true);
         expect(component.showNewGamePopup).toBeFalse();
         expect(mockAdminPageService.loadGames).toHaveBeenCalled();
     });

@@ -55,7 +55,9 @@ export class ToolComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        if (this.toolSubscription) this.toolSubscription.unsubscribe();
+        if (this.toolSubscription) {
+            this.toolSubscription.unsubscribe();
+        }
     }
 
     onClick(): void {

@@ -13,9 +13,10 @@ export class ItemsContainerComponent {
     isCtf: boolean;
     itemType = ItemType;
 
-    private boardService = inject(BoardService);
+    private readonly boardService: BoardService;
 
     constructor() {
+        this.boardService = inject(BoardService);
         this.isCtf = this.boardService.gameMode === GameMode.CTF;
     }
 }

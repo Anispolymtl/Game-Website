@@ -11,14 +11,13 @@ import { GameMode } from '@common/enums';
     styleUrl: './new-game-popup.component.scss',
 })
 export class NewGamePopupComponent {
-    @Output() cancelled = new EventEmitter<{ isCanceled: boolean }>();
+    @Output() cancelled = new EventEmitter<boolean>();
 
     displaySizeText: string;
     displayPlayerCountText: string;
     displayItemsCountText: string;
 
-    size: BoardSizeKey;
-
+    private size: BoardSizeKey;
     private selectedMode: GameMode;
     private readonly router: Router;
     private readonly boardService: BoardService;
@@ -36,6 +35,14 @@ export class NewGamePopupComponent {
         this.displayItemsCountText = '';
     }
 
+    get boardSize(): BoardSizeKey {
+        return this.size;
+    }
+
+    get boardSelectedMode(): GameMode {
+        return this.selectedMode;
+    }
+
     handleModeSelection(event: Event): void {
         const inputMode = event.target as HTMLSelectElement;
         if (inputMode.value === 'CTF') {
@@ -46,9 +53,7 @@ export class NewGamePopupComponent {
     }
 
     handleCancel(): void {
-        this.cancelled.emit({
-            isCanceled: true,
-        });
+        this.cancelled.emit(true);
     }
 
     handleSizeSelection(event: Event): void {

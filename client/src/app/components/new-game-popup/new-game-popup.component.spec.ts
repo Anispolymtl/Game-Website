@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board/board.service';
 import { GameMode } from '@common/enums';
 import { NewGamePopupComponent } from './new-game-popup.component';
+// Disable any typescrip check for the privates attributes testing.
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 describe('NewGamePopupComponent', () => {
     let component: NewGamePopupComponent;
@@ -36,9 +38,8 @@ describe('NewGamePopupComponent', () => {
             expect(component.displaySizeText).toBe('');
             expect(component.displayPlayerCountText).toBe('');
             expect(component.displayItemsCountText).toBe('');
-            expect(component.size).toBe('SMALL');
-            /* eslint-disable @typescript-eslint/no-explicit-any */
-            expect((component as any).selectedMode).toBe(GameMode.CTF);
+            expect(component.boardSize).toBe('SMALL');
+            expect(component.boardSelectedMode).toBe(GameMode.CTF);
         });
     });
 
@@ -49,7 +50,7 @@ describe('NewGamePopupComponent', () => {
 
             component.handleModeSelection(event);
 
-            expect((component as any).selectedMode).toBe(GameMode.CTF);
+            expect(component.boardSelectedMode).toBe(GameMode.CTF);
         });
 
         it('should set mode to NORMAL when Classic is selected', () => {
@@ -57,8 +58,7 @@ describe('NewGamePopupComponent', () => {
             Object.defineProperty(event, 'target', { value: { value: 'Classique' } });
 
             component.handleModeSelection(event);
-            /* eslint-disable @typescript-eslint/no-explicit-any */
-            expect((component as any).selectedMode).toBe(GameMode.NORMAL);
+            expect(component.boardSelectedMode).toBe(GameMode.NORMAL);
         });
     });
 
@@ -72,7 +72,7 @@ describe('NewGamePopupComponent', () => {
             expect(component.displaySizeText).toBe('10 x 10');
             expect(component.displayPlayerCountText).toBe('2 joueurs');
             expect(component.displayItemsCountText).toBe('2 items');
-            expect(component.size).toBe('SMALL');
+            expect(component.boardSize).toBe('SMALL');
         });
 
         it('should set correct values for MEDIUM size', () => {
@@ -84,7 +84,7 @@ describe('NewGamePopupComponent', () => {
             expect(component.displaySizeText).toBe('15 x 15');
             expect(component.displayPlayerCountText).toBe('2 à 4 joueurs');
             expect(component.displayItemsCountText).toBe('4 items');
-            expect(component.size).toBe('MEDIUM');
+            expect(component.boardSize).toBe('MEDIUM');
         });
 
         it('should set correct values for LARGE size', () => {
@@ -96,17 +96,17 @@ describe('NewGamePopupComponent', () => {
             expect(component.displaySizeText).toBe('20 x 20');
             expect(component.displayPlayerCountText).toBe('2 à 6 joueurs');
             expect(component.displayItemsCountText).toBe('6 items');
-            expect(component.size).toBe('LARGE');
+            expect(component.boardSize).toBe('LARGE');
         });
 
         it('should not change values for invalid size', () => {
             const event = new Event('change');
             Object.defineProperty(event, 'target', { value: { value: 'INVALID' } });
 
-            const initialSize = component.size;
+            const initialSize = component.boardSize;
             component.handleSizeSelection(event);
 
-            expect(component.size).toBe(initialSize);
+            expect(component.boardSize).toBe(initialSize);
         });
     });
 
@@ -116,7 +116,7 @@ describe('NewGamePopupComponent', () => {
 
             component.handleCancel();
 
-            expect(component.cancelled.emit).toHaveBeenCalledWith({ isCanceled: true });
+            expect(component.cancelled.emit).toHaveBeenCalledWith(true);
         });
     });
 
@@ -136,8 +136,7 @@ describe('NewGamePopupComponent', () => {
 
             component.onSubmit(event);
             tick();
-            /* eslint-disable @typescript-eslint/no-explicit-any */
-            expect(mockBoardService.loadEmptyGameInfo).toHaveBeenCalledWith(component.size, (component as any).selectedMode);
+            expect(mockBoardService.loadEmptyGameInfo).toHaveBeenCalledWith(component.boardSize, component.boardSelectedMode);
         }));
 
         it('should navigate to edit route on successful board load', fakeAsync(() => {

@@ -8,7 +8,7 @@ import {
     ICE_DEBUFF,
     NON_EVADE_COMBAT_TURN_TIME_SEC,
 } from '@app-server/constants/constants';
-import { GameEvents } from '@app-server/constants/game-events';
+import { GameEvents } from '@app-server/constants/enums';
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { WINNING_SCORE } from '@common/constants';

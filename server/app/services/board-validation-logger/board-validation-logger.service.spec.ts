@@ -4,7 +4,7 @@ import {
 	FLAG_TITLE,
 	ITEM_ON_STRUCTURE_TITLE,
 	NAME_TAKEN_TITLE,
-	nameTitle,
+	NAME_TITLE,
 	NON_ACCESSIBLE_TILE_TITLE,
 	NOT_ENOUGH_STARTING_POS,
 	TERRAIN_PERCENT_TITLE,
@@ -65,7 +65,7 @@ describe('BoardValidationLoggerService', () => {
 
 		const logs: Log[] = service.log(checker, sizeConfig);
 
-		expect(logs).toEqual(expect.arrayContaining([{ title: nameTitle, errors: [] }]));
+		expect(logs).toEqual(expect.arrayContaining([{ title: NAME_TITLE, errors: [] }]));
 	});
 
 	it('should log description errors', () => {

@@ -2,7 +2,7 @@
 /* eslint-disable max-lines */
 import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { Timer } from '@app-server/classes/timer/timer';
-import { GameEvents } from '@app-server/constants/game-events';
+import { GameEvents } from '@app-server/constants/enums';
 import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { CombatService } from '@app-server/services/combat/combat.service';

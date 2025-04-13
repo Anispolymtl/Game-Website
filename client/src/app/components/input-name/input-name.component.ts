@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MAX_LENGTH_NAME } from '@common/constants';
+import { MAX_NAME_CHARACTERS } from '@common/constants';
 
 @Component({
     selector: 'app-input-name',
@@ -13,7 +13,7 @@ export class InputNameComponent {
 
     nameLength: number;
     constructor() {
-        this.nameLength = MAX_LENGTH_NAME;
+        this.nameLength = MAX_NAME_CHARACTERS;
     }
 
     preventSpace(event: KeyboardEvent): void {

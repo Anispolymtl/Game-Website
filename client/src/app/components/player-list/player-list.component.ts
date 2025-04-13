@@ -3,7 +3,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { BoardService } from '@app/services/board/board.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { GameMode, ItemType } from '@common/enums';
+import { GameMode } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Subscription } from 'rxjs';
@@ -19,7 +19,7 @@ export class PlayerListComponent implements OnInit, OnDestroy {
     gameSize: [number, number];
     playerList: Player[];
     isCtfMode: boolean;
-    itemType = ItemType;
+
     private playerListSubscription: Subscription;
 
     constructor(
@@ -45,19 +45,5 @@ export class PlayerListComponent implements OnInit, OnDestroy {
         if (this.playerListSubscription) {
             this.playerListSubscription.unsubscribe();
         }
-    }
-
-    orderPlayerList(playerList: Player[]): Player[] {
-        const playersArray = [...playerList];
-
-        return playersArray.sort((a, b) => {
-            if (a.attributes.speed !== b.attributes.speed) {
-                return b.attributes.speed - a.attributes.speed;
-            } else {
-                const aRandom = a.attributes.randomValue ?? Math.random();
-                const bRandom = b.attributes.randomValue ?? Math.random();
-                return aRandom - bRandom;
-            }
-        });
     }
 }

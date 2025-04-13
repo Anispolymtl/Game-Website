@@ -17,8 +17,8 @@ export class NotificationPopupComponent implements OnDestroy {
     isVisible: boolean;
     isLockError: boolean;
     errorLog: Log;
-    private errorLog$: Observable<Log>;
 
+    private errorLog$: Observable<Log>;
     private isLockErrorSubscription: Subscription;
 
     private readonly notificationService: NotificationPopupService;

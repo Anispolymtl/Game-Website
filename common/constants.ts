@@ -11,18 +11,14 @@ export const ITEM_TILE_WIDTH = '3em';
 export const MAX_DESCRIPTION_CHARACTERS = 300;
 export const MIN_DESCRIPTION_CHARACTERS = 10;
 
-export const MAX_NAME_CHARACTERS = 30;
-export const MIN_NAME_CHARACTERS = 4;
+export const MAX_NAME_CHARACTERS = 15;
+export const MIN_NAME_CHARACTERS = 1;
 
-export const MAX_LENGTH_NAME = 15;
-export const MIN_LENGTH_NAME = 1;
-export const END_OF_COMBAT_MESSAGE_TIMER_MS = 3000;
-
-export const MAX_ROOM_CHARACTERS = 4;
-export const MAX_ROOM_NUMBER = 9999;
+export const MAX_ROOMCODE_CHARACTERS = 4;
+export const MAX_ROOMCODE_NUMBER = 9999;
 
 export const COMBAT_INFO_TIMER_MS = 3000;
-export const ACCESS_CODE_LENGTH = 4;
+export const END_OF_COMBAT_MESSAGE_TIMER_MS = 3000;
 
 export const SERVER_URL = environment.production ? 'http://ec2-99-79-59-173.ca-central-1.compute.amazonaws.com:3000' : 'http://localhost:3000';
 
@@ -30,26 +26,18 @@ export const API_URL = `${SERVER_URL}/api/game-info`;
 export const API_IMAGE_URL = `${SERVER_URL}/api/public`;
 export const API_URL_TEMP = `${SERVER_URL}/api/upload`;
 
-export const SECONDS_PER_MINUTE = 60;
-//export const TIMER_30_SECONDS = 30;
-
 export const CLOSE_POPUP_DELAY = 8000;
 export const CLOSE_POPUP_DELAY_TURN = 3000;
-export const VALIDATION_ERROR_DELAY = 2000;
 export const SERVER_TIMEOUT_DELAY = 5000;
 export const KICK_REDIRECT_DELAY = 2000;
 
-export const MAX_ROOM_PLAYERS = 6;
 export const MIN_ROOM_PLAYERS = 2;
 
 export const DEFAULT_ATTRIBUTE_VALUE = 4;
 export const BONUS_ATTRIBUTE_VALUE = 6;
 export const DEFAULT_IMAGE_INDEX = 0;
 
-export const DEFAULT_VIRTUAL_ID = 1;
 export const WINNING_SCORE = 3;
-
-
 
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
     0: 'Les joueurs se déplacent normalement sur cette tuile. Coute 1 point de mouvement.',

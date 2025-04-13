@@ -9,6 +9,7 @@ import { GameIds } from '@app-server/constants/interfaces';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
+import { ItemType } from '@common/enums';
 import { Coords, GameStartResponse, Player, PlayerAttributes } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -51,7 +52,7 @@ describe('GameplayGateway unit tests', () => {
       }),
       emitToPlayer: jest.fn(),
       getBoardTile: jest.fn().mockReturnValue({
-        item: 'NONE' // or whatever value matches your ItemType.NONE
+        item: ItemType.NONE
       })
     } as unknown as jest.Mocked<RoomInfo>;
 
@@ -175,7 +176,6 @@ describe('GameplayGateway unit tests', () => {
 
       gameplayServiceMock.startGame.mockReturnValue(gameData);
 
-      // Espionner la méthode nextTurn
       jest.spyOn(gateway, 'nextTurn').mockImplementation(() => {});
     });
 
@@ -208,7 +208,7 @@ describe('GameplayGateway unit tests', () => {
 
   it('requestAction : calls doAction and sends turnData if true', () => {
     gameplayServiceMock.doAction.mockReturnValue(true);
-    const spySend = jest.spyOn(gateway, 'sendturnData').mockImplementation(() => {});
+    const spySend = jest.spyOn(gateway, 'sendTurnData').mockImplementation(() => {});
     gateway.requestAction(clientSocket, { x: 2, y: 3 });
     expect(spySend).toHaveBeenCalled();
   });
@@ -237,13 +237,13 @@ describe('GameplayGateway unit tests', () => {
     beforeEach(() => {});
     it('sendturnData : does nothing if room is missing', () => {
       roomStateServiceMock.getPlayerAttributes.mockReturnValue({ movement: 0 } as any);
-      gateway.sendturnData({ playerId: 'p1', roomId: 'roomA' } as unknown as GameIds);
+      gateway.sendTurnData({ playerId: 'p1', roomId: 'roomA' } as unknown as GameIds);
       expect(mockServer.to).not.toHaveBeenCalled();
     });
     it('sendturnData : calls finishGame if there is a winner', () => {
       mockRoomInfo.winner = 'Alice';
       mockRoomInfo.getPlayer.mockReturnValue({ isActive: true } as unknown as Player);
-      gateway.sendturnData({ player: 'p1', room: 'roomA' } as unknown as GameIds);
+      gateway.sendTurnData({ player: 'p1', room: 'roomA' } as unknown as GameIds);
       expect(gameplayServiceMock.finishGame).toHaveBeenCalledWith('roomA');
       expect(gameplayServiceMock.processValidMoves).not.toHaveBeenCalled();
       expect(mockServer.to).not.toHaveBeenCalled();
@@ -255,9 +255,9 @@ describe('GameplayGateway unit tests', () => {
       mockRoomInfo.getPlayer.mockReturnValue(mockPlayer as unknown as Player);
       mockRoomInfo.getPlayerAttributes.mockReturnValue(mockPlayerAttributes as unknown as PlayerAttributes);
       mockRoomInfo.winner = undefined;
-      mockRoomInfo.isTurnDone.mockReturnValue(false); // Turn is not done
+      mockRoomInfo.isTurnDone.mockReturnValue(false);
 
-      gateway.sendturnData({ player: 'p1', room: 'roomA' } as unknown as GameIds);
+      gateway.sendTurnData({ player: 'p1', room: 'roomA' } as unknown as GameIds);
 
       expect(gameplayServiceMock.processValidMoves).toHaveBeenCalledWith(
         'roomA',
@@ -268,16 +268,16 @@ describe('GameplayGateway unit tests', () => {
       expect(mockRoomInfo.isTurnDone).toHaveBeenCalled();
 
       expect(mockServer.to).toHaveBeenCalledWith('p1');
-      expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.SendturnData, mockRoomInfo.turnData);
+      expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.SendTurnData, mockRoomInfo.turnData);
     });
-    it('sendturnData : processes valid moves but does not emit when turn is done', () => {
+    it('sendTurnData : processes valid moves but does not emit when turn is done', () => {
       const mockPlayer = { isActive: true } as unknown as Player;
       const mockPlayerAttributes = { movement: 5 } as unknown as PlayerAttributes;
       mockRoomInfo.getPlayer.mockReturnValue(mockPlayer);
       mockRoomInfo.getPlayerAttributes.mockReturnValue(mockPlayerAttributes);
       mockRoomInfo.winner = undefined;
       mockRoomInfo.isTurnDone.mockReturnValue(true);
-      gateway.sendturnData({ player: 'p1', room: 'roomA' } as unknown as GameIds);
+      gateway.sendTurnData({ player: 'p1', room: 'roomA' } as unknown as GameIds);
       expect(gameplayServiceMock.processValidMoves).toHaveBeenCalledWith(
         'roomA',
         'p1',
@@ -308,7 +308,7 @@ describe('GameplayGateway unit tests', () => {
     gameplayServiceMock.movePlayer.mockReturnValue([{ x: 10, y: 10 }]);
     roomStateServiceMock.getPlayer.mockReturnValue({ avatar: 42 } as any);
 
-    const spySendturnData = jest.spyOn(gateway, 'sendturnData').mockImplementation(() => {});
+    const spySendturnData = jest.spyOn(gateway, 'sendTurnData').mockImplementation(() => {});
     gateway.movePlayer(clientSocket, { x: 10, y: 10 });
     // eslint-disable-next-line @typescript-eslint/no-magic-numbers
     jest.advanceTimersByTime(150);
@@ -333,7 +333,7 @@ describe('GameplayGateway unit tests', () => {
     roomStateServiceMock.getRoomInfo.mockReturnValue(mockRoom as any);
     gameplayServiceMock.beginTurn.mockReturnValue('p2');
 
-    const spySendturnData = jest.spyOn(gateway, 'sendturnData').mockImplementation(() => {});
+    const spySendturnData = jest.spyOn(gateway, 'sendTurnData').mockImplementation(() => {});
 
     gateway.nextTurn('roomA');
 
@@ -460,11 +460,6 @@ describe('GameplayGateway unit tests', () => {
       const originalNextTurn = gateway.nextTurn;
       const mockNextTurn = jest.fn();
       gateway.nextTurn = mockNextTurn;
-      const mockTimer = {
-        set: jest.fn((callback, ms) => {
-          callback();
-        }),
-      };
       gameplayServiceMock.beginTurn.mockReturnValue('player1');
       roomStateServiceMock.getPlayerAttributes.mockReturnValue({ movement: 5 } as any);
       roomStateServiceMock.getPlayer.mockReturnValue({ name: 'Alice' } as any);

@@ -183,12 +183,12 @@ describe('CreationFormPageComponent', () => {
             link: 'avatar-link.png',
             index: 12,
         };
-        component.images[component.currentImg] = mockImageInfo;
+        component.images[component.currentImgIndex] = mockImageInfo;
 
         component['setImageAvatar']();
 
-        expect(component.images[component.currentImg].ownerId).toBe('fakeId123');
-        expect(component.images[component.currentImg].isTaken).toBeTrue();
+        expect(component.images[component.currentImgIndex].ownerId).toBe('fakeId123');
+        expect(component.images[component.currentImgIndex].isTaken).toBeTrue();
         expect(component.characterForm.get('avatar')?.value).toBe('avatar-link.png');
         expect(component.currentPlayer.avatar).toBe(mockImageInfo.index);
         expect(playerService.updateAvatar).toHaveBeenCalledWith(component.currentPlayer);
@@ -331,7 +331,8 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should adjust the index correctly when changing image', () => {
-        component.currentImg = 1;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any).currentImg = 1;
         component.images = [
             { ownerId: '', isTaken: false, visible: false, link: 'avatar1.png', index: 0 },
             { ownerId: 'fakeId123', isTaken: true, visible: true, link: 'avatar2.png', index: 1 },
@@ -343,14 +344,14 @@ describe('CreationFormPageComponent', () => {
 
         component.changeImg(1);
 
-        expect(component.currentImg).toBe(2);
+        expect(component.currentImgIndex).toBe(2);
         expect(component.images[1].visible).toBeFalse();
         expect(component.images[2].visible).toBeTrue();
         expect(component['setImageAvatar']).toHaveBeenCalledWith(2);
     });
 
     it('should clear avatar when it is taken by another player', () => {
-        component.images[component.currentImg] = {
+        component.images[component.currentImgIndex] = {
             ownerId: 'anotherPlayerId',
             isTaken: true,
             visible: true,
@@ -366,7 +367,7 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should not update avatar when it is already owned by the current player', () => {
-        component.images[component.currentImg] = {
+        component.images[component.currentImgIndex] = {
             ownerId: 'fakeId123',
             isTaken: true,
             visible: true,
@@ -427,7 +428,8 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should release ownership of current image when changing to another', () => {
-        component.currentImg = 0;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any).currentImg = 0;
         component.images = [
             { ownerId: 'fakeId123', isTaken: true, visible: true, link: 'avatar1.png', index: 0 },
             { ownerId: '', isTaken: false, visible: false, link: 'avatar2.png', index: 1 },
@@ -502,8 +504,8 @@ describe('CreationFormPageComponent', () => {
             { ownerId: '', isTaken: false, visible: false, link: 'avatar1.png', index: 0 },
             { ownerId: '', isTaken: false, visible: false, link: 'avatar2.png', index: 1 },
         ];
-
-        component.currentImg = 1;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any).currentImg = 1;
 
         component['setImageAvatar'](1);
 

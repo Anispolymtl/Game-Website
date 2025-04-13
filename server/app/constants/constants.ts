@@ -16,7 +16,6 @@ export const EVADE_COMBAT_TURN_TIME_SEC = 5;
 export const NON_EVADE_COMBAT_TURN_TIME_SEC = 3;
 export const COMBAT_TURN_INTERMISSION_SEC = 2;
 
-export const WORD_MIN_LENGTH = 5;
 export const DELAY_BEFORE_EMITTING_TIME = 1000;
 export const PRIVATE_ROOM_ID = 'serverRoom';
 export const MAX_MESSAGE_LENGTH = 200;

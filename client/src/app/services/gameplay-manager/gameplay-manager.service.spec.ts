@@ -9,7 +9,7 @@ import { NotificationPopupService } from '@app/services/notification-popup/notif
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { ClickType, DiceOption, GameMode, ItemType, MouseButton, TileType } from '@common/enums';
-import { GameStartResponse, Log, Player, PlayerLeftResponse, turnData, UpdateTileTypeResponse } from '@common/interfaces';
+import { GameStartResponse, Log, Player, PlayerLeftResponse, TurnData, UpdateTileTypeResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject } from 'rxjs';
 import { GameplayManagerService } from './gameplay-manager.service';
@@ -64,7 +64,7 @@ describe('GameplayManagerService', () => {
         ]);
         errorServiceSpy = jasmine.createSpyObj('NotificationPopupService', ['showError', 'showTurnNotification']);
         gameActionsServiceSpy = jasmine.createSpyObj('GameActionsService', [
-            'processturnData',
+            'processTurnData',
             'updateMoveAction',
             'endTurn',
             'requestAction',
@@ -112,7 +112,7 @@ describe('GameplayManagerService', () => {
         expect(service).toBeTruthy();
         expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.UpdateTileType, jasmine.any(Function));
         expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.MovePlayer, jasmine.any(Function));
-        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.SendturnData, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.SendTurnData, jasmine.any(Function));
         expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.StartGame, jasmine.any(Function));
         expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.EndTurn, jasmine.any(Function));
         expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.KickedFromGame, jasmine.any(Function));
@@ -197,16 +197,16 @@ describe('GameplayManagerService', () => {
         });
 
         it('should handle sendturnData event', () => {
-            const newturnData: turnData = {
+            const newturnData: TurnData = {
                 moves: {
                     coord1: { coords: { x: 1, y: 2 }, cost: 1 },
                 },
             };
 
-            mockSocketCallbacks[SocketEvent.SendturnData](newturnData);
+            mockSocketCallbacks[SocketEvent.SendTurnData](newturnData);
 
             expect(service.isTurn).toBeTrue();
-            expect(gameActionsServiceSpy.processturnData).toHaveBeenCalledWith(newturnData);
+            expect(gameActionsServiceSpy.processTurnData).toHaveBeenCalledWith(newturnData);
         });
 
         it('should handle endTurn event', () => {

@@ -119,7 +119,7 @@ export interface UpdateTileTypeResponse {
     type: TileType,
 }
 
-export interface turnData {
+export interface TurnData {
     moves?: Record<string, ValidMove>,
     actions?: Coords[],
 }

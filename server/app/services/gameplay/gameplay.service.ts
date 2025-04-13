@@ -1,5 +1,5 @@
 import { RoomInfo } from '@app-server/classes/room-info/room-info';
-import { GameEvents } from '@app-server/constants/game-events';
+import { GameEvents } from '@app-server/constants/enums';
 import { GameBoardTile, GameIds, PlayerData } from '@app-server/constants/interfaces';
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { CombatService } from '@app-server/services/combat/combat.service';
@@ -15,7 +15,7 @@ import { Server, Socket } from 'socket.io';
 
 @Injectable()
 export class GameplayService {
-    // Cannot have only 5 dependency for this service, need all 6.
+    // 5 Depencendy + 1 router, need all 6.
     // eslint-disable-next-line max-params
     constructor(
         private readonly roomService: RoomStateService,
@@ -55,7 +55,6 @@ export class GameplayService {
         roomInfo.isDebug = isDebug;
         this.findTurnOrder(roomInfo);
 
-        // Assigne les équipes si mode CTF
         if (roomInfo.gameMode === GameMode.CTF) {
             this.assignTeams(roomInfo);
         }

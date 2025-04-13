@@ -235,20 +235,6 @@ describe('PlayerService', () => {
         expect(newLockState).toBe(true);
     });
 
-    // it('should not toggle room lock if the room does not have enough players', () => {
-    //     const roomInfoMock = {
-    //         isFull: jest.fn().mockReturnValue(false),
-    //         playerCount: MIN_ROOM_PLAYERS - 1,
-    //         isLocked: false,
-    //     } as unknown as jest.Mocked<RoomInfo>;
-
-    //     roomServiceMock.getRoomInfo.mockReturnValue(roomInfoMock);
-    //     const newLockState = playerService.toggleRoomLock('mock-room-id');
-
-    //     expect(roomInfoMock.isLocked).toBe(false);
-    //     expect(newLockState).toBe(false);
-    // });
-
     it('should return null if the room does not exist', () => {
         roomServiceMock.getRoomInfo.mockReturnValue(undefined);
         const newLockState = playerService.toggleRoomLock('non-existent-room-id');

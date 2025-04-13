@@ -17,8 +17,8 @@ import {
     initialAttributes,
     initialImages,
     KICK_REDIRECT_DELAY,
-    MAX_LENGTH_NAME,
-    MIN_LENGTH_NAME,
+    MAX_NAME_CHARACTERS,
+    MIN_NAME_CHARACTERS,
 } from '@common/constants';
 import { DiceOption } from '@common/enums';
 import { AvatarImage, BasicAttributes, JoinRoomResponse, Log, Player } from '@common/interfaces';
@@ -44,13 +44,11 @@ import { Subscription } from 'rxjs';
 })
 export class CreationFormPageComponent implements OnInit, OnDestroy {
     characterForm: FormGroup;
-    currentImg: number;
     images: AvatarImage[];
-    // attributes: { name: string; key: string; description: string }[];
-    attributes: BasicAttributes[] = initialAttributes;
+    attributes: BasicAttributes[];
     currentPlayer: Player;
-    isValidated: boolean;
 
+    private currentImg: number;
     private playerListSubscription: Subscription;
     private fb: FormBuilder;
     private router: Router;
@@ -64,7 +62,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.playerService = inject(PlayerService);
         this.notificationService = inject(NotificationPopupService);
         this.socketService = inject(SocketClientService);
-        this.isValidated = false;
         this.currentImg = DEFAULT_IMAGE_INDEX;
         this.images = initialImages;
         this.attributes = initialAttributes;
@@ -82,6 +79,10 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         return this.characterForm.get('name') as FormControl;
     }
 
+    get currentImgIndex(): number {
+        return this.currentImg;
+    }
+
     @HostListener('window:beforeunload', ['$event'])
     beforeUnloadHandler() {
         this.socketService.setRefreshFlag();
@@ -90,7 +91,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         const attributes = this.playerService.getAttributes();
         this.characterForm = this.fb.group({
-            name: ['', [Validators.required, Validators.maxLength(MAX_LENGTH_NAME), Validators.minLength(MIN_LENGTH_NAME)]],
+            name: ['', [Validators.required, Validators.maxLength(MAX_NAME_CHARACTERS), Validators.minLength(MIN_NAME_CHARACTERS)]],
             avatar: ['', [Validators.required]],
             vie: [attributes.vie],
             rapidite: [attributes.rapidite],

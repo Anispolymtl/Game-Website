@@ -52,8 +52,8 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
     }
 
-    cancelNewGame(event: { isCanceled: boolean }): void {
-        this.showNewGamePopup = !event.isCanceled;
+    cancelNewGame(isCanceled: boolean): void {
+        this.showNewGamePopup = !isCanceled;
         this.cdr.detectChanges();
         this.adminPageService.loadGames();
     }

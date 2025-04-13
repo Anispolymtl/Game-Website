@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { BoardService } from '@app/services//board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { AvatarMoves, AvatarWarp, Coords, turnData, ValidMove } from '@common/interfaces';
+import { AvatarMoves, AvatarWarp, Coords, TurnData, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
 
@@ -13,7 +13,7 @@ export class GameActionsService {
     isMoving: boolean;
 
     private currentPath: Coords[];
-    private turnData: turnData;
+    private turnData: TurnData;
     private validMovesArray: Coords[];
     private avatarCoords: Record<number, Coords>;
 
@@ -40,7 +40,7 @@ export class GameActionsService {
         });
     }
 
-    processturnData(data: turnData): void {
+    processTurnData(data: TurnData): void {
         this.turnData = data;
 
         if (this.turnData.moves) this.updateValidMoves(this.turnData.moves);

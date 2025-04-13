@@ -11,4 +11,4 @@ export const TOO_MANY_ITEMS_TITLE = 'Il y a trop d\'items sur le jeux. Vous deve
 export const NOT_ENOUGH_STARTING_POS = 'Vous devez placer toutes les positions de départ.';
 export const FLAG_TITLE = 'Il doit n\'y avoir qu\'un seul drapeau en mode CTF';
 export const DESCRIPTION_TITLE = 'La description du jeux doit être entre 10 et 300 charactères.';
-export const nameTitle = 'Le nom du jeux doit être entre 4 et 30 charactères.';
+export const NAME_TITLE = 'Le nom du jeux doit être entre 4 et 30 charactères.';

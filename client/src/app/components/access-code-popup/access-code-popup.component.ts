@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ACCESS_CODE_LENGTH } from '@common/constants';
+import { MAX_ROOMCODE_CHARACTERS } from '@common/constants';
 import { JoinRoomResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
@@ -62,7 +62,7 @@ export class AccessCodePopupComponent implements OnDestroy {
     }
 
     isAccessCodeValid(accessCode: string): boolean {
-        if (accessCode.length !== ACCESS_CODE_LENGTH || !/^[0-9]{4}$/.test(accessCode)) {
+        if (accessCode.length !== MAX_ROOMCODE_CHARACTERS || !/^[0-9]{4}$/.test(accessCode)) {
             this.errorMessage = "Le code d'accès doit être un nombre à 4 chiffres.";
             return false;
         }

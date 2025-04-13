@@ -5,7 +5,7 @@ import {
     ITEM_ON_STRUCTURE_TITLE,
     MIN_TERRAIN_PERCENTAGE,
     NAME_TAKEN_TITLE,
-    nameTitle,
+    NAME_TITLE,
     NON_ACCESSIBLE_TILE_TITLE,
     NOT_ENOUGH_STARTING_POS,
     NOT_ENOUGH_TOTAL_ITEMS_TITLE,
@@ -139,7 +139,7 @@ export class BoardValidationLoggerService {
         }
 
         if (this.checker.nameLength > MAX_NAME_CHARACTERS || this.checker.nameLength < MIN_NAME_CHARACTERS) {
-            this.logs.push({ title: nameTitle, errors: [] });
+            this.logs.push({ title: NAME_TITLE, errors: [] });
         }
     }
 
