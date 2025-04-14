@@ -5,7 +5,7 @@ import { BoardHelperService } from '@app/services/board-helper/board-helper.serv
 import { BoardService } from '@app/services/board/board.service';
 import { ItemService } from '@app/services/item/item.service';
 import { PaintingToolService } from '@app/services/painting/painting-tool.service';
-import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/enums';
 import { Coords } from '@common/interfaces';
 
 describe('PaintingServiceService', () => {
@@ -74,7 +74,7 @@ describe('PaintingServiceService', () => {
         it('should not update tile item if initDragCoords does not match tile item', () => {
             const coords: Coords = { x: 3, y: 3 };
             service.initDragCoords = coords;
-            boardServiceMock.getTileItem.and.returnValue(ItemType.ATTR1);
+            boardServiceMock.getTileItem.and.returnValue(ItemType.ATTRIBUTE1);
             service.returnItem(ItemType.NONE);
             expect(itemServiceMock.updateTileItem).not.toHaveBeenCalled();
         });
@@ -241,7 +241,7 @@ describe('PaintingServiceService', () => {
     describe('updateTileType', () => {
         it('shoud call updateTileItem if the terrain tiles does not include the type and the item is not none', () => {
             const coords: Coords = { x: 6, y: 6 };
-            boardServiceMock.getTileItem.and.returnValue(ItemType.ATTR1);
+            boardServiceMock.getTileItem.and.returnValue(ItemType.ATTRIBUTE1);
             service['updateTileType'](coords, TileType.DOOR);
             expect(itemServiceMock['updateTileItem']).toHaveBeenCalledWith(coords, ItemType.NONE);
         });

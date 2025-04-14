@@ -3,7 +3,7 @@ import { InventoryFullPopupComponent } from '@app/components/inventory-full-popu
 import { InventoryTileComponent } from '@app/components/inventory-tile/inventory-tile.component';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ItemType } from '@common/constants';
+import { ItemType } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject } from 'rxjs';
@@ -46,19 +46,16 @@ describe('PlayerInventoryComponent', () => {
 
     describe('onItemRejection', () => {
         it('should set inventoryFull to false and emit itemRejected event', () => {
-            // Setup
-            const rejectedItem = ItemType.ATTR1;
+            const rejectedItem = ItemType.ATTRIBUTE1;
             component.inventoryFull = true;
-            component.itemPickedUp = ItemType.ATTR2;
+            component.itemPickedUp = ItemType.ATTRIBUTE2;
             component.itemCoords = { x: 1, y: 2 };
 
-            // Action
             component.onItemRejection(rejectedItem);
 
-            // Assert
             expect(component.inventoryFull).toBeFalse();
-            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.itemRejected, {
-                type: ItemType.ATTR2,
+            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.ItemRejected, {
+                type: ItemType.ATTRIBUTE2,
                 coords: { x: 1, y: 2 },
                 rejected: rejectedItem,
             });
@@ -67,21 +64,17 @@ describe('PlayerInventoryComponent', () => {
 
     describe('inventory full handling', () => {
         it('should handle inventory full event correctly', () => {
-            // Setup
             const mockResponse = {
-                type: ItemType.ATTR1,
+                type: ItemType.ATTRIBUTE1,
                 coords: { x: 3, y: 4 },
             };
 
-            // Simulate the socket event
             const onCall = socketServiceSpy.on.calls.argsFor(0);
             const inventoryFullCallback = onCall[1];
 
-            // Action
             inventoryFullCallback(mockResponse);
 
-            // Assert
-            expect(component.itemPickedUp).toBe(ItemType.ATTR1);
+            expect(component.itemPickedUp).toBe(ItemType.ATTRIBUTE1);
             expect(component.itemCoords).toEqual({ x: 3, y: 4 });
             expect(component.inventoryFull).toBeTrue();
         });
@@ -89,12 +82,12 @@ describe('PlayerInventoryComponent', () => {
 
     describe('lifecycle hooks', () => {
         it('should subscribe to inventoryFull event on init', () => {
-            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.inventoryFull, jasmine.any(Function));
+            expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.InventoryFull, jasmine.any(Function));
         });
 
         it('should unsubscribe from inventoryFull event on destroy', () => {
             component.ngOnDestroy();
-            expect(socketServiceSpy.off).toHaveBeenCalledWith(SocketEvent.inventoryFull, jasmine.any(Function));
+            expect(socketServiceSpy.off).toHaveBeenCalledWith(SocketEvent.InventoryFull, jasmine.any(Function));
         });
     });
 });

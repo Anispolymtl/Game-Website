@@ -1,10 +1,10 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { AdminPageService } from './admin-page.service';
-import { CommunicationService } from '@app/services/communication/communication.service';
-import { GameInfo, GameInfoHttpResponse } from '@common/interfaces';
-import { GameMode } from '@common/constants';
-import { of, BehaviorSubject } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { CommunicationService } from '@app/services/communication/communication.service';
+import { GameMode } from '@common/enums';
+import { GameInfo, GameInfoHttpResponse } from '@common/interfaces';
+import { BehaviorSubject, of } from 'rxjs';
+import { AdminPageService } from './admin-page.service';
 
 describe('AdminPageService', () => {
     let service: AdminPageService;

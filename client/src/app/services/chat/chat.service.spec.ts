@@ -11,7 +11,6 @@ describe('ChatService', () => {
     const EXTRA_LENGTH_FOR_TEST = 100;
 
     beforeEach(() => {
-        // Créer le spy avec off pour gérer les événements socket
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['emit', 'on', 'off']);
 
         TestBed.configureTestingModule({
@@ -43,7 +42,6 @@ describe('ChatService', () => {
     });
 
     it('should leave game room when calling leaveGameRoom', () => {
-        // Simuler que l'utilisateur a rejoint une salle
         service.joinGameRoom('game123', 'PlayerTest');
         socketServiceSpy.emit.calls.reset();
 
@@ -53,17 +51,15 @@ describe('ChatService', () => {
     });
 
     it('should not leave game room if not in a room', () => {
-        // Important: créer un nouveau service pour ce test
         const newService = new ChatService(socketServiceSpy);
         socketServiceSpy.emit.calls.reset();
 
-        newService.leaveGameRoom(); // N'a pas rejoint de salle
+        newService.leaveGameRoom();
 
         expect(socketServiceSpy.emit).not.toHaveBeenCalled();
     });
 
     it('should send message when calling sendMessage', () => {
-        // Simuler que l'utilisateur a rejoint une salle
         service.joinGameRoom('game123', 'PlayerTest');
         socketServiceSpy.emit.calls.reset();
 
@@ -88,11 +84,10 @@ describe('ChatService', () => {
     });
 
     it('should not send message if not in a room', () => {
-        // Important: créer un nouveau service pour ce test
         const newService = new ChatService(socketServiceSpy);
         socketServiceSpy.emit.calls.reset();
 
-        newService.sendMessage('Test message'); // N'a pas rejoint de salle
+        newService.sendMessage('Test message');
 
         expect(socketServiceSpy.emit).not.toHaveBeenCalled();
     });
@@ -114,26 +109,20 @@ describe('ChatService', () => {
     it('should add new messages to the list when received', () => {
         let messageCallback: ((messages: ChatMessage[]) => void) | undefined;
 
-        // Capture le callback
         socketServiceSpy.on.and.callFake((event: string, callback: unknown) => {
             if (event === ChatEvents.NewMessage) {
                 messageCallback = callback as (messages: ChatMessage[]) => void;
             }
         });
 
-        // Force setupSocketListeners to be called again
         service = new ChatService(socketServiceSpy);
 
-        // Messages test
         const testMessages: ChatMessage[] = [{ author: 'Player1', content: 'Hello', timestamp: '10:00:00' }];
 
-        // S'assure que messageCallback est défini
         expect(messageCallback).toBeDefined();
         if (messageCallback) {
-            // Déclenche le callback manuellement
             messageCallback(testMessages);
 
-            // Vérifie l'ajout des messages
             service.messages.subscribe((messages) => {
                 expect(messages).toEqual(testMessages);
             });
@@ -141,7 +130,6 @@ describe('ChatService', () => {
     });
 
     it('should clear messages when calling clearMessages', () => {
-        // Ajoute des messages via le callback
         let messageCallback: ((messages: ChatMessage[]) => void) | undefined;
 
         socketServiceSpy.on.and.callFake((event: string, callback: unknown) => {
@@ -152,14 +140,11 @@ describe('ChatService', () => {
 
         service = new ChatService(socketServiceSpy);
 
-        // Ajoute un message
         if (messageCallback) {
             messageCallback([{ author: 'Player1', content: 'Hello', timestamp: '10:00:00' }]);
 
-            // Efface les messages
             service.clearMessages();
 
-            // Vérifie
             service.messages.subscribe((messages) => {
                 expect(messages).toEqual([]);
             });
@@ -167,18 +152,15 @@ describe('ChatService', () => {
     });
 
     it('should leave current room before joining a different room', () => {
-        // First join a room
         const firstRoomId = 'game123';
         const secondRoomId = 'game456';
         const playerName = 'PlayerTest';
 
         service.joinGameRoom(firstRoomId, playerName);
-        socketServiceSpy.emit.calls.reset(); // Reset the spy counter
+        socketServiceSpy.emit.calls.reset();
 
-        // Join a different room
         service.joinGameRoom(secondRoomId, playerName);
 
-        // Should have called leaveGameRoom first, then joinGameRoom
         expect(socketServiceSpy.emit).toHaveBeenCalledTimes(2);
         expect(socketServiceSpy.emit.calls.argsFor(0)).toEqual([ChatEvents.LeaveGameRoom]);
         expect(socketServiceSpy.emit.calls.argsFor(1)).toEqual([ChatEvents.JoinGameRoom, { gameSessionId: secondRoomId, playerName }]);
@@ -188,14 +170,11 @@ describe('ChatService', () => {
         const gameRoomId = 'game123';
         const playerName = 'PlayerTest';
 
-        // Join a room first time
         service.joinGameRoom(gameRoomId, playerName);
-        socketServiceSpy.emit.calls.reset(); // Reset the spy counter
+        socketServiceSpy.emit.calls.reset();
 
-        // Join the same room again
         service.joinGameRoom(gameRoomId, playerName);
 
-        // Should not have called leaveGameRoom, only one joinGameRoom call
         expect(socketServiceSpy.emit).toHaveBeenCalledTimes(1);
         expect(socketServiceSpy.emit).toHaveBeenCalledWith(ChatEvents.JoinGameRoom, { gameSessionId: gameRoomId, playerName });
     });

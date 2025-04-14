@@ -21,12 +21,11 @@ export class GameInfoTileComponent implements OnInit {
     @Input() showAdminButtons: boolean = true;
     @Input() isSelected: boolean = false;
 
-    @Output() visibilityChanged = new EventEmitter<{ updatedGame: GameInfo }>();
+    @Output() visibilityChanged = new EventEmitter<GameInfo>();
     @Output() deletedGame = new EventEmitter<string>();
     @Output() gameSelected = new EventEmitter<GameInfo>();
     @Output() gameSelectedInvalid = new EventEmitter<void>();
 
-    validBoardSizes = ValidBoardSizes;
     hoveredGameName: string | null = null;
 
     imageUrl = signal('');
@@ -72,9 +71,7 @@ export class GameInfoTileComponent implements OnInit {
     onVisibilityChange(game: GameInfo): void {
         const updatedGame = game;
         updatedGame.visibility = !updatedGame.visibility;
-        this.visibilityChanged.emit({
-            updatedGame,
-        });
+        this.visibilityChanged.emit(updatedGame);
     }
 
     onDeletedGame(id: string | undefined): void {

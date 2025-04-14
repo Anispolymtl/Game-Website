@@ -12,7 +12,7 @@ describe('TimerComponent', () => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['on', 'off']);
 
         await TestBed.configureTestingModule({
-            imports: [TimerComponent], // ✅ Import standalone component
+            imports: [TimerComponent],
             providers: [{ provide: SocketClientService, useValue: socketServiceSpy }],
         }).compileComponents();
 
@@ -25,12 +25,12 @@ describe('TimerComponent', () => {
     });
 
     it('should subscribe to timerUpdate event on init', () => {
-        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.timerUpdate, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.TimerUpdate, jasmine.any(Function));
     });
 
     it('should unsubscribe from timerUpdate event on destroy', () => {
         component.ngOnDestroy();
-        expect(socketServiceSpy.off).toHaveBeenCalledWith(SocketEvent.timerUpdate, jasmine.any(Function));
+        expect(socketServiceSpy.off).toHaveBeenCalledWith(SocketEvent.TimerUpdate, jasmine.any(Function));
     });
 
     it('should update seconds when refreshTimer is called', () => {

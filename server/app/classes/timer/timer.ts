@@ -25,9 +25,9 @@ export class Timer {
     constructor(server: Server, roomId: string) {
         this.updateClient = (count: number) => {
             if (!this.isSecondary) {
-                server.to(roomId).emit(SocketEvent.timerUpdate, count);
+                server.to(roomId).emit(SocketEvent.TimerUpdate, count);
             } else {
-                this.secondaryClients.forEach((clientId: string) => server.to(clientId).emit(SocketEvent.timerUpdate, count));
+                this.secondaryClients.forEach((clientId: string) => server.to(clientId).emit(SocketEvent.TimerUpdate, count));
             }
         };
         this.isOnHold = false;

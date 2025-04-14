@@ -5,7 +5,8 @@ import { VisualBoardTile } from '@app/interfaces/interfaces';
 import { CommunicationService } from '@app/services/communication/communication.service';
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
-import { BoardSizeKey, GameMode, GameSizeConfig, ItemType, TileType, ValidBoardSizes } from '@common/constants';
+import { BoardSizeKey, GameSizeConfig, ValidBoardSizes } from '@common/constants';
+import { GameMode, ItemType, TileType } from '@common/enums';
 import { BoardTile, Coords, GameInfo, GameInfoHttpResponse, GameSize } from '@common/interfaces';
 import { Observable, Subject } from 'rxjs';
 

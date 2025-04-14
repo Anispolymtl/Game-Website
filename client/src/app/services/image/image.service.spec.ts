@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ItemType, SERVER_URL, TileType } from '@common/constants';
+import { SERVER_URL } from '@common/constants';
+import { ItemType, TileType } from '@common/enums';
 import { ImageService } from './image.service';
 
 describe('ImageService', () => {
@@ -33,7 +34,7 @@ describe('ImageService', () => {
 
     describe('getItemImage', () => {
         it('should return the correct image path for a given item type', () => {
-            const tileItem = ItemType.ATTR1;
+            const tileItem = ItemType.ATTRIBUTE1;
             const expectedPath = `./assets/items/${tileItem}.png`;
             expect(service.getItemImage(tileItem)).toBe(expectedPath);
         });

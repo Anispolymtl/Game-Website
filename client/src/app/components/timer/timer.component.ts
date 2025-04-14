@@ -17,11 +17,11 @@ export class TimerComponent implements OnDestroy {
     constructor() {
         this.socketService = inject(SocketClientService);
 
-        this.socketService.on(SocketEvent.timerUpdate, this.refreshTimer);
+        this.socketService.on(SocketEvent.TimerUpdate, this.refreshTimer);
     }
 
     ngOnDestroy(): void {
-        this.socketService.off(SocketEvent.timerUpdate, this.refreshTimer);
+        this.socketService.off(SocketEvent.TimerUpdate, this.refreshTimer);
     }
 
     private refreshTimer = (seconds: number) => (this.seconds = seconds);

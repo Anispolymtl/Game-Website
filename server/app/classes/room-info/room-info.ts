@@ -1,7 +1,8 @@
 import { Timer } from '@app-server/classes/timer/timer';
 import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
-import { BoardSizeKey, GameMode, GameSizeConfig } from '@common/constants';
-import { Coords, GameInfo, Player, PlayerAttributes, PlayerCoords, turnData } from '@common/interfaces';
+import { BoardSizeKey, GameSizeConfig } from '@common/constants';
+import { GameMode } from '@common/enums';
+import { Coords, GameInfo, Player, PlayerAttributes, PlayerCoords, TurnData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Server } from 'socket.io';
 
@@ -15,7 +16,7 @@ export class RoomInfo {
     gameMode: GameMode;
     timer: Timer;
     turnOrder: string[];
-    turnData: turnData;
+    turnData: TurnData;
     players: Record<string, PlayerData>;
     board: GameBoardTile[][];
     winner?: string;

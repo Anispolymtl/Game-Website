@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
-import { GameMode, GAMEPLAY_ITEMS, ItemType } from '@common/constants';
+import { GAMEPLAY_ITEMS } from '@common/constants';
+import { GameMode, ItemType } from '@common/enums';
 import { ItemStateService } from './item-state.service';
 
 describe('ItemStateService', () => {
@@ -46,7 +46,7 @@ describe('ItemStateService', () => {
             expect(service['maxItems']).toBe(MAX_ITEMS);
             expect(service['gameMode']).toBe(GameMode.NORMAL);
 
-            expect(service['itemsRequired'][ItemType.RAND]).toBe(MAX_ITEMS);
+            expect(service['itemsRequired'][ItemType.RANDOM]).toBe(MAX_ITEMS);
             expect(service['itemsRequired'][ItemType.START]).toBe(MAX_PLAYERS);
             expect(service['itemsRequired'][ItemType.FLAG]).toBe(0);
 
@@ -57,7 +57,7 @@ describe('ItemStateService', () => {
                 expect(value).toBe(MAX_PLAYERS);
             });
 
-            service.getItemCountObservable(ItemType.RAND)?.subscribe((value) => {
+            service.getItemCountObservable(ItemType.RANDOM)?.subscribe((value) => {
                 expect(value).toBe(MAX_ITEMS);
             });
         });
@@ -71,45 +71,45 @@ describe('ItemStateService', () => {
 
     describe('loadItems', () => {
         it('should load items correctly', () => {
-            service.loadItems([ItemType.RAND, ItemType.START, ItemType.ATTR1]);
+            service.loadItems([ItemType.RANDOM, ItemType.START, ItemType.ATTRIBUTE1]);
 
-            expect(service['itemCount'][ItemType.RAND]).toBe(1);
+            expect(service['itemCount'][ItemType.RANDOM]).toBe(1);
             expect(service['itemCount'][ItemType.START]).toBe(1);
-            expect(service['itemCount'][ItemType.ATTR1]).toBe(1);
+            expect(service['itemCount'][ItemType.ATTRIBUTE1]).toBe(1);
 
-            expect(service.isItemAtCap(ItemType.RAND)).toBeFalse();
+            expect(service.isItemAtCap(ItemType.RANDOM)).toBeFalse();
             expect(service.isItemAtCap(ItemType.START)).toBeFalse();
-            expect(service.isItemAtCap(ItemType.ATTR1)).toBeTrue();
+            expect(service.isItemAtCap(ItemType.ATTRIBUTE1)).toBeTrue();
         });
         it('should handle loading no items', () => {
             service.loadItems([]);
 
-            expect(service['itemCount'][ItemType.RAND]).toBe(0);
+            expect(service['itemCount'][ItemType.RANDOM]).toBe(0);
             expect(service['itemCount'][ItemType.START]).toBe(0);
-            expect(service['itemCount'][ItemType.ATTR1]).toBe(0);
+            expect(service['itemCount'][ItemType.ATTRIBUTE1]).toBe(0);
         });
         it('should correctly indicate when an item has reached its cap after loading', () => {
-            service.loadItems([ItemType.RAND, ItemType.START]);
+            service.loadItems([ItemType.RANDOM, ItemType.START]);
 
-            expect(service.isItemAtCap(ItemType.RAND)).toBeFalse();
+            expect(service.isItemAtCap(ItemType.RANDOM)).toBeFalse();
             expect(service.isItemAtCap(ItemType.START)).toBeFalse();
 
-            service.loadItems([ItemType.RAND, ItemType.RAND, ItemType.RAND, ItemType.RAND]);
+            service.loadItems([ItemType.RANDOM, ItemType.RANDOM, ItemType.RANDOM, ItemType.RANDOM]);
 
-            expect(service.isItemAtCap(ItemType.RAND)).toBeTrue();
+            expect(service.isItemAtCap(ItemType.RANDOM)).toBeTrue();
         });
     });
 
     describe('updateItemState', () => {
         it('should decrease removed item at coord and increase replacing item', () => {
-            service.loadItems([ItemType.RAND, ItemType.START]);
+            service.loadItems([ItemType.RANDOM, ItemType.START]);
 
-            expect(service['itemCount'][ItemType.RAND]).toBe(1);
+            expect(service['itemCount'][ItemType.RANDOM]).toBe(1);
             expect(service['itemCount'][ItemType.START]).toBe(1);
 
-            service.updateItemsState(ItemType.RAND, ItemType.START);
+            service.updateItemsState(ItemType.RANDOM, ItemType.START);
 
-            expect(service['itemCount'][ItemType.RAND]).toBe(0);
+            expect(service['itemCount'][ItemType.RANDOM]).toBe(0);
             expect(service['itemCount'][ItemType.START]).toBe(2);
         });
 
@@ -123,12 +123,12 @@ describe('ItemStateService', () => {
         });
 
         it('should uncap items correctly if reducing from max total gameplay items', () => {
-            service.loadItems([ItemType.ATTR1, ItemType.RAND, ItemType.RAND, ItemType.RAND]);
+            service.loadItems([ItemType.ATTRIBUTE1, ItemType.RANDOM, ItemType.RANDOM, ItemType.RANDOM]);
 
-            service.updateItemsState(ItemType.RAND, ItemType.NONE);
+            service.updateItemsState(ItemType.RANDOM, ItemType.NONE);
 
             for (const item of GAMEPLAY_ITEMS) {
-                if (item !== ItemType.ATTR1) {
+                if (item !== ItemType.ATTRIBUTE1) {
                     expect(service.isItemAtCap(item)).toBeFalse();
                 } else {
                     expect(service.isItemAtCap(item)).toBeTrue();
@@ -146,12 +146,12 @@ describe('ItemStateService', () => {
 
     describe('getItemObservable', () => {
         it('should notify when cap is reached', () => {
-            service.getItemObservable(ItemType.ATTR1).subscribe((isCap) => {
-                expect(isCap).toBe(service.isItemAtCap(ItemType.ATTR1));
+            service.getItemObservable(ItemType.ATTRIBUTE1).subscribe((isCap) => {
+                expect(isCap).toBe(service.isItemAtCap(ItemType.ATTRIBUTE1));
             });
 
-            service.loadItems([ItemType.ATTR1]);
-            service.updateItemsState(ItemType.ATTR1, ItemType.NONE);
+            service.loadItems([ItemType.ATTRIBUTE1]);
+            service.updateItemsState(ItemType.ATTRIBUTE1, ItemType.NONE);
         });
     });
 });

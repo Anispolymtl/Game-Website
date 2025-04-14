@@ -2,7 +2,7 @@ import { BoardTileDto } from '@app-server/model/dto/board-tile.dto';
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { BoardValidationLoggerService } from '@app-server/services/board-validation-logger/board-validation-logger.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
-import { GameMode, ItemType, TileType } from '@common/constants';
+import { GameMode, ItemType, TileType } from '@common/enums';
 import { Log } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BoardValidationService } from './board-validation.service';
@@ -39,10 +39,10 @@ describe('BoardValidationService', () => {
             visibility: true,
         };
 
-        gameInfo.board[9][9].item = ItemType.RAND;
+        gameInfo.board[9][9].item = ItemType.RANDOM;
         gameInfo.board[9][8].item = ItemType.START;
         gameInfo.board[9][7].item = ItemType.START;
-        gameInfo.board[9][6].item = ItemType.RAND;
+        gameInfo.board[9][6].item = ItemType.RANDOM;
     });
 
     it('should be defined', () => {
@@ -90,7 +90,7 @@ describe('BoardValidationService', () => {
     describe('items', () => {
         it('should invalidate game with item on structural tile', () => {
             gameInfo.board[9][9].type = TileType.WALL;
-            gameInfo.board[9][9].item = ItemType.RAND;
+            gameInfo.board[9][9].item = ItemType.RANDOM;
 
             const logs: Log[] = service.validateGame(gameInfo, false);
             expect(logs.length).toBe(1);

@@ -5,7 +5,8 @@ import { BoardHelperService } from '@app/services/board-helper/board-helper.serv
 import { BoardService } from '@app/services/board/board.service';
 import { ItemService } from '@app/services/item/item.service';
 import { TilePopupService } from '@app/services/tile-popup/tile-popup.service';
-import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TERRAIN_TILES, TileType } from '@common/constants';
+import { ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, TERRAIN_TILES } from '@common/constants';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/enums';
 import { Coords } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -96,8 +97,8 @@ export class PaintingToolService implements TileInteractionService {
         }
     }
 
-    private isDragEvent(clicktype: ClickType): boolean {
-        return clicktype === ClickType.DROP || clicktype === ClickType.DRAG || clicktype === ClickType.DRAGEND;
+    private isDragEvent(clickType: ClickType): boolean {
+        return clickType === ClickType.DROP || clickType === ClickType.DRAG || clickType === ClickType.DRAGEND;
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {

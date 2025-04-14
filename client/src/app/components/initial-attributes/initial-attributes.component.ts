@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { BasicAttributes } from '@common/interfaces';
 
 @Component({
     selector: 'app-initial-attributes',
@@ -8,7 +9,7 @@ import { FormGroup } from '@angular/forms';
     styleUrl: './initial-attributes.component.scss',
 })
 export class InitialAttributesComponent {
-    @Input() attributes: { name: string; key: string; description: string }[] = [];
+    @Input() attributes: BasicAttributes[] = [];
     @Input() characterForm: FormGroup;
 
     get selectedD6(): string {

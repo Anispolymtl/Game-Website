@@ -1,4 +1,5 @@
-import { ItemType, TileType, ValidBoardSizes } from '@common/constants';
+import { ValidBoardSizes } from '@common/constants';
+import { ItemType, TileType } from '@common/enums';
 import { BoardTile, Coords } from '@common/interfaces';
 import { Board } from './board';
 
@@ -44,13 +45,13 @@ describe('Board', () => {
             const testBoard: BoardTile[][] = Array.from({ length: validSize[1] }, () =>
                 Array.from({ length: validSize[0] }, () => ({
                     type: TileType.WATER,
-                    item: ItemType.ATTR1,
+                    item: ItemType.ATTRIBUTE1,
                 })),
             );
 
             const items = board.loadBoard(testBoard);
 
-            expect(items).toContain(ItemType.ATTR1);
+            expect(items).toContain(ItemType.ATTRIBUTE1);
             expect(board.board).toEqual(testBoard);
         });
 
@@ -144,7 +145,7 @@ describe('Board', () => {
     describe('getters', () => {
         beforeEach(() => {
             board.updateTileType(ORIGIN_COORDS, TileType.BASE);
-            board.updateTileItem(ORIGIN_COORDS, ItemType.COND1);
+            board.updateTileItem(ORIGIN_COORDS, ItemType.CONDITION1);
             board.updateTileAvatar(ORIGIN_COORDS, TEST_AVATAR_ID);
             board.updateTileIsHighlighted(ORIGIN_COORDS, true);
             board.updateTileIsPath(ORIGIN_COORDS, true);
@@ -156,7 +157,7 @@ describe('Board', () => {
         });
 
         it('should get correct tile item', () => {
-            expect(board.getTileItem(ORIGIN_COORDS)).toBe(ItemType.COND1);
+            expect(board.getTileItem(ORIGIN_COORDS)).toBe(ItemType.CONDITION1);
         });
 
         it('should get correct tile avatar', () => {
@@ -182,7 +183,7 @@ describe('Board', () => {
         it('should get observable that emits current tile state', (done) => {
             board.getObservable(ORIGIN_COORDS).subscribe((tile) => {
                 expect(tile).toEqual({
-                    boardTile: { type: TileType.BASE, item: ItemType.COND1 },
+                    boardTile: { type: TileType.BASE, item: ItemType.CONDITION1 },
                     isAction: true,
                     isPath: true,
                     isHighlighted: true,

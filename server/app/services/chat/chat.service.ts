@@ -1,4 +1,4 @@
-import { MAX_MESSAGE_LENGTH } from '@app-server/constants/chat.gateway.constants';
+import { MAX_MESSAGE_LENGTH } from '@app-server/constants/constants';
 import { ChatMessage, ChatRepository } from '@app-server/model/database/chat/chat.repository';
 import { Injectable, Logger } from '@nestjs/common';
 import { Socket } from 'socket.io';

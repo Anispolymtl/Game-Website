@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { ItemType, SERVER_URL, TileType } from '@common/constants';
+import { SERVER_URL } from '@common/constants';
+import { ItemType, TileType } from '@common/enums';
 
 @Injectable({
     providedIn: 'root',

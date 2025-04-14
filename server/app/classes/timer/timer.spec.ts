@@ -74,14 +74,14 @@ describe('Timer', () => {
         advanceTimersByMs(TIMER_REFRESH_MS);
         expect(mockServer.getEmittedEvents(roomId)).toHaveLength(1);
         expect(mockServer.getEmittedEvents(roomId)[0]).toEqual({
-            event: SocketEvent.timerUpdate,
+            event: SocketEvent.TimerUpdate,
             data: 3
         });
 
         advanceTimersByMs(TIMER_REFRESH_MS);
         expect(mockServer.getEmittedEvents(roomId)).toHaveLength(2);
         expect(mockServer.getEmittedEvents(roomId)[1]).toEqual({
-            event: SocketEvent.timerUpdate,
+            event: SocketEvent.TimerUpdate,
             data: 2
         });
     });
@@ -237,7 +237,7 @@ describe('Timer', () => {
         expect(timer.isPaused).toBe(true);
         const events = mockServer.getEmittedEvents(roomId);
         expect(events[1]).toEqual({
-            event: SocketEvent.timerUpdate,
+            event: SocketEvent.TimerUpdate,
             data: 4  // Le compte est décrémenté après le premier TIMER_REFRESH_MS
         });
     });
@@ -255,7 +255,7 @@ describe('Timer', () => {
         const events = mockServer.getEmittedEvents(roomId);
         expect(events).toHaveLength(1);
         expect(events[0]).toEqual({
-            event: SocketEvent.timerUpdate,
+            event: SocketEvent.TimerUpdate,
             data: 5
         });
     });

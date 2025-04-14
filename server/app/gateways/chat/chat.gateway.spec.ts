@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { DELAY_BEFORE_EMITTING_TIME, PRIVATE_ROOM_ID } from '@app-server/constants/chat.gateway.constants';
+import { DELAY_BEFORE_EMITTING_TIME, PRIVATE_ROOM_ID } from '@app-server/constants/constants';
 import { ChatGateway } from '@app-server/gateways/chat/chat.gateway';
 import { ChatMessage } from '@app-server/model/database/chat/chat.repository';
 import { ChatService } from '@app-server/services/chat/chat.service';

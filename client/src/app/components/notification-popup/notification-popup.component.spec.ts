@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { DiceOption } from '@common/constants';
+import { DiceOption } from '@common/enums';
 import { Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject, of } from 'rxjs';
@@ -192,14 +192,11 @@ describe('NotificationPopupComponent', () => {
 
     describe('navigateToHome', () => {
         it('should emit leaveRoom event, navigate to home, and clear errors', () => {
-            // We need to make socketSpy.emit return undefined to avoid any issues
             socketSpy.emit.and.returnValue(undefined);
 
-            // Call the method
             component.navigateToHome();
 
-            // Verify the expected behaviors
-            expect(socketSpy.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, playerMock.roomId);
+            expect(socketSpy.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom, playerMock.roomId);
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
             expect(notificationPopupService.clearError).toHaveBeenCalled();
         });

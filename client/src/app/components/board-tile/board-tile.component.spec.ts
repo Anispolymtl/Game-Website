@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ClickEventService } from '@app/services/click-event/click-event.service';
 import { ImageService } from '@app/services/image/image.service';
-import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/enums';
 import { of } from 'rxjs';
 import { BoardTileComponent } from './board-tile.component';
 
@@ -13,6 +13,7 @@ describe('BoardTileComponent', () => {
     let mockImageService: jasmine.SpyObj<ImageService>;
     let mockClickEventService: jasmine.SpyObj<ClickEventService>;
     let mockClickEvent: TileClickEvent;
+    let clickEventSpy: jasmine.Spy;
 
     const DRAG_IMAGE_OFFSET = 20;
 
@@ -39,6 +40,7 @@ describe('BoardTileComponent', () => {
         component = fixture.componentInstance;
         mockImageService = TestBed.inject(ImageService) as jasmine.SpyObj<ImageService>;
         mockClickEventService = TestBed.inject(ClickEventService) as jasmine.SpyObj<ClickEventService>;
+        clickEventSpy = spyOn(component.clickEvent, 'emit');
 
         component.tile$ = of({
             boardTile: { type: TileType.BASE, item: ItemType.NONE },
@@ -114,51 +116,45 @@ describe('BoardTileComponent', () => {
     it('should emit click event on mouse down', () => {
         mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
 
-        spyOn(component.clickEvent, 'emit');
         const event = new MouseEvent('mousedown', { button: MouseButton.LEFT });
         component.onMouseDown(event);
-        expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DOWN }));
+        expect(clickEventSpy).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DOWN }));
     });
 
     it('should not emit click event on mouse down if target is image, button is not right and is editing', () => {
         component.isEditMode = true;
-        const emitSpy = spyOn(component.clickEvent, 'emit');
         const event = new MouseEvent('mousedown', { button: MouseButton.LEFT });
         Object.defineProperty(event, 'target', { value: document.createElement('img') });
         component.onMouseDown(event);
-        expect(emitSpy).not.toHaveBeenCalled();
+        expect(clickEventSpy).not.toHaveBeenCalled();
     });
 
     it('should emit click event on mouse enter', () => {
         const expectedCoords = { x: component.x, y: component.y };
         mockClickEvent.type = ClickType.ENTER;
         mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
-        const emitSpy = spyOn(component.clickEvent, 'emit');
         component.onMouseEnter();
         expect(mockClickEventService.generateClickEvent).toHaveBeenCalledWith(ClickType.ENTER, expectedCoords);
-        expect(emitSpy).toHaveBeenCalledWith(mockClickEvent);
+        expect(clickEventSpy).toHaveBeenCalledWith(mockClickEvent);
     });
 
     it('should correctly treat a right click on mouse down', () => {
         component.isEditMode = true;
-        const emitSpy = spyOn(component.clickEvent, 'emit');
-
         const mockRightClickEvent = {
             button: MouseButton.RIGHT,
             preventDefault: jasmine.createSpy('preventDefault'),
         } as Partial<MouseEvent> as MouseEvent;
         component.onMouseDown(mockRightClickEvent);
 
-        expect(emitSpy).toHaveBeenCalled();
+        expect(clickEventSpy).toHaveBeenCalled();
     });
 
     it('should emit click event on mouse up', () => {
         mockClickEvent.type = ClickType.UP;
         mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
 
-        spyOn(component.clickEvent, 'emit');
         component.onMouseUp();
-        expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.UP }));
+        expect(clickEventSpy).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.UP }));
     });
 
     it('should prevent default on drag over', () => {
@@ -173,19 +169,17 @@ describe('BoardTileComponent', () => {
         mockClickEvent.type = ClickType.DROP;
         mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
 
-        spyOn(component.clickEvent, 'emit');
         const event = new DragEvent('drop');
         spyOn(event, 'preventDefault');
         component.onDrop(event);
         expect(event.preventDefault).toHaveBeenCalled();
-        expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DROP }));
+        expect(clickEventSpy).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DROP }));
         expect(component.isBeingDragged).toBeFalse();
     });
 
     it('should emit drag event on drag start with dataTransfer', () => {
         mockClickEvent.type = ClickType.DRAG;
         mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
-        spyOn(component.clickEvent, 'emit');
         const event = new DragEvent('dragstart');
         component.itemImageElem = { nativeElement: document.createElement('img') } as ElementRef<HTMLImageElement>;
         Object.defineProperty(event, 'dataTransfer', { value: { setDragImage: jasmine.createSpy() } });
@@ -193,32 +187,29 @@ describe('BoardTileComponent', () => {
         if (event.dataTransfer) {
             expect(event.dataTransfer.setDragImage).toHaveBeenCalledWith(component.itemImageElem.nativeElement, DRAG_IMAGE_OFFSET, DRAG_IMAGE_OFFSET);
         }
-        expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DRAG }));
+        expect(clickEventSpy).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DRAG }));
     });
 
     it('should not emit drag event on drag start without dataTransfer', () => {
-        spyOn(component.clickEvent, 'emit');
         const event = new DragEvent('dragstart');
         component.itemImageElem = { nativeElement: document.createElement('img') } as ElementRef<HTMLImageElement>;
         component.onDragStart(event);
-        expect(component.clickEvent.emit).not.toHaveBeenCalled();
+        expect(clickEventSpy).not.toHaveBeenCalled();
     });
 
     it('should emit drag end event on drag end', () => {
         mockClickEvent.type = ClickType.DRAGEND;
         mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
-        spyOn(component.clickEvent, 'emit');
         component.onDragEnd();
-        expect(component.clickEvent.emit).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DRAGEND }));
+        expect(clickEventSpy).toHaveBeenCalledWith(jasmine.objectContaining({ type: ClickType.DRAGEND }));
     });
 
     it('should emit click event on mouse leave', () => {
         const expectedCoords = { x: component.x, y: component.y };
         mockClickEvent.type = ClickType.LEAVE;
         mockClickEventService.generateClickEvent.and.returnValue(mockClickEvent);
-        const emitSpy = spyOn(component.clickEvent, 'emit');
         component.onMouseLeave();
         expect(mockClickEventService.generateClickEvent).toHaveBeenCalledWith(ClickType.LEAVE, expectedCoords);
-        expect(emitSpy).toHaveBeenCalledWith(mockClickEvent);
+        expect(clickEventSpy).toHaveBeenCalledWith(mockClickEvent);
     });
 });

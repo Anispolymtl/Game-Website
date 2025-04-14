@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
-import { ClickType, MouseButton } from '@common/constants';
+import { ClickType, MouseButton } from '@common/enums';
 import { Coords } from '@common/interfaces';
 
 @Injectable({

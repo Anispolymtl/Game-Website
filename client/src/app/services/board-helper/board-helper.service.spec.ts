@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { BoardService } from '@app/services/board/board.service';
-import { ItemType, TileType } from '@common/constants';
+import { ItemType, TileType } from '@common/enums';
 import { Coords } from '@common/interfaces';
 
 import { BoardHelperService } from './board-helper.service';
@@ -83,7 +83,7 @@ describe('BoardHelperService', () => {
 
     describe('hasTileObject', () => {
         it('should return true if the tile has an item', () => {
-            boardServiceMock.getTileItem.and.returnValue(ItemType.RAND);
+            boardServiceMock.getTileItem.and.returnValue(ItemType.RANDOM);
             expect(service.hasTileObject(coords)).toBeTrue();
         });
 

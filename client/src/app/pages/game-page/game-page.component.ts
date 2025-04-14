@@ -10,7 +10,7 @@ import { PlayerListComponent } from '@app/components/player-list/player-list.com
 import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.component';
 import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { MouseButton } from '@common/constants';
+import { MouseButton } from '@common/enums';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -51,7 +51,6 @@ export class GamePageComponent implements OnDestroy {
         this.gameplayService = inject(GameplayManagerService);
         this.playerService = inject(PlayerService);
 
-        // Initialiser les données pour le chat
         this.roomId = this.playerService.getPlayer.roomId;
         this.playerName = this.playerService.getPlayer.name;
 
