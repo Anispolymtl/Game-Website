@@ -123,6 +123,7 @@ export class CharacterMovementService {
                 || (this.helper.isTileDoor(tile.type) && playerData.player.inventory.includes(ItemType.FUNCTION1))) {
                 actions.push(newCoords);
             }
+            }
         }
 
         return actions;
@@ -148,7 +149,7 @@ export class CharacterMovementService {
         if (roomInfo.turnOrder[roomInfo.currentTurn] !== ids.player) return isValid;
 
         const tile = roomInfo.getBoardTile(coords);
-        if (this.helper.isGameTileFree(tile)) {
+        if (this.helper.isGameTileFree(tile) && tile.item !== ItemType.START) {
             isValid = true;
             const playerCoords = roomInfo.getPlayerCoords(ids.player);
 
