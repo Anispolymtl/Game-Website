@@ -24,27 +24,29 @@
             </div>
 
             <div class="form-group">
-                <h2>Attribuer un bonus de +2 </h2>
+                <h2>Attribuer un bonus d'attribut:</h2>
                 <app-choose-bonus
                     [form]="characterForm"
                     controlName="selectedBonusAttribute"
                     (changeEmitted)="onChange()"
-                    [att1]="'vie'"
-                    [att2]="'rapidite'"
+                    [att1]="'health'"
+                    [att2]="'speed'"
+                    [type]="'attributes'"
                 ></app-choose-bonus>
             </div>
 
             <div class="form-group">
-                <h2>Assigner un dé (D6) </h2>
+                <h2>Assigner le dé 6 faces: </h2>
                 <app-choose-bonus
                     [form]="characterForm"
                     controlName="selectedDiceAttribute"
                     (changeEmitted)="applyDice()"
-                    [att1]="'attaque'"
+                    [att1]="'attack'"
                     [att2]="'defense'"
+                    [type]="'dice'"
                 ></app-choose-bonus>
                 <label class="name-label">D4 assigné à:</label>
-                <p>{{ characterForm.get('selectedD4')?.value }}</p>
+                <p class="selectedD4">{{ characterForm.get('selectedD4')?.value === 'defense' ? 'Défense' : 'Attaque' }}</p>
             </div>
         </form>
     </div>

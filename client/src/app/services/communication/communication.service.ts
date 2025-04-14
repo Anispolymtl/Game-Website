@@ -8,7 +8,11 @@ import { catchError, Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class CommunicationService {
-    private readonly http = inject(HttpClient);
+    private readonly http: HttpClient;
+
+    constructor() {
+        this.http = inject(HttpClient);
+    }
 
     uploadImage(file: File): Observable<HttpResponse<void>> {
         const formData = new FormData();

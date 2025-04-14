@@ -9,13 +9,15 @@ import { SocketEvent } from '@common/socket-events';
     styleUrl: './timer.component.scss',
 })
 export class TimerComponent implements OnDestroy {
-    minutes: number = 0;
-    seconds: number = 0;
+    minutes: number;
+    seconds: number;
 
     private readonly socketService: SocketClientService;
 
     constructor() {
         this.socketService = inject(SocketClientService);
+        this.minutes = 0;
+        this.seconds = 0;
 
         this.socketService.on(SocketEvent.TimerUpdate, this.refreshTimer);
     }

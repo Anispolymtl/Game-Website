@@ -5,7 +5,7 @@ import { ChatMessage } from '@app/interfaces/chat/chat-message.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameLogManagerService } from '@app/services/game-log-manager/game-log-manager.service';
 import { GameLogService } from '@app/services/game-logs/gamelog.service';
-import { GameLogEventType } from '@common/enums';
+import { ActiveTab, ChatFilter, GameLogEventType } from '@common/enums';
 import { GameLogEntry } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerChatComponent } from './player-chat.component';
@@ -173,21 +173,21 @@ describe('PlayerChatComponent', () => {
     });
 
     it('should switch tabs correctly', () => {
-        expect(component.activeTab).toBe('chat');
+        expect(component.activeTab).toBe(ActiveTab.CHAT);
 
-        component.switchTab('log');
-        expect(component.activeTab).toBe('log');
+        component.switchTab(ActiveTab.LOG);
+        expect(component.activeTab).toBe(ActiveTab.LOG);
         expect(mockGameLogService.setLogTabActive).toHaveBeenCalledWith(true);
 
         component.unreadMessageCount = 5;
 
-        component.switchTab('chat');
-        expect(component.activeTab).toBe('chat');
+        component.switchTab(ActiveTab.CHAT);
+        expect(component.activeTab).toBe(ActiveTab.CHAT);
         expect(mockGameLogService.setLogTabActive).toHaveBeenCalledWith(false);
     });
 
     it('should count unread messages when new messages arrive while in log tab', () => {
-        component.switchTab('log');
+        component.switchTab(ActiveTab.LOG);
         expect(component.unreadMessageCount).toBe(0);
 
         const initialMessages: ChatMessage[] = [{ author: 'Player1', content: 'Hello', timestamp: '10:00:00' }];
@@ -222,15 +222,15 @@ describe('PlayerChatComponent', () => {
     });
 
     it('should set filter correctly', () => {
-        expect(component.currentFilter).toBe('all');
+        expect(component.currentFilter).toBe(ChatFilter.ALL);
 
-        component.setFilter('player');
-        expect(component.currentFilter).toBe('player');
-        expect(mockGameLogService.setFilter).toHaveBeenCalledWith('player');
+        component.setFilter(ChatFilter.PLAYER);
+        expect(component.currentFilter).toBe(ChatFilter.PLAYER);
+        expect(mockGameLogService.setFilter).toHaveBeenCalledWith(ChatFilter.PLAYER);
 
-        component.setFilter('all');
-        expect(component.currentFilter).toBe('all');
-        expect(mockGameLogService.setFilter).toHaveBeenCalledWith('all');
+        component.setFilter(ChatFilter.ALL);
+        expect(component.currentFilter).toBe(ChatFilter.ALL);
+        expect(mockGameLogService.setFilter).toHaveBeenCalledWith(ChatFilter.ALL);
     });
 
     it('should format timestamp correctly', () => {

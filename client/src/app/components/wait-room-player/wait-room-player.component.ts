@@ -15,7 +15,7 @@ export class WaitRoomPlayerComponent {
     @Input() isOrganizer: boolean;
     @Input() isCurrentPlayer: boolean;
 
-    currentAvatar: number;
+    private currentAvatar: number;
 
     private readonly imageService: ImageService;
     private readonly socketService: SocketClientService;
