@@ -26,7 +26,7 @@ import {
     UpdateTileTypeResponse,
 } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -93,30 +93,30 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.emit(SocketEvent.StartGame, this.isDebug);
     }
 
-    getActionModeObservable() {
+    getActionModeObservable(): Observable<boolean> {
         return this.isActionMode.asObservable();
     }
 
-    updateActionMode() {
+    updateActionMode(): void {
         if (this.isTurn) {
             this.isActionMode.next(!this.isActionMode.value);
             this.gameActionsService.updateMoveAction(this.isActionMode.value);
         }
     }
 
-    endTurnRequest() {
+    endTurnRequest(): void {
         if (this.isTurn) {
             this.socketService.emit(SocketEvent.EndTurn);
         }
     }
 
-    toggleDebugMode() {
+    toggleDebugMode(): void {
         if (this.playerService.getPlayer.isOrganizer) {
             this.socketService.emit(SocketEvent.UpdateDebugMode, !this.isDebug);
         }
     }
 
-    private configureSockets() {
+    private configureSockets(): void {
         this.socketService.on(SocketEvent.UpdateTileType, (res: UpdateTileTypeResponse) => this.boardService.updateTileType(res.coords, res.type));
         this.socketService.on(SocketEvent.MovePlayer, (avatarMoves: AvatarMoves) => this.gameActionsService.moveSequence(avatarMoves));
         this.socketService.on(SocketEvent.SendTurnData, (data: TurnData) => this.processturnData(data));
@@ -134,7 +134,7 @@ export class GameplayManagerService implements TileInteractionService {
         this.socketService.on(SocketEvent.ItemAdded, (item: ItemPickedUpResponse) => this.boardService.updateTileItem(item.coords, item.type));
     }
 
-    private removePlayer(leftResponse: PlayerLeftResponse) {
+    private removePlayer(leftResponse: PlayerLeftResponse): void {
         this.boardService.removeAvatar(leftResponse.playerCoords.current);
         if (!leftResponse.hasItems) {
             this.boardService.updateTileItem(leftResponse.playerCoords.init, ItemType.NONE);
@@ -148,20 +148,20 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
-    private processturnData(data: TurnData) {
+    private processturnData(data: TurnData): void {
         this.isActionMode.next(false);
         this.isTurn = true;
 
         this.gameActionsService.processTurnData(data);
     }
 
-    private endTurn() {
+    private endTurn(): void {
         this.isTurn = false;
         this.gameActionsService.endTurn();
         this.isActionMode.next(false);
     }
 
-    private kicked(kickedLog: Log) {
+    private kicked(kickedLog: Log): void {
         const WAIT_TIME_MS = 5000;
 
         this.isDebug = false;
@@ -214,15 +214,15 @@ export class GameplayManagerService implements TileInteractionService {
         }
     }
 
-    private updateItemPopup(item: ItemType) {
+    private updateItemPopup(item: ItemType): void {
         this.popupService.setPopup(ITEM_TYPE_TITLE[item], ITEM_TYPE_DESCRIPTIONS[item], null);
     }
 
-    private updateTilePopup(type: TileType) {
+    private updateTilePopup(type: TileType): void {
         this.popupService.setPopup(TILE_TYPE_TITLE[type], TILE_TYPE_DESCRIPTIONS[type], null);
     }
 
-    private warpRequest(coords: Coords) {
+    private warpRequest(coords: Coords): void {
         if (!this.gameActionsService.isMoving && this.isDebug) this.socketService.emit(SocketEvent.WarpPlayer, coords);
     }
 

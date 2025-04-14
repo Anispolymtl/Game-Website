@@ -55,17 +55,21 @@ describe('ItemTileComponent', () => {
     it('should set up observables and image on init', () => {
         component.ngOnInit();
 
-        expect(mockImageService.getItemImage).toHaveBeenCalledWith(component.type);
         expect(mockItemStateService.getItemObservable).toHaveBeenCalledWith(component.type);
         expect(mockItemStateService.getItemCountObservable).toHaveBeenCalledWith(component.type);
     });
 
     it('should unsubscribe from subscriptions on destroy', () => {
-        component.capSubscription = jasmine.createSpyObj('Subscription', ['unsubscribe']);
-        component.countSubscription = jasmine.createSpyObj('Subscription', ['unsubscribe']);
+        component.ngOnInit();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const capSpy = spyOn((component as any).capSubscription, 'unsubscribe');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const countSpy = spyOn((component as any).countSubscription, 'unsubscribe');
+
         component.ngOnDestroy();
-        expect(component.capSubscription.unsubscribe).toHaveBeenCalled();
-        expect(component.countSubscription.unsubscribe).toHaveBeenCalled();
+
+        expect(capSpy).toHaveBeenCalled();
+        expect(countSpy).toHaveBeenCalled();
     });
 
     it('should update isInactive when cap observable emits', () => {

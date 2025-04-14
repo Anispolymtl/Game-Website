@@ -55,9 +55,9 @@ export class NotificationPopupComponent implements OnDestroy {
         }
     }
 
-    navigateToHome(): void {
+    async navigateToHome(): Promise<void> {
         this.socketService.emit(SocketEvent.LeaveRoom, this.playerService.getPlayer.roomId);
-        this.router.navigate(['/home']);
+        await this.router.navigate(['/home']);
         this.notificationService.clearError();
     }
 

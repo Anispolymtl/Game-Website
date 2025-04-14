@@ -75,3 +75,13 @@ export enum MouseButton {
     LEFT = 0,
     RIGHT = 2,
 }
+
+export enum ActiveTab {
+    CHAT = 'chat',
+    LOG = 'log',
+}
+
+export enum ChatFilter {
+    ALL = 'all', 
+    PLAYER = 'player',
+}

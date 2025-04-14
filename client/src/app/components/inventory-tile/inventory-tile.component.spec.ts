@@ -42,7 +42,8 @@ describe('InventoryTileComponent', () => {
     });
 
     it('should handle new item correctly', () => {
-        component.onNewItem();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any).onNewItem();
 
         expect(component.itemDescription).toBe(ITEM_TYPE_DESCRIPTIONS[mockType]);
         expect(component.itemTitle).toBe(ITEM_TYPE_TITLE[mockType]);
