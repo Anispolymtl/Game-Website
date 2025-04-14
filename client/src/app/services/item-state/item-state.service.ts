@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
-import { GameMode, GAMEPLAY_ITEMS, ItemType } from '@common/constants';
+import { GAMEPLAY_ITEMS } from '@common/constants';
+import { GameMode, ItemType } from '@common/enums';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
@@ -55,7 +56,7 @@ export class ItemStateService {
     getItemCountObservable(type: ItemType): Observable<number> | null {
         let observable: Observable<number> | null = null;
 
-        if (type === ItemType.RAND) observable = this.randomItemCount$.asObservable();
+        if (type === ItemType.RANDOM) observable = this.randomItemCount$.asObservable();
         else if (type === ItemType.START) observable = this.startItemCount$.asObservable();
 
         return observable;
@@ -82,7 +83,7 @@ export class ItemStateService {
     }
 
     private setItemCountRequirements(): void {
-        this.itemsRequired[ItemType.RAND] = this.maxItems;
+        this.itemsRequired[ItemType.RANDOM] = this.maxItems;
         this.itemsRequired[ItemType.START] = this.maxPlayers;
         this.itemsRequired[ItemType.FLAG] = this.gameMode === GameMode.CTF ? 1 : 0;
     }

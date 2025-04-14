@@ -1,4 +1,4 @@
-import { DELAY_BEFORE_EMITTING_TIME, PRIVATE_ROOM_ID } from '@app-server/constants/chat.gateway.constants';
+import { DELAY_BEFORE_EMITTING_TIME, PRIVATE_ROOM_ID } from '@app-server/constants/constants';
 import { ChatMessage } from '@app-server/model/database/chat/chat.repository';
 import { ChatService } from '@app-server/services/chat/chat.service';
 import { ChatEvents } from '@common/socket-events';
@@ -102,7 +102,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
             this.chatService.leaveGameRoom(socket, gameSessionId);
         }
     }
-    
+
     private broadcastMessage(gameSessionId: string, message: ChatMessage): void {
         const roomSize = this.chatService.getRoomSize(gameSessionId);
 

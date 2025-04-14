@@ -4,7 +4,7 @@ import { InventoryFullPopupComponent } from '@app/components/inventory-full-popu
 import { InventoryTileComponent } from '@app/components/inventory-tile/inventory-tile.component';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ItemType } from '@common/constants';
+import { ItemType } from '@common/enums';
 import { Coords, ItemPickedUpResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
@@ -36,17 +36,17 @@ export class PlayerInventoryComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
-        this.socketService.on(SocketEvent.inventoryFull, this.inventoryFullListener);
+        this.socketService.on(SocketEvent.InventoryFull, this.inventoryFullListener);
     }
 
     ngOnDestroy() {
-        this.socketService.off(SocketEvent.inventoryFull, this.inventoryFullListener);
+        this.socketService.off(SocketEvent.InventoryFull, this.inventoryFullListener);
     }
 
     onItemRejection(item: ItemType): void {
         this.inventoryFull = false;
         const rejectedItem: ItemPickedUpResponse = { type: this.itemPickedUp, coords: this.itemCoords, rejected: item };
-        this.socketService.emit(SocketEvent.itemRejected, rejectedItem);
+        this.socketService.emit(SocketEvent.ItemRejected, rejectedItem);
     }
 
     private inventoryFullListener = (item: ItemPickedUpResponse) => {

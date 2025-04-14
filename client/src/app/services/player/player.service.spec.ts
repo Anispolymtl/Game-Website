@@ -105,7 +105,7 @@ describe('PlayerService', () => {
 
     it('should correctly update avatar', () => {
         service.updateAvatar(mockPlayer);
-        expect(service['socketService'].emit).toHaveBeenCalledWith(SocketEvent.avatarSelected, mockPlayer);
+        expect(service['socketService'].emit).toHaveBeenCalledWith(SocketEvent.AvatarSelected, mockPlayer);
     });
 
     it('should correctly check avatar availability', () => {
@@ -125,15 +125,15 @@ describe('PlayerService', () => {
 
     it('should validate player by emitting validateCurrentPlayer event', () => {
         service.validatePlayer(mockPlayer);
-        expect(service['socketService'].emit).toHaveBeenCalledWith(SocketEvent.validateCurrentPlayer, mockPlayer);
+        expect(service['socketService'].emit).toHaveBeenCalledWith(SocketEvent.ValidateCurrentPlayer, mockPlayer);
     });
 
     it('should remove previous socket listeners before setting up new ones', () => {
         service['setupSocketListeners']();
 
-        expect(mockSocketService.off).toHaveBeenCalledWith(SocketEvent.updatePlayersList, jasmine.any(Function));
-        expect(mockSocketService.off).toHaveBeenCalledWith(SocketEvent.updateCurrentPlayer, jasmine.any(Function));
-        expect(mockSocketService.off).toHaveBeenCalledWith(SocketEvent.scoreIncreased, jasmine.any(Function));
+        expect(mockSocketService.off).toHaveBeenCalledWith(SocketEvent.UpdatePlayersList, jasmine.any(Function));
+        expect(mockSocketService.off).toHaveBeenCalledWith(SocketEvent.UpdateCurrentPlayer, jasmine.any(Function));
+        expect(mockSocketService.off).toHaveBeenCalledWith(SocketEvent.ScoreIncreased, jasmine.any(Function));
     });
 
     it('should update players list when receiving updatePlayersList event', () => {
@@ -272,15 +272,15 @@ describe('PlayerService', () => {
 
         service.validatePlayer(playerToValidate);
 
-        expect(mockSocketService.emit).toHaveBeenCalledWith(SocketEvent.validateCurrentPlayer, playerToValidate);
+        expect(mockSocketService.emit).toHaveBeenCalledWith(SocketEvent.ValidateCurrentPlayer, playerToValidate);
     });
 
     it('should properly setup all socket listeners', () => {
         service['setupSocketListeners']();
 
-        expect(mockSocketService.on).toHaveBeenCalledWith(SocketEvent.updatePlayersList, jasmine.any(Function));
-        expect(mockSocketService.on).toHaveBeenCalledWith(SocketEvent.updateCurrentPlayer, jasmine.any(Function));
-        expect(mockSocketService.on).toHaveBeenCalledWith(SocketEvent.scoreIncreased, jasmine.any(Function));
+        expect(mockSocketService.on).toHaveBeenCalledWith(SocketEvent.UpdatePlayersList, jasmine.any(Function));
+        expect(mockSocketService.on).toHaveBeenCalledWith(SocketEvent.UpdateCurrentPlayer, jasmine.any(Function));
+        expect(mockSocketService.on).toHaveBeenCalledWith(SocketEvent.ScoreIncreased, jasmine.any(Function));
     });
     it('should register increaseScoreListener correctly', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -310,14 +310,14 @@ describe('PlayerService', () => {
         const mockPlayers: Player[] = [mockPlayer];
         const mockPlayerName = mockPlayer.name;
 
-        if (listenersMap[SocketEvent.updatePlayersList]) {
-            listenersMap[SocketEvent.updatePlayersList](mockPlayers);
+        if (listenersMap[SocketEvent.UpdatePlayersList]) {
+            listenersMap[SocketEvent.UpdatePlayersList](mockPlayers);
         }
-        if (listenersMap[SocketEvent.updateCurrentPlayer]) {
-            listenersMap[SocketEvent.updateCurrentPlayer](mockPlayer);
+        if (listenersMap[SocketEvent.UpdateCurrentPlayer]) {
+            listenersMap[SocketEvent.UpdateCurrentPlayer](mockPlayer);
         }
-        if (listenersMap[SocketEvent.scoreIncreased]) {
-            listenersMap[SocketEvent.scoreIncreased](mockPlayerName);
+        if (listenersMap[SocketEvent.ScoreIncreased]) {
+            listenersMap[SocketEvent.ScoreIncreased](mockPlayerName);
         }
 
         expect(updatePlayersListSpy).toHaveBeenCalledWith(mockPlayers);

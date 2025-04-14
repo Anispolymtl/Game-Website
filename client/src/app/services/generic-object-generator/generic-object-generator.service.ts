@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BoardSizeKey, GameMode, ItemType } from '@common/constants';
+import { BoardSizeKey } from '@common/constants';
+import { GameMode, ItemType } from '@common/enums';
 import { GameInfo } from '@common/interfaces';
 
 @Injectable({

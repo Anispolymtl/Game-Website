@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { BoardService } from '@app/services/board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { AvatarMoves, AvatarWarp, Coords, ValidMove, turnData } from '@common/interfaces';
+import { AvatarMoves, AvatarWarp, Coords, TurnData, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { GameActionsService } from './game-actions.service';
 
@@ -54,8 +54,8 @@ describe('GameActionsService', () => {
     });
 
     describe('processTurnData', () => {
-        it('should set turnData and update valid moves', () => {
-            const newTurnData: turnData = {
+        it('should set TurnData and update valid moves', () => {
+            const newTurnData: TurnData = {
                 moves: {
                     coord1: { coords: { x: 1, y: 1 }, cost: 1 },
                 },
@@ -145,7 +145,7 @@ describe('GameActionsService', () => {
 
             service.requestAction(actionCoords);
 
-            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.requestAction, actionCoords);
+            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.RequestAction, actionCoords);
             expect((service as any).updateValidActions).toHaveBeenCalledWith(false);
         });
 
@@ -176,7 +176,7 @@ describe('GameActionsService', () => {
             (service as any).validMovesArray = [moveCoords];
 
             socketServiceSpy.emit.and.callFake((event, coords, callback) => {
-                if (event === SocketEvent.movePlayer && callback) {
+                if (event === SocketEvent.MovePlayer && callback) {
                     callback(true);
                 }
                 return undefined;
@@ -186,7 +186,7 @@ describe('GameActionsService', () => {
 
             service.requestMove(moveCoords);
 
-            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.movePlayer, moveCoords, jasmine.any(Function));
+            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.MovePlayer, moveCoords, jasmine.any(Function));
             expect((service as any).removeValidMoves).toHaveBeenCalled();
             expect((service as any).validMovesArray).toEqual([]);
         });

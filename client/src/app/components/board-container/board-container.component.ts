@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { BoardComponent } from '@app/components/board/board.component';
 import { ItemsContainerComponent } from '@app/components/items-container/items-container.component';
 import { ClickEventService } from '@app/services/click-event/click-event.service';
-import { MouseButton } from '@common/constants';
+import { MouseButton } from '@common/enums';
 
 @Component({
     selector: 'app-board-container',

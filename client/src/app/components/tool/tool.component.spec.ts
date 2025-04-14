@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ImageService } from '@app/services/image/image.service';
 import { PaintingToolService } from '@app/services/painting/painting-tool.service';
-import { TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE, TileType } from '@common/constants';
+import { TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE } from '@common/constants';
+import { TileType } from '@common/enums';
 import { BehaviorSubject } from 'rxjs';
 import { ToolComponent } from './tool.component';
 

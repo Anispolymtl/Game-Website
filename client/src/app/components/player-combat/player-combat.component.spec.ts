@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TimerComponent } from '@app/components/timer/timer.component';
 import { CombatService } from '@app/services/combat/combat.service';
 import { ImageService } from '@app/services/image/image.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { TimerComponent } from '@app/components/timer/timer.component';
 import { PlayerCombatComponent } from './player-combat.component';
 
 describe('PlayerCombatComponent', () => {
@@ -16,11 +16,11 @@ describe('PlayerCombatComponent', () => {
         combatServiceSpy = jasmine.createSpyObj('CombatService', ['someMethod']);
         imageServiceSpy = jasmine.createSpyObj('ImageService', ['someMethod']);
         playerServiceSpy = jasmine.createSpyObj('PlayerService', ['getPlayer'], {
-            getPlayer: { attributes: { evade: 5 } }, // Mocking `getPlayer` response
+            getPlayer: { attributes: { evade: 5 } },
         });
 
         await TestBed.configureTestingModule({
-            imports: [PlayerCombatComponent, TimerComponent], // ✅ Import components instead of declaring them
+            imports: [PlayerCombatComponent, TimerComponent],
             providers: [
                 { provide: CombatService, useValue: combatServiceSpy },
                 { provide: ImageService, useValue: imageServiceSpy },

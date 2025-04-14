@@ -44,14 +44,14 @@ export class CombatService {
     }
 
     configureSockets() {
-        this.socketService.on(SocketEvent.combatStarted, (combatants: CombatResponse) => this.startCombat(combatants));
-        this.socketService.on(SocketEvent.updateCombatants, (combatants: CombatResponse) => this.updateCombatants(combatants));
-        this.socketService.on(SocketEvent.beginAttackTurn, () => (this.isTurn = true));
-        this.socketService.on(SocketEvent.combatInfo, (combatInfo: string) => this.showCombatInfo(combatInfo));
-        this.socketService.on(SocketEvent.combatDone, (endMessage: string) => this.combatDone(endMessage));
-        this.socketService.on(SocketEvent.kickedFromGame, () => this.kicked());
-        this.socketService.on(SocketEvent.updateDiceResults, (diceResults: AttackResult) => this.updateDiceResults(diceResults));
-        this.socketService.on(SocketEvent.teamCombatError, () => {
+        this.socketService.on(SocketEvent.CombatStarted, (combatants: CombatResponse) => this.startCombat(combatants));
+        this.socketService.on(SocketEvent.UpdateCombatants, (combatants: CombatResponse) => this.updateCombatants(combatants));
+        this.socketService.on(SocketEvent.BeginAttackTurn, () => (this.isTurn = true));
+        this.socketService.on(SocketEvent.CombatInfo, (combatInfo: string) => this.showCombatInfo(combatInfo));
+        this.socketService.on(SocketEvent.CombatDone, (endMessage: string) => this.combatDone(endMessage));
+        this.socketService.on(SocketEvent.KickedFromGame, () => this.kicked());
+        this.socketService.on(SocketEvent.UpdateDiceResults, (diceResults: AttackResult) => this.updateDiceResults(diceResults));
+        this.socketService.on(SocketEvent.TeamCombatError, () => {
             this.notificationService.showError({
                 title: 'Combat impossible',
                 errors: ['Vous ne pouvez pas attaquer un joueur de votre équipe!'],
@@ -69,12 +69,12 @@ export class CombatService {
     evade() {
         if (!this.isTurn || this.playerService.getPlayer.attributes.evade <= 0) return;
 
-        this.socketService.emit(SocketEvent.evadeAttempt);
+        this.socketService.emit(SocketEvent.EvadeAttempt);
     }
 
     attack() {
         if (!this.isTurn) return;
-        this.socketService.emit(SocketEvent.attackAttempt);
+        this.socketService.emit(SocketEvent.AttackAttempt);
     }
 
     private combatDone(endMessage: string) {

@@ -14,11 +14,11 @@ import { Observable, Subscription } from 'rxjs';
     styleUrl: './notification-popup.component.scss',
 })
 export class NotificationPopupComponent implements OnDestroy {
-    errorLog$: Observable<Log>;
     isVisible: boolean;
     isLockError: boolean;
     errorLog: Log;
 
+    private errorLog$: Observable<Log>;
     private isLockErrorSubscription: Subscription;
 
     private readonly notificationService: NotificationPopupService;
@@ -56,7 +56,7 @@ export class NotificationPopupComponent implements OnDestroy {
     }
 
     navigateToHome(): void {
-        this.socketService.emit(SocketEvent.leaveRoom, this.playerService.getPlayer.roomId);
+        this.socketService.emit(SocketEvent.LeaveRoom, this.playerService.getPlayer.roomId);
         this.router.navigate(['/home']);
         this.notificationService.clearError();
     }

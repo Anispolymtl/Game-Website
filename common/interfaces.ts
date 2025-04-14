@@ -1,4 +1,5 @@
-import { BoardSizeKey, DiceOption, GameLogEventType, GameMode, ItemType, TileType } from "./constants";
+import { BoardSizeKey } from "./constants";
+import { DiceOption, GameLogEventType, GameMode, ItemType, TileType } from "./enums";
 
 export interface GameSize {
     readonly size: readonly [number, number];
@@ -93,6 +94,12 @@ export interface PlayerAttributes {
     randomValue?: number;
 }
 
+export interface BasicAttributes {
+    name: string;
+    key: string;
+    description: string;
+}
+
 export interface JoinRoomResponse {
     success: boolean;
     roomId: string;
@@ -112,7 +119,7 @@ export interface UpdateTileTypeResponse {
     type: TileType,
 }
 
-export interface turnData {
+export interface TurnData {
     moves?: Record<string, ValidMove>,
     actions?: Coords[],
 }
@@ -161,7 +168,7 @@ export interface PlayerLeftResponse {
     avatar: number,
     playerCoords: PlayerCoords,
     name: string,
-    hasItems?:boolean,
+    hasItems?: boolean,
 }
 
 export interface ItemPickedUpResponse {

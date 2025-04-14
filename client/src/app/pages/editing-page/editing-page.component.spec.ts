@@ -6,7 +6,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BoardContainerComponent } from '@app/components/board-container/board-container.component';
 import { EditingToolboxComponent } from '@app/components/editing-toolbox/editing-toolbox.component';
-import { SaveFormComponent } from '@app/components/save-form/save-form/save-form.component';
+import { SaveFormComponent } from '@app/components/save-form/save-form.component';
 import { EditingPageComponent } from '@app/pages/editing-page/editing-page.component';
 
 @Component({

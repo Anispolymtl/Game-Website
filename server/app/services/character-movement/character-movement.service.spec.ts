@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable max-lines */
-import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { GameIds } from '@app-server/constants/interfaces';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { DiceOption, GameMode, ItemType, TileType } from '@common/constants';
+import { DiceOption, GameMode, ItemType, TileType } from '@common/enums';
 import { Coords, Player, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -173,7 +173,7 @@ describe('CharacterMovementService', () => {
         expect(result).toBe(true);
         expect(helperService.reverseDoorState).toHaveBeenCalledWith(TileType.DOOR);
         expect(testRoomInfo3.emitToRoom).toHaveBeenCalledWith(
-            SocketEvent.updateTileType,
+            SocketEvent.UpdateTileType,
             { coords: movePosition, type: TileType.OPENED_DOOR }
         );
     });
@@ -241,79 +241,6 @@ describe('CharacterMovementService', () => {
         movementService.processValidMoves(ROOM_ID, PLAYER_ID, speed);
         expect(movementService.processValidActions).toHaveBeenCalledWith(ROOM_ID, PLAYER_ID);
     });
-
-    // it('should call timer.end() if isTurnDone() returns true', () => {
-    //     const THREE = 3;
-    //     const roomInfoMock9 = {
-    //         isTurnDone: jest.fn().mockReturnValue(true),
-    //         timer: { end: jest.fn() },
-    //         turnData: { moves: {} },
-    //         getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 1, y: 1 } }),
-    //         getPlayerAttributes: jest.fn().mockReturnValue({ action: 1 }),
-    //         getPlayerData: jest.fn()
-    //     } as unknown as jest.Mocked<RoomInfo>;
-
-    //     roomService.getRoomInfo = jest.fn().mockReturnValue(roomInfoMock9);
-    //     movementService.processValidMoves('room1', 'player1', THREE);
-    //     expect(roomInfoMock9.timer.end).toHaveBeenCalled();
-    // });
-
-
-    // it('should not add actions if player has no action points and doesnt have the Fonc2 item ', () => {
-    //     const roomInfoMock10 = {
-    //         turnData: { actions: [] },
-    //         getPlayerAttributes: jest.fn().mockReturnValue({ action: 0 }),
-    //         getPlayerCoords: jest.fn(),
-    //         getPlayerData: jest.fn()
-    //     } as unknown as jest.Mocked<RoomInfo>;
-
-    //     roomService.getRoomInfo.mockReturnValue(roomInfoMock10);
-    //     movementService.processValidActions(ROOM_ID, PLAYER_ID);
-    //     expect(roomInfoMock10.turnData.actions).toEqual([]);
-    // });
-
-    // it('should add valid actions if player has actions remaining', () => {
-    //     const roomInfoMock11 = {
-    //         turnData: { actions: [] },
-    //         boardSize: { width: 10, height: 10 },
-    //         getPlayerAttributes: jest.fn().mockReturnValue({ action: 1 }),
-    //         getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 5, y: 5 } }),
-    //         getBoardTile: jest.fn().mockReturnValue({ playerId: 'enemy' }),
-    //         getPlayerData: jest.fn()
-    //     } as unknown as jest.Mocked<RoomInfo>;
-
-    //     roomService.getRoomInfo.mockReturnValue(roomInfoMock11);
-    //     helperService.addCoords.mockImplementation((coords, direction) => ({
-    //         x: coords.x + direction.x,
-    //         y: coords.y + direction.y,
-    //     }));
-    //     helperService.isValidCoord.mockReturnValue(true);
-    //     const actions = movementService.processValidActions(ROOM_ID, PLAYER_ID);
-    //     expect(actions.length).toBeGreaterThan(0);
-    // });
-
-    // it('should add an action if the tile is a door', () => {
-    //     const roomInfoMock12 = {
-    //         turnData: { actions: [] },
-    //         boardSize: { width: 10, height: 10 },
-    //         getPlayerAttributes: jest.fn().mockReturnValue({ action: 1 }),
-    //         getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 5, y: 5 } }),
-    //         getBoardTile: jest.fn().mockReturnValue({ playerId: null, type: TileType.DOOR }),
-    //         getPlayerData: jest.fn()
-    //     } as unknown as jest.Mocked<RoomInfo>;
-
-    //     roomService.getRoomInfo.mockReturnValue(roomInfoMock12);
-    //     helperService.addCoords.mockImplementation((coords, direction) => ({
-    //         x: coords.x + direction.x,
-    //         y: coords.y + direction.y,
-    //     }));
-    //     helperService.isValidCoord.mockReturnValue(true);
-    //     helperService.isTileDoor.mockReturnValue(true);
-
-    //     const actions = movementService.processValidActions(ROOM_ID, PLAYER_ID);
-
-    //     expect(actions.length).toBeGreaterThan(0);
-    // });
 
     it('should update player movement correctly by subtracting the cost', () => {
         const initialMovement = 10;
@@ -459,7 +386,7 @@ describe('CharacterMovementService', () => {
         expect(roomInfoMock24.getBoardTile).toHaveBeenCalledWith({ x: 2, y: 2 });
         expect(roomInfoMock24.getBoardTile({ x: 2, y: 2 }).playerId).toBe(PLAYER_ID);
 
-        expect(roomInfoMock24.emitToRoom).toHaveBeenCalledWith(SocketEvent.warpPlayer, {
+        expect(roomInfoMock24.emitToRoom).toHaveBeenCalledWith(SocketEvent.WarpPlayer, {
             avatar: 'test-avatar',
             coords: { x: 2, y: 2 }
         });
@@ -511,7 +438,7 @@ describe('CharacterMovementService', () => {
         expect(roomInfoMockAlt.getBoardTile).toHaveBeenCalledWith(targetCoords);
         expect(roomInfoMockAlt.getBoardTile(targetCoords).playerId).toBe('player-1');
 
-        expect(roomInfoMockAlt.emitToRoom).toHaveBeenCalledWith(SocketEvent.warpPlayer, {
+        expect(roomInfoMockAlt.emitToRoom).toHaveBeenCalledWith(SocketEvent.WarpPlayer, {
             avatar: 'test-avatar',
             coords: { x: 3, y: 3 },
         });
@@ -704,7 +631,7 @@ describe('CharacterMovementService', () => {
                         return { playerId: 'test-player', item: ItemType.NONE, type: TileType.BASE };
                     }
                     if (pos.x === 1 && pos.y === 0) {
-                        return { playerId: null, item: ItemType.FONC1, type: TileType.BASE };
+                        return { playerId: null, item: ItemType.FUNCTION1, type: TileType.BASE };
                     }
                     return { playerId: null, item: ItemType.NONE, type: TileType.BASE };
                 }),

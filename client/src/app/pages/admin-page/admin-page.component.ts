@@ -39,8 +39,7 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         this.subscription.unsubscribe();
     }
 
-    handleVisibilityChange(event: { updatedGame: GameInfo }): void {
-        const { updatedGame } = event;
+    handleVisibilityChange(updatedGame: GameInfo): void {
         this.adminPageService.updateGame(updatedGame);
     }
 
@@ -53,8 +52,8 @@ export class AdminPageComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
     }
 
-    cancelNewGame(event: { isCanceled: boolean }): void {
-        this.showNewGamePopup = !event.isCanceled;
+    cancelNewGame(isCanceled: boolean): void {
+        this.showNewGamePopup = !isCanceled;
         this.cdr.detectChanges();
         this.adminPageService.loadGames();
     }

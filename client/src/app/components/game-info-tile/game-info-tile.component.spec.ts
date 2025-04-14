@@ -5,7 +5,8 @@ import { AdminPageService } from '@app/services/admin-page/admin-page.service';
 import { BoardService } from '@app/services/board/board.service';
 import { CommunicationService } from '@app/services/communication/communication.service';
 import { ImageService } from '@app/services/image/image.service';
-import { GameMode, ValidBoardSizes } from '@common/constants';
+import { ValidBoardSizes } from '@common/constants';
+import { GameMode } from '@common/enums';
 import { GameInfo } from '@common/interfaces';
 import { of, throwError } from 'rxjs';
 import { GameInfoTileComponent } from './game-info-tile.component';
@@ -86,7 +87,8 @@ describe('GameInfoTileComponent', () => {
 
         component.onVisibilityChange(updatedGame);
 
-        expect(spy).toHaveBeenCalledWith({ updatedGame: { ...updatedGame, visibility: !mockGame.visibility } });
+        const expectedGame = { ...updatedGame, visibility: !mockGame.visibility };
+        expect(spy).toHaveBeenCalledWith(expectedGame);
     });
 
     it('should handle game selection for visible game', fakeAsync(() => {

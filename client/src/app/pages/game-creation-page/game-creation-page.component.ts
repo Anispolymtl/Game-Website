@@ -36,8 +36,8 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
         this.playerService = inject(PlayerService);
         this.games = [];
         this.selectedGame = null;
-        this.socketService.on(SocketEvent.roomJoined, this.roomUpdateListener);
-        this.socketService.on(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
+        this.socketService.on(SocketEvent.RoomJoined, this.roomUpdateListener);
+        this.socketService.on(SocketEvent.UpdateCurrentPlayer, this.playerUpdateListener);
     }
 
     ngOnInit(): void {
@@ -46,8 +46,8 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         this.loadGamesSubscription.unsubscribe();
-        this.socketService.off(SocketEvent.roomJoined, this.roomUpdateListener);
-        this.socketService.off(SocketEvent.updateCurrentPlayer, this.playerUpdateListener);
+        this.socketService.off(SocketEvent.RoomJoined, this.roomUpdateListener);
+        this.socketService.off(SocketEvent.UpdateCurrentPlayer, this.playerUpdateListener);
     }
 
     async onGameSelect(game: GameInfo): Promise<void> {
@@ -61,7 +61,7 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
     }
 
     createGame(game: GameInfo): void {
-        this.socketService.emit(SocketEvent.createRoom, game._id, (maxPlayers: number) => {
+        this.socketService.emit(SocketEvent.CreateRoom, game._id, (maxPlayers: number) => {
             if (maxPlayers) {
                 this.playerService.maxPlayers = maxPlayers;
             }

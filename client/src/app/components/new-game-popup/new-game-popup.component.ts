@@ -1,7 +1,8 @@
 import { ChangeDetectorRef, Component, EventEmitter, Output, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board/board.service';
-import { BoardSizeKey, GameMode } from '@common/constants';
+import { BoardSizeKey } from '@common/constants';
+import { GameMode } from '@common/enums';
 
 @Component({
     selector: 'app-new-game-popup',
@@ -10,15 +11,14 @@ import { BoardSizeKey, GameMode } from '@common/constants';
     styleUrl: './new-game-popup.component.scss',
 })
 export class NewGamePopupComponent {
-    @Output() cancelled = new EventEmitter<{ isCanceled: boolean }>();
+    @Output() cancelled = new EventEmitter<boolean>();
 
     displaySizeText: string;
     displayPlayerCountText: string;
     displayItemsCountText: string;
 
-    size: BoardSizeKey;
-    selectedMode: GameMode;
-
+    private size: BoardSizeKey;
+    private selectedMode: GameMode;
     private readonly router: Router;
     private readonly boardService: BoardService;
     private readonly cdr: ChangeDetectorRef;
@@ -35,6 +35,14 @@ export class NewGamePopupComponent {
         this.displayItemsCountText = '';
     }
 
+    get boardSize(): BoardSizeKey {
+        return this.size;
+    }
+
+    get boardSelectedMode(): GameMode {
+        return this.selectedMode;
+    }
+
     handleModeSelection(event: Event): void {
         const inputMode = event.target as HTMLSelectElement;
         if (inputMode.value === 'CTF') {
@@ -45,9 +53,7 @@ export class NewGamePopupComponent {
     }
 
     handleCancel(): void {
-        this.cancelled.emit({
-            isCanceled: true,
-        });
+        this.cancelled.emit(true);
     }
 
     handleSizeSelection(event: Event): void {
