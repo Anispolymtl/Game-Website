@@ -25,7 +25,7 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     messages: ChatMessage[];
     logEntries: GameLogEntry[];
-    
+
     currentMessage: string;
     isGamePage: boolean;
     unreadMessageCount: number;
@@ -64,7 +64,6 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
         this.activeTab = ActiveTab.CHAT;
         this.currentFilter = ChatFilter.ALL;
         this.isGamePage = this.router.url.includes('game');
-
     }
 
     get unreadBadgeText(): string {

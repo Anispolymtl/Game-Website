@@ -97,9 +97,9 @@ describe('PlayerService', () => {
     it('should correctly get attributes', () => {
         service.setCurrentPlayer(mockPlayer);
         const attributes = service.getAttributes();
-        expect(attributes.vie).toBe(mockPlayer.attributes.health);
-        expect(attributes.rapidite).toBe(mockPlayer.attributes.speed);
-        expect(attributes.attaque).toBe(mockPlayer.attributes.attack);
+        expect(attributes.health).toBe(mockPlayer.attributes.health);
+        expect(attributes.speed).toBe(mockPlayer.attributes.speed);
+        expect(attributes.attack).toBe(mockPlayer.attributes.attack);
         expect(attributes.defense).toBe(mockPlayer.attributes.defense);
     });
 

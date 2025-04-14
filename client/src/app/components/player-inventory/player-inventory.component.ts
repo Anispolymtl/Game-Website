@@ -32,7 +32,7 @@ export class PlayerInventoryComponent implements OnInit, OnDestroy {
         this.inventoryFull = false;
         this.itemPickedUp = ItemType.NONE;
         this.itemCoords = { x: 0, y: 0 };
-        
+
         this.playerService.currentPlayer$.subscribe((player: Player) => {
             this.inventorySlot1 = player.inventory[0] || ItemType.NONE;
             this.inventorySlot2 = player.inventory[1] || ItemType.NONE;

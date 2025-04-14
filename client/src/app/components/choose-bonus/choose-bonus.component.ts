@@ -7,7 +7,7 @@ import { FormGroup, ReactiveFormsModule } from '@angular/forms';
     templateUrl: './choose-bonus.component.html',
     styleUrl: './choose-bonus.component.scss',
 })
-export class ChooseBonusComponent implements OnInit{
+export class ChooseBonusComponent implements OnInit {
     @Input() form!: FormGroup;
     @Input() controlName!: string;
     @Input() att1!: string;
@@ -19,14 +19,13 @@ export class ChooseBonusComponent implements OnInit{
     att1Title: string;
     att2Title: string;
 
-
     ngOnInit(): void {
         if (this.type === 'dice') {
-            this.att1Title = 'Dé 6 faces pour l\'attaque'
-            this.att2Title = 'Dé 6 faces pour la défense'
+            this.att1Title = "Dé 6 faces pour l'attaque";
+            this.att2Title = 'Dé 6 faces pour la défense';
         } else {
-            this.att1Title = 'Bonus +2 à la Vie'
-            this.att2Title = 'Bonus +2 à la Rapidité'
+            this.att1Title = 'Bonus +2 à la Vie';
+            this.att2Title = 'Bonus +2 à la Rapidité';
         }
     }
 

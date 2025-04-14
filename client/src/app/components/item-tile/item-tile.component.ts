@@ -13,9 +13,9 @@ import { Subscription } from 'rxjs';
     styleUrl: './item-tile.component.scss',
 })
 export class ItemTileComponent implements OnInit, OnDestroy {
-    @ViewChild('itemImage', { static: true }) private itemImage!: ElementRef<HTMLImageElement>;
     @Input() type: ItemType;
     @Input() itemId: number;
+    @ViewChild('itemImage', { static: true }) private itemImage!: ElementRef<HTMLImageElement>;
 
     isInactive: boolean;
     isBeingDragged: boolean;
