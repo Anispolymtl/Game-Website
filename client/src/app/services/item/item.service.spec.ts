@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { BoardHelperService } from '@app/services/board-helper/board-helper.service';
 import { BoardService } from '@app/services/board/board.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
-import { ItemType, TERRAIN_TILES, TileType } from '@common/constants';
+import { TERRAIN_TILES } from '@common/constants';
+import { ItemType, TileType } from '@common/enums';
 import { Coords } from '@common/interfaces';
 import { ItemService } from './item.service';
 
@@ -38,7 +39,7 @@ describe('ItemService', () => {
     describe('updateTileItem', () => {
         it('should update item state and board if conditions are met', () => {
             const coords: Coords = { x: 1, y: 1 };
-            const item = ItemType.RAND;
+            const item = ItemType.RANDOM;
 
             mockItemStateService.isItemAtCap.and.returnValue(false);
             mockBoardService.getTileType.and.returnValue(TERRAIN_TILES[0]);
@@ -55,7 +56,7 @@ describe('ItemService', () => {
 
         it('should not update if item is at cap', () => {
             const coords: Coords = { x: 1, y: 1 };
-            const item = ItemType.RAND;
+            const item = ItemType.RANDOM;
 
             mockItemStateService.isItemAtCap.and.returnValue(true);
 
@@ -67,7 +68,7 @@ describe('ItemService', () => {
 
         it('should not update if tile is not a terrain tile', () => {
             const coords: Coords = { x: 1, y: 1 };
-            const item = ItemType.RAND;
+            const item = ItemType.RANDOM;
 
             mockItemStateService.isItemAtCap.and.returnValue(false);
             mockBoardService.getTileType.and.returnValue(TileType.WALL);
@@ -83,7 +84,7 @@ describe('ItemService', () => {
         it('should move an item if move is valid', () => {
             const initCoords: Coords = { x: 1, y: 1 };
             const finalCoords: Coords = { x: 2, y: 2 };
-            const item = ItemType.RAND;
+            const item = ItemType.RANDOM;
 
             mockBoardService.getTileType.and.returnValue(TERRAIN_TILES[0]);
             mockItemStateService.isItemAtCap.and.returnValue(false);

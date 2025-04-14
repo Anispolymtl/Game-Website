@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
-import { DiceOption, emptyPlayer } from '@common/constants';
+import { emptyPlayer } from '@common/constants';
+import { DiceOption } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Subscription } from 'rxjs';
 

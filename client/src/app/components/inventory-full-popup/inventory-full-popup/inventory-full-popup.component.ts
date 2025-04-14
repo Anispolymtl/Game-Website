@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { InventoryTileComponent } from '@app/components/inventory-tile/inventory-tile.component';
-import { ItemType } from '@common/constants';
+import { ItemType } from '@common/enums';
 
 @Component({
     selector: 'app-inventory-full-popup',

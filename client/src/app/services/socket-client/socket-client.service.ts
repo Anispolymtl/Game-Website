@@ -31,7 +31,7 @@ export class SocketClientService {
             }, SERVER_TIMEOUT_DELAY);
 
             try {
-                this.socket.emit(SocketEvent.joinRoom, accessCode, (response: JoinRoomResponse) => {
+                this.socket.emit(SocketEvent.JoinRoom, accessCode, (response: JoinRoomResponse) => {
                     clearTimeout(timeout);
                     if (response && response.success) {
                         resolve(response);

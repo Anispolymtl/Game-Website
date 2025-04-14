@@ -32,6 +32,6 @@ export class WaitRoomPlayerComponent {
     }
 
     removePlayer(player: Player): void {
-        this.socketService.emit(SocketEvent.kickPlayerFromRoom, player.id);
+        this.socketService.emit(SocketEvent.KickPlayerFromRoom, player.id);
     }
 }

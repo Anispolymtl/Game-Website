@@ -6,7 +6,8 @@ import { NotificationPopupComponent } from '@app/components/notification-popup/n
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { DiceOption, ItemType, KICK_REDIRECT_DELAY } from '@common/constants';
+import { KICK_REDIRECT_DELAY } from '@common/constants';
+import { DiceOption, ItemType } from '@common/enums';
 import { JoinRoomResponse, Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject, of } from 'rxjs';
@@ -182,12 +183,12 @@ describe('CreationFormPageComponent', () => {
             link: 'avatar-link.png',
             index: 12,
         };
-        component.images[component.currentImg] = mockImageInfo;
+        component.images[component.currentImgIndex] = mockImageInfo;
 
         component['setImageAvatar']();
 
-        expect(component.images[component.currentImg].ownerId).toBe('fakeId123');
-        expect(component.images[component.currentImg].isTaken).toBeTrue();
+        expect(component.images[component.currentImgIndex].ownerId).toBe('fakeId123');
+        expect(component.images[component.currentImgIndex].isTaken).toBeTrue();
         expect(component.characterForm.get('avatar')?.value).toBe('avatar-link.png');
         expect(component.currentPlayer.avatar).toBe(mockImageInfo.index);
         expect(playerService.updateAvatar).toHaveBeenCalledWith(component.currentPlayer);
@@ -229,7 +230,7 @@ describe('CreationFormPageComponent', () => {
 
         component['roomLockedListener'](true);
 
-        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, 'testRoomId');
+        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom, 'testRoomId');
         expect(notificationPopupService.showLockError).toHaveBeenCalled();
     });
 
@@ -240,7 +241,7 @@ describe('CreationFormPageComponent', () => {
 
         component['hasBeenKickedListener'](fakePlayer.id);
 
-        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, fakePlayer.roomId);
+        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom, fakePlayer.roomId);
         tick(KICK_REDIRECT_DELAY);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
         expect(notificationPopupService.showError).toHaveBeenCalledWith(mockError);
@@ -253,7 +254,7 @@ describe('CreationFormPageComponent', () => {
 
         component['hasBeenKickedListener']('allPlayers');
 
-        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, fakePlayer.roomId);
+        expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom, fakePlayer.roomId);
         tick(KICK_REDIRECT_DELAY);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
         expect(notificationPopupService.showError).toHaveBeenCalledWith(mockError);
@@ -264,9 +265,9 @@ describe('CreationFormPageComponent', () => {
         component.ngOnDestroy();
 
         expect(subscriptionSpy).toHaveBeenCalled();
-        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.validateCurrentPlayer, component['validatePlayerListener']);
-        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.roomLocked, component['roomLockedListener']);
-        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.playerRemoved, component['hasBeenKickedListener']);
+        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.ValidateCurrentPlayer, component['validatePlayerListener']);
+        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.RoomLocked, component['roomLockedListener']);
+        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.PlayerRemoved, component['hasBeenKickedListener']);
     });
 
     it('should return the name form control', () => {
@@ -311,13 +312,13 @@ describe('CreationFormPageComponent', () => {
     it('should set up socket listeners correctly', () => {
         component['setupSocketListener']();
 
-        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.validateCurrentPlayer, component['validatePlayerListener']);
-        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.roomLocked, component['roomLockedListener']);
-        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.playerRemoved, component['hasBeenKickedListener']);
+        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.ValidateCurrentPlayer, component['validatePlayerListener']);
+        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.RoomLocked, component['roomLockedListener']);
+        expect(socketService.off).toHaveBeenCalledWith(SocketEvent.PlayerRemoved, component['hasBeenKickedListener']);
 
-        expect(socketService.on).toHaveBeenCalledWith(SocketEvent.validateCurrentPlayer, component['validatePlayerListener']);
-        expect(socketService.on).toHaveBeenCalledWith(SocketEvent.roomLocked, component['roomLockedListener']);
-        expect(socketService.on).toHaveBeenCalledWith(SocketEvent.playerRemoved, component['hasBeenKickedListener']);
+        expect(socketService.on).toHaveBeenCalledWith(SocketEvent.ValidateCurrentPlayer, component['validatePlayerListener']);
+        expect(socketService.on).toHaveBeenCalledWith(SocketEvent.RoomLocked, component['roomLockedListener']);
+        expect(socketService.on).toHaveBeenCalledWith(SocketEvent.PlayerRemoved, component['hasBeenKickedListener']);
     });
 
     it('should create a Log object with the provided title and error', () => {
@@ -330,7 +331,8 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should adjust the index correctly when changing image', () => {
-        component.currentImg = 1;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any).currentImg = 1;
         component.images = [
             { ownerId: '', isTaken: false, visible: false, link: 'avatar1.png', index: 0 },
             { ownerId: 'fakeId123', isTaken: true, visible: true, link: 'avatar2.png', index: 1 },
@@ -342,14 +344,14 @@ describe('CreationFormPageComponent', () => {
 
         component.changeImg(1);
 
-        expect(component.currentImg).toBe(2);
+        expect(component.currentImgIndex).toBe(2);
         expect(component.images[1].visible).toBeFalse();
         expect(component.images[2].visible).toBeTrue();
         expect(component['setImageAvatar']).toHaveBeenCalledWith(2);
     });
 
     it('should clear avatar when it is taken by another player', () => {
-        component.images[component.currentImg] = {
+        component.images[component.currentImgIndex] = {
             ownerId: 'anotherPlayerId',
             isTaken: true,
             visible: true,
@@ -365,7 +367,7 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should not update avatar when it is already owned by the current player', () => {
-        component.images[component.currentImg] = {
+        component.images[component.currentImgIndex] = {
             ownerId: 'fakeId123',
             isTaken: true,
             visible: true,
@@ -426,7 +428,8 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should release ownership of current image when changing to another', () => {
-        component.currentImg = 0;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any).currentImg = 0;
         component.images = [
             { ownerId: 'fakeId123', isTaken: true, visible: true, link: 'avatar1.png', index: 0 },
             { ownerId: '', isTaken: false, visible: false, link: 'avatar2.png', index: 1 },
@@ -501,8 +504,8 @@ describe('CreationFormPageComponent', () => {
             { ownerId: '', isTaken: false, visible: false, link: 'avatar1.png', index: 0 },
             { ownerId: '', isTaken: false, visible: false, link: 'avatar2.png', index: 1 },
         ];
-
-        component.currentImg = 1;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any).currentImg = 1;
 
         component['setImageAvatar'](1);
 

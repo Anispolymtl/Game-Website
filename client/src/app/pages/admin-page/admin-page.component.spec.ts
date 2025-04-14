@@ -1,11 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Routes, provideRouter, RouterLink } from '@angular/router';
-import { AdminPageService } from '@app/services/admin-page/admin-page.service';
-import { GameInfo } from '@common/interfaces';
-import { GameMode } from '@common/constants';
-import { AdminPageComponent } from './admin-page.component';
-import { BehaviorSubject } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, RouterLink, Routes } from '@angular/router';
+import { AdminPageService } from '@app/services/admin-page/admin-page.service';
+import { GameMode } from '@common/enums';
+import { GameInfo } from '@common/interfaces';
+import { BehaviorSubject } from 'rxjs';
+import { AdminPageComponent } from './admin-page.component';
 
 const routes: Routes = [];
 
@@ -93,7 +93,7 @@ describe('AdminPageComponent', () => {
             size: 'SMALL',
             board: [],
         };
-        component.handleVisibilityChange({ updatedGame });
+        component.handleVisibilityChange(updatedGame);
 
         expect(mockAdminPageService.updateGame).toHaveBeenCalledWith(updatedGame);
     });
@@ -115,7 +115,7 @@ describe('AdminPageComponent', () => {
         component.handleNewGame();
         expect(component.showNewGamePopup).toBeTrue();
 
-        component.cancelNewGame({ isCanceled: true });
+        component.cancelNewGame(true);
         expect(component.showNewGamePopup).toBeFalse();
         expect(mockAdminPageService.loadGames).toHaveBeenCalled();
     });

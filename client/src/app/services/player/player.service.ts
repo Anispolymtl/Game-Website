@@ -64,7 +64,7 @@ export class PlayerService {
     }
 
     updateAvatar(player: Player): void {
-        this.socketService.emit(SocketEvent.avatarSelected, player);
+        this.socketService.emit(SocketEvent.AvatarSelected, player);
     }
 
     checkAvatarAvailability(images: AvatarImage[]): AvatarImage[] {
@@ -88,7 +88,7 @@ export class PlayerService {
     }
 
     validatePlayer(player: Player): void {
-        this.socketService.emit(SocketEvent.validateCurrentPlayer, player);
+        this.socketService.emit(SocketEvent.ValidateCurrentPlayer, player);
     }
 
     isAllPlayersReady(): boolean {
@@ -96,13 +96,13 @@ export class PlayerService {
     }
 
     private setupSocketListeners() {
-        this.socketService.off(SocketEvent.updatePlayersList, this.updatedPlayerListListener);
-        this.socketService.off(SocketEvent.updateCurrentPlayer, this.updateCurrentPlayerListener);
-        this.socketService.off(SocketEvent.scoreIncreased, this.increaseScoreListener);
+        this.socketService.off(SocketEvent.UpdatePlayersList, this.updatedPlayerListListener);
+        this.socketService.off(SocketEvent.UpdateCurrentPlayer, this.updateCurrentPlayerListener);
+        this.socketService.off(SocketEvent.ScoreIncreased, this.increaseScoreListener);
 
-        this.socketService.on(SocketEvent.updatePlayersList, this.updatedPlayerListListener);
-        this.socketService.on(SocketEvent.updateCurrentPlayer, this.updateCurrentPlayerListener);
-        this.socketService.on(SocketEvent.scoreIncreased, this.increaseScoreListener);
+        this.socketService.on(SocketEvent.UpdatePlayersList, this.updatedPlayerListListener);
+        this.socketService.on(SocketEvent.UpdateCurrentPlayer, this.updateCurrentPlayerListener);
+        this.socketService.on(SocketEvent.ScoreIncreased, this.increaseScoreListener);
     }
 
     private updatedPlayerListListener = (players?: Player[]) => {

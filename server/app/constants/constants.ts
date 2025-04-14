@@ -1,4 +1,4 @@
-import { TileType } from '@common/constants';
+import { TileType } from '@common/enums';
 
 export const TIMER_REFRESH_MS = 1000;
 export const PLAYER_JOIN_WAIT_MS = 10000;
@@ -15,6 +15,11 @@ export const ICE_DEBUFF = -2;
 export const EVADE_COMBAT_TURN_TIME_SEC = 5;
 export const NON_EVADE_COMBAT_TURN_TIME_SEC = 3;
 export const COMBAT_TURN_INTERMISSION_SEC = 2;
+
+export const DELAY_BEFORE_EMITTING_TIME = 1000;
+export const PRIVATE_ROOM_ID = 'serverRoom';
+export const MAX_MESSAGE_LENGTH = 200;
+
 
 export const directions = {
     up: { x: 0, y: -1 },

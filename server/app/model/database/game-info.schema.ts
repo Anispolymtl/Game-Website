@@ -1,12 +1,12 @@
 import {
     BoardSizeKey,
-    GameMode,
     MAX_DESCRIPTION_CHARACTERS,
     MAX_NAME_CHARACTERS,
     MIN_DESCRIPTION_CHARACTERS,
     MIN_NAME_CHARACTERS,
     ValidBoardSizes
 } from '@common/constants';
+import { GameMode } from '@common/enums';
 import { BoardTile } from '@common/interfaces';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';

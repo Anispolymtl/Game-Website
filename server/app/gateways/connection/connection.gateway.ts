@@ -27,7 +27,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         private readonly playerService: PlayerService
     ) {}
 
-    @SubscribeMessage(SocketEvent.createRoom)
+    @SubscribeMessage(SocketEvent.CreateRoom)
     async createRoom(@ConnectedSocket() socket: Socket, @MessageBody() gameInfoId: string): Promise<number> {
         const roomId = this.connectionService.createRoom(socket);
         const roomInfo = await this.roomService.createRoom(gameInfoId, this.server, roomId);
@@ -42,17 +42,17 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
 
         this.playerService.addNewPlayer(socket, emptyPlayer, roomId);
         const player: Player = this.playerService.getPlayer(socket.id, roomId);
-        socket.emit(SocketEvent.updateCurrentPlayer, player);
+        socket.emit(SocketEvent.UpdateCurrentPlayer, player);
 
         const playerList = this.roomService.getPlayerList(roomId);
 
-        this.server.to(roomId).emit(SocketEvent.updatePlayersList, playerList);
-        this.server.to(roomId).emit(SocketEvent.roomJoined, { success: true, roomId, error: '' });
+        this.server.to(roomId).emit(SocketEvent.UpdatePlayersList, playerList);
+        this.server.to(roomId).emit(SocketEvent.RoomJoined, { success: true, roomId, error: '' });
 
         return roomInfo.maxPlayers;
     }
 
-    @SubscribeMessage(SocketEvent.joinRoom)
+    @SubscribeMessage(SocketEvent.JoinRoom)
     async joinRoom(@ConnectedSocket() socket: Socket, @MessageBody() accessCode: string | null): Promise<JoinRoomResponse> {
         try {
             let playerList: Player[] = [];
@@ -64,11 +64,11 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
                 this.playerService.addNewPlayer(socket, emptyPlayer, response.roomId);
                 const player: Player = this.playerService.getPlayer(socket.id, response.roomId);
 
-                socket.emit(SocketEvent.updateCurrentPlayer, player);
+                socket.emit(SocketEvent.UpdateCurrentPlayer, player);
                 playerList = this.roomService.getPlayerList(response.roomId);
 
-                this.server.to(response.roomId).emit(SocketEvent.updatePlayersList, playerList);
-                this.server.to(response.roomId).emit(SocketEvent.roomJoined, response);
+                this.server.to(response.roomId).emit(SocketEvent.UpdatePlayersList, playerList);
+                this.server.to(response.roomId).emit(SocketEvent.RoomJoined, response);
             }
 
             return response;
@@ -77,7 +77,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         }
     }
 
-    @SubscribeMessage(SocketEvent.leaveRoom)
+    @SubscribeMessage(SocketEvent.LeaveRoom)
     leaveRoom(@ConnectedSocket() socket: Socket): void {
         const roomId = socket.data.roomId;
         if (this.connectionService.handleDisconnect(socket, this.server)) {
@@ -85,18 +85,18 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         }
     }
 
-    @SubscribeMessage(SocketEvent.avatarSelected)
+    @SubscribeMessage(SocketEvent.AvatarSelected)
     async handleAvatarSelected(@ConnectedSocket() socket: Socket, @MessageBody() player: Player): Promise<void> {
         try {
             await this.playerService.handleAvatarSelected(socket, player);
             const updatedList = this.roomService.getPlayerList(player.roomId);
-            this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, updatedList);
+            this.server.to(player.roomId).emit(SocketEvent.UpdatePlayersList, updatedList);
         } catch (error) {
             throw new Error(error);
         }
     }
 
-    @SubscribeMessage(SocketEvent.validateCurrentPlayer)
+    @SubscribeMessage(SocketEvent.ValidateCurrentPlayer)
     validateCurrentPlayer(@ConnectedSocket() socket: Socket, @MessageBody() player: Player): void {
         try {
             const roomId = player.roomId;
@@ -104,30 +104,30 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
             const isAutoLocked = this.playerService.roomAutoLock(roomId);
 
             if (response.success) {
-                this.server.to(player.roomId).emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
-                socket.emit(SocketEvent.updateCurrentPlayer, this.playerService.getPlayer(socket.id, roomId));
+                this.server.to(player.roomId).emit(SocketEvent.UpdatePlayersList, this.roomService.getPlayerList(roomId));
+                socket.emit(SocketEvent.UpdateCurrentPlayer, this.playerService.getPlayer(socket.id, roomId));
             }
 
-            socket.emit(SocketEvent.validateCurrentPlayer, response);
+            socket.emit(SocketEvent.ValidateCurrentPlayer, response);
 
             if (isAutoLocked) {
-                this.server.to(roomId).emit(SocketEvent.roomAutoLock, 'roomLocked');
+                this.server.to(roomId).emit(SocketEvent.RoomAutoLock, 'roomLocked');
             }
         } catch (error) {
             throw new Error('Error Validating the player.');
         }
     }
 
-    @SubscribeMessage(SocketEvent.toggleRoomLock)
+    @SubscribeMessage(SocketEvent.ToggleRoomLock)
     toggleRoomLock(@ConnectedSocket() socket: Socket): void {
         try {
             const roomId = socket.data.roomId;
             const isLocked = this.playerService.toggleRoomLock(roomId);
 
             if (isLocked) {
-                this.server.to(roomId).emit(SocketEvent.roomLocked, 'roomLocked');
+                this.server.to(roomId).emit(SocketEvent.RoomLocked, 'roomLocked');
             } else {
-                this.server.to(roomId).emit(SocketEvent.roomUnlocked, 'roomUnlocked');
+                this.server.to(roomId).emit(SocketEvent.RoomUnlocked, 'roomUnlocked');
             }
 
         } catch (error) {
@@ -135,22 +135,22 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
         }
     }
 
-    @SubscribeMessage(SocketEvent.kickPlayerFromRoom)
+    @SubscribeMessage(SocketEvent.KickPlayerFromRoom)
     kickPlayer(@ConnectedSocket() socket: Socket, @MessageBody() playerId: string): void {
         try {
             const roomId = socket.data.roomId;
-            this.server.to(roomId).emit(SocketEvent.playerRemoved, playerId);
+            this.server.to(roomId).emit(SocketEvent.PlayerRemoved, playerId);
         } catch (error) {
             throw new Error(`Error while kicking player :  ${playerId}`);
         }
     }
 
-    @SubscribeMessage(SocketEvent.getPlayerList)
+    @SubscribeMessage(SocketEvent.GetPlayerList)
     sendPlayerList(@ConnectedSocket() socket: Socket): Player[] {
         const roomId = socket.data.roomId;
         if (!roomId) return;
         if (this.roomService.has(roomId)) {
-            socket.emit(SocketEvent.updatePlayersList, this.roomService.getPlayerList(roomId));
+            socket.emit(SocketEvent.UpdatePlayersList, this.roomService.getPlayerList(roomId));
         }
         return this.roomService.getPlayerList(roomId) || [];
     }

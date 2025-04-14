@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
-import { BoardSizeKey, GameMode, ItemType } from '@common/constants';
+import { BoardSizeKey } from '@common/constants';
+import { GameMode, ItemType } from '@common/enums';
 import { GameInfo } from '@common/interfaces';
 
 describe('GenericObjectGeneratorService', () => {

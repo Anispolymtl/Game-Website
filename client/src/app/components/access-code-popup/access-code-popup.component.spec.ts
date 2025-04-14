@@ -43,8 +43,8 @@ describe('AccessCodePopupComponent', () => {
     });
 
     it('should setup socket event listeners on construction', () => {
-        expect(mockSocketClientService.on).toHaveBeenCalledWith(SocketEvent.roomJoined, jasmine.any(Function));
-        expect(mockSocketClientService.on).toHaveBeenCalledWith(SocketEvent.updateCurrentPlayer, jasmine.any(Function));
+        expect(mockSocketClientService.on).toHaveBeenCalledWith(SocketEvent.RoomJoined, jasmine.any(Function));
+        expect(mockSocketClientService.on).toHaveBeenCalledWith(SocketEvent.UpdateCurrentPlayer, jasmine.any(Function));
     });
 
     describe('joinGame', () => {
@@ -129,15 +129,15 @@ describe('AccessCodePopupComponent', () => {
         it('should emit cancelled event', () => {
             spyOn(component.cancelled, 'emit');
             component.closePopup();
-            expect(component.cancelled.emit).toHaveBeenCalledWith({ isCanceled: true });
+            expect(component.cancelled.emit).toHaveBeenCalledWith(true);
         });
     });
 
     describe('ngOnDestroy', () => {
         it('should remove socket event listeners', () => {
             component.ngOnDestroy();
-            expect(mockSocketClientService.off).toHaveBeenCalledWith(SocketEvent.roomJoined, jasmine.any(Function));
-            expect(mockSocketClientService.off).toHaveBeenCalledWith(SocketEvent.updateCurrentPlayer, jasmine.any(Function));
+            expect(mockSocketClientService.off).toHaveBeenCalledWith(SocketEvent.RoomJoined, jasmine.any(Function));
+            expect(mockSocketClientService.off).toHaveBeenCalledWith(SocketEvent.UpdateCurrentPlayer, jasmine.any(Function));
         });
     });
 

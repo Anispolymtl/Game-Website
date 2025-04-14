@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { InventoryTileComponent } from '@app/components/inventory-tile/inventory-tile.component';
-import { ItemType } from '@common/constants';
+import { ItemType } from '@common/enums';
 import { InventoryFullPopupComponent } from './inventory-full-popup.component';
 
 describe('InventoryFullPopupComponent', () => {
@@ -23,7 +23,7 @@ describe('InventoryFullPopupComponent', () => {
 
     describe('selectItem', () => {
         it('should set rejectedItem to the selected item', () => {
-            const testItem: ItemType = ItemType.FONC2;
+            const testItem: ItemType = ItemType.FUNCTION2;
 
             component.selectItem(testItem);
 
@@ -33,7 +33,7 @@ describe('InventoryFullPopupComponent', () => {
 
     describe('rejectItem', () => {
         it('should emit itemRejected event when rejectedItem is set', () => {
-            const testItem: ItemType = ItemType.FONC1;
+            const testItem: ItemType = ItemType.FUNCTION1;
             spyOn(component.itemRejected, 'emit');
 
             component.selectItem(testItem);

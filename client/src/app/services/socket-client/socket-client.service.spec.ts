@@ -102,7 +102,7 @@ describe('SocketClientService', () => {
             });
 
             service.joinRoom('ABC123').then((result) => {
-                expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvent.joinRoom, 'ABC123', jasmine.any(Function));
+                expect(mockSocket.emit).toHaveBeenCalledWith(SocketEvent.JoinRoom, 'ABC123', jasmine.any(Function));
 
                 expect(result).toEqual(mockResponse);
                 done();

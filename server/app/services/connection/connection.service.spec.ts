@@ -140,7 +140,7 @@ describe('Connection service', () => {
             expect(socketMock.leave).toHaveBeenCalledWith(roomId);
             expect(socketMock.data.roomId).toBeNull();
             expect(serverMock.to).toHaveBeenCalledWith(roomId);
-            expect(serverMock.to(roomId).emit).toHaveBeenCalledWith(SocketEvent.playerRemoved, 'allPlayers');
+            expect(serverMock.to(roomId).emit).toHaveBeenCalledWith(SocketEvent.PlayerRemoved, 'allPlayers');
             expect(playerService.removePlayer).toHaveBeenCalled();
             expect(roomServiceMock.deleteRoomCheck).toHaveBeenCalledWith(roomId);
         });
@@ -162,7 +162,7 @@ describe('Connection service', () => {
             expect(socketMock.leave).toHaveBeenCalledWith(roomId);
             expect(socketMock.data.roomId).toBeNull();
             expect(serverMock.to).toHaveBeenCalledWith(roomId);
-            expect(serverMock.to(roomId).emit).toHaveBeenCalledWith(SocketEvent.updatePlayersList, playerList);
+            expect(serverMock.to(roomId).emit).toHaveBeenCalledWith(SocketEvent.UpdatePlayersList, playerList);
             expect(playerService.removePlayer).toHaveBeenCalled();
             expect(roomServiceMock.deleteRoomCheck).toHaveBeenCalledWith(roomId);
         });

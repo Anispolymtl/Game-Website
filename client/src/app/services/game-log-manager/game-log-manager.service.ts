@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { GameLogService } from '@app/services/game-logs/gamelog.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { GameLogEventType, TileType, WINNING_SCORE } from '@common/constants';
+import { WINNING_SCORE } from '@common/constants';
+import { GameLogEventType, TileType } from '@common/enums';
 import { CombatResponse, EvadeData, GameLogEntry, Log, Player, PlayerLeftResponse, TileUpdateData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
@@ -44,7 +45,7 @@ export class GameLogManagerService {
     }
 
     private setupSocketListeners(): void {
-        this.socketService.on<{ player: string; itemType: string; itemName: string }>(SocketEvent.itemPickedUp, (data) => {
+        this.socketService.on<{ player: string; itemType: string; itemName: string }>(SocketEvent.ItemPickedUp, (data) => {
             if (!data || data.itemType === '0') return;
 
             this.createLog({
@@ -55,7 +56,7 @@ export class GameLogManagerService {
             });
         });
 
-        this.socketService.on<string>(SocketEvent.nextTurn, (playerName: string) => {
+        this.socketService.on<string>(SocketEvent.NextTurn, (playerName: string) => {
             if (!playerName) return;
             this.createLog({
                 content: `Début du tour de ${playerName}`,
@@ -64,7 +65,7 @@ export class GameLogManagerService {
             });
         });
 
-        this.socketService.on<CombatResponse>(SocketEvent.combatStarted, (data) => {
+        this.socketService.on<CombatResponse>(SocketEvent.CombatStarted, (data) => {
             if (!data?.attacker || !data?.defender) return;
             this.createLog({
                 content: `Un combat a commencé entre ${data.attacker.name} et ${data.defender.name}!`,
@@ -74,7 +75,7 @@ export class GameLogManagerService {
             });
         });
 
-        this.socketService.on<EvadeData>(SocketEvent.evadeAttempt, (data) => {
+        this.socketService.on<EvadeData>(SocketEvent.EvadeAttempt, (data) => {
             if (!data?.player) return;
 
             const success = data.success ? 'réussit' : 'échoue';
@@ -86,7 +87,7 @@ export class GameLogManagerService {
             });
         });
 
-        this.socketService.on<TileUpdateData>(SocketEvent.updateTileType, (data) => {
+        this.socketService.on<TileUpdateData>(SocketEvent.UpdateTileType, (data) => {
             if (!data?.coords || !data?.type) return;
 
             if (data.type === TileType.OPENED_DOOR || data.type === TileType.DOOR) {
@@ -103,7 +104,7 @@ export class GameLogManagerService {
             }
         });
 
-        this.socketService.on<boolean>(SocketEvent.updateDebugMode, (isEnabled) => {
+        this.socketService.on<boolean>(SocketEvent.UpdateDebugMode, (isEnabled) => {
             const debugEnabled = Boolean(isEnabled);
             const organizer = this.playerService.getPlayerList.find((player) => player.isOrganizer);
             const organizerName = organizer ? organizer.name : "L'organisateur";
@@ -115,7 +116,7 @@ export class GameLogManagerService {
             });
         });
 
-        this.socketService.on<PlayerLeftResponse>(SocketEvent.playerLeft, (data) => {
+        this.socketService.on<PlayerLeftResponse>(SocketEvent.PlayerLeft, (data) => {
             if (!data?.name) return;
 
             this.createLog({
@@ -130,7 +131,7 @@ export class GameLogManagerService {
             }
         });
 
-        this.socketService.on<{ isFinished?: boolean; playerList?: Player[] }>(SocketEvent.startGame, (data) => {
+        this.socketService.on<{ isFinished?: boolean; playerList?: Player[] }>(SocketEvent.StartGame, (data) => {
             if (!data?.isFinished) return;
 
             const winner = data.playerList?.find((p) => p.score >= WINNING_SCORE);
@@ -139,7 +140,7 @@ export class GameLogManagerService {
             }
         });
 
-        this.socketService.on<string>(SocketEvent.combatInfo, (message) => {
+        this.socketService.on<string>(SocketEvent.CombatInfo, (message) => {
             if (!message) return;
 
             const playerMatches = [...this.playerService.getPlayerList].filter((name) => message.includes(name.name)).map((player) => player.name);
@@ -154,7 +155,7 @@ export class GameLogManagerService {
             });
         });
 
-        this.socketService.on<string | { winner?: Player }>(SocketEvent.combatDone, (data) => {
+        this.socketService.on<string | { winner?: Player }>(SocketEvent.CombatDone, (data) => {
             let winnerName = '';
             let content = '';
 
@@ -176,7 +177,6 @@ export class GameLogManagerService {
                 playersInvolved: [winnerName],
             });
 
-            // Vérifier si le joueur a suffisamment de points pour gagner la partie
             const potentialWinner = this.playerService.getPlayerList.find((p) => p.name === winnerName && p.score >= WINNING_SCORE);
 
             if (potentialWinner) {
@@ -184,7 +184,7 @@ export class GameLogManagerService {
             }
         });
 
-        this.socketService.on<Log>(SocketEvent.kickedFromGame, (kickedLog) => {
+        this.socketService.on<Log>(SocketEvent.KickedFromGame, (kickedLog) => {
             const winnerMatch = kickedLog.title.match(/(.+) remporte la partie!/);
             if (winnerMatch && winnerMatch[1]) {
                 const winnerName = winnerMatch[1];

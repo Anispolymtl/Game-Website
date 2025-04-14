@@ -1,10 +1,10 @@
-import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { directions, TILE_COST } from '@app-server/constants/constants';
 import { GameIds } from '@app-server/constants/interfaces';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { GameMode, ItemType } from '@common/constants';
+import { GameMode, ItemType } from '@common/enums';
 import { AvatarWarp, Coords, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
@@ -35,22 +35,22 @@ export class CharacterMovementService {
         if (tile.playerId) {
             const targetPlayer = roomInfo.getPlayer(tile.playerId);
             if (roomInfo.gameMode === GameMode.CTF && player.team === targetPlayer.team) {
-                roomInfo.emitToPlayer(SocketEvent.teamCombatError, null, playerId);
+                roomInfo.emitToPlayer(SocketEvent.TeamCombatError, null, playerId);
                 return false;
             }
             this.combatService.startCombat(roomId, playerId, tile.playerId);
             player.attributes.action--;
         } else if (this.helper.isTileDoor(tile.type)) {
             tile.type = this.helper.reverseDoorState(tile.type);
-            roomInfo.emitToRoom(SocketEvent.updateTileType, { coords, type: tile.type } as UpdateTileTypeResponse);
-            // Handling item FONC1 effect here, no itemService necessary
-            if (!player.inventory.includes(ItemType.FONC1)) {
+            roomInfo.emitToRoom(SocketEvent.UpdateTileType, { coords, type: tile.type } as UpdateTileTypeResponse);
+            // Handling item FUNCTION1 effect here, no itemService necessary
+            if (!player.inventory.includes(ItemType.FUNCTION1)) {
                 player.attributes.action--;
             }
             isAction = true;
         }
 
-        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, player, playerId);
+        roomInfo.emitToPlayer(SocketEvent.UpdateCurrentPlayer, player, playerId);
         return isAction;
     }
 
@@ -73,17 +73,17 @@ export class CharacterMovementService {
                     this.updateRemainingMovement(roomInfo, playerId, i + 1);
                     this.updatePlayerBoardPos(roomInfo, playerId, currentCoords);
 
-                    roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
+                    roomInfo.emitToPlayer(SocketEvent.UpdateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
                     return path;
                 }
             }
 
             this.updateRemainingMovement(roomInfo, playerId, validMove.cost);
             this.updatePlayerBoardPos(roomInfo, playerId, path[path.length - 1]);
-            roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
+            roomInfo.emitToPlayer(SocketEvent.UpdateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
             return fullPath;
         }
-        roomInfo.emitToPlayer(SocketEvent.updateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
+        roomInfo.emitToPlayer(SocketEvent.UpdateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
         return path;
     }
 
@@ -120,11 +120,10 @@ export class CharacterMovementService {
             // Items type 3 handling
             if ((tile.playerId && actionsLeft > 0)
                 || (this.helper.isTileDoor(tile.type) && actionsLeft > 0)
-                || (this.helper.isTileDoor(tile.type) && playerData.player.inventory.includes(ItemType.FONC1))) {
+                || (this.helper.isTileDoor(tile.type) && playerData.player.inventory.includes(ItemType.FUNCTION1))) {
                 actions.push(newCoords);
             }
         }
-
         return actions;
     }
 
@@ -136,7 +135,7 @@ export class CharacterMovementService {
         playerData.coords.current = nearestFreeCoords;
 
         roomInfo.getBoardTile(nearestFreeCoords).playerId = playerId;
-        roomInfo.emitToRoom(SocketEvent.warpPlayer, { avatar: playerData.player.avatar, coords: nearestFreeCoords } as AvatarWarp);
+        roomInfo.emitToRoom(SocketEvent.WarpPlayer, { avatar: playerData.player.avatar, coords: nearestFreeCoords } as AvatarWarp);
     }
 
     warpRequest(ids: GameIds, coords: Coords): boolean {
@@ -156,7 +155,7 @@ export class CharacterMovementService {
             tile.playerId = ids.player;
             playerCoords.current = coords;
 
-            roomInfo.emitToRoom(SocketEvent.warpPlayer, {
+            roomInfo.emitToRoom(SocketEvent.WarpPlayer, {
                 avatar: roomInfo.getPlayer(ids.player).avatar,
                 coords
             } as AvatarWarp);

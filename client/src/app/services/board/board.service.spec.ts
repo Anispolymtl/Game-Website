@@ -5,7 +5,8 @@ import { VisualBoardTile } from '@app/interfaces/interfaces';
 import { CommunicationService } from '@app/services/communication/communication.service';
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
-import { BoardSizeKey, GameMode, ItemType, TileType } from '@common/constants';
+import { BoardSizeKey } from '@common/constants';
+import { GameMode, ItemType, TileType } from '@common/enums';
 import { BoardTile, Coords, GameInfo } from '@common/interfaces';
 import { Observable, of } from 'rxjs';
 import { BoardService } from './board.service';
@@ -125,7 +126,7 @@ describe('BoardService', () => {
 
     it('should update tile item', () => {
         const coords: Coords = { x: 0, y: 0 };
-        const item: ItemType = ItemType.ATTR1;
+        const item: ItemType = ItemType.ATTRIBUTE1;
         const updateTileItemSpy = spyOn(service['currentBoard'], 'updateTileItem');
 
         service.updateTileItem(coords, item);
@@ -207,11 +208,11 @@ describe('BoardService', () => {
 
     it('should get tile item', () => {
         const coords: Coords = { x: 0, y: 0 };
-        const getTileItemSpy = spyOn(service['currentBoard'], 'getTileItem').and.returnValue(ItemType.ATTR1);
+        const getTileItemSpy = spyOn(service['currentBoard'], 'getTileItem').and.returnValue(ItemType.ATTRIBUTE1);
 
         const tileItem = service.getTileItem(coords);
         expect(getTileItemSpy).toHaveBeenCalledWith(coords);
-        expect(tileItem).toBe(ItemType.ATTR1);
+        expect(tileItem).toBe(ItemType.ATTRIBUTE1);
     });
 
     it('should get isHighlighted', () => {
@@ -334,7 +335,7 @@ describe('BoardService', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (service['currentBoard'] as any).initializeBoard(TEST_BOARD_SIZE);
         const board = Array.from({ length: TEST_BOARD_SIZE[0] }, () =>
-            Array.from({ length: TEST_BOARD_SIZE[1] }, () => ({ type: TileType.WALL, item: ItemType.ATTR1 })),
+            Array.from({ length: TEST_BOARD_SIZE[1] }, () => ({ type: TileType.WALL, item: ItemType.ATTRIBUTE1 })),
         );
         service['currentBoard'].loadBoard(board);
         expect(service.board).toEqual(board);
