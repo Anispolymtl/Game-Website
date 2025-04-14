@@ -10,11 +10,12 @@ export class AdminPageService {
     games$: Observable<GameInfo[]>;
 
     isSaving: boolean;
-    private games: BehaviorSubject<GameInfo[]>;
 
-    private readonly communicationService = inject(CommunicationService);
+    private games: BehaviorSubject<GameInfo[]>;
+    private readonly communicationService: CommunicationService;
 
     constructor() {
+        this.communicationService = inject(CommunicationService);
         this.games = new BehaviorSubject<GameInfo[]>([]);
         this.games$ = this.games.asObservable();
         this.loadGames();

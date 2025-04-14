@@ -24,7 +24,7 @@ export class PlayerInfoComponent implements OnInit, OnDestroy {
         this.currentPlayer = emptyPlayer;
     }
 
-    ngOnInit() {
+    ngOnInit(): void {
         if (!this.currentPlayerSubscription) {
             this.currentPlayerSubscription = this.playerService.currentPlayer$.subscribe((player) => {
                 this.currentPlayer = player;

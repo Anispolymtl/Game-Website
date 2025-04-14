@@ -34,7 +34,7 @@ export class PlayerListComponent implements OnInit, OnDestroy {
         this.isCtfMode = this.boardService.gameMode === GameMode.CTF;
     }
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.gameSize = this.boardService.size;
         if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe((players) => {

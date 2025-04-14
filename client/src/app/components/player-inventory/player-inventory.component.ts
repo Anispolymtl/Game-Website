@@ -39,11 +39,11 @@ export class PlayerInventoryComponent implements OnInit, OnDestroy {
         });
     }
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.socketService.on(SocketEvent.InventoryFull, this.inventoryFullListener);
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         this.socketService.off(SocketEvent.InventoryFull, this.inventoryFullListener);
     }
 

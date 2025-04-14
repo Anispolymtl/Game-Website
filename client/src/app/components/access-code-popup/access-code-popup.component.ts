@@ -54,7 +54,7 @@ export class AccessCodePopupComponent implements OnDestroy {
         }
     }
 
-    ngOnDestroy() {
+    ngOnDestroy(): void {
         this.socketClientService.off(SocketEvent.RoomJoined, this.roomJoinedListener);
         this.socketClientService.off(SocketEvent.UpdateCurrentPlayer, this.playerUpdateListener);
     }

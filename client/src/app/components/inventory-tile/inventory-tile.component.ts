@@ -23,7 +23,7 @@ export class InventoryTileComponent implements OnInit, OnChanges {
         this.itemTitle = '';
     }
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.onNewItem();
     }
 

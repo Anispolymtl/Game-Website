@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { emptyPlayer } from '@common/constants';
-import { AvatarImage, Player } from '@common/interfaces';
+import { AvatarImage, Player, PlayerAttributes } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -44,11 +44,11 @@ export class PlayerService {
         return this.playersList.length;
     }
 
-    getAttributes(): { vie: number; rapidite: number; attaque: number; defense: number } {
+    getAttributes(): Partial<PlayerAttributes> {
         return {
-            vie: this.currentPlayer.attributes.health,
-            rapidite: this.currentPlayer.attributes.speed,
-            attaque: this.currentPlayer.attributes.attack,
+            health: this.currentPlayer.attributes.health,
+            speed: this.currentPlayer.attributes.speed,
+            attack: this.currentPlayer.attributes.attack,
             defense: this.currentPlayer.attributes.defense,
         };
     }

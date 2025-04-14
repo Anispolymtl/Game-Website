@@ -17,8 +17,10 @@ export class BoardContainerComponent {
     mouseButton = MouseButton;
 
     readonly clickEventService: ClickEventService;
+    private router: Router;
 
-    constructor(private router: Router) {
+    constructor() {
+        this.router = inject(Router);
         this.isEditMode = this.router.url.includes('/edit');
         this.clickEventService = inject(ClickEventService);
     }

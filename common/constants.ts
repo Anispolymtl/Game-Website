@@ -155,8 +155,8 @@ export const initialImages = [
 ];
 
 export const initialAttributes = [
-    { name: 'vie', key: 'vie', description: "description de l'attribut vie" },
-    { name: 'rapidite', key: 'rapidite', description: "description de l'attribut rapidité" },
-    { name: 'attaque', key: 'attaque', description: "description de l'attribut attaque" },
-    { name: 'defense', key: 'defense', description: "description de l'attribut défense" },
+    { name: 'Vie', key: 'health', description: "Nombre de point de vie lors d'un combat." },
+    { name: 'Rapidité', key: 'speed', description: "Détermine le nombre de mouvements possibles et l'ordre des tour." },
+    { name: 'Attaque', key: 'attack', description: "Nombre de point d'attaque de base lors d'un combat." },
+    { name: 'Défense', key: 'defense', description: "Nombre de point de défense de base lors d'un combat." },
 ];

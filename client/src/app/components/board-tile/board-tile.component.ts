@@ -43,6 +43,9 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     private readonly clickEventService: ClickEventService;
 
     constructor() {
+        this.imageService = inject(ImageService);
+        this.clickEventService = inject(ClickEventService);
+
         this.isPopup = false;
         this.itemImage = '';
         this.tileImage = '';
@@ -50,9 +53,6 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
         this.isBeingDragged = false;
         this.imageStyle = '';
-
-        this.imageService = inject(ImageService);
-        this.clickEventService = inject(ClickEventService);
     }
 
     ngOnInit(): void {
