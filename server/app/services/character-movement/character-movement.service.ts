@@ -123,9 +123,7 @@ export class CharacterMovementService {
                 || (this.helper.isTileDoor(tile.type) && playerData.player.inventory.includes(ItemType.FUNCTION1))) {
                 actions.push(newCoords);
             }
-            }
         }
-
         return actions;
     }
 
