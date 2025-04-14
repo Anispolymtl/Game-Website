@@ -1,15 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ChatMessage } from '@app/interfaces/chat/chat-message.interface';
 import { ChatService } from '@app/services/chat/chat.service';
 import { GameLogManagerService } from '@app/services/game-log-manager/game-log-manager.service';
 import { GameLogService } from '@app/services/game-logs/gamelog.service';
+import { MAX_VISIBLE_NOTIFICATIONS, TIME_PARTS_COUNT } from '@common/constants';
+import { ActiveTab, ChatFilter } from '@common/enums';
 import { GameLogEntry } from '@common/interfaces';
 import { Subscription } from 'rxjs';
-
-const TIME_PARTS_COUNT = 3;
-const MAX_VISIBLE_NOTIFICATIONS = 9;
 
 @Component({
     selector: 'app-player-chat',
@@ -23,25 +23,49 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
     @Input() playerName!: string | undefined;
     @ViewChild('chatContainer') private chatContainer!: ElementRef;
 
-    messages: ChatMessage[] = [];
-    logEntries: GameLogEntry[] = [];
-    currentMessage = '';
-    activeTab: 'chat' | 'log' = 'chat';
-    isGamePage = window.location.href.includes('game');
-    currentFilter: 'all' | 'player' = 'all';
-    unreadMessageCount = 0;
+    messages: ChatMessage[];
+    logEntries: GameLogEntry[];
+    
+    currentMessage: string;
+    isGamePage: boolean;
+    unreadMessageCount: number;
 
-    private messagesSubscription?: Subscription;
-    private logsSubscription?: Subscription;
-    private shouldScrollToBottom = true;
-    private lastMessageCount = 0;
+    tab = ActiveTab;
+    activeTab: ActiveTab;
 
-    constructor(
-        private chatService: ChatService,
-        private gameLogService: GameLogService,
-        private gameLogManager: GameLogManagerService,
-        private cdr: ChangeDetectorRef,
-    ) {}
+    filter = ChatFilter;
+    currentFilter: ChatFilter;
+
+    private shouldScrollToBottom: boolean;
+    private lastMessageCount: number;
+
+    private messagesSubscription: Subscription;
+    private logsSubscription: Subscription;
+
+    private chatService: ChatService;
+    private gameLogService: GameLogService;
+    private gameLogManager: GameLogManagerService;
+    private cdr: ChangeDetectorRef;
+    private router: Router;
+
+    constructor() {
+        this.chatService = inject(ChatService);
+        this.gameLogService = inject(GameLogService);
+        this.gameLogManager = inject(GameLogManagerService);
+        this.cdr = inject(ChangeDetectorRef);
+        this.router = inject(Router);
+
+        this.messages = [];
+        this.logEntries = [];
+        this.currentMessage = '';
+        this.unreadMessageCount = 0;
+        this.lastMessageCount = 0;
+        this.shouldScrollToBottom = true;
+        this.activeTab = ActiveTab.CHAT;
+        this.currentFilter = ChatFilter.ALL;
+        this.isGamePage = this.router.url.includes('game');
+
+    }
 
     get unreadBadgeText(): string {
         return this.unreadMessageCount > MAX_VISIBLE_NOTIFICATIONS ? `${MAX_VISIBLE_NOTIFICATIONS}+` : this.unreadMessageCount.toString();
@@ -49,7 +73,7 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     ngOnInit(): void {
         this.messagesSubscription = this.chatService.messages.subscribe((messages) => {
-            if (this.activeTab === 'log' && messages.length > this.lastMessageCount) {
+            if (this.activeTab === ActiveTab.LOG && messages.length > this.lastMessageCount) {
                 this.unreadMessageCount += messages.length - this.lastMessageCount;
             }
 
@@ -84,7 +108,7 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
         this.messagesSubscription?.unsubscribe();
         this.logsSubscription?.unsubscribe();
 
-        const goingToGamePage = window.location.href.includes('game') || window.location.pathname.includes('game');
+        const goingToGamePage = this.router.url.includes('game');
         if (!goingToGamePage) {
             this.chatService.leaveGameRoom();
         }
@@ -106,10 +130,10 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
         }
     }
 
-    switchTab(tab: 'chat' | 'log'): void {
+    switchTab(tab: ActiveTab): void {
         this.activeTab = tab;
-        this.gameLogService.setLogTabActive(tab === 'log');
-        if (tab === 'chat') {
+        this.gameLogService.setLogTabActive(tab === ActiveTab.LOG);
+        if (tab === ActiveTab.CHAT) {
             this.unreadMessageCount = 0;
         }
 
@@ -117,7 +141,7 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
         this.cdr.detectChanges();
     }
 
-    setFilter(filter: 'all' | 'player'): void {
+    setFilter(filter: ChatFilter): void {
         this.currentFilter = filter;
         this.gameLogService.setFilter(filter);
         this.shouldScrollToBottom = true;

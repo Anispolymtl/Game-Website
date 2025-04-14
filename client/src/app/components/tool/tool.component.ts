@@ -17,8 +17,6 @@ export class ToolComponent implements OnInit, OnDestroy {
     @Input() type: TileType;
     @Input() name: string;
 
-    readonly defaultBoxShadow: string;
-
     tileDescription: string;
     tileTitle: string;
 
@@ -27,6 +25,8 @@ export class ToolComponent implements OnInit, OnDestroy {
     backgroundColor: string;
     heldBoxShadow: string;
     hoveredToolName: string | null;
+
+    readonly defaultBoxShadow: string;
 
     private toolSubscription: Subscription;
     private readonly imageService: ImageService;
@@ -41,6 +41,7 @@ export class ToolComponent implements OnInit, OnDestroy {
         this.hoveredToolName = null;
         this.defaultBoxShadow = '0px 8px 20px rgba(0, 0, 0, 0.3)';
         this.heldBoxShadow = this.defaultBoxShadow;
+        this.backgroundColor = '';
     }
 
     ngOnInit(): void {

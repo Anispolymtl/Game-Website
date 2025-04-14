@@ -25,7 +25,6 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     @Input() isEditMode: boolean;
 
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
-    tileSubscription: Subscription;
 
     isPopup: boolean;
     isBeingDragged: boolean;
@@ -37,6 +36,9 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     itemImage: string;
     tileImage: string;
     avatarImage: string;
+
+    private tileSubscription: Subscription;
+
     private readonly imageService: ImageService;
     private readonly clickEventService: ClickEventService;
 

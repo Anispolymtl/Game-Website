@@ -28,7 +28,8 @@ describe('WaitRoomPlayerComponent', () => {
         fixture = TestBed.createComponent(WaitRoomPlayerComponent);
         component = fixture.componentInstance;
         component.isOrganizer = false;
-        component.currentAvatar = 0;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any).currentAvatar = 0;
         component.player = emptyPlayer;
         fixture.detectChanges();
     });

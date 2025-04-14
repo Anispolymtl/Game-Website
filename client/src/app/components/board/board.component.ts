@@ -28,9 +28,9 @@ export class BoardComponent implements OnInit, OnDestroy {
     tileVisualHeight: string;
     tileVisualWidth: string;
 
-    readonly boardService = inject(BoardService);
-
     isEditMode: boolean;
+
+    readonly boardService: BoardService;
     private screenshotSubscription: Subscription;
     private handlingService: TileInteractionService;
 
@@ -42,7 +42,7 @@ export class BoardComponent implements OnInit, OnDestroy {
             this.isEditMode = false;
             this.handlingService = inject(GameplayManagerService);
         }
-
+        this.boardService = inject(BoardService);
         this.handlePreLoad();
         this.boardVisualHeight = BOARD_VISUAL_HEIGHT;
         this.boardVisualWidth = BOARD_VISUAL_WIDTH;

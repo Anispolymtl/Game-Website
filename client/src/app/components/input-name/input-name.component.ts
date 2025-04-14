@@ -12,6 +12,7 @@ export class InputNameComponent {
     @Input() nameControl!: FormControl;
 
     nameLength: number;
+    
     constructor() {
         this.nameLength = MAX_NAME_CHARACTERS;
     }

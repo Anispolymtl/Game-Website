@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { InventoryFullPopupComponent } from '@app/components/inventory-full-popup/inventory-full-popup/inventory-full-popup.component';
 import { InventoryTileComponent } from '@app/components/inventory-tile/inventory-tile.component';
 import { PlayerService } from '@app/services/player/player.service';
@@ -22,13 +22,17 @@ export class PlayerInventoryComponent implements OnInit, OnDestroy {
     itemPickedUp: ItemType;
     itemCoords: Coords;
 
-    constructor(
-        private socketService: SocketClientService,
-        private playerService: PlayerService,
-    ) {
+    private socketService: SocketClientService;
+    private playerService: PlayerService;
+
+    constructor() {
+        this.socketService = inject(SocketClientService);
+        this.playerService = inject(PlayerService);
+
         this.inventoryFull = false;
         this.itemPickedUp = ItemType.NONE;
         this.itemCoords = { x: 0, y: 0 };
+        
         this.playerService.currentPlayer$.subscribe((player: Player) => {
             this.inventorySlot1 = player.inventory[0] || ItemType.NONE;
             this.inventorySlot2 = player.inventory[1] || ItemType.NONE;

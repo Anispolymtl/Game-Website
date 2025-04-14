@@ -3,43 +3,43 @@
         <div class="tabs-container">
             <button 
                 class="tab-button" 
-                [class.active]="activeTab === 'chat'"
-                (click)="switchTab('chat')">
+                [class.active]="activeTab === tab.CHAT"
+                (click)="switchTab(tab.CHAT)">
                 Chat
-                @if (activeTab === 'log' && unreadMessageCount > 0) {
+                @if (activeTab === tab.LOG && unreadMessageCount > 0) {
                     <span class="notification-badge">{{ unreadBadgeText }}</span>
                 }
             </button>
             <button 
                 class="tab-button" 
-                [class.active]="activeTab === 'log'"
-                (click)="switchTab('log')">
+                [class.active]="activeTab === tab.LOG"
+                (click)="switchTab(tab.LOG)">
                 Journal
             </button>
         </div>
     }
 
-    <h1 class="chat-title">{{ activeTab === 'chat' ? 'Messagerie' : 'Journal de jeu' }}</h1>
+    <h1 class="chat-title">{{ activeTab === tab.CHAT ? 'Messagerie' : 'Journal de jeu' }}</h1>
     
-    @if (activeTab === 'log') {
+    @if (activeTab === tab.LOG) {
         <div class="filter-container">
             <button 
                 class="filter-button" 
-                [class.active]="currentFilter === 'all'"
-                (click)="setFilter('all')">
+                [class.active]="currentFilter === filter.ALL"
+                (click)="setFilter(filter.ALL)">
                 Tous les logs
             </button>
             <button 
                 class="filter-button" 
-                [class.active]="currentFilter === 'player'"
-                (click)="setFilter('player')">
+                [class.active]="currentFilter === filter.PLAYER"
+                (click)="setFilter(filter.PLAYER)">
                 Mes logs
             </button>
         </div>
     }
 
     <div #chatContainer class="chat-messages-container">
-        @if (activeTab === 'chat') {
+        @if (activeTab === tab.CHAT) {
             @for (message of messages; track message) {
                 <div class="chat-message">
                     <span class="message-timestamp">[{{ message.timestamp || '' }}]</span>
@@ -94,7 +94,7 @@
         }
     </div>
 
-    @if (activeTab === 'chat') {
+    @if (activeTab === tab.CHAT) {
         <div class="chat-input-container">
             <input 
                 type="text" 

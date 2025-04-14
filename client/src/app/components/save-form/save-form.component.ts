@@ -15,25 +15,24 @@ import { Log } from '@common/interfaces';
     styleUrl: './save-form.component.scss',
 })
 export class SaveFormComponent implements OnInit {
+    logs: Log[];
+
+    isResetting: boolean;
+
     name: string;
     description: string;
 
-    isValid: boolean;
-    logs: Log[];
-
-    isResetting = false;
     maxDescriptionCharacters: number;
-
     maxNameCharacters: number;
+
     readonly adminPageService: AdminPageService;
     private readonly boardService: BoardService;
 
     constructor() {
         this.adminPageService = inject(AdminPageService);
         this.boardService = inject(BoardService);
-
-        this.isValid = true;
         this.logs = [];
+        this.isResetting = false;
         this.maxDescriptionCharacters = MAX_DESCRIPTION_CHARACTERS;
         this.maxNameCharacters = MAX_NAME_CHARACTERS;
     }

@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, inject, Input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
-import { ImageService } from '@app/services/image/image.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { PaintingToolService } from '@app/services/painting/painting-tool.service';
 import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE } from '@common/constants';
@@ -14,31 +13,30 @@ import { Subscription } from 'rxjs';
     styleUrl: './item-tile.component.scss',
 })
 export class ItemTileComponent implements OnInit, OnDestroy {
-    @ViewChild('itemImage', { static: true }) itemImage!: ElementRef<HTMLImageElement>;
+    @ViewChild('itemImage', { static: true }) private itemImage!: ElementRef<HTMLImageElement>;
     @Input() type: ItemType;
     @Input() itemId: number;
 
-    capSubscription: Subscription;
-    countSubscription: Subscription;
     isInactive: boolean;
+    isBeingDragged: boolean;
 
     tileHeight: string;
     tileWidth: string;
 
-    isBeingDragged: boolean;
-    hoveredItemId: number | null = null;
     itemDescription: string;
     itemTitle: string;
 
-    image: string;
+    hoveredItemId: number | null = null;
+
     count = signal(0);
 
-    private readonly imageService: ImageService;
+    private capSubscription: Subscription;
+    private countSubscription: Subscription;
+
     private readonly paintingService: PaintingToolService;
     private readonly itemStateService: ItemStateService;
 
     constructor() {
-        this.imageService = inject(ImageService);
         this.paintingService = inject(PaintingToolService);
         this.itemStateService = inject(ItemStateService);
         this.isInactive = false;
@@ -48,7 +46,6 @@ export class ItemTileComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        this.image = this.imageService.getItemImage(this.type);
         this.setCapSubscription();
         this.setCountSubscription();
     }
@@ -100,14 +97,14 @@ export class ItemTileComponent implements OnInit, OnDestroy {
     }
 
     private setCapSubscription(): void {
-        this.itemStateService.getItemObservable(this.type).subscribe((isCapped) => (this.isInactive = isCapped));
+        this.capSubscription = this.itemStateService.getItemObservable(this.type).subscribe((isCapped) => (this.isInactive = isCapped));
     }
 
     private setCountSubscription(): void {
         const countObservable = this.itemStateService.getItemCountObservable(this.type);
 
         if (countObservable) {
-            this.capSubscription = countObservable.subscribe((newCount) => {
+            this.countSubscription = countObservable.subscribe((newCount) => {
                 this.count.set(newCount);
             });
         }

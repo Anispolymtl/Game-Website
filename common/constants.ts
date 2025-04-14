@@ -39,6 +39,9 @@ export const DEFAULT_IMAGE_INDEX = 0;
 
 export const WINNING_SCORE = 3;
 
+export const TIME_PARTS_COUNT = 3;
+export const MAX_VISIBLE_NOTIFICATIONS = 9;
+
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
     0: 'Les joueurs se déplacent normalement sur cette tuile. Coute 1 point de mouvement.',
     1: 'Les joueurs se déplace plus lentement sur cette tuile. Coute 2 points de mouvement.',
