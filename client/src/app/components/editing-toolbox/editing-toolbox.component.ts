@@ -17,7 +17,6 @@ export class EditingToolboxComponent {
     constructor() {
         this.tileType = TileType;
         this.paintingService = inject(PaintingToolService);
-
         this.paintingService.changeTool(TileType.BASE);
     }
 

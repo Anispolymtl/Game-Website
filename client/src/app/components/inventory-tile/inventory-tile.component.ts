@@ -23,7 +23,7 @@ export class InventoryTileComponent implements OnInit, OnChanges {
         this.itemTitle = '';
     }
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.onNewItem();
     }
 
@@ -42,7 +42,7 @@ export class InventoryTileComponent implements OnInit, OnChanges {
         this.hoveredItemType = null;
     }
 
-    onNewItem(): void {
+    private onNewItem(): void {
         this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.type];
         this.itemTitle = ITEM_TYPE_TITLE[this.type];
     }

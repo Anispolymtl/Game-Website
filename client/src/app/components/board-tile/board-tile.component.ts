@@ -25,7 +25,6 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     @Input() isEditMode: boolean;
 
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
-    tileSubscription: Subscription;
 
     isPopup: boolean;
     isBeingDragged: boolean;
@@ -37,10 +36,16 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     itemImage: string;
     tileImage: string;
     avatarImage: string;
+
+    private tileSubscription: Subscription;
+
     private readonly imageService: ImageService;
     private readonly clickEventService: ClickEventService;
 
     constructor() {
+        this.imageService = inject(ImageService);
+        this.clickEventService = inject(ClickEventService);
+
         this.isPopup = false;
         this.itemImage = '';
         this.tileImage = '';
@@ -48,9 +53,6 @@ export class BoardTileComponent implements OnInit, OnDestroy {
 
         this.isBeingDragged = false;
         this.imageStyle = '';
-
-        this.imageService = inject(ImageService);
-        this.clickEventService = inject(ClickEventService);
     }
 
     ngOnInit(): void {

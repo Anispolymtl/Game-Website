@@ -89,19 +89,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        const attributes = this.playerService.getAttributes();
-        this.characterForm = this.fb.group({
-            name: ['', [Validators.required, Validators.maxLength(MAX_NAME_CHARACTERS), Validators.minLength(MIN_NAME_CHARACTERS)]],
-            avatar: ['', [Validators.required]],
-            vie: [attributes.vie],
-            rapidite: [attributes.rapidite],
-            attaque: [attributes.attaque],
-            defense: [attributes.defense],
-            selectedBonusAttribute: ['', Validators.required],
-            selectedDiceAttribute: ['', Validators.required],
-            selectedD4: [''],
-        });
-
+        this.setupCharacterForm();
         this.resetAttributes();
 
         if (!this.playerListSubscription) {
@@ -125,9 +113,9 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     resetAttributes(): void {
         this.characterForm.patchValue({
-            vie: DEFAULT_ATTRIBUTE_VALUE,
-            rapidite: DEFAULT_ATTRIBUTE_VALUE,
-            attaque: DEFAULT_ATTRIBUTE_VALUE,
+            health: DEFAULT_ATTRIBUTE_VALUE,
+            speed: DEFAULT_ATTRIBUTE_VALUE,
+            attack: DEFAULT_ATTRIBUTE_VALUE,
             defense: DEFAULT_ATTRIBUTE_VALUE,
             selectedBonusAttribute: '',
             selectedDiceAttribute: '',
@@ -153,13 +141,13 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
     onChange(): void {
         const selectedAttribute = this.characterForm.get('selectedBonusAttribute')?.value;
-        this.characterForm.patchValue({ [selectedAttribute === 'vie' ? 'rapidite' : 'vie']: DEFAULT_ATTRIBUTE_VALUE });
+        this.characterForm.patchValue({ [selectedAttribute === 'health' ? 'speed' : 'health']: DEFAULT_ATTRIBUTE_VALUE });
         this.changeAttributeValue(selectedAttribute);
     }
 
     applyDice(): void {
         const selectedAttribute = this.characterForm.get('selectedDiceAttribute')?.value;
-        this.characterForm.patchValue({ selectedD4: selectedAttribute === 'attaque' ? 'defense' : 'attaque' });
+        this.characterForm.patchValue({ selectedD4: selectedAttribute === 'attack' ? 'defense' : 'attack' });
     }
 
     onConfirm(event?: KeyboardEvent): void {
@@ -190,6 +178,21 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             };
             this.notificationService.showError(errorLog);
         }
+    }
+
+    private setupCharacterForm(): void {
+        const attributes = this.playerService.getAttributes();
+        this.characterForm = this.fb.group({
+            name: ['', [Validators.required, Validators.maxLength(MAX_NAME_CHARACTERS), Validators.minLength(MIN_NAME_CHARACTERS)]],
+            avatar: ['', [Validators.required]],
+            health: [attributes.health],
+            speed: [attributes.speed],
+            attack: [attributes.attack],
+            defense: [attributes.defense],
+            selectedBonusAttribute: ['', Validators.required],
+            selectedDiceAttribute: ['', Validators.required],
+            selectedD4: [''],
+        });
     }
 
     private setupSocketListener(): void {
@@ -257,12 +260,12 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     private setCurrentPlayerAttributes() {
         const playerName = this.characterForm.get('name')?.value;
         const attributes = {
-            vie: this.characterForm.get('vie')?.value,
-            rapidite: this.characterForm.get('rapidite')?.value,
-            attaque: this.characterForm.get('attaque')?.value,
+            vie: this.characterForm.get('health')?.value,
+            rapidite: this.characterForm.get('speed')?.value,
+            attaque: this.characterForm.get('attack')?.value,
             defense: this.characterForm.get('defense')?.value,
         };
-        const dice6 = this.characterForm.get('selectedDiceAttribute')?.value === 'attaque' ? DiceOption.ATTACK : DiceOption.DEFENSE;
+        const dice6 = this.characterForm.get('selectedDiceAttribute')?.value === 'attack' ? DiceOption.ATTACK : DiceOption.DEFENSE;
         const dice4 = dice6 === DiceOption.ATTACK ? DiceOption.DEFENSE : DiceOption.ATTACK;
         this.currentPlayer.name = playerName;
         this.currentPlayer.attributes = {

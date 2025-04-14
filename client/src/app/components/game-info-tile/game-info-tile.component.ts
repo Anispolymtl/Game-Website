@@ -45,7 +45,7 @@ export class GameInfoTileComponent implements OnInit {
         this.notificationService = inject(NotificationPopupService);
     }
 
-    ngOnInit() {
+    ngOnInit(): void {
         const url = this.imageService.getGamePreviewImage(this.game._id);
         this.imageUrl.set(url);
     }

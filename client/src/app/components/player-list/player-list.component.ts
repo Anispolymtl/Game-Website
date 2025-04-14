@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { BoardService } from '@app/services/board/board.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
@@ -22,16 +22,19 @@ export class PlayerListComponent implements OnInit, OnDestroy {
 
     private playerListSubscription: Subscription;
 
-    constructor(
-        private readonly playerService: PlayerService,
-        private readonly boardService: BoardService,
-        private readonly socketService: SocketClientService,
-    ) {
-        this.playerList = playerService.getPlayerList;
+    private readonly playerService: PlayerService;
+    private readonly boardService: BoardService;
+    private readonly socketService: SocketClientService;
+
+    constructor() {
+        this.playerService = inject(PlayerService);
+        this.boardService = inject(BoardService);
+        this.socketService = inject(SocketClientService);
+        this.playerList = this.playerService.getPlayerList;
         this.isCtfMode = this.boardService.gameMode === GameMode.CTF;
     }
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.gameSize = this.boardService.size;
         if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe((players) => {
