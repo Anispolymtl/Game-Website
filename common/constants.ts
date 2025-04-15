@@ -1,5 +1,4 @@
 import { Coords, GameSize, Log, Player } from "@common/interfaces";
-import { Coords, GameSize, Log, Player } from "@common/interfaces";
 import { environment } from "../client/src/environments/environment";
 import { DiceOption, ItemType, TileType } from "./enums";
 
