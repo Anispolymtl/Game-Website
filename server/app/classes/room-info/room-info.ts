@@ -9,22 +9,21 @@ import { Server } from 'socket.io';
 export class RoomInfo {
     maxPlayers: number;
     joinedPlayers: number;
+    currentTurn: number;
+    currentAttacker?: number;
     isStarted: boolean;
     isLocked: boolean;
+    isDebug: boolean;
     boardSize: BoardSizeKey;
-    currentTurn: number;
     gameMode: GameMode;
     timer: Timer;
-    turnOrder: string[];
     turnData: TurnData;
     players: Record<string, PlayerData>;
     board: GameBoardTile[][];
     winner?: string;
-    roomMessages?: string[];
-
-    isDebug: boolean;
+    turnOrder: string[];
     combatOrder?: string[];
-    currentAttacker?: number;
+
 
     private roomId: string;
     private server: Server;
@@ -44,7 +43,6 @@ export class RoomInfo {
         this.boardSize = gameInfo.size;
         this.maxPlayers = GAME_SIZE_CONFIG[gameInfo.size].maxPlayers;
         this.players = {};
-        this.roomMessages = [];
     }
 
     get id(): string {

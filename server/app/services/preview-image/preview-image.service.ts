@@ -4,14 +4,6 @@ import { join } from 'path';
 
 @Injectable()
 export class PreviewImageService {
-    getImagePath(id: string): string {
-        const imagePath = join(process.cwd(), 'public', `${id}.png`);
-        if (!fs.existsSync(imagePath)) {
-            throw new Error('L\'image n\'existe pas.');
-        }
-        return imagePath;
-    }
-
     deleteImage(id: string): void {
         try {
             const imagePath = this.getImagePath(id);
@@ -19,5 +11,13 @@ export class PreviewImageService {
         } catch (error) {
             Logger.error(`Erreur lors de la suppression d'image: ${error}`);
         }
+    }
+
+    private getImagePath(id: string): string {
+        const imagePath = join(process.cwd(), 'public', `${id}.png`);
+        if (!fs.existsSync(imagePath)) {
+            throw new Error('L\'image n\'existe pas.');
+        }
+        return imagePath;
     }
 }

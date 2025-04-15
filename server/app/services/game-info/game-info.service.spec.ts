@@ -79,7 +79,7 @@ describe('GameInfoService', () => {
                 exec: jest.fn().mockResolvedValue({ _id: '123', name: 'Test Game' }),
             });
 
-            const result = await service.isNameTaken('Test Game');
+            const result = await service['isNameTaken']('Test Game');
             expect(result).toBe(true);
         });
 
@@ -88,7 +88,7 @@ describe('GameInfoService', () => {
                 exec: jest.fn().mockResolvedValueOnce(null),
             });
 
-            const result = await service.isNameTaken('New Game');
+            const result = await service['isNameTaken']('New Game');
             expect(result).toBe(false);
         });
 
@@ -97,7 +97,7 @@ describe('GameInfoService', () => {
             mockGameInfoModel.findOne.mockReturnValueOnce({
                 exec: jest.fn().mockRejectedValueOnce(new Error(errorMessage)),
             });
-            await expect(service.isNameTaken('Test Game')).rejects.toThrowError(`Impossible de trouver le nom: ${errorMessage}`);
+            await expect(service['isNameTaken']('Test Game')).rejects.toThrowError(`Impossible de trouver le nom: ${errorMessage}`);
         });
     });
 

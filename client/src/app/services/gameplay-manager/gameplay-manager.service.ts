@@ -10,7 +10,7 @@ import { NotificationPopupService } from '@app/services/notification-popup/notif
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { TilePopupService } from '@app/services/tile-popup/tile-popup.service';
-import { ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE } from '@common/constants';
+import { ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE, WAIT_TIME_MS } from '@common/constants';
 import { ClickType, ItemType, MouseButton, TileType } from '@common/enums';
 import {
     AvatarMoves,
@@ -160,14 +160,15 @@ export class GameplayManagerService implements TileInteractionService {
     }
 
     private kicked(kickedLog: Log): void {
-        const WAIT_TIME_MS = 5000;
-
         this.isDebug = false;
         this.endTurn();
 
         this.notificationService.showError(kickedLog);
         setTimeout(() => {
-            this.router.navigate(['/home']);
+            if (this.router.url.includes('/game')) {
+                this.notificationService.clearError();
+                this.router.navigate(['/home']);
+            }
         }, WAIT_TIME_MS);
     }
 

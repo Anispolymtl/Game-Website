@@ -56,11 +56,8 @@ export class CombatService {
 
     evadeAttempt(roomId: string, playerId: string): void {
         const roomInfo = this.roomService.getRoomInfo(roomId);
-
         if (roomInfo.combatOrder[roomInfo.currentAttacker] !== playerId) return;
-
         const playerAttr = roomInfo.getPlayerAttributes(playerId);
-
         if (playerAttr.evade <= 0) return;
 
         roomInfo.timer.end(CombatOption.EVADE);
@@ -138,11 +135,9 @@ export class CombatService {
     private combatTurn(roomInfo: RoomInfo, combatOption: CombatOption): CombatDone {
         const turnAttackerId = roomInfo.combatOrder[roomInfo.currentAttacker];
         const turnAttacker = roomInfo.getPlayer(turnAttackerId);
-
         const combatEndMessage: CombatDone = 
             combatOption === CombatOption.EVADE && turnAttacker.attributes.evade > 0 ? this.evade(roomInfo) : this.attack(roomInfo);
     
-
         const attacker = roomInfo.getPlayer(roomInfo.combatOrder[0]);
         const defender = roomInfo.getPlayer(roomInfo.combatOrder[1]);
 
@@ -150,7 +145,6 @@ export class CombatService {
             attacker.isInCombat = false;
             defender.isInCombat = false;
         }
-
 
         roomInfo.emitToCombat(SocketEvent.UpdateCombatants, {
             attacker,
@@ -164,9 +158,7 @@ export class CombatService {
         const turnDefenderIndex = roomInfo.currentAttacker === 0 ? 1 : 0;
         const turnAttacker = roomInfo.getPlayer(roomInfo.combatOrder[roomInfo.currentAttacker]);
         const turnDefender = roomInfo.getPlayer(roomInfo.combatOrder[turnDefenderIndex]);
-
         const isEvaded = Math.random() < EVADE_CHANCE;
-
         let evadedPlayer: CombatDone;
 
         if (!isEvaded) {
@@ -185,10 +177,8 @@ export class CombatService {
         const turnDefenderIndex = roomInfo.currentAttacker === 0 ? 1 : 0;
         const turnAttacker = roomInfo.getPlayerData(roomInfo.combatOrder[roomInfo.currentAttacker]);
         const turnDefender = roomInfo.getPlayerData(roomInfo.combatOrder[turnDefenderIndex]);
-
         const attackResult = this.calculateAttack(roomInfo, turnAttacker, turnDefender);
         const resultDifference = attackResult.attackerRoll - attackResult.defenderRoll;
-
         let combatDone: CombatDone;
 
         if (resultDifference > 0) {
