@@ -13,7 +13,6 @@ export enum SocketEvent {
     UpdateCurrentPlayer = 'current-player-update',
     ValidateCurrentPlayer = 'validate-current-player',
     ToggleRoomLock = 'toggling-room-lock',
-    RoomAutoLock = 'room-auto-lock',
     RoomLocked = 'room-has-been-locked',
     RoomUnlocked = 'room-has-been-unlocked',
     MovePlayer = 'move-player',
@@ -38,13 +37,15 @@ export enum SocketEvent {
     UpdateDebugMode = 'update-debug-mode',
     PlayerLeft = 'player-left',
     InventoryFull = 'inventoryFull',
-    ItemRemoved = 'itemRemoved',
+    ItemRemoved = 'item-Removed',
     ItemAdded = 'item-added',
     ItemRejected = 'item-rejected',
     ItemsDropped = 'items-dropped',
-    TeamCombatError = 'teamCombatError',
-    ItemPickedUp = 'itemPickedUp',
-    CtfError = 'ctfError',
+    TeamCombatError = 'team-combat-error',
+    ItemPickedUp = 'item-picked-up',
+    CtfError = 'ctf-error',
+    EndGame = 'end-game',
+    GameWinner = 'game-winner'
 }
 
 

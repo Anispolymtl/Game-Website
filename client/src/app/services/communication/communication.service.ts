@@ -1,6 +1,6 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { API_URL, API_URL_TEMP } from '@common/constants';
+import { API_GAME_URL, API_URL_TEMP } from '@common/constants';
 import { GameInfo, GameInfoHttpResponse } from '@common/interfaces';
 import { catchError, Observable } from 'rxjs';
 
@@ -22,19 +22,19 @@ export class CommunicationService {
     }
 
     saveGame(game: GameInfo): Observable<GameInfoHttpResponse> {
-        return this.http.post<GameInfoHttpResponse>(API_URL, game);
+        return this.http.post<GameInfoHttpResponse>(API_GAME_URL, game);
     }
 
     updateGame(game: GameInfo): Observable<GameInfoHttpResponse> {
-        return this.http.put<GameInfoHttpResponse>(API_URL, game);
+        return this.http.put<GameInfoHttpResponse>(API_GAME_URL, game);
     }
 
     getGame(id: string): Observable<GameInfo> {
-        return this.http.get<GameInfo>(`${API_URL}/${id}`);
+        return this.http.get<GameInfo>(`${API_GAME_URL}/${id}`);
     }
 
     getAllGames(onlyVisibleBoards: boolean): Observable<GameInfo[]> {
-        return this.http.get<GameInfo[]>(`${API_URL}?visibilityParsing=${onlyVisibleBoards}`).pipe(
+        return this.http.get<GameInfo[]>(`${API_GAME_URL}?visibilityParsing=${onlyVisibleBoards}`).pipe(
             catchError((error) => {
                 throw new Error(`Error fetching all games from the server: ${error}`);
             }),
@@ -42,7 +42,7 @@ export class CommunicationService {
     }
 
     deleteGame(id: string): Observable<void> {
-        return this.http.delete<void>(`${API_URL}/${id}`).pipe(
+        return this.http.delete<void>(`${API_GAME_URL}/${id}`).pipe(
             catchError((error) => {
                 throw new Error(`Error Deleting the game: ${id} , ${error}`);
             }),

@@ -16,6 +16,7 @@ describe('BoardService', () => {
     let mockCommunicationService: jasmine.SpyObj<CommunicationService>;
     let mockItemStateService: jasmine.SpyObj<ItemStateService>;
     let mockGenericObjectGeneratorService: jasmine.SpyObj<GenericObjectGeneratorService>;
+    let baseGameInfo: GameInfo;
     const WIDTH_BOARD = 10;
     const HEIGHT_BOARD = 10;
     const TEST_BOARD_SIZE: [number, number] = [WIDTH_BOARD, HEIGHT_BOARD];
@@ -35,7 +36,7 @@ describe('BoardService', () => {
         });
         service = TestBed.inject(BoardService);
 
-        service.gameInfo = {
+        baseGameInfo = {
             _id: '',
             name: 'Test Game',
             visibility: false,
@@ -45,7 +46,7 @@ describe('BoardService', () => {
             modifDate: new Date(),
             size: 'SMALL',
         };
-        service['initializeConfig']();
+        service['loadGameInfo'](baseGameInfo);
     });
 
     afterEach(() => {
@@ -83,16 +84,10 @@ describe('BoardService', () => {
     });
 
     it('should save game info when game has ID', () => {
-        service.gameInfo = {
+        service.loadGameInfo({
+            ...baseGameInfo,
             _id: '123',
-            name: '',
-            visibility: false,
-            description: '',
-            board: [],
-            gameMode: GameMode.NORMAL,
-            modifDate: new Date(),
-            size: 'SMALL',
-        };
+        });
         service['initializeConfig']();
         mockCommunicationService.updateGame.and.returnValue(of({ id: '123', logs: [], visibility: false }));
 
@@ -104,16 +99,7 @@ describe('BoardService', () => {
     });
 
     it('should save game info when game has no ID', () => {
-        service.gameInfo = {
-            _id: '',
-            name: '',
-            visibility: false,
-            description: '',
-            board: [],
-            gameMode: GameMode.NORMAL,
-            modifDate: new Date(),
-            size: 'SMALL',
-        };
+        service.loadGameInfo(baseGameInfo);
         service['initializeConfig']();
         mockCommunicationService.saveGame.and.returnValue(of({ id: '123', logs: [], visibility: false }));
 
@@ -127,7 +113,7 @@ describe('BoardService', () => {
     it('should update tile item', () => {
         const coords: Coords = { x: 0, y: 0 };
         const item: ItemType = ItemType.ATTRIBUTE1;
-        const updateTileItemSpy = spyOn(service['currentBoard'], 'updateTileItem');
+        const updateTileItemSpy = spyOn(service['_currentBoard'], 'updateTileItem');
 
         service.updateTileItem(coords, item);
         expect(updateTileItemSpy).toHaveBeenCalledWith(coords, item);
@@ -136,7 +122,7 @@ describe('BoardService', () => {
     it('should update tile type', () => {
         const coords: Coords = { x: 0, y: 0 };
         const type: TileType = TileType.WALL;
-        const updateTileTypeSpy = spyOn(service['currentBoard'], 'updateTileType');
+        const updateTileTypeSpy = spyOn(service['_currentBoard'], 'updateTileType');
 
         service.updateTileType(coords, type);
         expect(updateTileTypeSpy).toHaveBeenCalledWith(coords, type);
@@ -145,7 +131,7 @@ describe('BoardService', () => {
     it('should remove avatar', () => {
         const coords: Coords = { x: 0, y: 0 };
         const AVATAR = 3;
-        const removeTileAvatarSpy = spyOn(service['currentBoard'], 'removeTileAvatar');
+        const removeTileAvatarSpy = spyOn(service['_currentBoard'], 'removeTileAvatar');
 
         service.updateAvatar(coords, AVATAR);
         service.removeAvatar(coords);
@@ -155,7 +141,7 @@ describe('BoardService', () => {
     it('should update avatar', () => {
         const coords: Coords = { x: 0, y: 0 };
         const AVATAR = 3;
-        const updateTileAvatarSpy = spyOn(service['currentBoard'], 'updateTileAvatar');
+        const updateTileAvatarSpy = spyOn(service['_currentBoard'], 'updateTileAvatar');
 
         service.updateAvatar(coords, AVATAR);
         expect(updateTileAvatarSpy).toHaveBeenCalledWith(coords, AVATAR);
@@ -164,7 +150,7 @@ describe('BoardService', () => {
     it('should update highlighted', () => {
         const coords: Coords = { x: 0, y: 0 };
         const isHighlighted = true;
-        const updateTileAvatarSpy = spyOn(service['currentBoard'], 'updateTileIsHighlighted');
+        const updateTileAvatarSpy = spyOn(service['_currentBoard'], 'updateTileIsHighlighted');
 
         service.updateIsHighlighted(coords, isHighlighted);
         expect(updateTileAvatarSpy).toHaveBeenCalledWith(coords, isHighlighted);
@@ -173,7 +159,7 @@ describe('BoardService', () => {
     it('should update path', () => {
         const coords: Coords = { x: 0, y: 0 };
         const isPath = true;
-        const updateTileIsPathSpy = spyOn(service['currentBoard'], 'updateTileIsPath');
+        const updateTileIsPathSpy = spyOn(service['_currentBoard'], 'updateTileIsPath');
 
         service.updateIsPath(coords, isPath);
         expect(updateTileIsPathSpy).toHaveBeenCalledWith(coords, isPath);
@@ -182,7 +168,7 @@ describe('BoardService', () => {
     it('should update isAction', () => {
         const coords: Coords = { x: 0, y: 0 };
         const isAction = true;
-        const updateTileIsActionSpy = spyOn(service['currentBoard'], 'updateTileIsAction');
+        const updateTileIsActionSpy = spyOn(service['_currentBoard'], 'updateTileIsAction');
 
         service.updateIsAction(coords, isAction);
         expect(updateTileIsActionSpy).toHaveBeenCalledWith(coords, isAction);
@@ -190,7 +176,7 @@ describe('BoardService', () => {
 
     it('should get tile observable', () => {
         const coords: Coords = { x: 0, y: 0 };
-        const getObservableSpy = spyOn(service['currentBoard'], 'getObservable').and.returnValue(of({} as VisualBoardTile));
+        const getObservableSpy = spyOn(service['_currentBoard'], 'getObservable').and.returnValue(of({} as VisualBoardTile));
 
         const observable = service.getTileObservable(coords);
         expect(getObservableSpy).toHaveBeenCalledWith(coords);
@@ -199,7 +185,7 @@ describe('BoardService', () => {
 
     it('should get tile type', () => {
         const coords: Coords = { x: 0, y: 0 };
-        const getTileTypeSpy = spyOn(service['currentBoard'], 'getTileType').and.returnValue(TileType.WALL);
+        const getTileTypeSpy = spyOn(service['_currentBoard'], 'getTileType').and.returnValue(TileType.WALL);
 
         const tileType = service.getTileType(coords);
         expect(getTileTypeSpy).toHaveBeenCalledWith(coords);
@@ -208,43 +194,16 @@ describe('BoardService', () => {
 
     it('should get tile item', () => {
         const coords: Coords = { x: 0, y: 0 };
-        const getTileItemSpy = spyOn(service['currentBoard'], 'getTileItem').and.returnValue(ItemType.ATTRIBUTE1);
+        const getTileItemSpy = spyOn(service['_currentBoard'], 'getTileItem').and.returnValue(ItemType.ATTRIBUTE1);
 
         const tileItem = service.getTileItem(coords);
         expect(getTileItemSpy).toHaveBeenCalledWith(coords);
         expect(tileItem).toBe(ItemType.ATTRIBUTE1);
     });
 
-    it('should get isHighlighted', () => {
-        const coords: Coords = { x: 0, y: 0 };
-        const getIsHighlightedSpy = spyOn(service['currentBoard'], 'getTileIsHighlighted').and.returnValue(true);
-
-        const isHighlighted = service.getIsHighlighted(coords);
-        expect(getIsHighlightedSpy).toHaveBeenCalledWith(coords);
-        expect(isHighlighted).toBe(true);
-    });
-
-    it('should get path', () => {
-        const coords: Coords = { x: 0, y: 0 };
-        const getIsPathSpy = spyOn(service['currentBoard'], 'getTileIsPath').and.returnValue(true);
-
-        const isPath = service.getIsPath(coords);
-        expect(getIsPathSpy).toHaveBeenCalledWith(coords);
-        expect(isPath).toBe(true);
-    });
-
-    it('should get isAction', () => {
-        const coords: Coords = { x: 0, y: 0 };
-        const getIsActionSpy = spyOn(service['currentBoard'], 'getTileIsAction').and.returnValue(true);
-
-        const isAction = service.getIsAction(coords);
-        expect(getIsActionSpy).toHaveBeenCalledWith(coords);
-        expect(isAction).toBe(true);
-    });
-
     it('should initialize config', () => {
         service['initializeConfig']();
-        expect(service['currentBoard']).toBeDefined();
+        expect(service['_currentBoard']).toBeDefined();
         expect(service['sizeConfig']).toBeDefined();
         expect(service['itemStateService'].initialize).toHaveBeenCalledWith(service.maxPlayers, service.maxItems, service.gameMode);
     });
@@ -260,7 +219,7 @@ describe('BoardService', () => {
             modifDate: new Date(),
             size: 'SMALL',
         };
-        service['initialGameInfo'] = initialGameInfo;
+        service['_initialGameInfo'] = initialGameInfo;
         service.resetBoard();
         expect(service['gameInfo']).toEqual(initialGameInfo);
         expect(mockItemStateService.loadItems).toHaveBeenCalled();
@@ -331,28 +290,28 @@ describe('BoardService', () => {
     });
 
     it('should get board', () => {
-        service['currentBoard'] = new Board(TEST_BOARD_SIZE);
+        service['_currentBoard'] = new Board(TEST_BOARD_SIZE);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (service['currentBoard'] as any).initializeBoard(TEST_BOARD_SIZE);
+        (service['_currentBoard'] as any).initializeBoard(TEST_BOARD_SIZE);
         const board = Array.from({ length: TEST_BOARD_SIZE[0] }, () =>
             Array.from({ length: TEST_BOARD_SIZE[1] }, () => ({ type: TileType.WALL, item: ItemType.ATTRIBUTE1 })),
         );
-        service['currentBoard'].loadBoard(board);
+        service['_currentBoard'].loadBoard(board);
         expect(service.board).toEqual(board);
     });
 
     it('should get size', () => {
-        service['currentBoard'] = new Board(TEST_BOARD_SIZE);
+        service['_currentBoard'] = new Board(TEST_BOARD_SIZE);
         expect(service.size).toEqual(TEST_BOARD_SIZE);
     });
 
     it('should get width', () => {
-        service['currentBoard'] = new Board(TEST_BOARD_SIZE);
+        service['_currentBoard'] = new Board(TEST_BOARD_SIZE);
         expect(service.width).toBe(WIDTH_BOARD);
     });
 
     it('should get height', () => {
-        service['currentBoard'] = new Board(TEST_BOARD_SIZE);
+        service['_currentBoard'] = new Board(TEST_BOARD_SIZE);
         expect(service.height).toBe(HEIGHT_BOARD);
     });
 
@@ -363,9 +322,9 @@ describe('BoardService', () => {
     it('should move Avatar', () => {
         const startCoords: Coords = { x: 0, y: 0 };
         const endCoords: Coords = { x: 2, y: 3 };
-        const updateTileAvatarSpy = spyOn(service['currentBoard'], 'updateTileAvatar');
-        const removeTileAvatarSpy = spyOn(service['currentBoard'], 'removeTileAvatar');
-        const getTileAvatarSpy = spyOn(service['currentBoard'], 'getTileAvatar').and.returnValue(1);
+        const updateTileAvatarSpy = spyOn(service['_currentBoard'], 'updateTileAvatar');
+        const removeTileAvatarSpy = spyOn(service['_currentBoard'], 'removeTileAvatar');
+        const getTileAvatarSpy = spyOn(service['_currentBoard'], 'getTileAvatar').and.returnValue(1);
 
         service.moveAvatar(startCoords, endCoords, 1);
         expect(getTileAvatarSpy).toHaveBeenCalledWith(startCoords);

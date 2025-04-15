@@ -1,9 +1,12 @@
 <div class="popup">
+
     @if(popupService.popupTitle) {
-    <h3>{{ popupService.popupTitle }}</h3>
-    } @if(popupService.popupImageLink) {
-    <img [src]="popupService.popupImageLink" />
-    } @if(popupService.popupDescription) {
-    <p>{{ popupService.popupDescription }}</p>
+        <h3>{{ popupService.popupTitle }}</h3>
+    } 
+    @if(popupService.popupImageLink) {
+        <img [src]="popupService.popupImageLink" />
+    } 
+    @if(popupService.popupDescription) {
+        <p>{{ popupService.popupDescription }}</p>
     }
 </div>

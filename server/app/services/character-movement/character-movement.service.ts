@@ -34,12 +34,15 @@ export class CharacterMovementService {
         let isAction = false;
         if (tile.playerId) {
             const targetPlayer = roomInfo.getPlayer(tile.playerId);
+
             if (roomInfo.gameMode === GameMode.CTF && player.team === targetPlayer.team) {
                 roomInfo.emitToPlayer(SocketEvent.TeamCombatError, null, playerId);
                 return false;
             }
+            
             this.combatService.startCombat(roomId, playerId, tile.playerId);
             player.attributes.action--;
+            
         } else if (this.helper.isTileDoor(tile.type)) {
             tile.type = this.helper.reverseDoorState(tile.type);
             roomInfo.emitToRoom(SocketEvent.UpdateTileType, { coords, type: tile.type } as UpdateTileTypeResponse);
@@ -64,13 +67,14 @@ export class CharacterMovementService {
         if (validMove) {
             const fullPath = this.helper.reconstructPath(coords, roomInfo.turnData.moves);
 
-            for (let i = 0; i < fullPath.length; i++) {
-                const currentCoords = fullPath[i];
+            for (const currentCoords of fullPath) {
                 path.push(currentCoords);
 
                 const tile = roomInfo.getBoardTile(currentCoords);
                 if (tile.item !== ItemType.NONE) {
-                    this.updateRemainingMovement(roomInfo, playerId, i + 1);
+                    const finalMove = Object.values(roomInfo.turnData.moves)
+                        .find((move: ValidMove) => move.coords.x === currentCoords.x && move.coords.y === currentCoords.y);
+                    this.updateRemainingMovement(roomInfo, playerId, finalMove.cost);
                     this.updatePlayerBoardPos(roomInfo, playerId, currentCoords);
 
                     roomInfo.emitToPlayer(SocketEvent.UpdateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
@@ -181,15 +185,19 @@ export class CharacterMovementService {
                 return position.coords;
             }
 
-            for (const direction of Object.values(directions)) {
-                const newCoords = this.helper.addCoords(position.coords, direction);
-                if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
-
-                const newDistance = Math.abs(position.coords.x - newCoords.x) + Math.abs(position.coords.y - newCoords.y);
-                pq.add({ coords: newCoords, cost: newDistance });
-            }
+            this.addDirections(pq, position, roomInfo);
         }
         return null;
+    }
+
+    private addDirections(pq: FastPriorityQueue<ValidMove>, position: ValidMove, roomInfo: RoomInfo): void {
+        for (const direction of Object.values(directions)) {
+            const newCoords = this.helper.addCoords(position.coords, direction);
+            if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
+
+            const newDistance = Math.abs(position.coords.x - newCoords.x) + Math.abs(position.coords.y - newCoords.y);
+            pq.add({ coords: newCoords, cost: newDistance });
+        }
     }
 
     private updateRemainingMovement(roomInfo: RoomInfo, playerId: string, cost: number): void {
@@ -210,9 +218,9 @@ export class CharacterMovementService {
             const current = pq.poll();
             const key = this.helper.toString(current.coords);
 
-            if (roomInfo.turnData.moves[key] !== undefined && roomInfo.turnData.moves[key].cost <= current.cost) {
+            if (roomInfo.turnData.moves[key] && roomInfo.turnData.moves[key].cost <= current.cost) {
                 continue;
-            } else if (current.previous !== undefined) {
+            } else if (current.previous) {
                 roomInfo.turnData.moves[key] = { ...current };
             }
 

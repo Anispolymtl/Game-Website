@@ -1,4 +1,4 @@
-import { GameSize, Player } from "@common/interfaces";
+import { Coords, GameSize, Log, Player } from "@common/interfaces";
 import { environment } from "../client/src/environments/environment";
 import { DiceOption, ItemType, TileType } from "./enums";
 
@@ -20,11 +20,11 @@ export const MAX_ROOMCODE_NUMBER = 9999;
 export const COMBAT_INFO_TIMER_MS = 3000;
 export const END_OF_COMBAT_MESSAGE_TIMER_MS = 3000;
 
-export const SERVER_URL = environment.production ? 'http://ec2-99-79-59-173.ca-central-1.compute.amazonaws.com:3000' : 'http://localhost:3000';
+export const MOVEMENT_DELAY_MS = 150;
 
-export const API_URL = `${SERVER_URL}/api/game-info`;
-export const API_IMAGE_URL = `${SERVER_URL}/api/public`;
-export const API_URL_TEMP = `${SERVER_URL}/api/upload`;
+export const API_GAME_URL = `${environment.serverUrl}/game-info`;
+export const API_IMAGE_URL = `${environment.serverUrl}/public`;
+export const API_URL_TEMP = `${environment.serverUrl}/upload`;
 
 export const CLOSE_POPUP_DELAY = 8000;
 export const CLOSE_POPUP_DELAY_TURN = 3000;
@@ -35,12 +35,15 @@ export const MIN_ROOM_PLAYERS = 2;
 
 export const DEFAULT_ATTRIBUTE_VALUE = 4;
 export const BONUS_ATTRIBUTE_VALUE = 6;
-export const DEFAULT_IMAGE_INDEX = 0;
+
+export const DEFAULT_INDEX = 0;
 
 export const WINNING_SCORE = 3;
 
 export const TIME_PARTS_COUNT = 3;
 export const MAX_VISIBLE_NOTIFICATIONS = 9;
+
+export const MAX_MESSAGE_LENGTH = 200;
 
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
     0: 'Les joueurs se déplacent normalement sur cette tuile. Coute 1 point de mouvement.',
@@ -110,21 +113,21 @@ export const DOOR_TILES = [
 ];
 
 
-export const ValidBoardSizes = {
+export const VALID_BOARD_SIZES = {
     SMALL: [10, 10],
     MEDIUM: [15, 15],
     LARGE: [20, 20],
 } as const;
 
-export type BoardSizeKey = keyof typeof ValidBoardSizes;
+export type BoardSizeKey = keyof typeof VALID_BOARD_SIZES;
 
-export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
+export const GAME_SIZE_CONFIG: Record<BoardSizeKey, GameSize> = {
     SMALL: { size: [10, 10], maxItems: 2, maxPlayers: 2 },
     MEDIUM: { size: [15, 15], maxItems: 4, maxPlayers: 4 },
     LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6 },
 } as const;
 
-export const emptyPlayer: Player = {
+export const EMPTY_PLAYER: Player = {
     id: '',
     name: '',
     score: 0,
@@ -139,7 +142,7 @@ export const emptyPlayer: Player = {
     inventory: [],
 }
 
-export const initialImages = [
+export const INITIAL_IMAGES = [
     { index: 0, link: 'assets/avatars/0.png', visible: true, isTaken: false, ownerId: '' },
     { index: 1, link: 'assets/avatars/1.png', visible: false, isTaken: false, ownerId: '' },
     { index: 2, link: 'assets/avatars/2.png', visible: false, isTaken: false, ownerId: '' },
@@ -154,9 +157,13 @@ export const initialImages = [
     { index: 11, link: 'assets/avatars/11.png', visible: false, isTaken: false, ownerId: '' },
 ];
 
-export const initialAttributes = [
+export const INITIAL_ATTRIBUTES = [
     { name: 'Vie', key: 'health', description: "Nombre de point de vie lors d'un combat." },
     { name: 'Rapidité', key: 'speed', description: "Détermine le nombre de mouvements possibles et l'ordre des tour." },
     { name: 'Attaque', key: 'attack', description: "Nombre de point d'attaque de base lors d'un combat." },
     { name: 'Défense', key: 'defense', description: "Nombre de point de défense de base lors d'un combat." },
 ];
+
+export const EMPTY_LOG: Log = { title: '', errors: [] };
+
+export const EMPTY_COORDS: Coords = { x: 0, y: 0 };
