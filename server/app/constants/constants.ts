@@ -20,8 +20,10 @@ export const DELAY_BEFORE_EMITTING_TIME = 1000;
 export const PRIVATE_ROOM_ID = 'serverRoom';
 export const MAX_MESSAGE_LENGTH = 200;
 
+export const MAX_MESSAGES = 100;
 
-export const directions = {
+
+export const DIRECTIONS = {
     up: { x: 0, y: -1 },
     right: { x: 1, y: 0 },
     down: { x: 0, y: 1 },

@@ -6,5 +6,5 @@
     placeholder="Entrez le nom de votre personnage"
     [formControl]="nameControl"
     (keydown)="preventSpace($event)"
-    maxlength="{{ nameLength }}"
+    maxlength="{{ maxNameLength }}"
 />

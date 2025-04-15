@@ -25,7 +25,7 @@ describe('PreviewImageService', () => {
             const expectedPath = join(process.cwd(), 'public', `${id}.png`);
             jest.spyOn(fs, 'existsSync').mockReturnValue(true);
 
-            expect(service.getImagePath(id)).toBe(expectedPath);
+            expect(service['getImagePath'](id)).toBe(expectedPath);
             expect(fs.existsSync).toHaveBeenCalledWith(expectedPath);
         });
 
@@ -33,7 +33,7 @@ describe('PreviewImageService', () => {
             const id = 'non-existent';
             jest.spyOn(fs, 'existsSync').mockReturnValue(false);
 
-            expect(() => service.getImagePath(id)).toThrowError('L\'image n\'existe pas.');
+            expect(() => service['getImagePath'](id)).toThrowError('L\'image n\'existe pas.');
         });
     });
 
@@ -41,8 +41,8 @@ describe('PreviewImageService', () => {
         it('should delete the file if it exists', () => {
             const id = 'existing-image';
             const expectedPath = join(process.cwd(), 'public', `${id}.png`);
-
-            jest.spyOn(service, 'getImagePath').mockReturnValue(expectedPath);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            jest.spyOn(service as any, 'getImagePath').mockReturnValue(expectedPath);
             const unlinkSpy = jest.spyOn(fs, 'unlinkSync').mockImplementation();
 
             service.deleteImage(id);
@@ -52,7 +52,8 @@ describe('PreviewImageService', () => {
 
         it('should log an error if the file does not exist', () => {
             const id = 'non-existent';
-            jest.spyOn(service, 'getImagePath').mockImplementation(() => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            jest.spyOn(service as any, 'getImagePath').mockImplementation(() => {
                 throw new Error('L\'image n\'existe pas.');
             });
 

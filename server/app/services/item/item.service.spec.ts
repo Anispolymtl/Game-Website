@@ -1,11 +1,13 @@
+/* eslint-disable max-lines */
 import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { ITEM_BONUS_ONE, ITEM_BONUS_TWO } from '@app-server/constants/constants';
 import { HelperService } from '@app-server/services/helper/helper.service';
-import { DiceOption, ItemType } from '@common/enums';
+import { DiceOption, ItemType, TileType } from '@common/enums';
 import { Coords, ItemPickedUpResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ItemService } from './item.service';
+import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
 
 const DEFAULT_ATTRIBUTE_VALUE = 3;
 const DEFAULT_MOVEMENT = DEFAULT_ATTRIBUTE_VALUE;
@@ -276,4 +278,305 @@ describe('ItemService', () => {
             expect(result).toBe(false);
         });
     });
+
+describe('pickupItem', () => {
+    it('should add item to player inventory and remove from tile', () => {
+        const tile = { type: TileType.BASE, item: ItemType.ATTRIBUTE1} as GameBoardTile;
+        mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
+
+        service['pickupItem'](mockRoomInfo, mockPlayer, tile, coords);
+
+        expect(mockPlayer.inventory).toContain(ItemType.ATTRIBUTE1);
+        expect(tile.item).toBe(ItemType.NONE);
+        expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(
+            SocketEvent.ItemPickedUp,
+            expect.objectContaining({
+                player: mockPlayer.name,
+                itemType: ItemType.ATTRIBUTE1.toString()
+            })
+        );
+        expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(SocketEvent.ItemRemoved, coords);
+    });
+
+    it('should set hasFlag to true when picking up flag', () => {
+        const tile = { type: TileType.BASE, item: ItemType.FLAG } as GameBoardTile;
+        mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
+
+        service['pickupItem'](mockRoomInfo, mockPlayer, tile, coords);
+
+        expect(mockPlayer.hasFlag).toBe(true);
+        expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(
+            SocketEvent.UpdatePlayersList,
+            expect.anything()
+        );
+    });
+
+    it('should handle attribute item effects', () => {
+        const tile = { type: TileType.BASE , item: ItemType.ATTRIBUTE1 } as GameBoardTile;
+        mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        jest.spyOn(service as any, 'handleAttrItemEffect');
+
+        service['pickupItem'](mockRoomInfo, mockPlayer, tile, coords);
+
+        expect(service['handleAttrItemEffect']).toHaveBeenCalledWith(
+            mockRoomInfo,
+            mockPlayer.id,
+            ItemType.ATTRIBUTE1,
+            true
+        );
+    });
+});
+
+describe('rejectItem', () => {
+    it('should swap items in inventory when rejected item is found', () => {
+        mockPlayer.inventory = [ItemType.ATTRIBUTE1, ItemType.NONE];
+        
+        const item: ItemPickedUpResponse = {
+            type: ItemType.FLAG,
+            rejected: ItemType.ATTRIBUTE1,
+            coords
+        };
+        
+        const droppedItem: ItemPickedUpResponse = {
+            type: ItemType.NONE,
+            rejected: ItemType.NONE,
+            coords
+        };
+
+        service['rejectItem'](mockRoomInfo, mockPlayer, item, droppedItem);
+
+        expect(mockPlayer.inventory[0]).toBe(ItemType.FLAG);
+        expect(droppedItem.type).toBe(ItemType.ATTRIBUTE1);
+    });
+
+    it('should handle flag item swapping', () => {
+        mockPlayer.inventory = [ItemType.FLAG, ItemType.NONE];
+        mockPlayer.hasFlag = true;
+        
+        const item: ItemPickedUpResponse = {
+            type: ItemType.ATTRIBUTE1,
+            rejected: ItemType.FLAG,
+            coords
+        };
+        
+        const droppedItem: ItemPickedUpResponse = {
+            type: ItemType.NONE,
+            rejected: ItemType.NONE,
+            coords
+        };
+
+        service['rejectItem'](mockRoomInfo, mockPlayer, item, droppedItem);
+
+        expect(mockPlayer.hasFlag).toBe(false);
+        expect(mockPlayer.inventory[0]).toBe(ItemType.ATTRIBUTE1);
+        expect(droppedItem.type).toBe(ItemType.FLAG);
+    });
+
+    it('should handle attribute item effects when rejecting items', () => {
+        mockPlayer.inventory = [ItemType.ATTRIBUTE1, ItemType.NONE];
+        
+        const item: ItemPickedUpResponse = {
+            type: ItemType.FLAG,
+            rejected: ItemType.ATTRIBUTE1,
+            coords
+        };
+        
+        const droppedItem: ItemPickedUpResponse = {
+            type: ItemType.NONE,
+            rejected: ItemType.NONE,
+            coords
+        };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        jest.spyOn(service as any, 'handleAttrItemEffect');
+
+        service['rejectItem'](mockRoomInfo, mockPlayer, item, droppedItem);
+
+        expect(service['handleAttrItemEffect']).toHaveBeenCalledWith(
+            mockRoomInfo,
+            mockPlayer.id,
+            ItemType.ATTRIBUTE1,
+            false
+        );
+    });
+
+    it('should do nothing when rejected item is not in inventory', () => {
+        mockPlayer.inventory = [ItemType.ATTRIBUTE2, ItemType.NONE];
+        
+        const item: ItemPickedUpResponse = {
+            type: ItemType.FLAG,
+            rejected: ItemType.ATTRIBUTE1,
+            coords
+        };
+        
+        const droppedItem: ItemPickedUpResponse = {
+            type: ItemType.NONE,
+            rejected: ItemType.NONE,
+            coords
+        };
+
+        service['rejectItem'](mockRoomInfo, mockPlayer, item, droppedItem);
+
+        expect(mockPlayer.inventory[0]).toBe(ItemType.ATTRIBUTE2);
+        expect(droppedItem.type).toBe(ItemType.NONE);
+    });
+
+    it('should set hasFlag to true when new item is FLAG', () => {
+        mockPlayer.inventory = [ItemType.ATTRIBUTE1, ItemType.NONE];
+        mockPlayer.hasFlag = false;
+        
+        const item: ItemPickedUpResponse = {
+          type: ItemType.FLAG,
+          rejected: ItemType.ATTRIBUTE1,
+          coords
+        };
+        
+        const droppedItem: ItemPickedUpResponse = {
+          type: ItemType.NONE,
+          rejected: ItemType.NONE,
+          coords
+        };
+    
+        service['rejectItem'](mockRoomInfo, mockPlayer, item, droppedItem);
+    
+        expect(mockPlayer.hasFlag).toBe(true);
+        expect(mockPlayer.inventory[0]).toBe(ItemType.FLAG);
+      });
+    
+      it('should set hasFlag to false when dropped item is FLAG', () => {
+        mockPlayer.inventory = [ItemType.FLAG, ItemType.NONE];
+        mockPlayer.hasFlag = true;
+        
+        const item: ItemPickedUpResponse = {
+          type: ItemType.ATTRIBUTE1,
+          rejected: ItemType.FLAG,
+          coords
+        };
+        
+        const droppedItem: ItemPickedUpResponse = {
+          type: ItemType.NONE,
+          rejected: ItemType.NONE,
+          coords
+        };
+    
+        service['rejectItem'](mockRoomInfo, mockPlayer, item, droppedItem);
+    
+        expect(mockPlayer.hasFlag).toBe(false);
+        expect(droppedItem.type).toBe(ItemType.FLAG);
+      });
+});
+
+describe('dropAllItems', () => {
+    let mockPlayerData: PlayerData;
+
+    beforeEach(() => {
+        mockPlayerData = {
+            player: mockPlayer,
+            coords: { 
+                current: coords,
+                init: { x: 0, y: 0 }
+            }
+        };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        jest.spyOn(service as any, 'findNearestFreeTile').mockReturnValue({ x: 1, y: 1 });
+    });
+
+    it('should drop all items and update player attributes', () => {
+        mockPlayer.inventory = [ItemType.ATTRIBUTE1, ItemType.FLAG, ItemType.NONE];
+        mockPlayer.hasFlag = true;
+        
+        const tile = { item: ItemType.NONE };
+        mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        jest.spyOn(service as any, 'handleAttrItemEffect');
+
+        service['dropAllItems'](mockRoomInfo, mockPlayerData);
+
+        expect(mockPlayer.hasFlag).toBe(false);
+        expect(service['handleAttrItemEffect']).toHaveBeenCalledWith(
+            mockRoomInfo,
+            mockPlayer.id,
+            ItemType.ATTRIBUTE1,
+            false
+        );
+        expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(
+            SocketEvent.ItemAdded,
+            expect.objectContaining({
+                type: ItemType.ATTRIBUTE1,
+                coords: { x: 1, y: 1 }
+            })
+        );
+        expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(
+            SocketEvent.ItemAdded,
+            expect.objectContaining({
+                type: ItemType.FLAG,
+                coords: { x: 1, y: 1 }
+            })
+        );
+    });
+
+    it('should skip NONE items in inventory', () => {
+        mockPlayer.inventory = [ItemType.NONE, ItemType.NONE];
+        
+        service['dropAllItems'](mockRoomInfo, mockPlayerData);
+
+        expect(mockRoomInfo.emitToRoom).not.toHaveBeenCalledWith(
+            SocketEvent.ItemAdded,
+            expect.anything()
+        );
+    });
+
+    it('should not place items when no free tile is found', () => {
+        mockPlayer.inventory = [ItemType.ATTRIBUTE1, ItemType.FLAG];
+        mockPlayer.hasFlag = true;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        jest.spyOn(service as any, 'findNearestFreeTile').mockReturnValue(null);
+
+        service['dropAllItems'](mockRoomInfo, mockPlayerData);
+
+        expect(mockRoomInfo.emitToRoom).not.toHaveBeenCalledWith(
+            SocketEvent.ItemAdded,
+            expect.anything()
+        );
+        expect(mockPlayer.hasFlag).toBe(false);
+    });
+
+    it('should set hasFlag to false when dropping FLAG item', () => {
+        mockPlayer.inventory = [ItemType.FLAG, ItemType.NONE];
+        mockPlayer.hasFlag = true;
+        
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        jest.spyOn(service as any, 'findNearestFreeTile').mockReturnValue({ x: 1, y: 1 });
+        const tile = { type: TileType.BASE, item: ItemType.NONE } as GameBoardTile;
+        mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
+    
+        service['dropAllItems'](mockRoomInfo, mockPlayerData);
+    
+        expect(mockPlayer.hasFlag).toBe(false);
+      });
+    
+      it('should handle dropping only FLAG item', () => {
+        mockPlayer.inventory = [ItemType.FLAG];
+        mockPlayer.hasFlag = true;
+        
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        jest.spyOn(service as any, 'findNearestFreeTile').mockReturnValue({ x: 1, y: 1 });
+        const tile = { type: TileType.BASE, item: ItemType.NONE } as GameBoardTile;
+        mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
+    
+        service['dropAllItems'](mockRoomInfo, mockPlayerData);
+    
+        expect(mockPlayer.hasFlag).toBe(false);
+        expect(tile.item).toBe(ItemType.FLAG);
+        expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(
+          SocketEvent.ItemAdded,
+          expect.objectContaining({
+            type: ItemType.FLAG,
+            coords: expect.anything()
+          })
+        );
+      });
+});
+
+
 });

@@ -46,15 +46,6 @@ export class HelperService {
         return path.reverse();
     }
 
-    shuffleArray<T>(arr: T[]): T[] {
-        for (let i = arr.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-
-        return arr;
-    }
-
     addCoords(coords: Coords, other: Coords): Coords {
         return { x: coords.x + other.x, y: coords.y + other.y };
     }

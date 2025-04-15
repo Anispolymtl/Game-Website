@@ -159,7 +159,7 @@ describe('PlayerService', () => {
 
         roomServiceMock.getRoomInfo.mockReturnValue(roomInfoMock);
 
-        const updatedPlayer = playerService.updatePlayer(playerUpdate, playerId, roomId);
+        const updatedPlayer = playerService['updatePlayer'](playerUpdate, playerId, roomId);
 
         expect(roomInfoMock.getPlayerData).toHaveBeenCalledWith(playerId);
         expect(updatedPlayer).toEqual({ id: playerId, roomId, name: 'player1', isReady: true, avatar: 2 });
@@ -172,7 +172,7 @@ describe('PlayerService', () => {
 
         roomServiceMock.getRoomInfo.mockReturnValue(undefined);
 
-        const updatedPlayer = playerService.updatePlayer(playerUpdate, playerId, roomId);
+        const updatedPlayer = playerService['updatePlayer'](playerUpdate, playerId, roomId);
         expect(updatedPlayer).toBeNull();
     });
 
@@ -187,7 +187,7 @@ describe('PlayerService', () => {
 
         roomServiceMock.getRoomInfo.mockReturnValue(roomInfoMock);
 
-        const updatedPlayer = playerService.updatePlayer(playerUpdate, playerId, roomId);
+        const updatedPlayer = playerService['updatePlayer'](playerUpdate, playerId, roomId);
         expect(updatedPlayer).toBeNull();
     });
 
@@ -278,19 +278,6 @@ describe('PlayerService', () => {
         expect(result.success).toBe(false);
         expect(result.error).toBe(`La salle ${currentPlayer.roomId} n'existe plus. Veuillez vous reconnecter.`);
     });
-
-    // it('should return an error if the room is locked and has enough players', () => {
-    //     const currentPlayer = { id: 'player-id', roomId: 'mock-room-id', name: 'player1' } as unknown as jest.Mocked<Player>;
-    //     const roomInfoMock = {
-    //         isLocked: true,
-    //         hasMinPlayers: jest.fn().mockReturnValue(true),
-    //         getPlayerList: jest.fn().mockReturnValue([]),
-    //     } as unknown as RoomInfo;
-    //     roomServiceMock.getRoomInfo.mockReturnValue(roomInfoMock);
-    //     const result = playerService.validatePlayerInfo(currentPlayer);
-    //     expect(result.success).toBe(false);
-    //     expect(result.error).toBe(`La salle ${currentPlayer.roomId} a été vérouillée. Veuillez réessayer ou retourner au menu.`);
-    // });
 
     it('should generate a new name if the name is already taken', () => {
         const currentPlayer = { id: 'player-id', roomId: 'mock-room-id', name: 'player1' } as unknown as jest.Mocked<Player>;

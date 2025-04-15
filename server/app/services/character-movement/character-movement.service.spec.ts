@@ -184,6 +184,8 @@ describe('CharacterMovementService', () => {
             turnData: { moves: {} },
             getPlayer: jest.fn().mockReturnValue(playerMock),
             emitToPlayer: jest.fn(),
+            turnOrder: {},
+            currentTurn: 0
         } as unknown as jest.Mocked<RoomInfo>;
 
         roomService.getRoomInfo.mockReturnValue(roomInfoMock6);
@@ -210,6 +212,8 @@ describe('CharacterMovementService', () => {
                 item: ItemType.NONE,
                 type: TileType.BASE
             }),
+            turnOrder: [PLAYER_ID],
+            currentTurn: 0
         } as unknown as jest.Mocked<RoomInfo>;
 
         roomService.getRoomInfo.mockReturnValue(roomInfoMock7);
@@ -602,6 +606,8 @@ describe('CharacterMovementService', () => {
             getBoardTile: jest.fn(),
             emitToPlayer: jest.fn(),
             getPlayer: jest.fn(),
+            turnOrder: {},
+            currentTurn: 0
         } as unknown as jest.Mocked<RoomInfo>;
 
         roomService.getRoomInfo.mockReturnValue(testRoomInfo6);
@@ -653,6 +659,8 @@ describe('CharacterMovementService', () => {
             getPlayerCoords: jest.fn().mockReturnValue({ current: startCoords }),
             updatePlayerBoardPos: jest.fn(),
             getPlayerAttributes: jest.fn().mockReturnValue({ movement: 5 }),
+            turnOrder: [PLAYER_ID],
+            currentTurn: 0
         } as unknown as jest.Mocked<RoomInfo>;
 
         roomService.getRoomInfo.mockReturnValue(testRoomInfo7);
@@ -689,6 +697,8 @@ describe('CharacterMovementService', () => {
             getPlayerCoords: jest.fn().mockReturnValue({ current: startCoords }),
             updatePlayerBoardPos: jest.fn(),
             getPlayerAttributes: jest.fn().mockReturnValue({ movement: 5 }),
+            turnOrder: [PLAYER_ID],
+            currentTurn: 0
         } as unknown as jest.Mocked<RoomInfo>;
 
         roomService.getRoomInfo.mockReturnValue(testRoomInfo8);

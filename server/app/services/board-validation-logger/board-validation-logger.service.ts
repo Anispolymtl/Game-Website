@@ -47,24 +47,24 @@ export class BoardValidationLoggerService {
         return this.logs;
     }
 
-    private logFields() {
+    private logFields(): void {
         this.logName();
         this.logDescription();
     }
 
-    private logTerrainPercentage() {
+    private logTerrainPercentage(): void {
         if (this.checker.terrainTilePercentage < MIN_TERRAIN_PERCENTAGE) {
             this.logs.push({ title: TERRAIN_PERCENT_TITLE, errors: [] });
         }
     }
 
-    private logTileAccessibility() {
+    private logTileAccessibility(): void {
         if (!this.checker.areAllTilesAccessible) {
             this.logs.push({ title: NON_ACCESSIBLE_TILE_TITLE, errors: [] });
         }
     }
 
-    private logDoorPlacement() {
+    private logDoorPlacement(): void {
         if (this.checker.invalidDoors.length !== 0) {
             const log: Log = { title: DOOR_PLACEMENT_TITLE, errors: [] };
 
@@ -76,7 +76,7 @@ export class BoardValidationLoggerService {
         }
     }
 
-    private logStartingPositions() {
+    private logStartingPositions(): void {
         const startingPosCount = this.checker.itemCount[ItemType.START];
         if (startingPosCount > 0) {
             this.logs.push({
@@ -86,19 +86,19 @@ export class BoardValidationLoggerService {
         }
     }
 
-    private logFlag() {
+    private logFlag(): void {
         if (this.checker.itemCount[ItemType.FLAG] !== 0) {
             this.logs.push({ title: FLAG_TITLE, errors: [] });
         }
     }
 
-    private logItems() {
+    private logItems(): void {
         this.logTotalItems();
         this.logIndividualItems();
         this.logItemOnStructure();
     }
 
-    private logTotalItems() {
+    private logTotalItems(): void {
         const count = this.checker.totalItems - this.sizeConfig.maxItems;
 
         if (count !== 0) {
@@ -112,7 +112,7 @@ export class BoardValidationLoggerService {
         }
     }
 
-    private logIndividualItems() {
+    private logIndividualItems(): void {
         const log: Log = { title: TOO_MANY_ITEMS_TITLE, errors: [] };
 
         for (const item of GAMEPLAY_ITEMS) {
@@ -127,13 +127,13 @@ export class BoardValidationLoggerService {
         }
     }
 
-    private logItemOnStructure() {
+    private logItemOnStructure(): void {
         if (this.checker.isItemOnStructure) {
             this.logs.push({ title: ITEM_ON_STRUCTURE_TITLE, errors: [] });
         }
     }
 
-    private logName() {
+    private logName(): void {
         if (this.checker.isNameTaken) {
             this.logs.push({ title: NAME_TAKEN_TITLE, errors: [] });
         }
@@ -143,7 +143,7 @@ export class BoardValidationLoggerService {
         }
     }
 
-    private logDescription() {
+    private logDescription(): void {
         if (this.checker.descriptionLength > MAX_DESCRIPTION_CHARACTERS || this.checker.descriptionLength < MIN_DESCRIPTION_CHARACTERS) {
             this.logs.push({ title: DESCRIPTION_TITLE, errors: [] });
         }
