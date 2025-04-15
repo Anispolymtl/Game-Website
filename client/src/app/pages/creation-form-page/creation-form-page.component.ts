@@ -16,9 +16,6 @@ import {
     DEFAULT_INDEX,
     INITIAL_ATTRIBUTES,
     INITIAL_IMAGES,
-    DEFAULT_INDEX,
-    INITIAL_ATTRIBUTES,
-    INITIAL_IMAGES,
     KICK_REDIRECT_DELAY,
     MAX_NAME_CHARACTERS,
     MIN_NAME_CHARACTERS,
@@ -258,45 +255,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
 
             this.playerService.updateAvatar(this.currentPlayer);
         }
-    }
-
-    private validatePlayerListener = (response?: JoinRoomResponse) => {
-        if (response && response.error) {
-            this.notificationService.showError(this.setError('Erreur lors de la validation', response.error));
-        }
-        if (response && response.success) {
-            this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
-        }
-    };
-
-    private roomLockedListener = () => {
-        this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
-        this.notificationService.showLockError(this.setError('La salle a été vérouillé.', 'Veuillez réessayer ou quitter vers le menu.'));
-    };
-
-    private hasBeenKickedListener = (playerId?: string) => {
-        let errorLog: Log = { title: '', errors: [] };
-        if (playerId && playerId === this.currentPlayer.id) {
-            this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
-            errorLog = this.setError('Vous allez être redirigé vers le menu.', 'Raison: Vous avez été exclu de la partie.');
-        } else if (playerId && playerId === 'allPlayers') {
-            this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
-            errorLog = this.setError('Vous allez être redirigé vers le menu.', "Raison: L'hôte s'est déconnecté de la partie.");
-        }
-        setTimeout(() => {
-            this.router.navigate(['/home']);
-        }, KICK_REDIRECT_DELAY);
-        this.notificationService.showError(errorLog);
-    };
-
-    private setError(title: string, error: string): Log {
-        const errors: string[] = [];
-        errors.push(error);
-        const errorLog: Log = {
-            title,
-            errors,
-        };
-        return errorLog;
     }
 
     private validatePlayerListener = (response?: JoinRoomResponse) => {
