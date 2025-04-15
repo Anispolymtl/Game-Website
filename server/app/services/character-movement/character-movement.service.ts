@@ -266,7 +266,7 @@ export class CharacterMovementService {
                 coords
             } as AvatarWarp);
             return true;
-        }
+        } 
         return false;
     }
 

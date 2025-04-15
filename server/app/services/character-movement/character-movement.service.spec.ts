@@ -651,7 +651,7 @@ describe('CharacterMovementService', () => {
             turnData: { moves: validMoves },
             getBoardTile: jest.fn().mockImplementation((pos: Coords) => {
                 if (pos.x === 0 && pos.y === 0) {
-                    return { playerId: 'test-player', item: ItemType.NONE, type: TileType.BASE };
+                    return { playerId: PLAYER_ID, item: ItemType.NONE, type: TileType.BASE };
                 }
                 if (pos.x === 1 && pos.y === 0) {
                     return { playerId: null, item: ItemType.FUNCTION1, type: TileType.BASE };
@@ -744,6 +744,59 @@ describe('CharacterMovementService', () => {
             { x: 5, y: 6 },
         ]);
         expect(actions.length).toBe(2);
+    });
+
+    it('should not allow combat between players of the same team in CTF mode', () => {
+        const targetPosition = { x: 1, y: 1 };
+
+        const attackingPlayer = {
+            ...playerMock,
+            team: 'WIZARDS',
+            attributes: {
+                ...playerMock.attributes,
+                action: 1
+            }
+        };
+
+        const targetPlayer = {
+            ...playerMock,
+            id: 'target-player',
+            team: 'WIZARDS'
+        };
+
+        const testRoomInfo = {
+            turnOrder: [PLAYER_ID],
+            currentTurn: 0,
+            turnData: {
+                actions: [targetPosition],
+            },
+            getBoardTile: jest.fn().mockReturnValue({
+                playerId: 'target-player',
+                type: TileType.BASE
+            }),
+            getPlayer: jest.fn((id) => {
+                if (id === PLAYER_ID) return attackingPlayer;
+                if (id === 'target-player') return targetPlayer;
+                return null;
+            }),
+            emitToPlayer: jest.fn(),
+            gameMode: GameMode.CTF,
+            getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 0, y: 0 } }),
+        } as unknown as jest.Mocked<RoomInfo>;
+
+        roomService.getRoomInfo.mockReturnValue(testRoomInfo);
+
+        const result = movementService.doAction(ROOM_ID, PLAYER_ID, targetPosition);
+
+        expect(result).toBe(false);
+
+        expect(testRoomInfo.emitToPlayer).toHaveBeenCalledWith(
+            SocketEvent.TeamCombatError,
+            null,
+            PLAYER_ID
+        );
+
+        expect(combatService.startCombat).not.toHaveBeenCalled();
     });
 
     describe('processValidActions Specific Cases', () => {
@@ -1126,4 +1179,5 @@ describe('CharacterMovementService', () => {
 
         expect(result).toBe(true);
     });
+
 });
