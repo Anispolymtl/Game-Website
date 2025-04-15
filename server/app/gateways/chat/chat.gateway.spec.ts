@@ -112,6 +112,36 @@ describe('ChatGateway', () => {
             gateway.handleDisconnect(socket);
             expect(chatService['leaveGameRoom'].called).toBeFalsy();
         });
+
+        it('should handle disconnection with gameSessionId and socket in the room', () => {
+            socket.data.gameSessionId = gameSessionId;
+            socket.rooms = [socketId, gameSessionId];
+
+            gateway.handleDisconnect(socket);
+
+            expect(socket.leave.calledWith(gameSessionId)).toBeTruthy();
+            expect((chatService as any).leaveGameRoom.calledWith(socket, gameSessionId)).toBeTruthy();
+        });
+
+        it('should handle disconnection with gameSessionId but socket not in the room', () => {
+            socket.data.gameSessionId = gameSessionId;
+            socket.rooms = [socketId];
+
+            gateway.handleDisconnect(socket);
+
+            expect(socket.leave.called).toBeFalsy();
+            expect((chatService as any).leaveGameRoom.calledWith(socket, gameSessionId)).toBeTruthy();
+        });
+
+        it('should handle disconnection with gameSessionId and socket.rooms undefined', () => {
+            socket.data.gameSessionId = gameSessionId;
+            socket.rooms = undefined;
+
+            gateway.handleDisconnect(socket);
+
+            expect(socket.leave.called).toBeFalsy();
+            expect((chatService as any).leaveGameRoom.calledWith(socket, gameSessionId)).toBeTruthy();
+        });
     });
 
     describe('broadcastAll', () => {
@@ -162,6 +192,26 @@ describe('ChatGateway', () => {
             expect(chatService['joinGameRoom'].calledWith(socket, gameSessionId, playerName)).toBeTruthy();
             expect(chatService['getGameRoomHistory'].calledWith(gameSessionId)).toBeTruthy();
             expect(socket.emit.calledWith(ChatEvents.NewMessage, [testMessage])).toBeTruthy();
+        });
+
+        it('should handle join with empty history', () => {
+            socket.data.roomId = gameSessionId;
+            (chatService as any).getGameRoomHistory.returns([]);
+
+            gateway.joinGameRoom(socket, playerName);
+
+            expect((chatService as any).joinGameRoom.calledWith(socket, gameSessionId, playerName)).toBeTruthy();
+            expect((chatService as any).getGameRoomHistory.calledWith(gameSessionId)).toBeTruthy();
+            expect(socket.emit.calledWith(ChatEvents.NewMessage, [])).toBeFalsy();
+        });
+
+        it('should handle join when room does not exist', () => {
+            socket.data.roomId = gameSessionId;
+            (chatService as any).hasGameRoom.returns(false);
+
+            gateway.joinGameRoom(socket, playerName);
+
+            expect((chatService as any).joinGameRoom.calledWith(socket, gameSessionId, playerName)).toBeTruthy();
         });
     });
 

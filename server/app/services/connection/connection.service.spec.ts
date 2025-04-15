@@ -117,9 +117,14 @@ describe('Connection service', () => {
 
         it('should return false when roomId is not valid', () => {
             socketMock.data.roomId = 'invalid-room';
-            jest.spyOn(connectionService as any, 'isAccessCodeValid').mockReturnValue(false);
+            const isAccessCodeValidSpy = jest.spyOn(connectionService as any, 'isAccessCodeValid').mockReturnValue(false);
+
             const result = connectionService.handleDisconnect(socketMock as Socket, serverMock as Server);
+
             expect(result).toBeFalsy();
+            expect(isAccessCodeValidSpy).toHaveBeenCalledWith('invalid-room');
+            // Vérifier que ni getRoomInfo ni les autres méthodes ne sont appelées
+            expect(roomServiceMock.getRoomInfo).not.toHaveBeenCalled();
         });
     });
 

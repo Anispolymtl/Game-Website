@@ -14,6 +14,8 @@ const DEFAULT_MOVEMENT = DEFAULT_ATTRIBUTE_VALUE;
 const DEFAULT_ATTACK = DEFAULT_ATTRIBUTE_VALUE;
 const DEFAULT_DEFENSE = DEFAULT_ATTRIBUTE_VALUE;
 const DEFAULT_EVADE = DEFAULT_ATTRIBUTE_VALUE;
+const TOTAL_NEIGHBOURS = 4;
+const MAX_DISTANCE = 10;
 
 describe('ItemService', () => {
     let service: ItemService;
@@ -177,6 +179,87 @@ describe('ItemService', () => {
             expect(mockPlayer.hasFlag).toBe(false);
             expect(tile.item).toBe(ItemType.FLAG);
         });
+
+        it('should handle flag pickup swap', () => {
+            mockPlayer.inventory = [ItemType.ATTRIBUTE1, ItemType.NONE];
+            mockPlayer.hasFlag = false;
+            const itemResponse: ItemPickedUpResponse = {
+                type: ItemType.FLAG,
+                rejected: ItemType.ATTRIBUTE1,
+                coords,
+            };
+            const tile = { item: ItemType.FLAG };
+            mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
+
+            service.handleItemRejection(mockRoomInfo, itemResponse, playerId);
+
+            expect(mockPlayer.hasFlag).toBe(true);
+            expect(mockPlayer.inventory[0]).toBe(ItemType.FLAG);
+            expect(tile.item).toBe(ItemType.ATTRIBUTE1);
+        });
+
+        it('should handle case when item is not rejected', () => {
+            mockPlayer.inventory = [ItemType.ATTRIBUTE1, ItemType.NONE];
+            const itemResponse: ItemPickedUpResponse = {
+                type: ItemType.FLAG,
+                rejected: null,
+                coords,
+            };
+            const tile = { item: ItemType.FLAG };
+            mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
+
+            service.handleItemRejection(mockRoomInfo, itemResponse, playerId);
+
+            expect(tile.item).toBe(null);
+            expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(
+                SocketEvent.ItemAdded,
+                expect.objectContaining({ type: null })
+            );
+        });
+
+        it('should handle case when rejected item is not in inventory', () => {
+            mockPlayer.inventory = [ItemType.ATTRIBUTE2, ItemType.NONE];
+            const itemResponse: ItemPickedUpResponse = {
+                type: ItemType.FLAG,
+                rejected: ItemType.ATTRIBUTE1,
+                coords,
+            };
+            const tile = { item: ItemType.FLAG };
+            mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
+
+            service.handleItemRejection(mockRoomInfo, itemResponse, playerId);
+
+            expect(tile.item).toBe(ItemType.ATTRIBUTE1);
+            expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(
+                SocketEvent.ItemAdded,
+                expect.objectContaining({ type: ItemType.ATTRIBUTE1 })
+            );
+        });
+
+        it('should handle ATTRIBUTE2 swap', () => {
+            mockPlayer.attributes = {
+                ...mockPlayer.attributes,
+                movement: DEFAULT_MOVEMENT - ITEM_BONUS_ONE,
+                defense: DEFAULT_DEFENSE + ITEM_BONUS_TWO
+            };
+
+            mockPlayer.inventory = [ItemType.ATTRIBUTE2, ItemType.NONE];
+
+            const itemResponse: ItemPickedUpResponse = {
+                type: ItemType.FLAG,
+                rejected: ItemType.ATTRIBUTE2,
+                coords,
+            };
+            const tile = { item: ItemType.FLAG };
+            mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
+
+            service.handleItemRejection(mockRoomInfo, itemResponse, playerId);
+
+            expect(mockPlayer.inventory[0]).toBe(ItemType.FLAG);
+            expect(tile.item).toBe(ItemType.ATTRIBUTE2);
+            expect(mockPlayer.attributes.movement).toBe(DEFAULT_MOVEMENT);
+            expect(mockPlayer.attributes.defense).toBe(DEFAULT_DEFENSE);
+        });
     });
 
     describe('handleItemsDrop', () => {
@@ -192,6 +275,55 @@ describe('ItemService', () => {
                 attack: DEFAULT_ATTACK,
                 defense: DEFAULT_DEFENSE
             };
+        });
+
+        it('should handle dropping ATTRIBUTE1 items', () => {
+            mockPlayer.inventory = [ItemType.ATTRIBUTE1];
+            mockPlayer.attributes.movement += ITEM_BONUS_ONE;
+            mockPlayer.attributes.attack += ITEM_BONUS_ONE;
+
+            const tile = { item: ItemType.NONE };
+            mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
+
+            service.handleItemsDrop(mockRoomInfo, playerId);
+
+            expect(mockPlayer.inventory).toHaveLength(0);
+            expect(mockPlayer.attributes.movement).toBe(DEFAULT_MOVEMENT);
+            expect(mockPlayer.attributes.attack).toBe(DEFAULT_ATTACK);
+        });
+
+        it('should handle dropping ATTRIBUTE2 items', () => {
+            mockPlayer.inventory = [ItemType.ATTRIBUTE2];
+            mockPlayer.attributes.movement -= ITEM_BONUS_ONE;
+            mockPlayer.attributes.defense += ITEM_BONUS_TWO;
+
+            const tile = { item: ItemType.NONE };
+            mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
+
+            service.handleItemsDrop(mockRoomInfo, playerId);
+
+            expect(mockPlayer.inventory).toHaveLength(0);
+            expect(mockPlayer.attributes.movement).toBe(DEFAULT_MOVEMENT);
+            expect(mockPlayer.attributes.defense).toBe(DEFAULT_DEFENSE);
+        });
+
+        it('should handle dropping items with free tile available', () => {
+            mockPlayer.inventory = [ItemType.FLAG];
+            mockPlayer.hasFlag = true;
+
+            helperService.isGameTileFree = jest.fn().mockReturnValue(true);
+            const tile = { item: ItemType.NONE };
+            mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
+
+            service.handleItemsDrop(mockRoomInfo, playerId);
+
+            expect(mockPlayer.inventory).toHaveLength(0);
+            expect(mockPlayer.hasFlag).toBe(false);
+            expect(tile.item).toBe(ItemType.FLAG);
+            expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(
+                SocketEvent.ItemAdded,
+                { type: ItemType.FLAG, coords }
+            );
         });
 
         it('should handle dropping items when no free tiles are available', () => {
@@ -228,6 +360,23 @@ describe('ItemService', () => {
             expect(mockPlayer.hasFlag).toBe(false);
             expect(mockPlayer.attributes.movement).toBe(DEFAULT_MOVEMENT);
             expect(mockPlayer.attributes.attack).toBe(DEFAULT_ATTACK);
+        });
+
+        it('should handle NONE item type', () => {
+            mockPlayer.inventory = [ItemType.NONE, ItemType.FLAG];
+            mockPlayer.hasFlag = true;
+
+            const tile = { item: ItemType.NONE };
+            mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
+
+            service.handleItemsDrop(mockRoomInfo, playerId);
+
+            expect(mockPlayer.inventory).toHaveLength(0);
+            expect(mockPlayer.hasFlag).toBe(false);
+            expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(
+                SocketEvent.ItemAdded,
+                expect.objectContaining({ type: ItemType.FLAG })
+            );
         });
     });
 
@@ -276,6 +425,78 @@ describe('ItemService', () => {
             const result = service.handleFUNCTION2ItemEffect(mockRoomInfo, playerId);
 
             expect(result).toBe(false);
+        });
+    });
+
+    describe('findNearestFreeTile', () => {
+        it('should find the nearest free tile', () => {
+            const currentCoords = { x: 0, y: 0 };
+            helperService.isGameTileFree = jest.fn()
+                .mockReturnValueOnce(false)
+                .mockReturnValueOnce(true);
+            helperService.addCoords = jest.fn()
+                .mockReturnValueOnce({ x: 0, y: 1 })
+                .mockReturnValueOnce({ x: 1, y: 0 })
+                .mockReturnValueOnce({ x: 0, y: -1 })
+                .mockReturnValueOnce({ x: -1, y: 0 });
+            helperService.toString = jest.fn()
+                .mockReturnValueOnce('0,0')
+                .mockReturnValueOnce('0,1')
+                .mockReturnValueOnce('1,0')
+                .mockReturnValueOnce('0,-1')
+                .mockReturnValueOnce('-1,0');
+            helperService.isValidCoord = jest.fn().mockReturnValue(true);
+
+            const result = service['findNearestFreeTile'](mockRoomInfo, currentCoords, 'player-id');
+
+            expect(result).toEqual({ x: 0, y: 1 });
+            expect(helperService.isGameTileFree).toHaveBeenCalledTimes(2);
+            expect(helperService.isValidCoord).toHaveBeenCalledTimes(TOTAL_NEIGHBOURS);
+            expect(helperService.isValidCoord).toHaveBeenCalledWith({ x: 0, y: 1 }, MAX_DISTANCE);
+            expect(helperService.isValidCoord).toHaveBeenCalledWith({ x: 1, y: 0 }, MAX_DISTANCE);
+            expect(helperService.isValidCoord).toHaveBeenCalledWith({ x: 0, y: -1 }, MAX_DISTANCE);
+            expect(helperService.isValidCoord).toHaveBeenCalledWith({ x: -1, y: 0 }, MAX_DISTANCE);
+        });
+
+        it('should return null if no free tile is found', () => {
+            const currentCoords = { x: 0, y: 0 };
+            helperService.isGameTileFree = jest.fn().mockReturnValue(false);
+            helperService.addCoords = jest.fn().mockReturnValue({ x: 0, y: 1 });
+            helperService.toString = jest.fn().mockReturnValue('some_key');
+            helperService.isValidCoord = jest.fn().mockReturnValue(false);
+
+            const result = service['findNearestFreeTile'](mockRoomInfo, currentCoords, 'player-id');
+
+            expect(result).toBeNull();
+            expect(helperService.isGameTileFree).toHaveBeenCalledTimes(1);
+            expect(helperService.isValidCoord).toHaveBeenCalledTimes(TOTAL_NEIGHBOURS);
+        });
+
+        it('should handle valid coords that are not free', () => {
+            const currentCoords = { x: 0, y: 0 };
+            helperService.isGameTileFree = jest.fn().mockReturnValue(false);
+            helperService.toString = jest.fn()
+                .mockReturnValue('0,0')
+                .mockReturnValue('0,1')
+                .mockReturnValue('1,0')
+                .mockReturnValue('0,-1')
+                .mockReturnValue('-1,0');
+            helperService.addCoords = jest.fn()
+                .mockReturnValueOnce({ x: 0, y: 1 })
+                .mockReturnValueOnce({ x: 1, y: 0 })
+                .mockReturnValueOnce({ x: 0, y: -1 })
+                .mockReturnValueOnce({ x: -1, y: 0 })
+                .mockReturnValue({ x: 99, y: 99 });
+            helperService.isValidCoord = jest.fn()
+                .mockReturnValueOnce(true)
+                .mockReturnValueOnce(true)
+                .mockReturnValue(false);
+
+            const result = service['findNearestFreeTile'](mockRoomInfo, currentCoords, 'player-id');
+
+            expect(result).toBeNull();
+            expect(helperService.isGameTileFree).toHaveBeenCalledTimes(1);
+            expect(helperService.isValidCoord).toHaveBeenCalledTimes(TOTAL_NEIGHBOURS);
         });
     });
 
