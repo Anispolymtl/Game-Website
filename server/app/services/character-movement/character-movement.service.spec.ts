@@ -52,7 +52,7 @@ describe('CharacterMovementService', () => {
     const createBasicRoomInfoMock = (overrides = {}) => {
         return {
             turnData: { moves: {}, actions: [] },
-            turnOrder: ['player1'],
+            turnOrder: [PLAYER_ID],
             currentTurn: 0,
             getPlayer: jest.fn().mockReturnValue(playerMock),
             emitToPlayer: jest.fn(),
@@ -367,7 +367,6 @@ describe('CharacterMovementService', () => {
         };
 
         const mockRoom = createBasicRoomInfoMock({
-            turnOrder: ['player1'],
             turnData: {
                 actions: [targetPosition],
             },
@@ -382,13 +381,13 @@ describe('CharacterMovementService', () => {
         });
 
         roomService.getRoomInfo.mockReturnValue(mockRoom);
-        const result = movementService.doAction(ROOM_ID, 'player1', targetPosition);
+        const result = movementService.doAction(ROOM_ID, PLAYER_ID, targetPosition);
 
         expect(result).toBe(false);
         expect(mockRoom.emitToPlayer).toHaveBeenCalledWith(
             SocketEvent.TeamCombatError,
             null,
-            'player1'
+            PLAYER_ID
         );
         expect(combatService.startCombat).not.toHaveBeenCalled();
     });
@@ -649,7 +648,7 @@ describe('CharacterMovementService', () => {
         };
 
         const mockRoom = createBasicRoomInfoMock({
-            turnData: { moves: { movePos2x0y: validMoves } },
+            turnData: { moves: validMoves },
             getBoardTile: jest.fn().mockImplementation((pos: Coords) => {
                 if (pos.x === 0 && pos.y === 0) {
                     return { playerId: 'test-player', item: ItemType.NONE, type: TileType.BASE };
