@@ -16,7 +16,7 @@ export class BoardContainerComponent {
     mouseButton = MouseButton;
 
     readonly clickEventService: ClickEventService;
-    private router: Router;
+    private readonly router: Router;
 
     constructor() {
         this.router = inject(Router);

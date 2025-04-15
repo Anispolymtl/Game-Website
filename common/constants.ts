@@ -1,4 +1,4 @@
-import { GameSize, Log, Player } from "@common/interfaces";
+import { Coords, GameSize, Log, Player } from "@common/interfaces";
 import { environment } from "../client/src/environments/environment";
 import { DiceOption, ItemType, TileType } from "./enums";
 
@@ -35,7 +35,8 @@ export const MIN_ROOM_PLAYERS = 2;
 
 export const DEFAULT_ATTRIBUTE_VALUE = 4;
 export const BONUS_ATTRIBUTE_VALUE = 6;
-export const DEFAULT_IMAGE_INDEX = 0;
+
+export const DEFAULT_INDEX = 0;
 
 export const WINNING_SCORE = 3;
 
@@ -164,3 +165,5 @@ export const INITIAL_ATTRIBUTES = [
 ];
 
 export const EMPTY_LOG: Log = { title: '', errors: [] };
+
+export const EMPTY_COORDS: Coords = { x: 0, y: 0 };

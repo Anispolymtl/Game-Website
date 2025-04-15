@@ -19,9 +19,9 @@ export class NotificationPopupComponent implements OnDestroy {
     isEndGame: boolean;
     errorLog: Log;
 
-    private errorLog$: Observable<Log>;
-    private isLockErrorSubscription: Subscription;
+    private _errorLog$: Observable<Log>;
 
+    private isLockErrorSubscription: Subscription;
     private readonly notificationService: NotificationPopupService;
     private readonly router: Router;
     private readonly socketService: SocketClientService;
@@ -38,8 +38,8 @@ export class NotificationPopupComponent implements OnDestroy {
         this.isEndGame = false;
         this.errorLog = { title: '', errors: [] };
 
-        this.errorLog$ = this.notificationService.errorLog$;
-        this.errorLog$.subscribe((log) => {
+        this._errorLog$ = this.notificationService.errorLog$;
+        this._errorLog$.subscribe((log) => {
             this.isVisible = log.errors.length > 0;
             this.errorLog = log;
         });

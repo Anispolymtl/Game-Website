@@ -36,8 +36,8 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
     filter = ChatFilter;
     currentFilter: ChatFilter;
 
-    private shouldScrollToBottom: boolean;
-    private lastMessageCount: number;
+    private _shouldScrollToBottom: boolean;
+    private _lastMessageCount: number;
 
     private messagesSubscription: Subscription;
     private logsSubscription: Subscription;
@@ -59,8 +59,8 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
         this.logEntries = [];
         this.currentMessage = '';
         this.unreadMessageCount = 0;
-        this.lastMessageCount = 0;
-        this.shouldScrollToBottom = true;
+        this._lastMessageCount = 0;
+        this._shouldScrollToBottom = true;
         this.activeTab = ActiveTab.CHAT;
         this.currentFilter = ChatFilter.ALL;
         this.isGamePage = this.router.url.includes('game');
@@ -72,13 +72,13 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     ngOnInit(): void {
         this.messagesSubscription = this.chatService.messages.subscribe((messages) => {
-            if (this.activeTab === ActiveTab.LOG && messages.length > this.lastMessageCount) {
-                this.unreadMessageCount += messages.length - this.lastMessageCount;
+            if (this.activeTab === ActiveTab.LOG && messages.length > this._lastMessageCount) {
+                this.unreadMessageCount += messages.length - this._lastMessageCount;
             }
 
-            this.lastMessageCount = messages.length;
+            this._lastMessageCount = messages.length;
             this.messages = messages;
-            this.shouldScrollToBottom = true;
+            this._shouldScrollToBottom = true;
             this.cdr.detectChanges();
         });
 
@@ -89,7 +89,7 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
 
         this.logsSubscription = this.gameLogService.logs.subscribe((logs) => {
             this.logEntries = logs;
-            this.shouldScrollToBottom = true;
+            this._shouldScrollToBottom = true;
             this.cdr.detectChanges();
         });
 
@@ -97,9 +97,9 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
 
     ngAfterViewChecked(): void {
-        if (this.shouldScrollToBottom && this.chatContainer) {
+        if (this._shouldScrollToBottom && this.chatContainer) {
             this.scrollToBottom();
-            this.shouldScrollToBottom = false;
+            this._shouldScrollToBottom = false;
         }
     }
 
@@ -117,7 +117,7 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
         if (this.currentMessage.trim()) {
             this.chatService.sendMessage(this.currentMessage);
             this.messages = [...this.messages];
-            this.shouldScrollToBottom = true;
+            this._shouldScrollToBottom = true;
             this.cdr.detectChanges();
             this.currentMessage = '';
         }
@@ -136,14 +136,14 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
             this.unreadMessageCount = 0;
         }
 
-        this.shouldScrollToBottom = true;
+        this._shouldScrollToBottom = true;
         this.cdr.detectChanges();
     }
 
     setFilter(filter: ChatFilter): void {
         this.currentFilter = filter;
         this.gameLogService.setFilter(filter);
-        this.shouldScrollToBottom = true;
+        this._shouldScrollToBottom = true;
         this.cdr.detectChanges();
     }
 
@@ -175,7 +175,7 @@ export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked 
     private setupChat(): void {
         if (this.gameSessionId && this.playerName) {
             if (!this.isGamePage) {
-                this.shouldScrollToBottom = true;
+                this._shouldScrollToBottom = true;
                 this.cdr.detectChanges();
                 this.chatService.joinGameRoom(this.gameSessionId, this.playerName);
             }

@@ -13,7 +13,7 @@ import { SocketClientService } from '@app/services/socket-client/socket-client.s
 import {
     BONUS_ATTRIBUTE_VALUE,
     DEFAULT_ATTRIBUTE_VALUE,
-    DEFAULT_IMAGE_INDEX,
+    DEFAULT_INDEX,
     INITIAL_ATTRIBUTES,
     INITIAL_IMAGES,
     KICK_REDIRECT_DELAY,
@@ -62,7 +62,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.playerService = inject(PlayerService);
         this.notificationService = inject(NotificationPopupService);
         this.socketService = inject(SocketClientService);
-        this.currentImg = DEFAULT_IMAGE_INDEX;
+        this.currentImg = DEFAULT_INDEX;
         this.images = INITIAL_IMAGES;
         this.attributes = INITIAL_ATTRIBUTES;
         this.currentPlayer = this.playerService.getPlayer;

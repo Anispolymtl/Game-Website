@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { InventoryTileComponent } from '@app/components/inventory-tile/inventory-tile.component';
+import { EMPTY_COORDS } from '@common/constants';
 import { ItemType } from '@common/enums';
 import { Coords } from '@common/interfaces';
 
@@ -13,7 +14,7 @@ export class InventoryFullPopupComponent {
     @Input() inventorySlot1: ItemType = ItemType.NONE;
     @Input() inventorySlot2: ItemType = ItemType.NONE;
     @Input() itemPickedUp: ItemType = ItemType.NONE;
-    @Input() itemCoords: Coords;
+    @Input() itemCoords: Coords = EMPTY_COORDS;
     @Output() itemRejected = new EventEmitter<ItemType>();
 
     rejectedItem: ItemType;

@@ -18,7 +18,7 @@ import { Observable, Subscription } from 'rxjs';
 export class BoardTileComponent implements OnInit, OnDestroy {
     @ViewChild('itemImageElem', { static: false }) itemImageElem!: ElementRef<HTMLImageElement>;
 
-    @Input() tile$: Observable<VisualBoardTile>;
+    @Input() tile$!: Observable<VisualBoardTile>;
     @Input() x: number = 0;
     @Input() y: number = 0;
     @Input() tileVisualSize: [string, string] = ['', ''];
