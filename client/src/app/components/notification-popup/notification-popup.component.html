@@ -13,13 +13,17 @@
                 <li>{{ message }}</li>
                 }
             </ul>
-            } @if(!isLockError) {
-                <button (click)="closePopup()">Fermer</button>
-            } @else {
+            } @if(isLockError) {
                 <div class="buttons">
                     <button (click)="retryToConnect()">Réessayer</button>
-                    <button (click)="navigateToHome()">Retourner au menu</button>
+                    <button (click)="navigateToHome(true)">Retourner au menu</button>
                 </div>
+            } @else if (isEndGame){
+                <div class="buttons">
+                    <button (click)="navigateToHome(false)">Retourner au menu</button>
+                </div>
+            } @else {
+                <button (click)="closePopup()">Fermer</button>
             }
         </div>
     </div>

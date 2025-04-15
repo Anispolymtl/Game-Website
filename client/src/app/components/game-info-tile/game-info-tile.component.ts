@@ -4,10 +4,10 @@ import { Router } from '@angular/router';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
 import { BoardService } from '@app/services/board/board.service';
 import { CommunicationService } from '@app/services/communication/communication.service';
-import { ImageService } from '@app/services/image/image.service';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
-import { ValidBoardSizes } from '@common/constants';
+import { VALID_BOARD_SIZES } from '@common/constants';
 import { GameInfo, Log } from '@common/interfaces';
+import { environment } from 'src/environments/environment';
 
 @Component({
     selector: 'app-game-info-tile',
@@ -17,7 +17,7 @@ import { GameInfo, Log } from '@common/interfaces';
     styleUrl: './game-info-tile.component.scss',
 })
 export class GameInfoTileComponent implements OnInit {
-    @Input() game: GameInfo;
+    @Input() game!: GameInfo;
     @Input() showAdminButtons: boolean = true;
     @Input() isSelected: boolean = false;
 
@@ -31,7 +31,6 @@ export class GameInfoTileComponent implements OnInit {
     imageUrl = signal('');
     private readonly router: Router;
     private readonly boardService: BoardService;
-    private readonly imageService: ImageService;
     private readonly communicationService: CommunicationService;
     private readonly adminService: AdminPageService;
     private readonly notificationService: NotificationPopupService;
@@ -39,14 +38,13 @@ export class GameInfoTileComponent implements OnInit {
     constructor() {
         this.router = inject(Router);
         this.boardService = inject(BoardService);
-        this.imageService = inject(ImageService);
         this.communicationService = inject(CommunicationService);
         this.adminService = inject(AdminPageService);
         this.notificationService = inject(NotificationPopupService);
     }
 
     ngOnInit(): void {
-        const url = this.imageService.getGamePreviewImage(this.game._id);
+        const url = this.getGamePreviewImage(this.game._id);
         this.imageUrl.set(url);
     }
 
@@ -109,13 +107,18 @@ export class GameInfoTileComponent implements OnInit {
     }
 
     getSizeAsString(): string {
-        const size = ValidBoardSizes[this.game.size];
+        const size = VALID_BOARD_SIZES[this.game.size];
         return `${size[0]} x ${size[1]}`;
     }
 
     getDateAsString(): string {
         const date = new Date(this.game.modifDate).toLocaleString();
         return `\n ${date}`;
+    }
+
+    private getGamePreviewImage(id: string | undefined): string {
+        const timestamp = new Date().getTime();
+        return `${environment.socketUrl}/${id}.webp?t=${timestamp}`;
     }
 
     private setError(title: string, error: string): Log {

@@ -7,7 +7,7 @@ import { HelperService } from '@app-server/services/helper/helper.service';
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { GameMode, ItemType } from '@common/enums';
-import { Coords, GameStartResponse, Log, Player, PlayerLeftResponse } from '@common/interfaces';
+import { Coords, GameStartResponse, GameWinner, Log, Player, PlayerLeftResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
@@ -88,6 +88,7 @@ export class GameplayService {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         roomInfo.currentTurn = (roomInfo.currentTurn + 1) % roomInfo.turnOrder.length;
 
+
         let playerId = roomInfo.turnOrder[roomInfo.currentTurn];
         let player = roomInfo.getPlayer(playerId);
 
@@ -144,15 +145,17 @@ export class GameplayService {
     finishGame(roomId: string) {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const winner = roomInfo.winner;
+        const gameWinner: GameWinner = {};
 
         let endGameLog: Log;
         if (roomInfo.gameMode === GameMode.CTF) {
-            const winningTeam = roomInfo.getPlayer(winner).team;
+            gameWinner.team = roomInfo.getPlayer(winner).team;
             endGameLog = {
-                title: `L'équipe ${winningTeam} remporte la partie!`,
+                title: `L'équipe ${gameWinner.team} remporte la partie!`,
                 errors: [`${roomInfo.getPlayer(winner).name} a réussi à ramener le drapeau à sa base!`]
             };
         } else {
+            gameWinner.name = roomInfo.getPlayer(winner).name;
             endGameLog = {
                 title: `${roomInfo.getPlayer(winner).name} remporte la partie!`,
                 errors: ['Vous serez maintenant redirigé au menu principal.']
@@ -160,7 +163,10 @@ export class GameplayService {
         }
 
         roomInfo.getPlayerList().forEach((player: Player) => {
-            if (player.isActive) roomInfo.emitToPlayer(SocketEvent.KickedFromGame, endGameLog, player.id);
+            if (player.isActive) {
+                roomInfo.emitToPlayer(SocketEvent.EndGame, endGameLog, player.id);
+                roomInfo.emitToPlayer(SocketEvent.GameWinner, gameWinner, player.id);
+            }
         });
 
         this.roomService.deleteRoom(roomId);

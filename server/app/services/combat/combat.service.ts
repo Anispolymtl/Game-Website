@@ -11,7 +11,7 @@ import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { WINNING_SCORE } from '@common/constants';
 import { CombatOption, DiceOption, DiceSides, GameMode, TileType } from '@common/enums';
-import { AttackResult, CombatResponse, Player, PlayerAttributes } from '@common/interfaces';
+import { AttackResult, CombatDone, CombatResponse, Player, PlayerAttributes } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -78,7 +78,7 @@ export class CombatService {
         const winnerId = roomInfo.combatOrder.find((playerId: string) => playerId !== leavingPlayer.id);
         const winner = roomInfo.getPlayer(winnerId);
 
-        const combatEndMessage = `${leavingPlayer.name} a quitté le jeu, ${winner.name} remporte la partie!`;
+        const combatEndMessage: CombatDone = {message: `${leavingPlayer.name} a quitté le jeu, ${winner.name} remporte la partie!`};
 
         roomInfo.emitToPlayer(SocketEvent.CombatInfo, combatEndMessage, winnerId);
         leavingPlayer.isInCombat = false;
@@ -109,7 +109,7 @@ export class CombatService {
     }
 
     private combatLoop(roomInfo: RoomInfo, combatOption: CombatOption): void {
-        const combatDoneMessage = this.combatTurn(roomInfo, combatOption);
+        const combatDoneMessage: CombatDone = this.combatTurn(roomInfo, combatOption);
 
         roomInfo.timer.setSecondary(() => {
             if (!combatDoneMessage) {
@@ -122,7 +122,7 @@ export class CombatService {
         }, COMBAT_TURN_INTERMISSION_SEC, roomInfo.combatOrder);
     }
 
-    private finishCombat(roomInfo: RoomInfo, message: string): void {
+    private finishCombat(roomInfo: RoomInfo, message: CombatDone): void {
         roomInfo.emitToCombat(SocketEvent.CombatDone, message);
         const attacker = roomInfo.getPlayer(roomInfo.combatOrder[0]);
         const defender = roomInfo.getPlayer(roomInfo.combatOrder[1]);
@@ -135,16 +135,13 @@ export class CombatService {
         this.eventEmitter.emit(GameEvents.SendData, { player: roomInfo.turnOrder[roomInfo.currentTurn], room: roomInfo.id });
     }
 
-    private combatTurn(roomInfo: RoomInfo, combatOption: CombatOption): string {
+    private combatTurn(roomInfo: RoomInfo, combatOption: CombatOption): CombatDone {
         const turnAttackerId = roomInfo.combatOrder[roomInfo.currentAttacker];
         const turnAttacker = roomInfo.getPlayer(turnAttackerId);
-        let combatEndMessage = '';
 
-        if (combatOption === CombatOption.EVADE && turnAttacker.attributes.evade > 0) {
-            combatEndMessage = this.evade(roomInfo);
-        } else {
-            combatEndMessage = this.attack(roomInfo);
-        }
+        const combatEndMessage: CombatDone = 
+            combatOption === CombatOption.EVADE && turnAttacker.attributes.evade > 0 ? this.evade(roomInfo) : this.attack(roomInfo);
+    
 
         const attacker = roomInfo.getPlayer(roomInfo.combatOrder[0]);
         const defender = roomInfo.getPlayer(roomInfo.combatOrder[1]);
@@ -163,14 +160,14 @@ export class CombatService {
         return combatEndMessage;
     }
 
-    private evade(roomInfo: RoomInfo): string {
+    private evade(roomInfo: RoomInfo): CombatDone {
         const turnDefenderIndex = roomInfo.currentAttacker === 0 ? 1 : 0;
         const turnAttacker = roomInfo.getPlayer(roomInfo.combatOrder[roomInfo.currentAttacker]);
         const turnDefender = roomInfo.getPlayer(roomInfo.combatOrder[turnDefenderIndex]);
 
         const isEvaded = Math.random() < EVADE_CHANCE;
 
-        let evadeMessage = '';
+        let evadedPlayer: CombatDone;
 
         if (!isEvaded) {
             turnAttacker.attributes.evade--;
@@ -178,13 +175,13 @@ export class CombatService {
             this.emitEvadeFailedMessage(roomInfo, turnAttacker, turnDefender);
         } else {
             this.emitEvadeSuccessMessage(roomInfo, turnAttacker, turnDefender);
-            evadeMessage = `${turnAttacker.name} s'évade!`;
+            evadedPlayer = { evaded: turnAttacker.name };
         }
 
-        return evadeMessage;
+        return evadedPlayer;
     }
 
-    private attack(roomInfo: RoomInfo): string {
+    private attack(roomInfo: RoomInfo): CombatDone {
         const turnDefenderIndex = roomInfo.currentAttacker === 0 ? 1 : 0;
         const turnAttacker = roomInfo.getPlayerData(roomInfo.combatOrder[roomInfo.currentAttacker]);
         const turnDefender = roomInfo.getPlayerData(roomInfo.combatOrder[turnDefenderIndex]);
@@ -192,13 +189,13 @@ export class CombatService {
         const attackResult = this.calculateAttack(roomInfo, turnAttacker, turnDefender);
         const resultDifference = attackResult.attackerRoll - attackResult.defenderRoll;
 
-        let endMessage = '';
+        let combatDone: CombatDone;
 
         if (resultDifference > 0) {
             const isDead = this.damagePlayer(turnDefender.player, resultDifference);
 
             if (isDead) {
-                endMessage = `${turnAttacker.player.name} remporte le combat!`;
+                combatDone = { winner: turnAttacker.player.name };
                 this.increaseScore(roomInfo, turnAttacker.player);
                 this.emitCombatEndMessage(roomInfo, turnAttacker.player, turnDefender.player);
                 turnAttacker.player.isWinner = true;
@@ -210,7 +207,7 @@ export class CombatService {
             this.emitAttackFailedMessage(roomInfo, turnAttacker.player, turnDefender.player);
         }
 
-        return endMessage;
+        return combatDone;
     }
 
     private calculateAttack(roomInfo: RoomInfo, attackerData: PlayerData, defenderData: PlayerData): AttackResult {

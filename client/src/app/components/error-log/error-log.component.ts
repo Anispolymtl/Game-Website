@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { EMPTY_LOG } from '@common/constants';
 import { Log } from '@common/interfaces';
 
 @Component({
@@ -8,5 +9,5 @@ import { Log } from '@common/interfaces';
     styleUrl: './error-log.component.scss',
 })
 export class ErrorLogComponent {
-    @Input() log: Log;
+    @Input() log: Log = EMPTY_LOG;
 }

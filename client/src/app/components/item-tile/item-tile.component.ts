@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, ElementRef, inject, Input, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
 import { PaintingToolService } from '@app/services/painting/painting-tool.service';
-import { ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE } from '@common/constants';
+import { DEFAULT_INDEX, ITEM_TILE_HEIGHT, ITEM_TILE_WIDTH, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE } from '@common/constants';
 import { ItemType } from '@common/enums';
 import { Subscription } from 'rxjs';
 
@@ -13,8 +13,8 @@ import { Subscription } from 'rxjs';
     styleUrl: './item-tile.component.scss',
 })
 export class ItemTileComponent implements OnInit, OnDestroy {
-    @Input() type: ItemType;
-    @Input() itemId: number;
+    @Input() type: ItemType = ItemType.NONE;
+    @Input() itemId: number = DEFAULT_INDEX;
     @ViewChild('itemImage', { static: true }) private itemImage!: ElementRef<HTMLImageElement>;
 
     isInactive: boolean;

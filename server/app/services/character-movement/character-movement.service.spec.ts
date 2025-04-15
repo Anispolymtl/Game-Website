@@ -554,8 +554,9 @@ describe('CharacterMovementService', () => {
 
         spyOnFastPriorityQueue.mockRestore();
     });
+
     it('should skip already visited positions when finding nearest free spot', () => {
-        const startPosition = { x: 1, y: 1 };  // Renommé de coords
+        const startPosition = { x: 1, y: 1 };
         const helperServiceMock = {
             toString: jest.fn().mockImplementation((pos) => `${pos.x},${pos.y}`),
             isGameTileFree: jest.fn()
@@ -568,7 +569,7 @@ describe('CharacterMovementService', () => {
             }))
         };
 
-        const testRoomInfo5 = {  // Renommé de roomInfoMock
+        const testRoomInfo5 = {
             getBoardTile: jest.fn()
                 .mockReturnValueOnce({
                     type: TileType.BASE,
@@ -595,8 +596,8 @@ describe('CharacterMovementService', () => {
     });
 
     it('should return empty path if no valid move is found', () => {
-        const targetPosition = { x: 3, y: 3 };  // Renommé de coords
-        const testRoomInfo6 = {  // Renommé de roomInfoMock
+        const targetPosition = { x: 3, y: 3 }; 
+        const testRoomInfo6 = { 
             turnData: { moves: {} },
             getBoardTile: jest.fn(),
             emitToPlayer: jest.fn(),
@@ -613,17 +614,29 @@ describe('CharacterMovementService', () => {
         const midCoords = { x: 1, y: 0 };
         const endCoords = { x: 2, y: 0 };
 
-        const validMove = {
-            coords: endCoords,
-            cost: 2,
-            previous: midCoords
+        const validMoves = {
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            '0-0': {
+                coords: startCoords,
+                cost: 0,
+            },
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            '1-0': {
+                coords: midCoords,
+                cost: 1,
+                previous: startCoords
+            },
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            '2-0': {
+                coords: endCoords,
+                cost: 2,
+                previous: midCoords
+            }
         };
 
         const testRoomInfo7 = {
             turnData: {
-                moves: {
-                    movePos2x0y: validMove  // Renommé en format camelCase
-                }
+                moves: validMoves 
             },
             getBoardTile: jest.fn()
                 .mockImplementation((pos: Coords) => {
@@ -643,7 +656,7 @@ describe('CharacterMovementService', () => {
         } as unknown as jest.Mocked<RoomInfo>;
 
         roomService.getRoomInfo.mockReturnValue(testRoomInfo7);
-        helperService.reconstructPath.mockReturnValue([startCoords, midCoords]);
+        helperService.reconstructPath.mockReturnValue([startCoords, midCoords, endCoords]);
 
         const result = movementService.movePlayer(ROOM_ID, PLAYER_ID, endCoords);
 

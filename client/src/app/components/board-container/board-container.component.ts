@@ -13,11 +13,10 @@ import { MouseButton } from '@common/enums';
 })
 export class BoardContainerComponent {
     isEditMode: boolean;
-
     mouseButton = MouseButton;
 
     readonly clickEventService: ClickEventService;
-    private router: Router;
+    private readonly router: Router;
 
     constructor() {
         this.router = inject(Router);

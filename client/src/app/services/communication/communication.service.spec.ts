@@ -1,7 +1,7 @@
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { API_URL, API_URL_TEMP } from '@common/constants';
+import { API_GAME_URL, API_URL_TEMP } from '@common/constants';
 import { GameMode } from '@common/enums';
 import { GameInfo, GameInfoHttpResponse } from '@common/interfaces';
 import { CommunicationService } from './communication.service';
@@ -58,7 +58,7 @@ describe('CommunicationService', () => {
             expect(response).toEqual(mockResponse);
         });
 
-        const req = httpMock.expectOne(API_URL);
+        const req = httpMock.expectOne(API_GAME_URL);
         expect(req.request.method).toBe('POST');
         expect(req.request.body).toEqual(mockGame);
         req.flush(mockResponse);
@@ -81,7 +81,7 @@ describe('CommunicationService', () => {
             expect(response).toEqual(mockResponse);
         });
 
-        const req = httpMock.expectOne(API_URL);
+        const req = httpMock.expectOne(API_GAME_URL);
         expect(req.request.method).toBe('PUT');
         expect(req.request.body).toEqual(mockGame);
         req.flush(mockResponse);
@@ -98,7 +98,7 @@ describe('CommunicationService', () => {
             expect(response).toEqual(mockGames);
         });
 
-        const req = httpMock.expectOne(`${API_URL}?visibilityParsing=false`);
+        const req = httpMock.expectOne(`${API_GAME_URL}?visibilityParsing=false`);
         expect(req.request.method).toBe('GET');
         req.flush(mockGames);
     });
@@ -112,7 +112,7 @@ describe('CommunicationService', () => {
                 expect(error.message).toContain('Error fetching all games from the server:');
             },
         });
-        const req = httpMock.expectOne(`${API_URL}?visibilityParsing=true`);
+        const req = httpMock.expectOne(`${API_GAME_URL}?visibilityParsing=true`);
         expect(req.request.method).toBe('GET');
         req.error(new ErrorEvent('Network error'));
     });
@@ -122,7 +122,7 @@ describe('CommunicationService', () => {
             expect(response).toBeNull();
         });
 
-        const req = httpMock.expectOne(`${API_URL}/123`);
+        const req = httpMock.expectOne(`${API_GAME_URL}/123`);
         expect(req.request.method).toBe('DELETE');
         req.flush(null);
     });
@@ -147,7 +147,7 @@ describe('CommunicationService', () => {
             },
         });
 
-        const req = httpMock.expectOne(`${API_URL}/${testId}`);
+        const req = httpMock.expectOne(`${API_GAME_URL}/${testId}`);
         req.flush(errorMessage, { status: 404, statusText: 'Not Found' });
     });
 
@@ -167,7 +167,7 @@ describe('CommunicationService', () => {
             expect(response).toEqual(mockGame);
         });
 
-        const req = httpMock.expectOne(`${API_URL}/123`);
+        const req = httpMock.expectOne(`${API_GAME_URL}/123`);
         expect(req.request.method).toBe('GET');
         req.flush(mockGame);
     });
@@ -190,7 +190,7 @@ describe('CommunicationService', () => {
             },
         });
 
-        const req = httpMock.expectOne(`${API_URL}/${testId}`);
+        const req = httpMock.expectOne(`${API_GAME_URL}/${testId}`);
         expect(req.request.method).toBe('DELETE');
 
         req.flush(null, { status: 404, statusText: 'Not Found' });

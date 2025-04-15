@@ -1,6 +1,7 @@
 import { Component, inject, Input } from '@angular/core';
 import { ImageService } from '@app/services/image/image.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { EMPTY_PLAYER } from '@common/constants';
 import { Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
@@ -11,9 +12,9 @@ import { SocketEvent } from '@common/socket-events';
     styleUrl: './wait-room-player.component.scss',
 })
 export class WaitRoomPlayerComponent {
-    @Input() player: Player;
-    @Input() isOrganizer: boolean;
-    @Input() isCurrentPlayer: boolean;
+    @Input() player: Player = EMPTY_PLAYER;
+    @Input() isOrganizer: boolean = false;
+    @Input() isCurrentPlayer: boolean = false;
 
     private currentAvatar: number;
 

@@ -60,11 +60,17 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
         this.loadGames();
     }
 
-    createGame(game: GameInfo): void {
+    private createGame(game: GameInfo): void {
         this.socketService.emit(SocketEvent.CreateRoom, game._id, (maxPlayers: number) => {
             if (maxPlayers) {
                 this.playerService.maxPlayers = maxPlayers;
             }
+        });
+    }
+
+    private loadGames(): void {
+        this.loadGamesSubscription = this.commsService.getAllGames(true).subscribe((serverGames) => {
+            this.games = serverGames;
         });
     }
 
@@ -79,12 +85,6 @@ export class GameCreationPageComponent implements OnInit, OnDestroy {
             this.playerService.setCurrentPlayer(player);
         }
     };
-
-    private loadGames(): void {
-        this.loadGamesSubscription = this.commsService.getAllGames(true).subscribe((serverGames) => {
-            this.games = serverGames;
-        });
-    }
 
     private setError(title: string, error: string): Log {
         const errors: string[] = [];

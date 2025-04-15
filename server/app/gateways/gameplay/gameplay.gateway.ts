@@ -5,6 +5,7 @@ import { GameIds } from '@app-server/constants/interfaces';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
+import { MOVEMENT_DELAY_MS } from '@common/constants';
 import { GameMode, ItemType } from '@common/enums';
 import { Coords, ItemPickedUpResponse, Log } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
@@ -55,7 +56,6 @@ export class GameplayGateway {
 
         if (isValid) {
             roomInfo.timer.hold();
-            const MOVE_INTERVAL_MS = 150;
 
             this.server.to(roomId).emit(SocketEvent.MovePlayer, {
                 avatar: this.roomService.getPlayer(socket.id, roomId).avatar,
@@ -70,7 +70,7 @@ export class GameplayGateway {
                     this.itemService.handleItemPickup(roomInfo, socket.id, finalPosition);
                 }
                 if (!roomInfo.timer.unhold()) this.sendTurnData({ player: socket.id, room: roomId });
-            }, path.length * MOVE_INTERVAL_MS);
+            }, path.length * MOVEMENT_DELAY_MS);
         }
 
         return isValid;

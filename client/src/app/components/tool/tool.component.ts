@@ -14,8 +14,8 @@ import { Subscription } from 'rxjs';
     standalone: true,
 })
 export class ToolComponent implements OnInit, OnDestroy {
-    @Input() type: TileType;
-    @Input() name: string;
+    @Input() type: TileType = TileType.BASE;
+    @Input() name: string = '';
 
     tileDescription: string;
     tileTitle: string;

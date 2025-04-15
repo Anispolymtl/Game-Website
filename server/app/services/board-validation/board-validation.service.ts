@@ -6,9 +6,9 @@ import { HelperService } from '@app-server/services/helper/helper.service';
 import {
     DOOR_TILES,
     GAMEPLAY_ITEMS,
-    GameSizeConfig,
+    GAME_SIZE_CONFIG,
     TERRAIN_TILES,
-    ValidBoardSizes
+    VALID_BOARD_SIZES
 } from '@common/constants';
 import { GameMode, ItemType, TileType } from '@common/enums';
 import { Coords, GameSize, Log, ValidityChecker } from '@common/interfaces';
@@ -50,9 +50,9 @@ export class BoardValidationService {
     private setupConfig(gameInfo: GameInfoDto) {
         this.doorCount = 0;
         this.gameInfo = gameInfo;
-        this.sizeConfig = GameSizeConfig[gameInfo.size];
+        this.sizeConfig = GAME_SIZE_CONFIG[gameInfo.size];
 
-        const boardSize = ValidBoardSizes[gameInfo.size];
+        const boardSize = VALID_BOARD_SIZES[gameInfo.size];
         this.checker.totalTiles = boardSize[0] * boardSize[1];
     }
 
