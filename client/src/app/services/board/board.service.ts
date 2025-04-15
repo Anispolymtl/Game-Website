@@ -5,7 +5,7 @@ import { VisualBoardTile } from '@app/interfaces/interfaces';
 import { CommunicationService } from '@app/services/communication/communication.service';
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
 import { ItemStateService } from '@app/services/item-state/item-state.service';
-import { BoardSizeKey, GameSizeConfig, ValidBoardSizes } from '@common/constants';
+import { BoardSizeKey, GAME_SIZE_CONFIG, VALID_BOARD_SIZES } from '@common/constants';
 import { GameMode, ItemType, TileType } from '@common/enums';
 import { BoardTile, Coords, GameInfo, GameInfoHttpResponse, GameSize } from '@common/interfaces';
 import { Observable, Subject } from 'rxjs';
@@ -181,8 +181,8 @@ export class BoardService {
     }
 
     private initializeConfig(): void {
-        this._currentBoard = new Board(ValidBoardSizes[this._gameInfo.size]);
-        this.sizeConfig = GameSizeConfig[this._gameInfo.size];
+        this._currentBoard = new Board(VALID_BOARD_SIZES[this._gameInfo.size]);
+        this.sizeConfig = GAME_SIZE_CONFIG[this._gameInfo.size];
         this.itemStateService.initialize(this.maxPlayers, this.maxItems, this.gameMode);
     }
 

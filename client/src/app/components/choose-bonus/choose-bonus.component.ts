@@ -8,11 +8,11 @@ import { FormGroup, ReactiveFormsModule } from '@angular/forms';
     styleUrl: './choose-bonus.component.scss',
 })
 export class ChooseBonusComponent implements OnInit {
-    @Input() form!: FormGroup;
-    @Input() controlName!: string;
-    @Input() att1!: string;
-    @Input() att2!: string;
-    @Input() type: string;
+    @Input() form: FormGroup = new FormGroup({});
+    @Input() controlName: string = '';
+    @Input() att1: string = '';
+    @Input() att2: string = '';
+    @Input() type: string = '';
 
     @Output() changeEmitted = new EventEmitter<void>();
 

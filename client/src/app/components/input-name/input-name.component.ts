@@ -9,7 +9,7 @@ import { MAX_NAME_CHARACTERS } from '@common/constants';
     styleUrl: './input-name.component.scss',
 })
 export class InputNameComponent {
-    @Input() nameControl!: FormControl;
+    @Input() nameControl: FormControl = new FormControl({});
 
     nameLength: number;
 

@@ -13,8 +13,8 @@ import { Subscription } from 'rxjs';
     styleUrl: './item-tile.component.scss',
 })
 export class ItemTileComponent implements OnInit, OnDestroy {
-    @Input() type: ItemType;
-    @Input() itemId: number;
+    @Input() type: ItemType = ItemType.NONE;
+    @Input() itemId: number = 0;
     @ViewChild('itemImage', { static: true }) private itemImage!: ElementRef<HTMLImageElement>;
 
     isInactive: boolean;

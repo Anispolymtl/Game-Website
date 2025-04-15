@@ -1,5 +1,5 @@
 import { VisualBoardTile } from '@app/interfaces/interfaces';
-import { ValidBoardSizes } from '@common/constants';
+import { VALID_BOARD_SIZES } from '@common/constants';
 import { ItemType, TileType } from '@common/enums';
 import { BoardTile, Coords } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -139,7 +139,7 @@ export class Board {
 
     private initializeBoard(size: readonly [x: number, y: number]): void {
         const [x, y] = size;
-        if (Object.values(ValidBoardSizes).some(([validX, validY]) => validX === x && validY === y)) {
+        if (Object.values(VALID_BOARD_SIZES).some(([validX, validY]) => validX === x && validY === y)) {
             this._board = Array.from({ length: x }, () =>
                 Array.from({ length: y }, () => {
                     const tile: VisualBoardTile = {

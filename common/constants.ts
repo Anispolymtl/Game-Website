@@ -1,4 +1,4 @@
-import { GameSize, Player } from "@common/interfaces";
+import { GameSize, Log, Player } from "@common/interfaces";
 import { environment } from "../client/src/environments/environment";
 import { DiceOption, ItemType, TileType } from "./enums";
 
@@ -112,21 +112,21 @@ export const DOOR_TILES = [
 ];
 
 
-export const ValidBoardSizes = {
+export const VALID_BOARD_SIZES = {
     SMALL: [10, 10],
     MEDIUM: [15, 15],
     LARGE: [20, 20],
 } as const;
 
-export type BoardSizeKey = keyof typeof ValidBoardSizes;
+export type BoardSizeKey = keyof typeof VALID_BOARD_SIZES;
 
-export const GameSizeConfig: Record<BoardSizeKey, GameSize> = {
+export const GAME_SIZE_CONFIG: Record<BoardSizeKey, GameSize> = {
     SMALL: { size: [10, 10], maxItems: 2, maxPlayers: 2 },
     MEDIUM: { size: [15, 15], maxItems: 4, maxPlayers: 4 },
     LARGE: { size: [20, 20], maxItems: 6, maxPlayers: 6 },
 } as const;
 
-export const emptyPlayer: Player = {
+export const EMPTY_PLAYER: Player = {
     id: '',
     name: '',
     score: 0,
@@ -141,7 +141,7 @@ export const emptyPlayer: Player = {
     inventory: [],
 }
 
-export const initialImages = [
+export const INITIAL_IMAGES = [
     { index: 0, link: 'assets/avatars/0.png', visible: true, isTaken: false, ownerId: '' },
     { index: 1, link: 'assets/avatars/1.png', visible: false, isTaken: false, ownerId: '' },
     { index: 2, link: 'assets/avatars/2.png', visible: false, isTaken: false, ownerId: '' },
@@ -156,9 +156,11 @@ export const initialImages = [
     { index: 11, link: 'assets/avatars/11.png', visible: false, isTaken: false, ownerId: '' },
 ];
 
-export const initialAttributes = [
+export const INITIAL_ATTRIBUTES = [
     { name: 'Vie', key: 'health', description: "Nombre de point de vie lors d'un combat." },
     { name: 'Rapidité', key: 'speed', description: "Détermine le nombre de mouvements possibles et l'ordre des tour." },
     { name: 'Attaque', key: 'attack', description: "Nombre de point d'attaque de base lors d'un combat." },
     { name: 'Défense', key: 'defense', description: "Nombre de point de défense de base lors d'un combat." },
 ];
+
+export const EMPTY_LOG: Log = { title: '', errors: [] };

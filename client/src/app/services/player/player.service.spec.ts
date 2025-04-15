@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { emptyPlayer } from '@common/constants';
+import { EMPTY_PLAYER } from '@common/constants';
 import { AvatarImage, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
@@ -204,7 +204,7 @@ describe('PlayerService', () => {
 
     it('should initialize with empty player and empty array', () => {
         const newService = new PlayerService(mockSocketService);
-        expect(newService.getPlayer).toEqual(emptyPlayer);
+        expect(newService.getPlayer).toEqual(EMPTY_PLAYER);
         expect(newService.getPlayerList).toEqual([]);
     });
 

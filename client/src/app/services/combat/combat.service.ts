@@ -3,7 +3,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { COMBAT_INFO_TIMER_MS, emptyPlayer, END_OF_COMBAT_MESSAGE_TIMER_MS } from '@common/constants';
+import { COMBAT_INFO_TIMER_MS, EMPTY_PLAYER, END_OF_COMBAT_MESSAGE_TIMER_MS } from '@common/constants';
 import { AttackResult, CombatDone, CombatResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
@@ -34,8 +34,8 @@ export class CombatService {
         this.isInCombat = false;
         this.isPlayerTurn = false;
         this.diceRolled = false;
-        this.attacker = emptyPlayer;
-        this.defender = emptyPlayer;
+        this.attacker = EMPTY_PLAYER;
+        this.defender = EMPTY_PLAYER;
         this.combatInfo = '';
         this.attackerRoll = 0;
         this.defenderRoll = 0;

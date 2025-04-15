@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, EventEmitter, Output, inject } from '@ang
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board/board.service';
 import { BoardSizeKey } from '@common/constants';
-import { GameMode } from '@common/enums';
+import { GameMode, MapSize } from '@common/enums';
 
 @Component({
     selector: 'app-new-game-popup',
@@ -45,11 +45,7 @@ export class NewGamePopupComponent {
 
     handleModeSelection(event: Event): void {
         const inputMode = event.target as HTMLSelectElement;
-        if (inputMode.value === 'CTF') {
-            this.selectedMode = GameMode.CTF;
-        } else {
-            this.selectedMode = GameMode.NORMAL;
-        }
+        this.selectedMode = inputMode.value === 'CTF' ? GameMode.CTF : GameMode.NORMAL;
     }
 
     handleCancel(): void {
@@ -59,24 +55,24 @@ export class NewGamePopupComponent {
     handleSizeSelection(event: Event): void {
         const selectedSize = event.target as HTMLSelectElement;
 
-        switch (selectedSize.value) {
-            case 'SMALL':
+        switch (selectedSize.value as MapSize) {
+            case MapSize.SMALL:
                 this.displaySizeText = '10 x 10';
                 this.displayPlayerCountText = '2 joueurs';
                 this.displayItemsCountText = '2 items';
-                this.size = 'SMALL';
+                this.size = MapSize.SMALL;
                 break;
-            case 'MEDIUM':
+            case MapSize.MEDIUM:
                 this.displaySizeText = '15 x 15';
                 this.displayPlayerCountText = '2 à 4 joueurs';
                 this.displayItemsCountText = '4 items';
-                this.size = 'MEDIUM';
+                this.size = MapSize.MEDIUM;
                 break;
-            case 'LARGE':
+            case MapSize.LARGE:
                 this.displaySizeText = '20 x 20';
                 this.displayPlayerCountText = '2 à 6 joueurs';
                 this.displayItemsCountText = '6 items';
-                this.size = 'LARGE';
+                this.size = MapSize.LARGE;
                 break;
             default:
                 break;

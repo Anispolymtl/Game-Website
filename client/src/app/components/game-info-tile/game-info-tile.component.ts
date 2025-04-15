@@ -5,7 +5,7 @@ import { AdminPageService } from '@app/services/admin-page/admin-page.service';
 import { BoardService } from '@app/services/board/board.service';
 import { CommunicationService } from '@app/services/communication/communication.service';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
-import { ValidBoardSizes } from '@common/constants';
+import { VALID_BOARD_SIZES } from '@common/constants';
 import { GameInfo, Log } from '@common/interfaces';
 import { environment } from 'src/environments/environment';
 
@@ -17,7 +17,7 @@ import { environment } from 'src/environments/environment';
     styleUrl: './game-info-tile.component.scss',
 })
 export class GameInfoTileComponent implements OnInit {
-    @Input() game: GameInfo;
+    @Input() game!: GameInfo;
     @Input() showAdminButtons: boolean = true;
     @Input() isSelected: boolean = false;
 
@@ -107,7 +107,7 @@ export class GameInfoTileComponent implements OnInit {
     }
 
     getSizeAsString(): string {
-        const size = ValidBoardSizes[this.game.size];
+        const size = VALID_BOARD_SIZES[this.game.size];
         return `${size[0]} x ${size[1]}`;
     }
 

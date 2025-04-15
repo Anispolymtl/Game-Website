@@ -19,10 +19,10 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     @ViewChild('itemImageElem', { static: false }) itemImageElem!: ElementRef<HTMLImageElement>;
 
     @Input() tile$: Observable<VisualBoardTile>;
-    @Input() x: number;
-    @Input() y: number;
-    @Input() tileVisualSize: [string, string];
-    @Input() isEditMode: boolean;
+    @Input() x: number = 0;
+    @Input() y: number = 0;
+    @Input() tileVisualSize: [string, string] = ['',''];
+    @Input() isEditMode: boolean = false;
 
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
 
@@ -47,12 +47,14 @@ export class BoardTileComponent implements OnInit, OnDestroy {
         this.clickEventService = inject(ClickEventService);
 
         this.isPopup = false;
+        this.isBeingDragged = false;
+        this.isHighlighted = false;
+        this.isPath = false;
+        this.isAction = false;
+        this.imageStyle = '';
         this.itemImage = '';
         this.tileImage = '';
         this.avatarImage = '';
-
-        this.isBeingDragged = false;
-        this.imageStyle = '';
     }
 
     ngOnInit(): void {

@@ -130,12 +130,10 @@ export class WaitPageComponent implements OnInit, OnDestroy {
 
     private configureSockets(on: boolean): void {
         if (on) {
-            this.socketService.on(SocketEvent.RoomAutoLock, this.lockRoomListener);
             this.socketService.on(SocketEvent.RoomLocked, this.lockRoomListener);
             this.socketService.on(SocketEvent.RoomUnlocked, this.unlockRoomListener);
             this.socketService.on(SocketEvent.PlayerRemoved, this.hasBeenKickedListener);
         } else {
-            this.socketService.off(SocketEvent.RoomAutoLock, this.lockRoomListener);
             this.socketService.off(SocketEvent.RoomLocked, this.lockRoomListener);
             this.socketService.off(SocketEvent.RoomUnlocked, this.unlockRoomListener);
             this.socketService.off(SocketEvent.PlayerRemoved, this.hasBeenKickedListener);
@@ -173,16 +171,12 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         }
     };
 
-    private lockRoomListener = (response?: string) => {
-        if (response && response === 'roomLocked') {
-            this.isRoomLocked = true;
-        }
+    private lockRoomListener = () => {
+        this.isRoomLocked = true;
     };
 
-    private unlockRoomListener = (response?: string) => {
-        if (response && response === 'roomUnlocked') {
-            this.isRoomLocked = false;
-        }
+    private unlockRoomListener = () => {
+        this.isRoomLocked = false;
     };
 
     private setError(title: string, error: string): Log {

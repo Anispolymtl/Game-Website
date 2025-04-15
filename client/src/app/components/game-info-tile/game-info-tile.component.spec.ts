@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
 import { BoardService } from '@app/services/board/board.service';
 import { CommunicationService } from '@app/services/communication/communication.service';
-import { ValidBoardSizes } from '@common/constants';
+import { VALID_BOARD_SIZES } from '@common/constants';
 import { GameMode } from '@common/enums';
 import { GameInfo } from '@common/interfaces';
 import { of, throwError } from 'rxjs';
@@ -147,7 +147,7 @@ describe('GameInfoTileComponent', () => {
     });
 
     it('should format board size correctly', () => {
-        const expectedSize = `${ValidBoardSizes[mockGame.size][0]} x ${ValidBoardSizes[mockGame.size][1]}`;
+        const expectedSize = `${VALID_BOARD_SIZES[mockGame.size][0]} x ${VALID_BOARD_SIZES[mockGame.size][1]}`;
         const result = component.getSizeAsString();
         expect(result).toBe(expectedSize);
     });

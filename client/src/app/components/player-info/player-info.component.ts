@@ -1,6 +1,6 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
-import { emptyPlayer } from '@common/constants';
+import { EMPTY_PLAYER } from '@common/constants';
 import { DiceOption } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Subscription } from 'rxjs';
@@ -21,7 +21,7 @@ export class PlayerInfoComponent implements OnInit, OnDestroy {
     constructor() {
         this.playerService = inject(PlayerService);
         this.diceOptions = DiceOption;
-        this.currentPlayer = emptyPlayer;
+        this.currentPlayer = EMPTY_PLAYER;
     }
 
     ngOnInit(): void {

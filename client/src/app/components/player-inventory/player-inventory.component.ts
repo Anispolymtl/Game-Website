@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { InventoryFullPopupComponent } from '@app/components/inventory-full-popup/inventory-full-popup/inventory-full-popup.component';
+import { InventoryFullPopupComponent } from '@app/components/inventory-full-popup/inventory-full-popup.component';
 import { InventoryTileComponent } from '@app/components/inventory-tile/inventory-tile.component';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';

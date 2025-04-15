@@ -111,7 +111,7 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
             socket.emit(SocketEvent.ValidateCurrentPlayer, response);
 
             if (isAutoLocked) {
-                this.server.to(roomId).emit(SocketEvent.RoomAutoLock, 'roomLocked');
+                this.server.to(roomId).emit(SocketEvent.RoomLocked);
             }
         } catch (error) {
             throw new Error('Error Validating the player.');
@@ -125,9 +125,9 @@ export class ConnectionGateway implements OnGatewayConnection, OnGatewayDisconne
             const isLocked = this.playerService.toggleRoomLock(roomId);
 
             if (isLocked) {
-                this.server.to(roomId).emit(SocketEvent.RoomLocked, 'roomLocked');
+                this.server.to(roomId).emit(SocketEvent.RoomLocked);
             } else {
-                this.server.to(roomId).emit(SocketEvent.RoomUnlocked, 'roomUnlocked');
+                this.server.to(roomId).emit(SocketEvent.RoomUnlocked);
             }
 
         } catch (error) {

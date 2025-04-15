@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { emptyPlayer } from '@common/constants';
+import { EMPTY_PLAYER } from '@common/constants';
 import { AvatarImage, Player, PlayerAttributes } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -13,14 +13,14 @@ export class PlayerService {
     playerList$: Observable<Player[]>;
     currentPlayer$: Observable<Player>;
 
-    private _currentPlayerSubject = new BehaviorSubject<Player>(emptyPlayer);
+    private _currentPlayerSubject = new BehaviorSubject<Player>(EMPTY_PLAYER);
     private _playerListSubject = new BehaviorSubject<Player[]>([]);
 
     private _playersList: Player[];
     private _currentPlayer: Player;
 
     constructor(private socketService: SocketClientService) {
-        this._currentPlayer = emptyPlayer;
+        this._currentPlayer = EMPTY_PLAYER;
         this._playersList = [];
 
         this.currentPlayer$ = this._currentPlayerSubject.asObservable();

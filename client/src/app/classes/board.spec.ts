@@ -1,11 +1,11 @@
-import { ValidBoardSizes } from '@common/constants';
+import { VALID_BOARD_SIZES } from '@common/constants';
 import { ItemType, TileType } from '@common/enums';
 import { BoardTile, Coords } from '@common/interfaces';
 import { Board } from './board';
 
 describe('Board', () => {
     let board: Board;
-    const validSize = ValidBoardSizes.SMALL;
+    const validSize = VALID_BOARD_SIZES.SMALL;
 
     const INVALID_DIMENSION = 99;
     const TEST_AVATAR_ID = 5;

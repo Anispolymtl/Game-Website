@@ -13,7 +13,6 @@ export enum SocketEvent {
     UpdateCurrentPlayer = 'current-player-update',
     ValidateCurrentPlayer = 'validate-current-player',
     ToggleRoomLock = 'toggling-room-lock',
-    RoomAutoLock = 'room-auto-lock',
     RoomLocked = 'room-has-been-locked',
     RoomUnlocked = 'room-has-been-unlocked',
     MovePlayer = 'move-player',

@@ -146,7 +146,7 @@ describe('ConnectionGateway', () => {
 
             gateway.validateCurrentPlayer(mockSocket as Socket, player);
             expect(mockServer.to(player.roomId)).toBeTruthy();
-            expect(mockServer.to(player.roomId).emit).toBeCalledWith(SocketEvent.RoomAutoLock, 'roomLocked');
+            expect(mockServer.to(player.roomId).emit).toBeCalledWith(SocketEvent.RoomLocked);
         });
         it('should throw error when validation fails', () => {
             const player: Player = {
@@ -222,7 +222,7 @@ describe('ConnectionGateway', () => {
 
             expect(playerService.toggleRoomLock.calledWith(mockSocket.data.roomId)).toBeTruthy();
             expect(mockServer.to).toBeCalledWith(mockSocket.data.roomId);
-            expect(mockServer.to(mockSocket.data.roomId).emit).toBeCalledWith(SocketEvent.RoomLocked, 'roomLocked');
+            expect(mockServer.to(mockSocket.data.roomId).emit).toBeCalledWith(SocketEvent.RoomLocked);
         });
 
         it('should emit roomUnlocked event when room is unlocked', () => {

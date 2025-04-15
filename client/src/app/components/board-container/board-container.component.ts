@@ -13,7 +13,6 @@ import { MouseButton } from '@common/enums';
 })
 export class BoardContainerComponent {
     isEditMode: boolean;
-
     mouseButton = MouseButton;
 
     readonly clickEventService: ClickEventService;

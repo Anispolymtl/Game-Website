@@ -19,8 +19,8 @@ import { Subscription } from 'rxjs';
     styleUrl: './player-chat.component.scss',
 })
 export class PlayerChatComponent implements OnInit, OnDestroy, AfterViewChecked {
-    @Input() gameSessionId!: string | undefined;
-    @Input() playerName!: string | undefined;
+    @Input() gameSessionId: string | undefined = undefined;
+    @Input() playerName: string | undefined = undefined;
     @ViewChild('chatContainer') private chatContainer!: ElementRef;
 
     messages: ChatMessage[];

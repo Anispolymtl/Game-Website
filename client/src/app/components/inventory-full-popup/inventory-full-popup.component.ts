@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { InventoryTileComponent } from '@app/components/inventory-tile/inventory-tile.component';
 import { ItemType } from '@common/enums';
+import { Coords } from '@common/interfaces';
 
 @Component({
     selector: 'app-inventory-full-popup',
@@ -9,13 +10,17 @@ import { ItemType } from '@common/enums';
     styleUrl: './inventory-full-popup.component.scss',
 })
 export class InventoryFullPopupComponent {
-    @Input() inventorySlot1: ItemType;
-    @Input() inventorySlot2: ItemType;
-    @Input() itemPickedUp: ItemType;
-    @Input() itemCoords: { x: number; y: number };
+    @Input() inventorySlot1: ItemType = ItemType.NONE;
+    @Input() inventorySlot2: ItemType = ItemType.NONE;
+    @Input() itemPickedUp: ItemType = ItemType.NONE;
+    @Input() itemCoords: Coords;
     @Output() itemRejected = new EventEmitter<ItemType>();
 
     rejectedItem: ItemType;
+
+    constructor() {
+        this.rejectedItem = ItemType.NONE;
+    }
 
     selectItem(item: ItemType): void {
         this.rejectedItem = item;

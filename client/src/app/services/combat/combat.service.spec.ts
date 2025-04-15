@@ -3,7 +3,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { COMBAT_INFO_TIMER_MS, emptyPlayer } from '@common/constants';
+import { COMBAT_INFO_TIMER_MS, EMPTY_PLAYER } from '@common/constants';
 import { AttackResult, CombatResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { CombatService } from './combat.service';
@@ -20,7 +20,7 @@ describe('CombatService', () => {
         socketServiceMock = jasmine.createSpyObj('SocketClientService', ['on', 'emit']);
         socketServiceMock.on.and.returnValue();
 
-        mockPlayer = { ...emptyPlayer, attributes: { evade: 5 } } as Player;
+        mockPlayer = { ...EMPTY_PLAYER, attributes: { evade: 5 } } as Player;
         playerServiceMock = jasmine.createSpyObj('PlayerService', [], {
             getPlayer: mockPlayer,
         });
@@ -43,8 +43,8 @@ describe('CombatService', () => {
         expect(service.diceRolled).toBeFalse();
         expect(service.isInCombat).toBeFalse();
         expect(service.isPlayerTurn).toBeFalse();
-        expect(service.attacker).toEqual(emptyPlayer);
-        expect(service.defender).toEqual(emptyPlayer);
+        expect(service.attacker).toEqual(EMPTY_PLAYER);
+        expect(service.defender).toEqual(EMPTY_PLAYER);
         expect(service.attackerRoll).toBe(0);
         expect(service.defenderRoll).toBe(0);
     });
@@ -61,8 +61,8 @@ describe('CombatService', () => {
 
     it('should handle combat started event', () => {
         const mockCombatResponse: CombatResponse = {
-            attacker: { ...emptyPlayer, name: 'Attacker' } as Player,
-            defender: { ...emptyPlayer, name: 'Defender' } as Player,
+            attacker: { ...EMPTY_PLAYER, name: 'Attacker' } as Player,
+            defender: { ...EMPTY_PLAYER, name: 'Defender' } as Player,
         };
         service['startCombat'](mockCombatResponse);
 
@@ -73,8 +73,8 @@ describe('CombatService', () => {
 
     it('should handle update combatants event', () => {
         const mockCombatResponse: CombatResponse = {
-            attacker: { ...emptyPlayer, name: 'New Attacker' } as Player,
-            defender: { ...emptyPlayer, name: 'New Defender' } as Player,
+            attacker: { ...EMPTY_PLAYER, name: 'New Attacker' } as Player,
+            defender: { ...EMPTY_PLAYER, name: 'New Defender' } as Player,
         };
         service['updateCombatants'](mockCombatResponse);
 
@@ -173,7 +173,7 @@ describe('CombatService', () => {
 
         it('should show snackbar with winner message when current player wins', () => {
             service.isInCombat = true;
-            const currentPlayer = { ...emptyPlayer, name: 'CurrentPlayer' } as Player;
+            const currentPlayer = { ...EMPTY_PLAYER, name: 'CurrentPlayer' } as Player;
             Object.defineProperty(playerServiceMock, 'getPlayer', { get: () => currentPlayer });
 
             service['combatDone']({ winner: 'CurrentPlayer' });
@@ -184,7 +184,7 @@ describe('CombatService', () => {
 
         it('should show snackbar with loser message when current player loses', () => {
             service.isInCombat = true;
-            const currentPlayer = { ...emptyPlayer, name: 'CurrentPlayer' } as Player;
+            const currentPlayer = { ...EMPTY_PLAYER, name: 'CurrentPlayer' } as Player;
             Object.defineProperty(playerServiceMock, 'getPlayer', { get: () => currentPlayer });
 
             service['combatDone']({ winner: 'OtherPlayer' });
@@ -195,7 +195,7 @@ describe('CombatService', () => {
 
         it('should show snackbar with evaded message when current player evades', () => {
             service.isInCombat = true;
-            const currentPlayer = { ...emptyPlayer, name: 'CurrentPlayer' } as Player;
+            const currentPlayer = { ...EMPTY_PLAYER, name: 'CurrentPlayer' } as Player;
             Object.defineProperty(playerServiceMock, 'getPlayer', { get: () => currentPlayer });
 
             service['combatDone']({ evaded: 'CurrentPlayer' });
@@ -206,7 +206,7 @@ describe('CombatService', () => {
 
         it('should show snackbar with enemy evaded message when opponent evades', () => {
             service.isInCombat = true;
-            const currentPlayer = { ...emptyPlayer, name: 'CurrentPlayer' } as Player;
+            const currentPlayer = { ...EMPTY_PLAYER, name: 'CurrentPlayer' } as Player;
             Object.defineProperty(playerServiceMock, 'getPlayer', { get: () => currentPlayer });
 
             service['combatDone']({ evaded: 'OtherPlayer' });

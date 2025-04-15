@@ -10,7 +10,7 @@ import { BasicAttributes } from '@common/interfaces';
 })
 export class InitialAttributesComponent {
     @Input() attributes: BasicAttributes[] = [];
-    @Input() characterForm: FormGroup;
+    @Input() characterForm: FormGroup = new FormGroup({});
 
     get selectedD6(): string {
         return this.characterForm.get('selectedDiceAttribute')?.value;

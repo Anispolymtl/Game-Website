@@ -14,8 +14,8 @@ import {
     BONUS_ATTRIBUTE_VALUE,
     DEFAULT_ATTRIBUTE_VALUE,
     DEFAULT_IMAGE_INDEX,
-    initialAttributes,
-    initialImages,
+    INITIAL_ATTRIBUTES,
+    INITIAL_IMAGES,
     KICK_REDIRECT_DELAY,
     MAX_NAME_CHARACTERS,
     MIN_NAME_CHARACTERS,
@@ -63,8 +63,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.notificationService = inject(NotificationPopupService);
         this.socketService = inject(SocketClientService);
         this.currentImg = DEFAULT_IMAGE_INDEX;
-        this.images = initialImages;
-        this.attributes = initialAttributes;
+        this.images = INITIAL_IMAGES;
+        this.attributes = INITIAL_ATTRIBUTES;
         this.currentPlayer = this.playerService.getPlayer;
         this.setupSocketListener();
 
@@ -265,11 +265,9 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         }
     };
 
-    private roomLockedListener = (isLocked?: boolean) => {
-        if (isLocked) {
-            this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
-            this.notificationService.showLockError(this.setError('La salle a été vérouillé.', 'Veuillez réessayer ou quitter vers le menu.'));
-        }
+    private roomLockedListener = () => {
+        this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
+        this.notificationService.showLockError(this.setError('La salle a été vérouillé.', 'Veuillez réessayer ou quitter vers le menu.'));
     };
 
     private hasBeenKickedListener = (playerId?: string) => {
