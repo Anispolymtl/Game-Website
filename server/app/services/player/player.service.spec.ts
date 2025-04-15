@@ -1,6 +1,6 @@
 import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { emptyPlayer, MIN_ROOM_PLAYERS } from '@common/constants';
+import { EMPTY_PLAYER, MIN_ROOM_PLAYERS } from '@common/constants';
 import { Player } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Socket } from 'socket.io';
@@ -268,7 +268,7 @@ describe('PlayerService', () => {
 
         roomServiceMock.getRoomInfo.mockReturnValue(undefined);
         const result = playerService.getPlayer(playerId, roomId);
-        expect(result).toBe(emptyPlayer);
+        expect(result).toBe(EMPTY_PLAYER);
     });
 
     it('should return an error if the room does not exist', () => {

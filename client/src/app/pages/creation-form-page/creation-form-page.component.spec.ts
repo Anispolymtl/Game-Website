@@ -137,7 +137,6 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should call playerService.checkAvatarAvailability when updateAvatarsAvailability is called', () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         component['updateAvatarsAvailability']();
         expect(playerService.checkAvatarAvailability).toHaveBeenCalledWith(component.images);
     });
@@ -234,7 +233,7 @@ describe('CreationFormPageComponent', () => {
             roomId: 'testRoomId',
         };
 
-        component['roomLockedListener'](true);
+        component['roomLockedListener']();
 
         expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom, 'testRoomId');
         expect(notificationPopupService.showLockError).toHaveBeenCalled();
@@ -460,12 +459,6 @@ describe('CreationFormPageComponent', () => {
 
         expect(component.images[0].ownerId).toBe('');
         expect(component.images[0].isTaken).toBeFalse();
-    });
-
-    it('should handle roomLockedListener with undefined parameter', () => {
-        component['roomLockedListener'](undefined);
-        expect(socketService.emit).not.toHaveBeenCalled();
-        expect(notificationPopupService.showLockError).not.toHaveBeenCalled();
     });
 
     it('should handle hasBeenKickedListener with undefined playerId', () => {

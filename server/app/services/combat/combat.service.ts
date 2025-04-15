@@ -138,9 +138,9 @@ export class CombatService {
     private combatTurn(roomInfo: RoomInfo, combatOption: CombatOption): CombatDone {
         const turnAttackerId = roomInfo.combatOrder[roomInfo.currentAttacker];
         const turnAttacker = roomInfo.getPlayer(turnAttackerId);
-        let combatEndMessage: CombatDone;
 
-        combatEndMessage = combatOption === CombatOption.EVADE && turnAttacker.attributes.evade > 0 ? this.evade(roomInfo) : this.attack(roomInfo);
+        const combatEndMessage: CombatDone = 
+            combatOption === CombatOption.EVADE && turnAttacker.attributes.evade > 0 ? this.evade(roomInfo) : this.attack(roomInfo);
     
 
         const attacker = roomInfo.getPlayer(roomInfo.combatOrder[0]);
