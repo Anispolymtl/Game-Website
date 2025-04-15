@@ -1,9 +1,10 @@
 @if (log) {
-<h3 class="title">{{ log.title }}</h3>
-@if (log.errors.length) {
-<ul class="error-list">
-    @for (error of log.errors; track $index) {
-    <li class="error">{{ error }}</li>
-    }
-</ul>
-} }
+    <h3 class="title">{{ log.title }}</h3>
+    @if (log.errors.length) {
+    <ul class="error-list">
+        @for (error of log.errors; track $index) {
+            <li class="error">{{ error }}</li>
+        }
+    </ul>
+    } 
+}

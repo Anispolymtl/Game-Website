@@ -5,7 +5,7 @@ import { VisualBoardTile } from '@app/interfaces/interfaces';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
 import { ClickEventService } from '@app/services/click-event/click-event.service';
 import { ImageService } from '@app/services/image/image.service';
-import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/enums';
 import { Observable, Subscription } from 'rxjs';
 
 @Component({
@@ -18,14 +18,13 @@ import { Observable, Subscription } from 'rxjs';
 export class BoardTileComponent implements OnInit, OnDestroy {
     @ViewChild('itemImageElem', { static: false }) itemImageElem!: ElementRef<HTMLImageElement>;
 
-    @Input() tile$: Observable<VisualBoardTile>;
-    @Input() x: number;
-    @Input() y: number;
-    @Input() tileVisualSize: [string, string];
-    @Input() isEditMode: boolean;
+    @Input() tile$!: Observable<VisualBoardTile>;
+    @Input() x: number = 0;
+    @Input() y: number = 0;
+    @Input() tileVisualSize: [string, string] = ['', ''];
+    @Input() isEditMode: boolean = false;
 
     @Output() clickEvent = new EventEmitter<TileClickEvent>();
-    tileSubscription: Subscription;
 
     isPopup: boolean;
     isBeingDragged: boolean;
@@ -37,20 +36,25 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     itemImage: string;
     tileImage: string;
     avatarImage: string;
+
+    private tileSubscription: Subscription;
+
     private readonly imageService: ImageService;
     private readonly clickEventService: ClickEventService;
 
     constructor() {
+        this.imageService = inject(ImageService);
+        this.clickEventService = inject(ClickEventService);
+
         this.isPopup = false;
+        this.isBeingDragged = false;
+        this.isHighlighted = false;
+        this.isPath = false;
+        this.isAction = false;
+        this.imageStyle = '';
         this.itemImage = '';
         this.tileImage = '';
         this.avatarImage = '';
-
-        this.isBeingDragged = false;
-        this.imageStyle = '';
-
-        this.imageService = inject(ImageService);
-        this.clickEventService = inject(ClickEventService);
     }
 
     ngOnInit(): void {

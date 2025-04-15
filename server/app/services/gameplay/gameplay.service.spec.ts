@@ -1,15 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable max-lines */
-import { RoomInfo } from '@app-server/classes/room-info/roomInfo';
+import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { Timer } from '@app-server/classes/timer/timer';
-import { GameEvents } from '@app-server/constants/game-events';
+import { GameEvents } from '@app-server/constants/enums';
 import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { DiceOption, GameMode, ItemType, TileType } from '@common/constants';
+import { DiceOption, GameMode, ItemType, TileType } from '@common/enums';
 import { Coords, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -20,7 +20,6 @@ import { GameplayService } from './gameplay.service';
 describe('GameplayService', () => {
     let gameplayService: GameplayService;
     let roomService: jest.Mocked<RoomStateService>;
-    let helperService: jest.Mocked<HelperService>;
     let movementService: jest.Mocked<CharacterMovementService>;
     let combatService: jest.Mocked<CombatService>;
 
@@ -171,7 +170,7 @@ describe('GameplayService', () => {
         }),
     } as unknown as RoomInfo;
 
-    jest.mock('@app-server/classes/room-info/roomInfo', () => ({
+    jest.mock('@app-server/classes/room-info/room-info', () => ({
         roomInfo: jest.fn().mockImplementation(() => roomInfoMock2),
     }));
 
@@ -257,7 +256,6 @@ describe('GameplayService', () => {
 
         gameplayService = module.get<GameplayService>(GameplayService);
         roomService = module.get(RoomStateService);
-        helperService = module.get(HelperService);
         movementService = module.get(CharacterMovementService);
         combatService = module.get(CombatService);
     });
@@ -266,9 +264,8 @@ describe('GameplayService', () => {
         expect(gameplayService).toBeDefined();
     });
 
-    it('devrait récupérer les infos de la salle et le joueur', async () => {
+    it('should fetch the room information and the players', async () => {
         const ids = { room: 'room1', player: 'player1' };
-        // Mock the room info with proper player data
         const mockRoom = {
             ...roomInfoMock2,
             getPlayer: jest.fn().mockReturnValue({
@@ -285,7 +282,7 @@ describe('GameplayService', () => {
     });
 
     describe('killPlayer', () => {
-        it('devrait invalider le tour du joueur si c\'est son tour', async () => {
+        it('should invalidate player turn if it is not his turn', async () => {
             const ids = { room: 'room1', player: 'player1' };
             const roomInfoMock = {
                 turnOrder: ['player1', 'player2', 'player3'],
@@ -299,7 +296,7 @@ describe('GameplayService', () => {
             expect(invalidatePlayerTurnMock).toHaveBeenCalledWith(roomInfoMock.getPlayer('player1'));
         });
 
-        it('ne devrait pas invalider le tour du joueur si ce n\'est pas son tour', async () => {
+        it('should not invalidate player turn if it is not his turn', async () => {
             const ids = { room: 'room1', player: 'player2' };
             const roomInfoMock = {
                 turnOrder: ['player1', 'player2', 'player3'],
@@ -315,7 +312,7 @@ describe('GameplayService', () => {
     });
 
     describe('kickLastPlayer', () => {
-        it('devrait envoyer un message au joueur et le retirer de la salle', () => {
+        it('should sens a message to the player and remove him from the room', () => {
             const roomInfo = {
                 id: 'room1',
                 emitToPlayer: jest.fn()
@@ -326,7 +323,7 @@ describe('GameplayService', () => {
             gameplayService['kickLastPlayer'](roomInfo, 'player1', server4);
 
             expect(roomInfo.emitToPlayer).toHaveBeenCalledWith(
-                SocketEvent.kickedFromGame,
+                SocketEvent.KickedFromGame,
                 expect.objectContaining({ title: expect.any(String), errors: expect.any(Array) }),
                 'player1'
             );
@@ -336,7 +333,7 @@ describe('GameplayService', () => {
     });
 
     describe('updatePlayerLeaving', () => {
-        it('devrait gérer le départ d’un joueur correctement', () => {
+        it('should handle player leaving correctly', () => {
             const roomInfo = {
                 id: 'room1',
                 isDebug: true,
@@ -363,7 +360,7 @@ describe('GameplayService', () => {
     });
 
     describe('finishGame', () => {
-        it('devrait annoncer le gagnant et supprimer la salle', () => {
+        it('should annonce winner and delete the room', () => {
             const roomInfo = {
                 winner: 'player1',
                 getPlayer: jest.fn(() => ({ name: 'Player1' })),
@@ -376,13 +373,13 @@ describe('GameplayService', () => {
 
             gameplayService.finishGame('room1');
 
-            expect(roomInfo.emitToPlayer).toHaveBeenCalledWith(SocketEvent.kickedFromGame, expect.any(Object), 'player1');
+            expect(roomInfo.emitToPlayer).toHaveBeenCalledWith(SocketEvent.EndGame, expect.any(Object), 'player1');
             expect(roomService.deleteRoom).toHaveBeenCalledWith('room1');
         });
     });
 
     describe('warpRequest, evadeAttempt and attackAttempt', () => {
-        it('devrait déléguer les appels aux services correspondants', () => {
+        it('should delegate calls to the corresponding services', () => {
             jest.spyOn(movementService, 'warpRequest').mockReturnValue(true);
             jest.spyOn(combatService, 'evadeAttempt').mockImplementation();
             jest.spyOn(combatService, 'attackAttempt').mockImplementation();
@@ -587,7 +584,7 @@ describe('GameplayService', () => {
             })),
         } as unknown as RoomInfo;
 
-        const shuffledMock = jest.spyOn(helperService, 'shuffleArray').mockImplementation((arr) => arr.reverse());
+        const shuffledMock = jest.spyOn((gameplayService as any), 'shuffleArray').mockImplementation((arr) => arr);
         const findStartingPosMock = jest.spyOn(gameplayService, 'findStartingPos' as any).mockReturnValue([
             { x: 1, y: 1 },
             { x: 2, y: 2 },
@@ -643,7 +640,6 @@ describe('GameplayService', () => {
     });
 
     it('should invalidate the player turn by setting action and movement to 0', () => {
-        // Création d'un joueur de test avec des valeurs non nulles pour action et movement.
         const testPlayer: Player = {
             id: 'test-id',
             roomId: 'room1',
@@ -662,10 +658,8 @@ describe('GameplayService', () => {
             },
         } as unknown as Player;
 
-        // Appel de la méthode privée via la notation par crochets.
         (gameplayService as any)['invalidatePlayerTurn'](testPlayer);
 
-        // Vérifier que les attributs action et movement ont bien été mis à 0.
         expect(testPlayer.attributes.action).toBe(0);
         expect(testPlayer.attributes.movement).toBe(0);
     });
@@ -695,7 +689,7 @@ describe('GameplayService', () => {
                 ...roomInfoMock2,
                 gameMode: GameMode.CTF,
                 isDebug: false,
-                board: [[{ type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.NONE }]],
+                board: [[{ type: TileType.BASE, item: ItemType.RANDOM }, { type: TileType.BASE, item: ItemType.NONE }]],
                 turnOrder: ['player1', 'player2'],
                 getPlayer: jest.fn().mockReturnValue({ name: 'Player1' }),
                 getBoardTile: jest.fn(),
@@ -706,7 +700,7 @@ describe('GameplayService', () => {
             jest.spyOn(gameplayService as any, 'selectStartingPos').mockImplementation();
             jest.spyOn(gameplayService as any, 'replaceRandomItems').mockImplementation();
 
-            gameplayService.startGame(roomInfoMock.id, false);  // Ajout de l'appel à startGame
+            gameplayService.startGame(roomInfoMock.id, false);
 
             expect(roomInfoMock.isDebug).toBe(false);
             expect(gameplayService['assignTeams']).toHaveBeenCalledWith(roomInfoMock);
@@ -763,7 +757,7 @@ describe('GameplayService', () => {
                 getPlayer: jest.fn((id) => players.find((p) => p.id === id)),
             } as unknown as RoomInfo;
 
-            jest.spyOn(helperService, 'shuffleArray').mockImplementation((arr) => arr);
+            jest.spyOn((gameplayService as any), 'shuffleArray').mockImplementation((arr) => arr);
 
             gameplayService['assignTeams'](roomInfo);
 
@@ -780,15 +774,15 @@ describe('GameplayService', () => {
     describe('replaceRandomItems', () => {
         it('should replace random items on the board', () => {
             const board: GameBoardTile[][] = [
-                [{ type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.NONE }],
-                [{ type: TileType.BASE, item: ItemType.RAND }, { type: TileType.BASE, item: ItemType.COND1 }]
+                [{ type: TileType.BASE, item: ItemType.RANDOM }, { type: TileType.BASE, item: ItemType.NONE }],
+                [{ type: TileType.BASE, item: ItemType.RANDOM }, { type: TileType.BASE, item: ItemType.CONDITION1 }]
             ];
 
             gameplayService['replaceRandomItems'](board);
 
             board.forEach((row) => {
                 row.forEach((tile) => {
-                    expect(tile.item).not.toBe(ItemType.RAND);
+                    expect(tile.item).not.toBe(ItemType.RANDOM);
                 });
             });
         });
@@ -824,7 +818,7 @@ describe('GameplayService', () => {
                 getPlayerCoords: jest.fn().mockReturnValue({ init: { x: 0, y: 0 } }),
             } as unknown as RoomInfo;
 
-            jest.spyOn(helperService, 'shuffleArray').mockImplementation((arr) => arr);
+            jest.spyOn((gameplayService as any), 'shuffleArray').mockImplementation((arr) => arr);
 
             const result = gameplayService['selectStartingPos'](roomInfo);
 
@@ -833,4 +827,34 @@ describe('GameplayService', () => {
             expect(roomInfo.getBoardTile).toHaveBeenCalled();
         });
     });
+
+    describe('shuffleArray', () => {
+        const ARRAY_ELEMENT = 42;
+        const SHUFFLE_TIME = 10;
+        const ORIGINAL_ARRAY = [1, 2, 0, 2, 0];
+        const DIFFERENT_ARRAY = 5;
+
+        it('should return an array with the same elements in a different order', () => {
+          const shuffledArray = gameplayService['shuffleArray']([...ORIGINAL_ARRAY]);
+    
+          expect(shuffledArray).toHaveLength(ORIGINAL_ARRAY.length);
+          expect(shuffledArray.sort()).toEqual(ORIGINAL_ARRAY.sort());
+    
+          let differentOrderCount = 0;
+          for (let i = 0; i < SHUFFLE_TIME; i++) {
+            if (gameplayService['shuffleArray']([...ORIGINAL_ARRAY]).join('') !== ORIGINAL_ARRAY.join('')) {
+              differentOrderCount++;
+            }
+          }
+          expect(differentOrderCount).toBeGreaterThan(DIFFERENT_ARRAY);
+        });
+    
+        it('should return an empty array when given an empty array', () => {
+          expect(gameplayService['shuffleArray']([])).toEqual([]);
+        });
+    
+        it('should return the same array when it has one element', () => {
+          expect(gameplayService['shuffleArray']([ARRAY_ELEMENT])).toEqual([ARRAY_ELEMENT]);
+        });
+      });
 });

@@ -1,4 +1,5 @@
-import { BoardSizeKey, GameMode, ValidBoardSizes } from '@common/constants';
+import { BoardSizeKey, VALID_BOARD_SIZES } from '@common/constants';
+import { GameMode } from '@common/enums';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsArray, IsBoolean, IsDate, IsDefined, IsEnum, IsOptional, IsString, ValidateNested } from 'class-validator';
@@ -37,7 +38,7 @@ export class GameInfoDto {
     visibility: boolean;
 
     @ApiProperty()
-    @IsEnum(Object.keys(ValidBoardSizes))
+    @IsEnum(Object.keys(VALID_BOARD_SIZES))
     @IsDefined()
     size: BoardSizeKey;
 

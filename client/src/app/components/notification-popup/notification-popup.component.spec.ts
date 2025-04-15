@@ -3,38 +3,11 @@ import { Router } from '@angular/router';
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { DiceOption } from '@common/constants';
+import { DiceOption } from '@common/enums';
 import { Log, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject, of } from 'rxjs';
 import { NotificationPopupComponent } from './notification-popup.component';
-
-const playerMock: Player = {
-    id: 'someId',
-    name: 'Alice',
-    avatar: 1,
-    score: 0,
-    roomId: '123',
-    isOrganizer: false,
-    isVirtual: false,
-    isReady: false,
-    isPlaying: false,
-    isActive: false,
-    isWinner: false,
-    attributes: {
-        attack: 0,
-        defense: 0,
-        speed: 0,
-        health: 0,
-        maxHealth: 0,
-        movement: 0,
-        action: 0,
-        evade: 0,
-        d4: DiceOption.NONE,
-        d6: DiceOption.NONE,
-    },
-    inventory: [],
-};
 
 describe('NotificationPopupComponent', () => {
     let component: NotificationPopupComponent;
@@ -44,6 +17,33 @@ describe('NotificationPopupComponent', () => {
     let routerSpy: jasmine.SpyObj<Router>;
     let socketSpy: jasmine.SpyObj<SocketClientService>;
     let playerServiceSpy: jasmine.SpyObj<PlayerService>;
+
+    const playerMock: Player = {
+        id: 'someId',
+        name: 'Alice',
+        avatar: 1,
+        score: 0,
+        roomId: '123',
+        isOrganizer: false,
+        isVirtual: false,
+        isReady: false,
+        isPlaying: false,
+        isActive: false,
+        isWinner: false,
+        attributes: {
+            attack: 0,
+            defense: 0,
+            speed: 0,
+            health: 0,
+            maxHealth: 0,
+            movement: 0,
+            action: 0,
+            evade: 0,
+            d4: DiceOption.NONE,
+            d6: DiceOption.NONE,
+        },
+        inventory: [],
+    };
 
     beforeEach(async () => {
         playerServiceSpy = jasmine.createSpyObj<PlayerService>('PlayerService', ['setPlayerList', 'setCurrentPlayer'], {
@@ -191,15 +191,12 @@ describe('NotificationPopupComponent', () => {
     });
 
     describe('navigateToHome', () => {
-        it('should emit leaveRoom event, navigate to home, and clear errors', () => {
-            // We need to make socketSpy.emit return undefined to avoid any issues
+        it('should emit leaveRoom event, navigate to home, and clear errors', async () => {
             socketSpy.emit.and.returnValue(undefined);
 
-            // Call the method
-            component.navigateToHome();
+            await component.navigateToHome(true);
 
-            // Verify the expected behaviors
-            expect(socketSpy.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom, playerMock.roomId);
+            expect(socketSpy.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom, playerMock.roomId);
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
             expect(notificationPopupService.clearError).toHaveBeenCalled();
         });

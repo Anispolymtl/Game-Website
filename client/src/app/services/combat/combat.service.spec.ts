@@ -3,7 +3,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { COMBAT_INFO_TIMER_MS, emptyPlayer } from '@common/constants';
+import { COMBAT_INFO_TIMER_MS, EMPTY_PLAYER } from '@common/constants';
 import { AttackResult, CombatResponse, Player } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { CombatService } from './combat.service';
@@ -18,9 +18,9 @@ describe('CombatService', () => {
     beforeEach(() => {
         snackBarMock = jasmine.createSpyObj('MatSnackBar', ['open']);
         socketServiceMock = jasmine.createSpyObj('SocketClientService', ['on', 'emit']);
-        socketServiceMock.on.and.returnValue(); // Mock the on method to do nothing
+        socketServiceMock.on.and.returnValue();
 
-        mockPlayer = { ...emptyPlayer, attributes: { evade: 5 } } as Player;
+        mockPlayer = { ...EMPTY_PLAYER, attributes: { evade: 5 } } as Player;
         playerServiceMock = jasmine.createSpyObj('PlayerService', [], {
             getPlayer: mockPlayer,
         });
@@ -42,33 +42,27 @@ describe('CombatService', () => {
         expect(service).toBeTruthy();
         expect(service.diceRolled).toBeFalse();
         expect(service.isInCombat).toBeFalse();
-        expect(service.isTurn).toBeFalse();
-        expect(service.attacker).toEqual(emptyPlayer);
-        expect(service.defender).toEqual(emptyPlayer);
+        expect(service.isPlayerTurn).toBeFalse();
+        expect(service.attacker).toEqual(EMPTY_PLAYER);
+        expect(service.defender).toEqual(EMPTY_PLAYER);
         expect(service.attackerRoll).toBe(0);
         expect(service.defenderRoll).toBe(0);
     });
 
     it('should configure all socket events on initialization', () => {
-        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.combatStarted, jasmine.any(Function));
-        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.updateCombatants, jasmine.any(Function));
-        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.beginAttackTurn, jasmine.any(Function));
-        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.combatInfo, jasmine.any(Function));
-        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.combatDone, jasmine.any(Function));
-        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.kickedFromGame, jasmine.any(Function));
-        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.updateDiceResults, jasmine.any(Function));
-    });
-
-    it('combat end should open snackbar', () => {
-        service['combatDone']('combatDone');
-
-        expect(snackBarMock.open).toHaveBeenCalled();
+        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.CombatStarted, jasmine.any(Function));
+        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.UpdateCombatants, jasmine.any(Function));
+        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.BeginAttackTurn, jasmine.any(Function));
+        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.CombatInfo, jasmine.any(Function));
+        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.CombatDone, jasmine.any(Function));
+        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.KickedFromGame, jasmine.any(Function));
+        expect(socketServiceMock.on).toHaveBeenCalledWith(SocketEvent.UpdateDiceResults, jasmine.any(Function));
     });
 
     it('should handle combat started event', () => {
         const mockCombatResponse: CombatResponse = {
-            attacker: { ...emptyPlayer, name: 'Attacker' } as Player,
-            defender: { ...emptyPlayer, name: 'Defender' } as Player,
+            attacker: { ...EMPTY_PLAYER, name: 'Attacker' } as Player,
+            defender: { ...EMPTY_PLAYER, name: 'Defender' } as Player,
         };
         service['startCombat'](mockCombatResponse);
 
@@ -79,8 +73,8 @@ describe('CombatService', () => {
 
     it('should handle update combatants event', () => {
         const mockCombatResponse: CombatResponse = {
-            attacker: { ...emptyPlayer, name: 'New Attacker' } as Player,
-            defender: { ...emptyPlayer, name: 'New Defender' } as Player,
+            attacker: { ...EMPTY_PLAYER, name: 'New Attacker' } as Player,
+            defender: { ...EMPTY_PLAYER, name: 'New Defender' } as Player,
         };
         service['updateCombatants'](mockCombatResponse);
 
@@ -92,7 +86,7 @@ describe('CombatService', () => {
         jasmine.clock().install();
         const mockCombatInfo = 'player won';
         service.showCombatInfo(mockCombatInfo);
-        expect(service.isTurn).toBeFalse();
+        expect(service.isPlayerTurn).toBeFalse();
         expect(service.combatInfo).toBe(mockCombatInfo);
 
         jasmine.clock().tick(COMBAT_INFO_TIMER_MS);
@@ -102,13 +96,13 @@ describe('CombatService', () => {
     });
 
     it('should evade correctly', () => {
-        service.isTurn = true;
+        service.isPlayerTurn = true;
         service.evade();
-        expect(service['socketService'].emit).toHaveBeenCalledWith(SocketEvent.evadeAttempt);
+        expect(service['socketService'].emit).toHaveBeenCalledWith(SocketEvent.EvadeAttempt);
     });
 
     it('should not evade if it isnt players turn', () => {
-        service.isTurn = false;
+        service.isPlayerTurn = false;
         service.evade();
         expect(service['socketService'].emit).not.toHaveBeenCalled();
     });
@@ -118,27 +112,19 @@ describe('CombatService', () => {
 
         expect(service.diceRolled).toBeFalse();
         expect(service.isInCombat).toBeFalse();
-        expect(service.isTurn).toBeFalse();
+        expect(service.isPlayerTurn).toBeFalse();
     });
 
     it('should attack correctly', () => {
-        service.isTurn = true;
+        service.isPlayerTurn = true;
         service.attack();
-        expect(service['socketService'].emit).toHaveBeenCalledWith(SocketEvent.attackAttempt);
+        expect(service['socketService'].emit).toHaveBeenCalledWith(SocketEvent.AttackAttempt);
     });
 
     it('should attack correctly', () => {
-        service.isTurn = false;
+        service.isPlayerTurn = false;
         service.attack();
         expect(service['socketService'].emit).not.toHaveBeenCalled();
-    });
-
-    it('should treat combatDone correctly', () => {
-        const mockMessage = 'message';
-        // Ne pas créer un nouveau spy si snackBar est déjà un spy
-        service['combatDone'](mockMessage);
-        expect(service.isInCombat).toBeFalse();
-        expect(snackBarMock.open).toHaveBeenCalled();
     });
 
     it('should update Dice results correctly', () => {
@@ -157,26 +143,86 @@ describe('CombatService', () => {
     });
 
     it('should handle team combat error', () => {
-        // Créer d'abord le service pour s'assurer que configureSockets() est appelé
         service = TestBed.inject(CombatService);
 
-        // Créer spy pour notificationService
         const notificationServiceSpy = spyOn(service['notificationService'], 'showError');
 
-        // Trouver et exécuter le callback pour teamCombatError
-        const teamCombatErrorCallback = socketServiceMock.on.calls.all().find((call) => call.args[0] === SocketEvent.teamCombatError)?.args[1] as (
+        const teamCombatErrorCallback = socketServiceMock.on.calls.all().find((call) => call.args[0] === SocketEvent.TeamCombatError)?.args[1] as (
             data: void,
         ) => void;
 
         if (teamCombatErrorCallback) {
-            // Exécuter le callback avec undefined comme argument
             teamCombatErrorCallback(undefined);
         }
 
-        // Vérifier que showError a été appelé avec les bons paramètres
         expect(notificationServiceSpy).toHaveBeenCalledWith({
             title: 'Combat impossible',
             errors: ['Vous ne pouvez pas attaquer un joueur de votre équipe!'],
+        });
+    });
+
+    describe('combatDone', () => {
+        it('should set isInCombat to false and handle undefined combatResult', () => {
+            service.isInCombat = true;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            service['combatDone'](null as any);
+
+            expect(service.isInCombat).toBeFalse();
+            expect(snackBarMock.open).not.toHaveBeenCalled();
+        });
+
+        it('should show snackbar with winner message when current player wins', () => {
+            service.isInCombat = true;
+            const currentPlayer = { ...EMPTY_PLAYER, name: 'CurrentPlayer' } as Player;
+            Object.defineProperty(playerServiceMock, 'getPlayer', { get: () => currentPlayer });
+
+            service['combatDone']({ winner: 'CurrentPlayer' });
+
+            expect(service.isInCombat).toBeFalse();
+            expect(snackBarMock.open).toHaveBeenCalledWith('Vous avez remporter le combat!', 'Close', jasmine.any(Object));
+        });
+
+        it('should show snackbar with loser message when current player loses', () => {
+            service.isInCombat = true;
+            const currentPlayer = { ...EMPTY_PLAYER, name: 'CurrentPlayer' } as Player;
+            Object.defineProperty(playerServiceMock, 'getPlayer', { get: () => currentPlayer });
+
+            service['combatDone']({ winner: 'OtherPlayer' });
+
+            expect(service.isInCombat).toBeFalse();
+            expect(snackBarMock.open).toHaveBeenCalledWith('Vous avez perdu le combat!', 'Close', jasmine.any(Object));
+        });
+
+        it('should show snackbar with evaded message when current player evades', () => {
+            service.isInCombat = true;
+            const currentPlayer = { ...EMPTY_PLAYER, name: 'CurrentPlayer' } as Player;
+            Object.defineProperty(playerServiceMock, 'getPlayer', { get: () => currentPlayer });
+
+            service['combatDone']({ evaded: 'CurrentPlayer' });
+
+            expect(service.isInCombat).toBeFalse();
+            expect(snackBarMock.open).toHaveBeenCalledWith('Vous avez réussi a vous évader!', 'Close', jasmine.any(Object));
+        });
+
+        it('should show snackbar with enemy evaded message when opponent evades', () => {
+            service.isInCombat = true;
+            const currentPlayer = { ...EMPTY_PLAYER, name: 'CurrentPlayer' } as Player;
+            Object.defineProperty(playerServiceMock, 'getPlayer', { get: () => currentPlayer });
+
+            service['combatDone']({ evaded: 'OtherPlayer' });
+
+            expect(service.isInCombat).toBeFalse();
+            expect(snackBarMock.open).toHaveBeenCalledWith("Le combatant enemie s'est évadé!", 'Close', jasmine.any(Object));
+        });
+
+        it('should show custom message when provided', () => {
+            service.isInCombat = true;
+            const customMessage = 'Custom combat message';
+
+            service['combatDone']({ message: customMessage });
+
+            expect(service.isInCombat).toBeFalse();
+            expect(snackBarMock.open).toHaveBeenCalledWith(customMessage, 'Close', jasmine.any(Object));
         });
     });
 });

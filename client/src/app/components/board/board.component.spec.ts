@@ -20,7 +20,6 @@ describe('BoardComponent', () => {
     let mockRouter: jasmine.SpyObj<Router>;
     let subject: BehaviorSubject<void>;
 
-    // Constants to avoid magic numbers
     const BOARD_HEIGHT = 10;
     const BOARD_WIDTH = 10;
     const TEST_ARRAY_SIZE = 5;
@@ -31,7 +30,7 @@ describe('BoardComponent', () => {
     const createComponent = () => {
         fixture = TestBed.createComponent(BoardComponent);
         component = fixture.componentInstance;
-        component.captureElement = { nativeElement: document.createElement('div') } as ElementRef;
+        component['_captureElement'] = { nativeElement: document.createElement('div') } as ElementRef;
         fixture.detectChanges();
     };
 
@@ -148,31 +147,6 @@ describe('BoardComponent', () => {
             expect(mockRouter.navigate).not.toHaveBeenCalledWith([ADMIN_URL]);
         });
     });
-
-    // describe('screenshot functionality', () => {
-    //     it('should handle screenshot process', async () => {
-    //         createComponent();
-
-    //         mockBoardService.uploadImage.and.returnValue(new BehaviorSubject<HttpResponse<void>>(undefined));
-
-    //         // Expose and call the private method for testing
-    //         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    //         (component as any).screenShot();
-
-    //         expect(mockBoardService.uploadImage).toHaveBeenCalled();
-    //     });
-
-    //     it('should not call html2canvas if captureElement is not defined', () => {
-    //         createComponent();
-    //         component.captureElement = undefined as unknown as ElementRef;
-
-    //         // Expose and call the private method for testing
-    //         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    //         (component as any).screenShot();
-
-    //         expect(html2canvas.call).not.toHaveBeenCalled();
-    //     });
-    // });
 
     it('should unsubscribe from screenshot subscription on destroy', () => {
         createComponent();

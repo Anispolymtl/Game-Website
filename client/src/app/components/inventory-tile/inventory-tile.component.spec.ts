@@ -1,12 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType } from '@common/constants';
+import { ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE } from '@common/constants';
+import { ItemType } from '@common/enums';
 import { InventoryTileComponent } from './inventory-tile.component';
 
 describe('InventoryTileComponent', () => {
     let component: InventoryTileComponent;
     let fixture: ComponentFixture<InventoryTileComponent>;
-    const mockType = ItemType.ATTR1;
+    const mockType = ItemType.ATTRIBUTE1;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
@@ -41,7 +42,8 @@ describe('InventoryTileComponent', () => {
     });
 
     it('should handle new item correctly', () => {
-        component.onNewItem();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any).onNewItem();
 
         expect(component.itemDescription).toBe(ITEM_TYPE_DESCRIPTIONS[mockType]);
         expect(component.itemTitle).toBe(ITEM_TYPE_TITLE[mockType]);

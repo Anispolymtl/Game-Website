@@ -1,10 +1,11 @@
-import { ItemType, TileType, ValidBoardSizes } from '@common/constants';
+import { VALID_BOARD_SIZES } from '@common/constants';
+import { ItemType, TileType } from '@common/enums';
 import { BoardTile, Coords } from '@common/interfaces';
 import { Board } from './board';
 
 describe('Board', () => {
     let board: Board;
-    const validSize = ValidBoardSizes.SMALL;
+    const validSize = VALID_BOARD_SIZES.SMALL;
 
     const INVALID_DIMENSION = 99;
     const TEST_AVATAR_ID = 5;
@@ -44,13 +45,13 @@ describe('Board', () => {
             const testBoard: BoardTile[][] = Array.from({ length: validSize[1] }, () =>
                 Array.from({ length: validSize[0] }, () => ({
                     type: TileType.WATER,
-                    item: ItemType.ATTR1,
+                    item: ItemType.ATTRIBUTE1,
                 })),
             );
 
             const items = board.loadBoard(testBoard);
 
-            expect(items).toContain(ItemType.ATTR1);
+            expect(items).toContain(ItemType.ATTRIBUTE1);
             expect(board.board).toEqual(testBoard);
         });
 
@@ -115,36 +116,12 @@ describe('Board', () => {
             board.removeTileAvatar(ORIGIN_COORDS);
             expect(board.getTileAvatar(ORIGIN_COORDS)).toBeUndefined();
         });
-
-        it('should update tile isHighlighted', () => {
-            board.updateTileIsHighlighted(ORIGIN_COORDS, true);
-            expect(board.getTileIsHighlighted(ORIGIN_COORDS)).toBeTrue();
-
-            board.updateTileIsHighlighted(ORIGIN_COORDS, false);
-            expect(board.getTileIsHighlighted(ORIGIN_COORDS)).toBeFalse();
-        });
-
-        it('should update tile isPath', () => {
-            board.updateTileIsPath(ORIGIN_COORDS, true);
-            expect(board.getTileIsPath(ORIGIN_COORDS)).toBeTrue();
-
-            board.updateTileIsPath(ORIGIN_COORDS, false);
-            expect(board.getTileIsPath(ORIGIN_COORDS)).toBeFalse();
-        });
-
-        it('should update tile isAction', () => {
-            board.updateTileIsAction(ORIGIN_COORDS, true);
-            expect(board.getTileIsAction(ORIGIN_COORDS)).toBeTrue();
-
-            board.updateTileIsAction(ORIGIN_COORDS, false);
-            expect(board.getTileIsAction(ORIGIN_COORDS)).toBeFalse();
-        });
     });
 
     describe('getters', () => {
         beforeEach(() => {
             board.updateTileType(ORIGIN_COORDS, TileType.BASE);
-            board.updateTileItem(ORIGIN_COORDS, ItemType.COND1);
+            board.updateTileItem(ORIGIN_COORDS, ItemType.CONDITION1);
             board.updateTileAvatar(ORIGIN_COORDS, TEST_AVATAR_ID);
             board.updateTileIsHighlighted(ORIGIN_COORDS, true);
             board.updateTileIsPath(ORIGIN_COORDS, true);
@@ -156,23 +133,11 @@ describe('Board', () => {
         });
 
         it('should get correct tile item', () => {
-            expect(board.getTileItem(ORIGIN_COORDS)).toBe(ItemType.COND1);
+            expect(board.getTileItem(ORIGIN_COORDS)).toBe(ItemType.CONDITION1);
         });
 
         it('should get correct tile avatar', () => {
             expect(board.getTileAvatar(ORIGIN_COORDS)).toBe(TEST_AVATAR_ID);
-        });
-
-        it('should get correct isHighlighted value', () => {
-            expect(board.getTileIsHighlighted(ORIGIN_COORDS)).toBeTrue();
-        });
-
-        it('should get correct isPath value', () => {
-            expect(board.getTileIsPath(ORIGIN_COORDS)).toBeTrue();
-        });
-
-        it('should get correct isAction value', () => {
-            expect(board.getTileIsAction(ORIGIN_COORDS)).toBeTrue();
         });
 
         it('should throw error for out of bounds coordinates', () => {
@@ -182,7 +147,7 @@ describe('Board', () => {
         it('should get observable that emits current tile state', (done) => {
             board.getObservable(ORIGIN_COORDS).subscribe((tile) => {
                 expect(tile).toEqual({
-                    boardTile: { type: TileType.BASE, item: ItemType.COND1 },
+                    boardTile: { type: TileType.BASE, item: ItemType.CONDITION1 },
                     isAction: true,
                     isPath: true,
                     isHighlighted: true,

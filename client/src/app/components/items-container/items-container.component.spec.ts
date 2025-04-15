@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemTileComponent } from '@app/components/item-tile/item-tile.component';
 import { BoardService } from '@app/services/board/board.service';
-import { GameMode, ItemType } from '@common/constants';
+import { GameMode, ItemType } from '@common/enums';
 import { ItemsContainerComponent } from './items-container.component';
 
 describe('ItemsContainerComponent', () => {

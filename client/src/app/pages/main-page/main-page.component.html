@@ -6,7 +6,7 @@
         <section id="menu" class="justified">
             <button class="custom-button" (mousedown)="navigateToJoinPage()">Joindre une partie</button>
             @if (showJoinGamePopup) {
-            <app-access-code-popup (cancelled)="cancelJoinGame($event)"> </app-access-code-popup>
+                <app-access-code-popup (cancelled)="cancelJoinGame($event)"> </app-access-code-popup>
             }
             <button class="custom-button" (mousedown)="navigateToGamePage()">Créer une partie</button>
             <button class="custom-button" (mousedown)="navigateToAdminPage()">Administrer les jeux</button>

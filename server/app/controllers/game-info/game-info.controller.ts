@@ -13,7 +13,7 @@ export class GameInfoController {
     @Post('/')
     @ApiOperation({ summary: ' Create and Store a new board' })
     @ApiBody({})
-    async addGameInfo(@Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
+    async addGameInfo(@Body() gameInfoDto: GameInfoDto, @Res() res: Response): Promise<void> {
         try {
             const data: GameInfoHttpResponse = await this.gameInfoService.addGameInfo(gameInfoDto);
 
@@ -28,7 +28,7 @@ export class GameInfoController {
     @Put('/')
     @ApiOperation({ summary: 'Update a board with its name' })
     @ApiBody({})
-    async updateGameInfo(@Body() gameInfoDto: GameInfoDto, @Res() res: Response) {
+    async updateGameInfo(@Body() gameInfoDto: GameInfoDto, @Res() res: Response): Promise<void>{
         try {
             const data: GameInfoHttpResponse = await this.gameInfoService.updateGameInfo(gameInfoDto);
 
@@ -43,7 +43,7 @@ export class GameInfoController {
 
     @Delete('/:id')
     @ApiOperation({ summary: ' Delete a board' })
-    async deleteGameInfo(@Param('id') id: string, @Res() res: Response) {
+    async deleteGameInfo(@Param('id') id: string, @Res() res: Response): Promise<void> {
         try {
             const status = await this.gameInfoService.removeGameInfo(id) ? HttpStatus.NO_CONTENT : HttpStatus.NOT_FOUND;
             res.status(status).send();
@@ -54,7 +54,7 @@ export class GameInfoController {
 
     @Get('/')
     @ApiOperation({ summary: ' Fetch all boards ' })
-    async getAllGames(@Query('visibilityParsing') visibilityParsing: string, @Res() res: Response) {
+    async getAllGames(@Query('visibilityParsing') visibilityParsing: string, @Res() res: Response): Promise<void> {
         try {
             const games = await this.gameInfoService.getAllGames(visibilityParsing === 'true');
 
@@ -66,7 +66,7 @@ export class GameInfoController {
 
     @Get('/:id')
     @ApiOperation({ summary: ' Fetch one board by its id ' })
-    async getGameInfoById(@Param('id') id: string, @Res() res: Response) {
+    async getGameInfoById(@Param('id') id: string, @Res() res: Response): Promise<void> {
         try {
             const board = await this.gameInfoService.getGameInfoById(id);
 

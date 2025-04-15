@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { ItemTileComponent } from '@app/components/item-tile/item-tile.component';
 import { BoardService } from '@app/services/board/board.service';
-import { GameMode, ItemType } from '@common/constants';
+import { GameMode, ItemType } from '@common/enums';
 
 @Component({
     selector: 'app-items-container',
@@ -10,12 +10,13 @@ import { GameMode, ItemType } from '@common/constants';
     styleUrl: './items-container.component.scss',
 })
 export class ItemsContainerComponent {
-    boardService = inject(BoardService);
-
     isCtf: boolean;
     itemType = ItemType;
 
+    private readonly boardService: BoardService;
+
     constructor() {
+        this.boardService = inject(BoardService);
         this.isCtf = this.boardService.gameMode === GameMode.CTF;
     }
 }

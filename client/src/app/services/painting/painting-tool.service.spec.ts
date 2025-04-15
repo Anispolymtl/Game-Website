@@ -5,7 +5,7 @@ import { BoardHelperService } from '@app/services/board-helper/board-helper.serv
 import { BoardService } from '@app/services/board/board.service';
 import { ItemService } from '@app/services/item/item.service';
 import { PaintingToolService } from '@app/services/painting/painting-tool.service';
-import { ClickType, ItemType, MouseButton, TileType } from '@common/constants';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/enums';
 import { Coords } from '@common/interfaces';
 
 describe('PaintingServiceService', () => {
@@ -64,17 +64,17 @@ describe('PaintingServiceService', () => {
     describe('returnItem', () => {
         it('should update tile item to NONE if initDragCoords matches tile item', () => {
             const coords: Coords = { x: 3, y: 3 };
-            service.initDragCoords = coords;
+            service['_initDragCoords'] = coords;
             boardServiceMock.getTileItem.and.returnValue(service.selectedItem);
             service.returnItem(service.selectedItem);
             expect(itemServiceMock.updateTileItem).toHaveBeenCalledWith(coords, ItemType.NONE);
-            expect(service.initDragCoords).toBeNull();
+            expect(service['_initDragCoords']).toBeNull();
         });
 
         it('should not update tile item if initDragCoords does not match tile item', () => {
             const coords: Coords = { x: 3, y: 3 };
-            service.initDragCoords = coords;
-            boardServiceMock.getTileItem.and.returnValue(ItemType.ATTR1);
+            service['_initDragCoords'] = coords;
+            boardServiceMock.getTileItem.and.returnValue(ItemType.ATTRIBUTE1);
             service.returnItem(ItemType.NONE);
             expect(itemServiceMock.updateTileItem).not.toHaveBeenCalled();
         });
@@ -91,14 +91,14 @@ describe('PaintingServiceService', () => {
         it('should store coordinates when DRAG event occurs', () => {
             const dragEvent: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.DRAG, button: MouseButton.LEFT };
             service['handleObjectPlacement'](dragEvent);
-            expect(service.initDragCoords).toEqual(dragEvent.coords);
+            expect(service['_initDragCoords']).toEqual(dragEvent.coords);
         });
 
         it('should clear coordinates when DRAGEND event occurs', () => {
-            service.initDragCoords = { x: 5, y: 5 };
+            service['_initDragCoords'] = { x: 5, y: 5 };
             const dragEndEvent: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.DRAGEND, button: MouseButton.LEFT };
             service['handleObjectPlacement'](dragEndEvent);
-            expect(service.initDragCoords).toBeNull();
+            expect(service['_initDragCoords']).toBeNull();
         });
     });
 
@@ -111,10 +111,10 @@ describe('PaintingServiceService', () => {
         it('should move the item and set initDragCoords to null if initDragCoords is set', () => {
             const coords: Coords = { x: 3, y: 3 };
             const initCoords: Coords = { x: 1, y: 1 };
-            service.initDragCoords = initCoords;
+            service['_initDragCoords'] = initCoords;
             service['handleItemDrop'](coords);
             expect(itemServiceMock.moveItem).toHaveBeenCalledWith(initCoords, coords);
-            expect(service.initDragCoords).toBeNull();
+            expect(service['_initDragCoords']).toBeNull();
         });
     });
 
@@ -141,6 +141,18 @@ describe('PaintingServiceService', () => {
             spyOn<any>(service, 'handleMouseUp');
             service['handleDrawing'](clickEvent);
             expect(service['handleMouseUp']).toHaveBeenCalled();
+        });
+
+        it('should update popup state to false when clickEvent type is LEAVE', () => {
+            const leaveEvent: TileClickEvent = {
+                coords: { x: 3, y: 4 },
+                type: ClickType.LEAVE,
+                button: MouseButton.LEFT,
+            };
+
+            service['handleDrawing'](leaveEvent);
+
+            expect(boardServiceMock.updateIsPopup).toHaveBeenCalledWith(leaveEvent.coords, false);
         });
     });
 
@@ -171,18 +183,18 @@ describe('PaintingServiceService', () => {
             spyOn<any>(service, 'reverseDoorState');
             service['handleLeftDown'](coords);
             expect(service['reverseDoorState']).toHaveBeenCalledWith(coords);
-            expect(service['isSwipeEnabled']).toBeFalse();
+            expect(service['_isSwipeEnabled']).toBeFalse();
         });
-        it('should call updateTile and set isSwipeEnabled to true when tool is not DOOR or tile is not a door', () => {
+        it('should call updateTile and set _isSwipeEnabled to true when tool is not DOOR or tile is not a door', () => {
             const coords: Coords = { x: 2, y: 2 };
             const toolType = TileType.BASE;
-            service['tool$'].next(toolType);
+            service['_tool$'].next(toolType);
             helperServiceMock.isToolAndTileDoor.and.returnValue(false);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'updateTile').and.callThrough();
             service['handleLeftDown'](coords);
             expect(service['updateTile']).toHaveBeenCalledWith(coords, toolType);
-            expect(service['isSwipeEnabled']).toBeTrue();
+            expect(service['_isSwipeEnabled']).toBeTrue();
         });
     });
 
@@ -192,7 +204,7 @@ describe('PaintingServiceService', () => {
             helperServiceMock.hasTileObject.and.returnValue(true);
             service['handleRightDown'](coords);
             expect(itemServiceMock.updateTileItem).toHaveBeenCalledWith(coords, ItemType.NONE);
-            expect(service['isSwipeEnabled']).toBeFalse();
+            expect(service['_isSwipeEnabled']).toBeFalse();
         });
 
         it('should update tile to BASE if no object exists', () => {
@@ -206,22 +218,22 @@ describe('PaintingServiceService', () => {
     });
 
     describe('handleSwipe', () => {
-        it('should return early if isSwipeEnabled is false', () => {
+        it('should return early if _isSwipeEnabled is false', () => {
             const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.ENTER, button: MouseButton.LEFT };
-            service['isSwipeEnabled'] = false;
+            service['_isSwipeEnabled'] = false;
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'updateTile').and.callThrough();
             service['handleSwipe'](event);
             expect(service['updateTile']).not.toHaveBeenCalled();
         });
-        it('should update tile type on left click and not affect isSwipeEnabled', () => {
+        it('should update tile type on left click and not affect _isSwipeEnabled', () => {
             const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.ENTER, button: MouseButton.LEFT };
-            const initialSwipeState = service['isSwipeEnabled'];
+            const initialSwipeState = service['_isSwipeEnabled'];
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'updateTileType').and.callThrough();
             service['handleSwipe'](event);
-            expect(service['updateTileType']).toHaveBeenCalledWith(event.coords, service['tool$'].value);
-            expect(service['isSwipeEnabled']).toBe(initialSwipeState);
+            expect(service['updateTileType']).toHaveBeenCalledWith(event.coords, service['_tool$'].value);
+            expect(service['_isSwipeEnabled']).toBe(initialSwipeState);
         });
         it('should update tile type to BASE on right click', () => {
             const event: TileClickEvent = { coords: { x: 5, y: 5 }, type: ClickType.ENTER, button: MouseButton.RIGHT };
@@ -232,16 +244,16 @@ describe('PaintingServiceService', () => {
         });
     });
     describe('handleMouseUp', () => {
-        it('should set isSwipeEnabled to true', () => {
-            service['isSwipeEnabled'] = false;
+        it('should set _isSwipeEnabled to true', () => {
+            service['_isSwipeEnabled'] = false;
             service['handleMouseUp']();
-            expect(service['isSwipeEnabled']).toBeTrue();
+            expect(service['_isSwipeEnabled']).toBeTrue();
         });
     });
     describe('updateTileType', () => {
         it('shoud call updateTileItem if the terrain tiles does not include the type and the item is not none', () => {
             const coords: Coords = { x: 6, y: 6 };
-            boardServiceMock.getTileItem.and.returnValue(ItemType.ATTR1);
+            boardServiceMock.getTileItem.and.returnValue(ItemType.ATTRIBUTE1);
             service['updateTileType'](coords, TileType.DOOR);
             expect(itemServiceMock['updateTileItem']).toHaveBeenCalledWith(coords, ItemType.NONE);
         });

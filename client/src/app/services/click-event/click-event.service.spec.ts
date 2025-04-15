@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { ClickEventService } from './click-event.service';
-import { MouseButton, ClickType } from '@common/constants';
-import { Coords } from '@common/interfaces';
 import { TileClickEvent } from '@app/interfaces/tile-click-event';
+import { ClickType, MouseButton } from '@common/enums';
+import { Coords } from '@common/interfaces';
+import { ClickEventService } from './click-event.service';
 
 describe('ClickEventService', () => {
     let service: ClickEventService;

@@ -1,14 +1,17 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BoardService } from '@app/services/board/board.service';
-import { GameMode } from '@common/constants';
+import { GameMode } from '@common/enums';
 import { NewGamePopupComponent } from './new-game-popup.component';
+// Disable any typescrip check for the privates attributes testing.
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 describe('NewGamePopupComponent', () => {
     let component: NewGamePopupComponent;
     let fixture: ComponentFixture<NewGamePopupComponent>;
     let mockRouter: jasmine.SpyObj<Router>;
     let mockBoardService: jasmine.SpyObj<BoardService>;
+    let event: Event;
 
     beforeEach(async () => {
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
@@ -36,34 +39,36 @@ describe('NewGamePopupComponent', () => {
             expect(component.displaySizeText).toBe('');
             expect(component.displayPlayerCountText).toBe('');
             expect(component.displayItemsCountText).toBe('');
-            expect(component.size).toBe('SMALL');
-            expect(component.selectedMode).toBe(GameMode.CTF);
+            expect(component.boardSize).toBe('SMALL');
+            expect(component.boardSelectedMode).toBe(GameMode.CTF);
         });
     });
 
     describe('handleModeSelection', () => {
+        beforeEach(async () => {
+            event = new Event('change');
+        });
         it('should set mode to CTF when CTF is selected', () => {
-            const event = new Event('change');
             Object.defineProperty(event, 'target', { value: { value: 'CTF' } });
 
             component.handleModeSelection(event);
 
-            expect(component.selectedMode).toBe(GameMode.CTF);
+            expect(component.boardSelectedMode).toBe(GameMode.CTF);
         });
 
         it('should set mode to NORMAL when Classic is selected', () => {
-            const event = new Event('change');
             Object.defineProperty(event, 'target', { value: { value: 'Classique' } });
 
             component.handleModeSelection(event);
-
-            expect(component.selectedMode).toBe(GameMode.NORMAL);
+            expect(component.boardSelectedMode).toBe(GameMode.NORMAL);
         });
     });
 
     describe('handleSizeSelection', () => {
+        beforeEach(async () => {
+            event = new Event('change');
+        });
         it('should set correct values for SMALL size', () => {
-            const event = new Event('change');
             Object.defineProperty(event, 'target', { value: { value: 'SMALL' } });
 
             component.handleSizeSelection(event);
@@ -71,11 +76,10 @@ describe('NewGamePopupComponent', () => {
             expect(component.displaySizeText).toBe('10 x 10');
             expect(component.displayPlayerCountText).toBe('2 joueurs');
             expect(component.displayItemsCountText).toBe('2 items');
-            expect(component.size).toBe('SMALL');
+            expect(component.boardSize).toBe('SMALL');
         });
 
         it('should set correct values for MEDIUM size', () => {
-            const event = new Event('change');
             Object.defineProperty(event, 'target', { value: { value: 'MEDIUM' } });
 
             component.handleSizeSelection(event);
@@ -83,11 +87,10 @@ describe('NewGamePopupComponent', () => {
             expect(component.displaySizeText).toBe('15 x 15');
             expect(component.displayPlayerCountText).toBe('2 à 4 joueurs');
             expect(component.displayItemsCountText).toBe('4 items');
-            expect(component.size).toBe('MEDIUM');
+            expect(component.boardSize).toBe('MEDIUM');
         });
 
         it('should set correct values for LARGE size', () => {
-            const event = new Event('change');
             Object.defineProperty(event, 'target', { value: { value: 'LARGE' } });
 
             component.handleSizeSelection(event);
@@ -95,17 +98,16 @@ describe('NewGamePopupComponent', () => {
             expect(component.displaySizeText).toBe('20 x 20');
             expect(component.displayPlayerCountText).toBe('2 à 6 joueurs');
             expect(component.displayItemsCountText).toBe('6 items');
-            expect(component.size).toBe('LARGE');
+            expect(component.boardSize).toBe('LARGE');
         });
 
         it('should not change values for invalid size', () => {
-            const event = new Event('change');
             Object.defineProperty(event, 'target', { value: { value: 'INVALID' } });
 
-            const initialSize = component.size;
+            const initialSize = component.boardSize;
             component.handleSizeSelection(event);
 
-            expect(component.size).toBe(initialSize);
+            expect(component.boardSize).toBe(initialSize);
         });
     });
 
@@ -115,13 +117,15 @@ describe('NewGamePopupComponent', () => {
 
             component.handleCancel();
 
-            expect(component.cancelled.emit).toHaveBeenCalledWith({ isCanceled: true });
+            expect(component.cancelled.emit).toHaveBeenCalledWith(true);
         });
     });
 
     describe('onSubmit', () => {
+        beforeEach(async () => {
+            event = new Event('submit');
+        });
         it('should prevent default event behavior', () => {
-            const event = new Event('submit');
             spyOn(event, 'preventDefault');
 
             component.onSubmit(event);
@@ -130,17 +134,14 @@ describe('NewGamePopupComponent', () => {
         });
 
         it('should load empty board with correct parameters', fakeAsync(() => {
-            const event = new Event('submit');
             mockRouter.navigate.and.returnValue(Promise.resolve(true));
 
             component.onSubmit(event);
             tick();
-
-            expect(mockBoardService.loadEmptyGameInfo).toHaveBeenCalledWith(component.size, component.selectedMode);
+            expect(mockBoardService.loadEmptyGameInfo).toHaveBeenCalledWith(component.boardSize, component.boardSelectedMode);
         }));
 
         it('should navigate to edit route on successful board load', fakeAsync(() => {
-            const event = new Event('submit');
             mockRouter.navigate.and.returnValue(Promise.resolve(true));
 
             component.onSubmit(event);
@@ -150,7 +151,6 @@ describe('NewGamePopupComponent', () => {
         }));
 
         it('should call handleCancel on successful navigation', fakeAsync(() => {
-            const event = new Event('submit');
             mockRouter.navigate.and.returnValue(Promise.resolve(true));
             spyOn(component, 'handleCancel');
 
@@ -161,7 +161,6 @@ describe('NewGamePopupComponent', () => {
         }));
 
         it('should throw error on navigation failure', fakeAsync(() => {
-            const event = new Event('submit');
             mockRouter.navigate.and.returnValue(Promise.resolve(false));
             spyOn(component, 'handleCancel');
 
@@ -173,7 +172,6 @@ describe('NewGamePopupComponent', () => {
         }));
 
         it('should handle router navigation error', fakeAsync(async () => {
-            const event = new Event('submit');
             mockRouter.navigate.and.returnValue(Promise.reject('Navigation error'));
 
             try {

@@ -11,7 +11,6 @@ describe('ChatService', () => {
     const EXTRA_LENGTH_FOR_TEST = 100;
 
     beforeEach(() => {
-        // Créer le spy avec off pour gérer les événements socket
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['emit', 'on', 'off']);
 
         TestBed.configureTestingModule({
@@ -43,7 +42,6 @@ describe('ChatService', () => {
     });
 
     it('should leave game room when calling leaveGameRoom', () => {
-        // Simuler que l'utilisateur a rejoint une salle
         service.joinGameRoom('game123', 'PlayerTest');
         socketServiceSpy.emit.calls.reset();
 
@@ -53,17 +51,16 @@ describe('ChatService', () => {
     });
 
     it('should not leave game room if not in a room', () => {
-        // Important: créer un nouveau service pour ce test
-        const newService = new ChatService(socketServiceSpy);
+        service['_gameRoomId'] = null;
+        service['_playerName'] = null;
         socketServiceSpy.emit.calls.reset();
 
-        newService.leaveGameRoom(); // N'a pas rejoint de salle
+        service.leaveGameRoom();
 
         expect(socketServiceSpy.emit).not.toHaveBeenCalled();
     });
 
     it('should send message when calling sendMessage', () => {
-        // Simuler que l'utilisateur a rejoint une salle
         service.joinGameRoom('game123', 'PlayerTest');
         socketServiceSpy.emit.calls.reset();
 
@@ -88,11 +85,27 @@ describe('ChatService', () => {
     });
 
     it('should not send message if not in a room', () => {
-        // Important: créer un nouveau service pour ce test
-        const newService = new ChatService(socketServiceSpy);
+        service['_gameRoomId'] = null;
+        service['_playerName'] = null;
         socketServiceSpy.emit.calls.reset();
 
-        newService.sendMessage('Test message'); // N'a pas rejoint de salle
+        service.sendMessage('Test message');
+
+        expect(socketServiceSpy.emit).not.toHaveBeenCalled();
+    });
+
+    it('should not send message if content becomes empty after trimming and length limiting', () => {
+        service['_gameRoomId'] = 'game123';
+        service['_playerName'] = 'PlayerTest';
+        socketServiceSpy.emit.calls.reset();
+
+        const messageWithOnlyWhitespace = '    ';
+
+        const trimSpy = spyOn(String.prototype, 'trim').and.callThrough();
+
+        service.sendMessage(messageWithOnlyWhitespace);
+
+        expect(trimSpy).toHaveBeenCalled();
 
         expect(socketServiceSpy.emit).not.toHaveBeenCalled();
     });
@@ -112,57 +125,56 @@ describe('ChatService', () => {
     });
 
     it('should add new messages to the list when received', () => {
-        let messageCallback: ((messages: ChatMessage[]) => void) | undefined;
-
-        // Capture le callback
-        socketServiceSpy.on.and.callFake((event: string, callback: unknown) => {
-            if (event === ChatEvents.NewMessage) {
-                messageCallback = callback as (messages: ChatMessage[]) => void;
-            }
-        });
-
-        // Force setupSocketListeners to be called again
-        service = new ChatService(socketServiceSpy);
-
-        // Messages test
         const testMessages: ChatMessage[] = [{ author: 'Player1', content: 'Hello', timestamp: '10:00:00' }];
 
-        // S'assure que messageCallback est défini
-        expect(messageCallback).toBeDefined();
-        if (messageCallback) {
-            // Déclenche le callback manuellement
-            messageCallback(testMessages);
+        service['newMessageListener'](testMessages);
 
-            // Vérifie l'ajout des messages
-            service.messages.subscribe((messages) => {
-                expect(messages).toEqual(testMessages);
-            });
-        }
+        service.messages.subscribe((messages) => {
+            expect(messages).toEqual(testMessages);
+        });
     });
 
-    it('should clear messages when calling clearMessages', () => {
-        // Ajoute des messages via le callback
-        let messageCallback: ((messages: ChatMessage[]) => void) | undefined;
+    it('should not update messages when newMessageListener receives non-array or empty array', () => {
+        const initialMessages = [{ author: 'Player1', content: 'Initial message', timestamp: '10:00:00' }];
+        service['_messages$'].next(initialMessages);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        service['newMessageListener'](null as any);
 
-        socketServiceSpy.on.and.callFake((event: string, callback: unknown) => {
-            if (event === ChatEvents.NewMessage) {
-                messageCallback = callback as (messages: ChatMessage[]) => void;
-            }
-        });
+        let currentMessages: ChatMessage[] = [];
+        service.messages.subscribe((msgs) => (currentMessages = msgs)).unsubscribe();
+        expect(currentMessages).toEqual(initialMessages);
 
-        service = new ChatService(socketServiceSpy);
+        service['newMessageListener']([]);
 
-        // Ajoute un message
-        if (messageCallback) {
-            messageCallback([{ author: 'Player1', content: 'Hello', timestamp: '10:00:00' }]);
+        service.messages.subscribe((msgs) => (currentMessages = msgs)).unsubscribe();
+        expect(currentMessages).toEqual(initialMessages);
+    });
 
-            // Efface les messages
-            service.clearMessages();
+    it('should leave current room before joining a different room', () => {
+        const firstRoomId = 'game123';
+        const secondRoomId = 'game456';
+        const playerName = 'PlayerTest';
 
-            // Vérifie
-            service.messages.subscribe((messages) => {
-                expect(messages).toEqual([]);
-            });
-        }
+        service.joinGameRoom(firstRoomId, playerName);
+        socketServiceSpy.emit.calls.reset();
+
+        service.joinGameRoom(secondRoomId, playerName);
+
+        expect(socketServiceSpy.emit).toHaveBeenCalledTimes(2);
+        expect(socketServiceSpy.emit.calls.argsFor(0)).toEqual([ChatEvents.LeaveGameRoom]);
+        expect(socketServiceSpy.emit.calls.argsFor(1)).toEqual([ChatEvents.JoinGameRoom, { gameSessionId: secondRoomId, playerName }]);
+    });
+
+    it('should not leave current room when joining the same room', () => {
+        const gameRoomId = 'game123';
+        const playerName = 'PlayerTest';
+
+        service.joinGameRoom(gameRoomId, playerName);
+        socketServiceSpy.emit.calls.reset();
+
+        service.joinGameRoom(gameRoomId, playerName);
+
+        expect(socketServiceSpy.emit).toHaveBeenCalledTimes(1);
+        expect(socketServiceSpy.emit).toHaveBeenCalledWith(ChatEvents.JoinGameRoom, { gameSessionId: gameRoomId, playerName });
     });
 });

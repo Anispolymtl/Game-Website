@@ -1,41 +1,42 @@
 import { inject, Injectable } from '@angular/core';
 import { GenericObjectGeneratorService } from '@app/services/generic-object-generator/generic-object-generator.service';
-import { GameMode, GAMEPLAY_ITEMS, ItemType } from '@common/constants';
+import { GAMEPLAY_ITEMS } from '@common/constants';
+import { GameMode, ItemType } from '@common/enums';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class ItemStateService {
-    private randomItemCount$: BehaviorSubject<number>;
-    private startItemCount$: BehaviorSubject<number>;
+    private _randomItemCount$: BehaviorSubject<number>;
+    private _startItemCount$: BehaviorSubject<number>;
 
-    private itemCount: Record<ItemType, number>;
-    private totalItemCount: number;
+    private _itemCount: Record<ItemType, number>;
+    private _totalItemCount: number;
 
-    private itemsRequired: Record<ItemType, number>;
-    private itemAtCapSubj: Record<ItemType, BehaviorSubject<boolean>>;
+    private _itemsRequired: Record<ItemType, number>;
+    private _itemAtCapSubj: Record<ItemType, BehaviorSubject<boolean>>;
 
-    private maxPlayers: number;
-    private maxItems: number;
-    private gameMode: GameMode;
+    private _maxPlayers: number;
+    private _maxItems: number;
+    private _gameMode: GameMode;
 
     private readonly genericObjectGenerator: GenericObjectGeneratorService;
 
     constructor() {
         this.genericObjectGenerator = inject(GenericObjectGeneratorService);
 
-        this.itemsRequired = this.genericObjectGenerator.getInitializedItemRecord(() => 1);
-        this.itemAtCapSubj = this.genericObjectGenerator.getInitializedItemRecord(() => new BehaviorSubject(false));
+        this._itemsRequired = this.genericObjectGenerator.getInitializedItemRecord(() => 1);
+        this._itemAtCapSubj = this.genericObjectGenerator.getInitializedItemRecord(() => new BehaviorSubject(false));
 
-        this.randomItemCount$ = new BehaviorSubject(0);
-        this.startItemCount$ = new BehaviorSubject(0);
+        this._randomItemCount$ = new BehaviorSubject(0);
+        this._startItemCount$ = new BehaviorSubject(0);
     }
 
     initialize(maxPlayers: number, maxItems: number, gameMode: GameMode): void {
-        this.maxPlayers = maxPlayers;
-        this.maxItems = maxItems;
-        this.gameMode = gameMode;
+        this._maxPlayers = maxPlayers;
+        this._maxItems = maxItems;
+        this._gameMode = gameMode;
 
         this.setItemCountRequirements();
         this.reloadItemsInfo();
@@ -49,20 +50,20 @@ export class ItemStateService {
     }
 
     getItemObservable(item: ItemType): Observable<boolean> {
-        return this.itemAtCapSubj[item];
+        return this._itemAtCapSubj[item];
     }
 
     getItemCountObservable(type: ItemType): Observable<number> | null {
         let observable: Observable<number> | null = null;
 
-        if (type === ItemType.RAND) observable = this.randomItemCount$.asObservable();
-        else if (type === ItemType.START) observable = this.startItemCount$.asObservable();
+        if (type === ItemType.RANDOM) observable = this._randomItemCount$.asObservable();
+        else if (type === ItemType.START) observable = this._startItemCount$.asObservable();
 
         return observable;
     }
 
     isItemAtCap(item: ItemType): boolean {
-        return this.itemAtCapSubj[item].value;
+        return this._itemAtCapSubj[item].value;
     }
 
     updateItemsState(itemAtCoords: ItemType, item: ItemType): void {
@@ -72,47 +73,47 @@ export class ItemStateService {
     }
 
     private reloadItemsInfo(): void {
-        this.itemCount = this.genericObjectGenerator.getInitializedItemRecord(() => 0);
-        this.totalItemCount = 0;
+        this._itemCount = this.genericObjectGenerator.getInitializedItemRecord(() => 0);
+        this._totalItemCount = 0;
         this.resetItemCap();
     }
 
     private resetItemCap(): void {
-        Object.values(this.itemAtCapSubj).forEach((val) => val.next(false));
+        Object.values(this._itemAtCapSubj).forEach((val) => val.next(false));
     }
 
     private setItemCountRequirements(): void {
-        this.itemsRequired[ItemType.RAND] = this.maxItems;
-        this.itemsRequired[ItemType.START] = this.maxPlayers;
-        this.itemsRequired[ItemType.FLAG] = this.gameMode === GameMode.CTF ? 1 : 0;
+        this._itemsRequired[ItemType.RANDOM] = this._maxItems;
+        this._itemsRequired[ItemType.START] = this._maxPlayers;
+        this._itemsRequired[ItemType.FLAG] = this._gameMode === GameMode.CTF ? 1 : 0;
     }
 
     private updateStackableItemsView(): void {
-        const startItemsLeft = this.maxPlayers - this.itemCount[ItemType.START];
-        if (this.startItemCount$.value !== startItemsLeft) this.startItemCount$.next(startItemsLeft);
+        const startItemsLeft = this._maxPlayers - this._itemCount[ItemType.START];
+        if (this._startItemCount$.value !== startItemsLeft) this._startItemCount$.next(startItemsLeft);
 
-        const randomItemsLeft = this.maxItems - this.totalItemCount;
-        if (this.randomItemCount$.value !== randomItemsLeft) this.randomItemCount$.next(randomItemsLeft);
+        const randomItemsLeft = this._maxItems - this._totalItemCount;
+        if (this._randomItemCount$.value !== randomItemsLeft) this._randomItemCount$.next(randomItemsLeft);
     }
 
     private increaseItemCount(item: ItemType): void {
-        this.itemCount[item]++;
+        this._itemCount[item]++;
 
-        if (GAMEPLAY_ITEMS.includes(item) && ++this.totalItemCount === this.maxItems) {
+        if (GAMEPLAY_ITEMS.includes(item) && ++this._totalItemCount === this._maxItems) {
             this.updateGameplayItemsState();
-        } else if (this.itemCount[item] === this.itemsRequired[item]) this.itemAtCapSubj[item].next(true);
+        } else if (this._itemCount[item] === this._itemsRequired[item]) this._itemAtCapSubj[item].next(true);
     }
 
     private reduceItemCount(item: ItemType): void {
-        this.itemCount[item]--;
+        this._itemCount[item]--;
 
-        if (GAMEPLAY_ITEMS.includes(item) && this.totalItemCount-- === this.maxItems) this.updateGameplayItemsState();
-        else this.itemAtCapSubj[item].next(false);
+        if (GAMEPLAY_ITEMS.includes(item) && this._totalItemCount-- === this._maxItems) this.updateGameplayItemsState();
+        else this._itemAtCapSubj[item].next(false);
     }
 
     private updateGameplayItemsState(): void {
         for (const item of GAMEPLAY_ITEMS) {
-            this.itemAtCapSubj[item].next(this.totalItemCount === this.maxItems || this.itemCount[item] === this.itemsRequired[item]);
+            this._itemAtCapSubj[item].next(this._totalItemCount === this._maxItems || this._itemCount[item] === this._itemsRequired[item]);
         }
     }
 }

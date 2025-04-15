@@ -10,13 +10,14 @@ export class AdminPageService {
     games$: Observable<GameInfo[]>;
 
     isSaving: boolean;
-    private games: BehaviorSubject<GameInfo[]>;
 
-    private readonly communicationService = inject(CommunicationService);
+    private _games: BehaviorSubject<GameInfo[]>;
+    private readonly communicationService: CommunicationService;
 
     constructor() {
-        this.games = new BehaviorSubject<GameInfo[]>([]);
-        this.games$ = this.games.asObservable();
+        this.communicationService = inject(CommunicationService);
+        this._games = new BehaviorSubject<GameInfo[]>([]);
+        this.games$ = this._games.asObservable();
         this.loadGames();
         this.isSaving = false;
     }
@@ -35,7 +36,7 @@ export class AdminPageService {
 
     loadGames(): void {
         this.communicationService.getAllGames(false).subscribe((gameInfos) => {
-            this.games.next(gameInfos);
+            this._games.next(gameInfos);
         });
     }
 }

@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, WritableSignal, inject, signal } from '@angular/core';
 import { ImageService } from '@app/services/image/image.service';
 import { PaintingToolService } from '@app/services/painting/painting-tool.service';
-import { TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE, TileType } from '@common/constants';
+import { TILE_TYPE_DESCRIPTIONS, TILE_TYPE_TITLE } from '@common/constants';
+import { TileType } from '@common/enums';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -13,12 +14,9 @@ import { Subscription } from 'rxjs';
     standalone: true,
 })
 export class ToolComponent implements OnInit, OnDestroy {
-    @Input() type: TileType;
-    @Input() name: string;
+    @Input() type: TileType = TileType.BASE;
+    @Input() name: string = '';
 
-    readonly defaultBoxShadow: string;
-
-    toolSubscription: Subscription;
     tileDescription: string;
     tileTitle: string;
 
@@ -28,6 +26,9 @@ export class ToolComponent implements OnInit, OnDestroy {
     heldBoxShadow: string;
     hoveredToolName: string | null;
 
+    readonly defaultBoxShadow: string;
+
+    private toolSubscription: Subscription;
     private readonly imageService: ImageService;
     private readonly paintService: PaintingToolService;
     private readonly cdr: ChangeDetectorRef;
@@ -40,6 +41,7 @@ export class ToolComponent implements OnInit, OnDestroy {
         this.hoveredToolName = null;
         this.defaultBoxShadow = '0px 8px 20px rgba(0, 0, 0, 0.3)';
         this.heldBoxShadow = this.defaultBoxShadow;
+        this.backgroundColor = '';
     }
 
     ngOnInit(): void {
@@ -54,7 +56,9 @@ export class ToolComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        if (this.toolSubscription) this.toolSubscription.unsubscribe();
+        if (this.toolSubscription) {
+            this.toolSubscription.unsubscribe();
+        }
     }
 
     onClick(): void {

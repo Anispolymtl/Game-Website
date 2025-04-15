@@ -1,4 +1,4 @@
-import { ClickType, MouseButton } from '@common/constants';
+import { ClickType, MouseButton } from '@common/enums';
 import { Coords } from '@common/interfaces';
 
 export interface TileClickEvent {

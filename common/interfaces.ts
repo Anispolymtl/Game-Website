@@ -1,4 +1,5 @@
-import { BoardSizeKey, DiceOption, GameLogEventType, GameMode, ItemType, TileType } from "./constants";
+import { BoardSizeKey } from "./constants";
+import { DiceOption, GameLogEventType, GameMode, ItemType, TileType } from "./enums";
 
 export interface GameSize {
     readonly size: readonly [number, number];
@@ -70,13 +71,15 @@ export interface Player {
     isPlaying: boolean;
     isWinner: boolean;
     isActive: boolean;
+    isInventoryFull?: boolean;
+    isInCombat?: boolean;
+    hasFlag?: boolean;
+    isAttacker?: boolean;
     attributes: PlayerAttributes;
     inventory: ItemType[];
     team?: 'WIZARDS' | 'WARRIORS';
-    isInCombat?: boolean;
     startPosition?: Coords;
-    hasFlag?: boolean;
-    isAttacker?: boolean;
+
 }
 
 export interface PlayerAttributes {
@@ -91,6 +94,12 @@ export interface PlayerAttributes {
     d4: DiceOption;
     d6: DiceOption;
     randomValue?: number;
+}
+
+export interface BasicAttributes {
+    name: string;
+    key: string;
+    description: string;
 }
 
 export interface JoinRoomResponse {
@@ -112,7 +121,7 @@ export interface UpdateTileTypeResponse {
     type: TileType,
 }
 
-export interface turnData {
+export interface TurnData {
     moves?: Record<string, ValidMove>,
     actions?: Coords[],
 }
@@ -161,7 +170,7 @@ export interface PlayerLeftResponse {
     avatar: number,
     playerCoords: PlayerCoords,
     name: string,
-    hasItems?:boolean,
+    hasItems?: boolean,
 }
 
 export interface ItemPickedUpResponse {
@@ -188,4 +197,15 @@ export interface TileUpdateData {
 export interface EvadeData {
     player: string;
     success?: boolean;
+}
+
+export interface GameWinner {
+    name?: string;
+    team?: string;
+}
+
+export interface CombatDone {
+    message?: string;
+    winner?: string;
+    evaded?: string;
 }

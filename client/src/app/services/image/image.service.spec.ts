@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ItemType, SERVER_URL, TileType } from '@common/constants';
+import { ItemType, TileType } from '@common/enums';
 import { ImageService } from './image.service';
 
 describe('ImageService', () => {
@@ -33,7 +33,7 @@ describe('ImageService', () => {
 
     describe('getItemImage', () => {
         it('should return the correct image path for a given item type', () => {
-            const tileItem = ItemType.ATTR1;
+            const tileItem = ItemType.ATTRIBUTE1;
             const expectedPath = `./assets/items/${tileItem}.png`;
             expect(service.getItemImage(tileItem)).toBe(expectedPath);
         });
@@ -53,27 +53,6 @@ describe('ImageService', () => {
         });
     });
 
-    describe('getGamePreviewImage', () => {
-        it('should return correct URL with valid game ID', () => {
-            const gameId = 'game123';
-            const timestamp = new Date().getTime();
-            const expectedUrl = `${SERVER_URL}/game123.webp?t=${timestamp}`;
-
-            const result = service.getGamePreviewImage(gameId);
-
-            expect(result).toEqual(expectedUrl);
-        });
-
-        it('should handle undefined game ID', () => {
-            const gameId = undefined;
-            const timestamp = new Date().getTime();
-            const expectedUrl = `${SERVER_URL}/undefined.webp?t=${timestamp}`;
-
-            const result = service.getGamePreviewImage(gameId);
-
-            expect(result).toEqual(expectedUrl);
-        });
-    });
     it('should correctly get avatar image', () => {
         const AVATAR_NUMBER = 1;
         expect(service.getAvatarImage(AVATAR_NUMBER)).toBe(`./assets/avatars/${AVATAR_NUMBER}.png`);

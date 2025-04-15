@@ -10,7 +10,7 @@ import { PlayerListComponent } from '@app/components/player-list/player-list.com
 import { PlayerTimerComponent } from '@app/components/player-timer/player-timer.component';
 import { GameplayManagerService } from '@app/services/gameplay-manager/gameplay-manager.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { MouseButton } from '@common/constants';
+import { MouseButton } from '@common/enums';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -29,34 +29,33 @@ import { Subscription } from 'rxjs';
     styleUrls: ['./game-page.component.scss'],
 })
 export class GamePageComponent implements OnDestroy {
-    readonly actionTextDefault: string;
-    readonly movementTextDefault: string;
-
-    actionModeSubscription: Subscription;
     actionButtonText: string;
-
-    readonly gameplayService: GameplayManagerService;
-    readonly playerService: PlayerService;
     roomId: string | undefined;
     playerName: string | undefined;
+
+    readonly actionTextDefault: string;
+    readonly movementTextDefault: string;
+    readonly gameplayService: GameplayManagerService;
+
+    private actionModeSubscription: Subscription;
+    private readonly playerService: PlayerService;
     private readonly router: Router;
 
     constructor() {
         this.router = inject(Router);
-        this.actionTextDefault = 'Action';
-        this.movementTextDefault = 'Movement';
-
-        this.actionButtonText = this.actionTextDefault;
-
         this.gameplayService = inject(GameplayManagerService);
         this.playerService = inject(PlayerService);
+
+        this.actionTextDefault = 'Action';
+        this.movementTextDefault = 'Movement';
+        this.actionButtonText = this.actionTextDefault;
 
         this.roomId = this.playerService.getPlayer.roomId;
         this.playerName = this.playerService.getPlayer.name;
 
         this.actionModeSubscription = this.gameplayService
             .getActionModeObservable()
-            .subscribe((isActionMode: boolean) => this.updateActionMode(isActionMode));
+            .subscribe((isActionMode: boolean) => this.updateActionButtonText(isActionMode));
 
         if (!sessionStorage.getItem('gamePageVisited')) {
             sessionStorage.setItem('gamePageVisited', 'true');
@@ -66,7 +65,7 @@ export class GamePageComponent implements OnDestroy {
     }
 
     @HostListener('document:keydown', ['$event'])
-    handleKeyboardEvent(event: KeyboardEvent) {
+    handleKeyboardEvent(event: KeyboardEvent): void {
         const activeElement = document.activeElement as HTMLElement;
         const isTextInput = activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA';
 
@@ -79,11 +78,13 @@ export class GamePageComponent implements OnDestroy {
         this.actionModeSubscription.unsubscribe();
     }
 
-    updateActionMode(isActionMode: boolean) {
-        this.actionButtonText = isActionMode ? this.movementTextDefault : this.actionTextDefault;
+    onAction(event: MouseEvent): void {
+        if (event.button === MouseButton.LEFT) {
+            this.gameplayService.updateActionMode();
+        }
     }
 
-    onAction(event: MouseEvent) {
-        if (event.button === MouseButton.LEFT) this.gameplayService.updateActionMode();
+    private updateActionButtonText(isActionMode: boolean): void {
+        this.actionButtonText = isActionMode ? this.movementTextDefault : this.actionTextDefault;
     }
 }

@@ -1,32 +1,30 @@
-import { directions } from '@app-server/constants/constants';
+import { DIRECTIONS } from '@app-server/constants/constants';
 import { BoardTileDto } from '@app-server/model/dto/board-tile.dto';
 import { GameInfoDto } from '@app-server/model/dto/validate-game-info.dto';
 import { BoardValidationLoggerService } from '@app-server/services/board-validation-logger/board-validation-logger.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import {
     DOOR_TILES,
-    GameMode,
     GAMEPLAY_ITEMS,
-    GameSizeConfig,
-    ItemType,
+    GAME_SIZE_CONFIG,
     TERRAIN_TILES,
-    TileType,
-    ValidBoardSizes
+    VALID_BOARD_SIZES
 } from '@common/constants';
+import { GameMode, ItemType, TileType } from '@common/enums';
 import { Coords, GameSize, Log, ValidityChecker } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class BoardValidationService {
-    private doorCount: number;
+    private _doorCount: number;
 
-    private gameInfo: GameInfoDto;
+    private _gameInfo: GameInfoDto;
 
-    private sizeConfig: GameSize;
+    private _sizeConfig: GameSize;
 
-    private tileSet: Set<BoardTileDto>;
+    private _tileSet: Set<BoardTileDto>;
 
-    private checker: ValidityChecker;
+    private _checker: ValidityChecker;
 
     constructor(private readonly logger: BoardValidationLoggerService, private readonly helper: HelperService) {}
 
@@ -35,33 +33,33 @@ export class BoardValidationService {
             this.initializeValidityChecker();
             this.setupConfig(gameInfo);
 
-            this.checker.isNameTaken = isNameTaken;
+            this._checker.isNameTaken = isNameTaken;
             this.checkFieldsLength();
             this.runThroughBoard();
 
             this.validateTileAccessibility();
             this.validateItemCount();
-            this.checker.terrainTilePercentage = this.checker.terrainTileCount / this.checker.totalTiles;
+            this._checker.terrainTilePercentage = this._checker.terrainTileCount / this._checker.totalTiles;
 
-            return this.logger.log(this.checker, this.sizeConfig);
+            return this.logger.log(this._checker, this._sizeConfig);
         }
 
         return [{ title: "Le jeu n'a pas de plateau", errors: [] }];
     }
 
-    private setupConfig(gameInfo: GameInfoDto) {
-        this.doorCount = 0;
-        this.gameInfo = gameInfo;
-        this.sizeConfig = GameSizeConfig[gameInfo.size];
+    private setupConfig(gameInfo: GameInfoDto): void {
+        this._doorCount = 0;
+        this._gameInfo = gameInfo;
+        this._sizeConfig = GAME_SIZE_CONFIG[gameInfo.size];
 
-        const boardSize = ValidBoardSizes[gameInfo.size];
-        this.checker.totalTiles = boardSize[0] * boardSize[1];
+        const boardSize = VALID_BOARD_SIZES[gameInfo.size];
+        this._checker.totalTiles = boardSize[0] * boardSize[1];
     }
 
-    private initializeValidityChecker() {
-        this.tileSet = new Set<BoardTileDto>();
+    private initializeValidityChecker(): void {
+        this._tileSet = new Set<BoardTileDto>();
 
-        this.checker = {
+        this._checker = {
             isNameTaken: false,
             nameLength: 0,
             descriptionLength: 0,
@@ -77,17 +75,17 @@ export class BoardValidationService {
 
     }
 
-    private checkFieldsLength() {
-        this.checker.nameLength = this.gameInfo.name.length;
-        this.checker.descriptionLength = this.gameInfo.description.length;
+    private checkFieldsLength(): void {
+        this._checker.nameLength = this._gameInfo.name.length;
+        this._checker.descriptionLength = this._gameInfo.description.length;
     }
 
-    private getBoardTileDto(coords: Coords) {
-        return this.gameInfo.board[coords.y][coords.x];
+    private getBoardTileDto(coords: Coords): BoardTileDto {
+        return this._gameInfo.board[coords.y][coords.x];
     }
 
-    private runThroughBoard() {
-        this.gameInfo.board.forEach((row, y) => {
+    private runThroughBoard(): void {
+        this._gameInfo.board.forEach((row, y) => {
             row.forEach((tile, x) => {
                 if (TERRAIN_TILES.includes(tile.type)) this.handleTerrain(tile);
                 else this.handleStructural(tile, { x, y });
@@ -95,46 +93,46 @@ export class BoardValidationService {
         });
     }
 
-    private handleTerrain(tile: BoardTileDto) {
-        this.checker.terrainTileCount++;
+    private handleTerrain(tile: BoardTileDto): void {
+        this._checker.terrainTileCount++;
         this.processItem(tile);
     }
 
-    private handleStructural(tile: BoardTileDto, coords: Coords) {
+    private handleStructural(tile: BoardTileDto, coords: Coords): void {
         this.processItem(tile);
 
         if (tile.item !== ItemType.NONE) {
-            this.checker.isItemOnStructure = true;
+            this._checker.isItemOnStructure = true;
         }
 
         if (DOOR_TILES.includes(tile.type) && !this.isValidDoorPlacement(coords)) {
-            this.checker.invalidDoors.push(coords);
+            this._checker.invalidDoors.push(coords);
         }
     }
 
-    private processItem(tile: BoardTileDto) {
+    private processItem(tile: BoardTileDto): void {
         if (tile.item !== ItemType.NONE) {
-            this.checker.itemCount[tile.item]++;
-            if (GAMEPLAY_ITEMS.includes(tile.item)) this.checker.totalItems++;
+            this._checker.itemCount[tile.item]++;
+            if (GAMEPLAY_ITEMS.includes(tile.item)) this._checker.totalItems++;
         }
     }
 
-    private isValidDoorPlacement(coords: Coords) {
-        this.doorCount++;
-        let isValid = this.isValidDoorTileGroup(coords, directions.up, directions.down);
-        isValid = isValid && this.isValidDoorTileGroup(coords, directions.right, directions.left);
-        return isValid && !this.isValidDoorTileGroup(coords, directions.up, directions.right);
+    private isValidDoorPlacement(coords: Coords): boolean {
+        this._doorCount++;
+        let isValid = this.isValidDoorTileGroup(coords, DIRECTIONS.up, DIRECTIONS.down);
+        isValid = isValid && this.isValidDoorTileGroup(coords, DIRECTIONS.right, DIRECTIONS.left);
+        return isValid && !this.isValidDoorTileGroup(coords, DIRECTIONS.up, DIRECTIONS.right);
     }
 
-    private isValidDoorTileGroup(coords: Coords, direction1: Coords, direction2: Coords) {
+    private isValidDoorTileGroup(coords: Coords, direction1: Coords, direction2: Coords): boolean {
         let isValid = false;
 
         const newCoords1 = this.getNewCoords(coords, direction1);
         const newCoords2 = this.getNewCoords(coords, direction2);
 
         if (newCoords1 && newCoords2) {
-            const type1 = this.gameInfo.board[newCoords1.y][newCoords1.x].type;
-            const type2 = this.gameInfo.board[newCoords2.y][newCoords2.x].type;
+            const type1 = this._gameInfo.board[newCoords1.y][newCoords1.x].type;
+            const type2 = this._gameInfo.board[newCoords2.y][newCoords2.x].type;
 
             isValid = TERRAIN_TILES.includes(type1) && TERRAIN_TILES.includes(type2);
             isValid = isValid || (TileType.WALL === type1 && TileType.WALL === type2);
@@ -145,10 +143,10 @@ export class BoardValidationService {
         return isValid;
     }
 
-    private dfs(coords: Coords) {
-        this.tileSet.add(this.getBoardTileDto(coords));
+    private dfs(coords: Coords): void {
+        this._tileSet.add(this.getBoardTileDto(coords));
 
-        for (const direction of Object.values(directions)) {
+        for (const direction of Object.values(DIRECTIONS)) {
             const newCoords = this.getNewCoords(coords, direction);
             if (newCoords && this.isTileDfs(newCoords)) {
                 this.dfs({ x: newCoords.x, y: newCoords.y });
@@ -158,31 +156,31 @@ export class BoardValidationService {
 
     private isTileDfs(coords: Coords): boolean {
         const tile = this.getBoardTileDto(coords);
-        return !this.tileSet.has(tile) && tile.type !== TileType.WALL;
+        return !this._tileSet.has(tile) && tile.type !== TileType.WALL;
     }
 
     private getNewCoords(coords: Coords, direction: Coords): Coords | null {
         const newX = coords.x + direction.x;
         const newY = coords.y + direction.y;
 
-        return this.helper.isValidCoord({ x: newX, y: newY }, this.gameInfo.size) ? { x: newX, y: newY } : null;
+        return this.helper.isValidCoord({ x: newX, y: newY }, this._gameInfo.size) ? { x: newX, y: newY } : null;
     }
 
-    private validateTileAccessibility() {
+    private validateTileAccessibility(): void {
         const initCoords = this.findTerrainTile();
         if (initCoords) {
             this.dfs(initCoords);
 
-            this.checker.areAllTilesAccessible = this.checker.terrainTileCount === this.tileSet.size - this.doorCount;
+            this._checker.areAllTilesAccessible = this._checker.terrainTileCount === this._tileSet.size - this._doorCount;
         } else {
-            this.checker.areAllTilesAccessible = true;
+            this._checker.areAllTilesAccessible = true;
         }
     }
 
     private findTerrainTile(): Coords | null {
         let terrainTile: Coords | null = null;
 
-        this.gameInfo.board.forEach((row, y) => {
+        this._gameInfo.board.forEach((row, y) => {
             row.forEach((tile, x) => {
                 if (TERRAIN_TILES.includes(tile.type)) terrainTile = { x, y };
             });
@@ -191,19 +189,19 @@ export class BoardValidationService {
         return terrainTile;
     }
 
-    private validateItemCount() {
+    private validateItemCount(): void {
         for (const item of GAMEPLAY_ITEMS) {
-            if (item !== ItemType.RAND) {
-                this.checker.itemCount[item]--;
+            if (item !== ItemType.RANDOM) {
+                this._checker.itemCount[item]--;
             } else {
-                this.checker.itemCount[item] -= this.sizeConfig.maxItems;
+                this._checker.itemCount[item] -= this._sizeConfig.maxItems;
             }
         }
 
-        this.checker.itemCount[ItemType.START] = this.sizeConfig.maxPlayers - this.checker.itemCount[ItemType.START];
+        this._checker.itemCount[ItemType.START] = this._sizeConfig.maxPlayers - this._checker.itemCount[ItemType.START];
 
-        if (this.gameInfo.gameMode === GameMode.CTF) {
-            this.checker.itemCount[ItemType.FLAG]--;
+        if (this._gameInfo.gameMode === GameMode.CTF) {
+            this._checker.itemCount[ItemType.FLAG]--;
         }
     }
 

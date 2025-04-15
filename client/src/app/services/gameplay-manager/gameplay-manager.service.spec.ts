@@ -8,8 +8,8 @@ import { GameActionsService } from '@app/services/game-actions/game-actions.serv
 import { NotificationPopupService } from '@app/services/notification-popup/notification-popup.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { ClickType, DiceOption, GameMode, ItemType, MouseButton, TileType } from '@common/constants';
-import { GameStartResponse, Log, Player, PlayerLeftResponse, turnData, UpdateTileTypeResponse } from '@common/interfaces';
+import { ClickType, DiceOption, GameMode, ItemType, MouseButton, TileType } from '@common/enums';
+import { GameStartResponse, Log, Player, PlayerLeftResponse, TurnData, UpdateTileTypeResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject } from 'rxjs';
 import { GameplayManagerService } from './gameplay-manager.service';
@@ -62,7 +62,7 @@ describe('GameplayManagerService', () => {
             'getTileType',
             'updateIsPopup',
         ]);
-        errorServiceSpy = jasmine.createSpyObj('NotificationPopupService', ['showError', 'showTurnNotification']);
+        errorServiceSpy = jasmine.createSpyObj('NotificationPopupService', ['showError', 'showTurnNotification', 'showEndGame', 'clearError']);
         gameActionsServiceSpy = jasmine.createSpyObj('GameActionsService', [
             'processTurnData',
             'updateMoveAction',
@@ -85,7 +85,9 @@ describe('GameplayManagerService', () => {
             maxPlayers: 6,
         });
 
-        routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+        routerSpy = jasmine.createSpyObj('Router', ['navigate'], {
+            url: '/game/123',
+        });
 
         socketServiceSpy.on.and.callFake((event: string, callback: any) => {
             mockSocketCallbacks[event] = callback;
@@ -105,26 +107,26 @@ describe('GameplayManagerService', () => {
         });
 
         service = TestBed.inject(GameplayManagerService);
-        (service as any).isActionMode = new BehaviorSubject<boolean>(false);
+        (service as any)._isActionMode = new BehaviorSubject<boolean>(false);
     });
 
     it('should be created', () => {
         expect(service).toBeTruthy();
-        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.updateTileType, jasmine.any(Function));
-        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.movePlayer, jasmine.any(Function));
-        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.sendTurnData, jasmine.any(Function));
-        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.startGame, jasmine.any(Function));
-        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.endTurn, jasmine.any(Function));
-        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.kickedFromGame, jasmine.any(Function));
-        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.warpPlayer, jasmine.any(Function));
-        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.nextTurn, jasmine.any(Function));
-        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.updateDebugMode, jasmine.any(Function));
-        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.playerLeft, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.UpdateTileType, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.MovePlayer, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.SendTurnData, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.StartGame, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.EndTurn, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.KickedFromGame, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.WarpPlayer, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.NextTurn, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.UpdateDebugMode, jasmine.any(Function));
+        expect(socketServiceSpy.on).toHaveBeenCalledWith(SocketEvent.PlayerLeft, jasmine.any(Function));
     });
 
     it('should handle startGame', () => {
         service.startGame();
-        expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.startGame, false);
+        expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.StartGame, false);
     });
 
     it('should return action mode observable', () => {
@@ -147,7 +149,7 @@ describe('GameplayManagerService', () => {
     it('should emit endTurn when calling endTurnRequest during player turn', () => {
         service.isTurn = true;
         service.endTurnRequest();
-        expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.endTurn);
+        expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.EndTurn);
     });
 
     it('should not emit endTurn when calling endTurnRequest outside player turn', () => {
@@ -157,20 +159,18 @@ describe('GameplayManagerService', () => {
     });
 
     it('should toggle debug mode when user is organizer', () => {
-        // Modifier le mock pour que le joueur soit organisateur
         const organizerMockPlayer = {
             ...mockPlayer,
             isOrganizer: true,
         };
 
-        // Mettre à jour le mock du service
         Object.defineProperty(playerServiceSpy, 'getPlayer', {
             get: () => organizerMockPlayer,
         });
 
         socketServiceSpy.emit.and.callFake((event, value) => {
-            if (event === SocketEvent.updateDebugMode) {
-                mockSocketCallbacks[SocketEvent.updateDebugMode](value);
+            if (event === SocketEvent.UpdateDebugMode) {
+                mockSocketCallbacks[SocketEvent.UpdateDebugMode](value);
             }
         });
 
@@ -186,31 +186,31 @@ describe('GameplayManagerService', () => {
                 coords: { x: 1, y: 2 },
                 type: 1,
             };
-            mockSocketCallbacks[SocketEvent.updateTileType](updateData);
+            mockSocketCallbacks[SocketEvent.UpdateTileType](updateData);
             expect(boardServiceSpy.updateTileType).toHaveBeenCalledWith(updateData.coords, updateData.type);
         });
 
         it('should handle movePlayer event', () => {
             const moveData = { avatar: 1, moves: [{ x: 1, y: 1 }] };
-            mockSocketCallbacks[SocketEvent.movePlayer](moveData);
+            mockSocketCallbacks[SocketEvent.MovePlayer](moveData);
             expect(gameActionsServiceSpy.moveSequence).toHaveBeenCalledWith(moveData);
         });
 
-        it('should handle sendTurnData event', () => {
-            const newTurnData: turnData = {
+        it('should handle sendturnData event', () => {
+            const newturnData: TurnData = {
                 moves: {
                     coord1: { coords: { x: 1, y: 2 }, cost: 1 },
                 },
             };
 
-            mockSocketCallbacks[SocketEvent.sendTurnData](newTurnData);
+            mockSocketCallbacks[SocketEvent.SendTurnData](newturnData);
 
             expect(service.isTurn).toBeTrue();
-            expect(gameActionsServiceSpy.processTurnData).toHaveBeenCalledWith(newTurnData);
+            expect(gameActionsServiceSpy.processTurnData).toHaveBeenCalledWith(newturnData);
         });
 
         it('should handle endTurn event', () => {
-            mockSocketCallbacks[SocketEvent.endTurn]();
+            mockSocketCallbacks[SocketEvent.EndTurn]();
 
             expect(service.isTurn).toBeFalse();
             expect(gameActionsServiceSpy.endTurn).toHaveBeenCalled();
@@ -224,13 +224,12 @@ describe('GameplayManagerService', () => {
                 errors: ['il ne reste pas assez de joueurs pour continuer la partie'],
             };
 
-            mockSocketCallbacks[SocketEvent.kickedFromGame](kickedLog);
+            mockSocketCallbacks[SocketEvent.KickedFromGame](kickedLog);
 
             expect(errorServiceSpy.showError).toHaveBeenCalledWith(kickedLog);
             expect(service.isDebug).toBeFalse();
             jasmine.clock().tick(TICK_DELAY);
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
-
             jasmine.clock().uninstall();
         });
 
@@ -244,24 +243,24 @@ describe('GameplayManagerService', () => {
                 isDebug: false,
             };
 
-            mockSocketCallbacks[SocketEvent.startGame](gameStartData);
+            mockSocketCallbacks[SocketEvent.StartGame](gameStartData);
 
             expect(service.isDebug).toBeFalse();
             expect(boardServiceSpy.loadBoard).toHaveBeenCalledWith(gameStartData.board, gameStartData.boardSize, gameStartData.gameMode);
             expect(playerServiceSpy.setPlayerList).toHaveBeenCalledWith(gameStartData.playerList);
             expect(gameActionsServiceSpy.placeAvatars).toHaveBeenCalledWith(gameStartData.avatarPos);
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/game']);
-            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.playerJoined);
+            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.PlayerJoined);
         });
 
         it('should handle warpPlayer event', () => {
             const avatarWarp = { avatar: 1, coords: { x: 10, y: 10 } };
-            mockSocketCallbacks[SocketEvent.warpPlayer](avatarWarp);
+            mockSocketCallbacks[SocketEvent.WarpPlayer](avatarWarp);
             expect(gameActionsServiceSpy.warpPlayer).toHaveBeenCalledWith(avatarWarp);
         });
 
         it('should handle updateDebugMode event', () => {
-            mockSocketCallbacks[SocketEvent.updateDebugMode](true);
+            mockSocketCallbacks[SocketEvent.UpdateDebugMode](true);
             expect(service.isDebug).toBeTrue();
         });
 
@@ -272,7 +271,7 @@ describe('GameplayManagerService', () => {
                 { name: 'PlayerB', isPlaying: true },
             ];
             Object.defineProperty(playerServiceSpy, 'getPlayerList', { get: () => mockPlayerList });
-            mockSocketCallbacks[SocketEvent.nextTurn](playerName);
+            mockSocketCallbacks[SocketEvent.NextTurn](playerName);
 
             expect(service.currentPlayerName).toBe(playerName);
             expect(mockPlayerList[0].isPlaying).toBeTrue();
@@ -295,7 +294,7 @@ describe('GameplayManagerService', () => {
             ] as Partial<Player[]> as Player[];
             Object.defineProperty(playerServiceSpy, 'getPlayerList', { get: () => mockPlayerList });
 
-            mockSocketCallbacks[SocketEvent.playerLeft](leftResponse);
+            mockSocketCallbacks[SocketEvent.PlayerLeft](leftResponse);
 
             expect(boardServiceSpy.removeAvatar).toHaveBeenCalledWith(leftResponse.playerCoords.current);
             expect(boardServiceSpy.updateTileItem).toHaveBeenCalledWith(leftResponse.playerCoords.init, ItemType.NONE);
@@ -421,7 +420,7 @@ describe('GameplayManagerService', () => {
             };
 
             boardServiceSpy.getTileAvatar.and.returnValue(undefined);
-            boardServiceSpy.getTileItem.and.returnValue(ItemType.ATTR1);
+            boardServiceSpy.getTileItem.and.returnValue(ItemType.ATTRIBUTE1);
 
             spyOn<any>(service, 'updateAvatarPopup');
             spyOn<any>(service, 'updateItemPopup');
@@ -429,7 +428,7 @@ describe('GameplayManagerService', () => {
             service['handlePopup'](clickEvent);
 
             expect(service['updateAvatarPopup']).not.toHaveBeenCalled();
-            expect(service['updateItemPopup']).toHaveBeenCalledWith(ItemType.ATTR1);
+            expect(service['updateItemPopup']).toHaveBeenCalledWith(ItemType.ATTRIBUTE1);
 
             expect(boardServiceSpy.updateIsPopup).toHaveBeenCalledWith(clickEvent.coords, true);
         });
@@ -481,7 +480,7 @@ describe('GameplayManagerService', () => {
 
                 (service as any).warpRequest(coords);
 
-                expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.warpPlayer, coords);
+                expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.WarpPlayer, coords);
             });
 
             it('should not emit warpPlayer event when not in debug mode', () => {
@@ -523,7 +522,7 @@ describe('GameplayManagerService', () => {
             });
 
             it('should request action when in action mode', () => {
-                (service as any).isActionMode = new BehaviorSubject<boolean>(true);
+                (service as any)._isActionMode = new BehaviorSubject<boolean>(true);
                 service.isTurn = true;
 
                 (service as any).handleLeftClick(clickEvent);
@@ -531,7 +530,7 @@ describe('GameplayManagerService', () => {
             });
 
             it('should request move when not in action mode', () => {
-                (service as any).isActionMode = new BehaviorSubject<boolean>(false);
+                (service as any)._isActionMode = new BehaviorSubject<boolean>(false);
                 service.isTurn = true;
 
                 (service as any).handleLeftClick(clickEvent);
@@ -546,7 +545,7 @@ describe('GameplayManagerService', () => {
                     type: ClickType.ENTER,
                     button: MouseButton.LEFT,
                 };
-                (service as any).isActionMode = new BehaviorSubject<boolean>(false);
+                (service as any)._isActionMode = new BehaviorSubject<boolean>(false);
 
                 (service as any).handleMouseEnter(clickEvent);
                 expect(gameActionsServiceSpy.renderPath).toHaveBeenCalledWith(clickEvent.coords);
@@ -558,7 +557,7 @@ describe('GameplayManagerService', () => {
                     type: ClickType.ENTER,
                     button: MouseButton.LEFT,
                 };
-                (service as any).isActionMode = new BehaviorSubject<boolean>(true);
+                (service as any)._isActionMode = new BehaviorSubject<boolean>(true);
 
                 (service as any).handleMouseEnter(clickEvent);
                 expect(gameActionsServiceSpy.renderPath).not.toHaveBeenCalled();
@@ -580,7 +579,59 @@ describe('GameplayManagerService', () => {
 
     it('should handle leaveGame', () => {
         service.leaveGame();
-        expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom);
+        expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
+    });
+
+    it('should handle endGame event', () => {
+        service.isDebug = true;
+        service.isTurn = true;
+
+        const endGameLog: Log = {
+            title: 'Fin de la partie',
+            errors: ['Le joueur a gagné la partie'],
+        };
+
+        mockSocketCallbacks[SocketEvent.EndGame](endGameLog);
+
+        expect(service.isDebug).toBeFalse();
+        expect(gameActionsServiceSpy.endTurn).toHaveBeenCalled();
+        expect(errorServiceSpy.showEndGame).toHaveBeenCalledWith(endGameLog);
+    });
+
+    describe('updateAvatarPopup', () => {
+        it('should update avatar popup with player information when avatar exists', () => {
+            const avatarNumber = 3;
+            const mockAvatarImage = 'avatar-image-url';
+            const mockPlayerList = [
+                { name: 'Player1', avatar: 1 },
+                { name: 'Player2', avatar: 2 },
+                { name: 'AvatarPlayer', avatar: 3 },
+            ] as Player[];
+
+            Object.defineProperty(playerServiceSpy, 'getPlayerList', { get: () => mockPlayerList });
+            (service['imageService'] as any).getAvatarImage = jasmine.createSpy().and.returnValue(mockAvatarImage);
+            (service['popupService'] as any).setPopup = jasmine.createSpy();
+
+            service['updateAvatarPopup'](avatarNumber);
+
+            expect(service['imageService'].getAvatarImage).toHaveBeenCalledWith(avatarNumber);
+            expect(service['popupService'].setPopup).toHaveBeenCalledWith('AvatarPlayer', null, mockAvatarImage);
+        });
+
+        it('should not call setPopup when avatar does not match any player', () => {
+            const nonExistentAvatar = 99;
+            const mockPlayerList = [
+                { name: 'Player1', avatar: 1 },
+                { name: 'Player2', avatar: 2 },
+            ] as Player[];
+
+            Object.defineProperty(playerServiceSpy, 'getPlayerList', { get: () => mockPlayerList });
+            (service['popupService'] as any).setPopup = jasmine.createSpy();
+
+            service['updateAvatarPopup'](nonExistentAvatar);
+
+            expect(service['popupService'].setPopup).not.toHaveBeenCalled();
+        });
     });
 });

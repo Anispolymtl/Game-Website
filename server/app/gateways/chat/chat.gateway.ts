@@ -1,5 +1,4 @@
-import { DELAY_BEFORE_EMITTING_TIME, PRIVATE_ROOM_ID } from '@app-server/constants/chat.gateway.constants';
-import { ChatMessage } from '@app-server/model/database/chat/chat.repository';
+import { DELAY_BEFORE_EMITTING_TIME, PRIVATE_ROOM_ID } from '@app-server/constants/constants';
 import { ChatService } from '@app-server/services/chat/chat.service';
 import { ChatEvents } from '@common/socket-events';
 import { Injectable, Logger } from '@nestjs/common';
@@ -10,12 +9,14 @@ import { Server, Socket } from 'socket.io';
 @Injectable()
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit {
     @WebSocketServer() private server: Server;
-    private readonly room = PRIVATE_ROOM_ID;
+    private readonly room: string;
 
     constructor(
         private readonly logger: Logger,
         private readonly chatService: ChatService
-    ) {}
+    ) {
+        this.room = PRIVATE_ROOM_ID;
+    }
 
     @SubscribeMessage(ChatEvents.BroadcastAll)
     broadcastAll(socket: Socket, message: string): void {
@@ -33,27 +34,19 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
         const message = this.chatService.processMessage(socket, messageData);
 
         if (message) {
-            this.broadcastMessage(gameSessionId, message);
+            this.server.to(gameSessionId).emit(ChatEvents.NewMessage, message);
         }
     }
 
     @SubscribeMessage(ChatEvents.JoinGameRoom)
-    joinGameRoom(socket: Socket, {
-        playerName
-    }: {
-        playerName: string;
-    }): void {
+    joinGameRoom(socket: Socket,  playerName: string): void {
         const existingRoomId = socket.data.roomId;
         const finalRoomId = existingRoomId;
-        this.logger.log(`Socket ${socket.id} a rejoint la salle socket.io ${finalRoomId}`);
         this.chatService.joinGameRoom(socket, finalRoomId, playerName);
         const history = this.chatService.getGameRoomHistory(finalRoomId);
         if (history.length > 0) {
-            this.logger.log(`Envoi de l'historique (${history.length} messages) à ${playerName} (${socket.id})`);
             socket.emit(ChatEvents.NewMessage, history);
         }
-        this.logger.log(`Salles de chat actives: ${Array.from(this.chatService.hasGameRoom(finalRoomId) ? [finalRoomId] : []).join(', ')}`);
-        this.logger.log(`Membres de la salle de chat ${finalRoomId}: ${this.chatService.getRoomSize(finalRoomId)}`);
     }
 
     @SubscribeMessage(ChatEvents.JoinRoom)
@@ -85,12 +78,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
     }
 
     handleConnection(socket: Socket): void {
-        this.logger.log(`Connexion par l'utilisateur avec id : ${socket.id}`);
         socket.emit(ChatEvents.Hello, 'Hello World!');
     }
 
     handleDisconnect(socket: Socket): void {
-        this.logger.log(`Déconnexion par l'utilisateur avec id : ${socket.id}`);
         const gameSessionId = socket.data.roomId || socket.data.gameSessionId;
 
         if (gameSessionId) {
@@ -101,23 +92,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
             }
             this.chatService.leaveGameRoom(socket, gameSessionId);
         }
-    }
-    
-    private broadcastMessage(gameSessionId: string, message: ChatMessage): void {
-        const roomSize = this.chatService.getRoomSize(gameSessionId);
-
-        const connectedSockets = this.server.in(gameSessionId).allSockets();
-        connectedSockets.then((sockets) => {
-            const socketCount = sockets.size;
-            this.logger.log(`Il y a ${socketCount} sockets dans la salle socket.io ${gameSessionId}`);
-            if (socketCount === 0) {
-                this.logger.warn(`Aucun socket dans la salle socket.io ${gameSessionId} - le message ne sera reçu par personne!`);
-            }
-        });
-
-        this.logger.log(`Diffusion du message à la salle ${gameSessionId} (${roomSize} joueurs): ${JSON.stringify(message)}`);
-
-        this.server.to(gameSessionId).emit(ChatEvents.NewMessage, [message]);
     }
 
     private emitTime(): void {

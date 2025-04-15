@@ -11,20 +11,20 @@ import { SocketClientService } from '@app/services/socket-client/socket-client.s
 })
 export class MainPageComponent implements OnInit {
     showJoinGamePopup: boolean;
-    readonly title: string = 'DUNGEONS OF MYSTERY';
     private readonly router: Router;
     private readonly socketService: SocketClientService;
     private readonly cdr: ChangeDetectorRef;
 
     constructor() {
+        this.socketService = inject(SocketClientService);
+        this.router = inject(Router);
+        this.cdr = inject(ChangeDetectorRef);
+
         sessionStorage.removeItem('waitPageVisited');
         sessionStorage.removeItem('creationFormVisited');
         sessionStorage.removeItem('gamePageVisited');
 
-        this.socketService = inject(SocketClientService);
-        this.router = inject(Router);
         this.showJoinGamePopup = false;
-        this.cdr = inject(ChangeDetectorRef);
     }
 
     ngOnInit(): void {
@@ -43,8 +43,8 @@ export class MainPageComponent implements OnInit {
         this.showJoinGamePopup = true;
     }
 
-    cancelJoinGame(event: { isCanceled: boolean }): void {
-        this.showJoinGamePopup = !event.isCanceled;
+    cancelJoinGame(isCanceled: boolean): void {
+        this.showJoinGamePopup = !isCanceled;
         this.cdr.detectChanges();
     }
 }

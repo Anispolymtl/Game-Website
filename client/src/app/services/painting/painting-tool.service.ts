@@ -5,7 +5,8 @@ import { BoardHelperService } from '@app/services/board-helper/board-helper.serv
 import { BoardService } from '@app/services/board/board.service';
 import { ItemService } from '@app/services/item/item.service';
 import { TilePopupService } from '@app/services/tile-popup/tile-popup.service';
-import { ClickType, ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, ItemType, MouseButton, TERRAIN_TILES, TileType } from '@common/constants';
+import { ITEM_TYPE_DESCRIPTIONS, ITEM_TYPE_TITLE, TERRAIN_TILES } from '@common/constants';
+import { ClickType, ItemType, MouseButton, TileType } from '@common/enums';
 import { Coords } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -14,11 +15,10 @@ import { BehaviorSubject, Observable } from 'rxjs';
 })
 export class PaintingToolService implements TileInteractionService {
     selectedItem: ItemType;
-    initDragCoords: Coords | null = null;
 
-    private tool$: BehaviorSubject<TileType>;
-
-    private isSwipeEnabled: boolean;
+    private _initDragCoords: Coords | null = null;
+    private _tool$: BehaviorSubject<TileType>;
+    private _isSwipeEnabled: boolean;
 
     private readonly boardService: BoardService;
     private readonly itemService: ItemService;
@@ -29,19 +29,19 @@ export class PaintingToolService implements TileInteractionService {
         this.boardService = inject(BoardService);
         this.itemService = inject(ItemService);
         this.popupService = inject(TilePopupService);
-
         this.helper = inject(BoardHelperService);
+
         this.selectedItem = ItemType.NONE;
-        this.isSwipeEnabled = true;
-        this.tool$ = new BehaviorSubject<TileType>(TileType.BASE);
+        this._isSwipeEnabled = true;
+        this._tool$ = new BehaviorSubject<TileType>(TileType.BASE);
     }
 
     get getToolObservable(): Observable<TileType> {
-        return this.tool$.asObservable();
+        return this._tool$.asObservable();
     }
 
     changeTool(type: TileType): void {
-        this.tool$.next(type);
+        this._tool$.next(type);
     }
 
     handleTileAction(clickEvent: TileClickEvent): void {
@@ -53,9 +53,9 @@ export class PaintingToolService implements TileInteractionService {
     }
 
     returnItem(item: ItemType): void {
-        if (this.initDragCoords && this.boardService.getTileItem(this.initDragCoords) === item) {
-            this.itemService.updateTileItem(this.initDragCoords, ItemType.NONE);
-            this.initDragCoords = null;
+        if (this._initDragCoords && this.boardService.getTileItem(this._initDragCoords) === item) {
+            this.itemService.updateTileItem(this._initDragCoords, ItemType.NONE);
+            this._initDragCoords = null;
         }
     }
 
@@ -63,18 +63,18 @@ export class PaintingToolService implements TileInteractionService {
         if (clickEvent.type === ClickType.DROP) {
             this.handleItemDrop(clickEvent.coords);
         } else if (clickEvent.type === ClickType.DRAG) {
-            this.initDragCoords = clickEvent.coords;
+            this._initDragCoords = clickEvent.coords;
         } else if (clickEvent.type === ClickType.DRAGEND) {
-            this.initDragCoords = null;
+            this._initDragCoords = null;
         }
     }
 
     private handleItemDrop(coords: Coords): void {
-        if (!this.initDragCoords) {
+        if (!this._initDragCoords) {
             this.itemService.updateTileItem(coords, this.selectedItem);
         } else {
-            this.itemService.moveItem(this.initDragCoords, coords);
-            this.initDragCoords = null;
+            this.itemService.moveItem(this._initDragCoords, coords);
+            this._initDragCoords = null;
         }
     }
 
@@ -96,8 +96,8 @@ export class PaintingToolService implements TileInteractionService {
         }
     }
 
-    private isDragEvent(clicktype: ClickType): boolean {
-        return clicktype === ClickType.DROP || clicktype === ClickType.DRAG || clicktype === ClickType.DRAGEND;
+    private isDragEvent(clickType: ClickType): boolean {
+        return clickType === ClickType.DROP || clickType === ClickType.DRAG || clickType === ClickType.DRAGEND;
     }
 
     private handleMouseDown(clickEvent: TileClickEvent): void {
@@ -109,12 +109,12 @@ export class PaintingToolService implements TileInteractionService {
     }
 
     private handleLeftDown(coords: Coords): void {
-        if (this.helper.isToolAndTileDoor(coords, this.tool$.value)) {
+        if (this.helper.isToolAndTileDoor(coords, this._tool$.value)) {
             this.reverseDoorState(coords);
-            this.isSwipeEnabled = false;
+            this._isSwipeEnabled = false;
         } else {
-            this.updateTile(coords, this.tool$.value);
-            this.isSwipeEnabled = true;
+            this.updateTile(coords, this._tool$.value);
+            this._isSwipeEnabled = true;
         }
     }
 
@@ -122,7 +122,7 @@ export class PaintingToolService implements TileInteractionService {
         if (this.helper.hasTileObject(coords)) {
             this.itemService.updateTileItem(coords, ItemType.NONE);
             this.boardService.updateIsPopup(coords, false);
-            this.isSwipeEnabled = false;
+            this._isSwipeEnabled = false;
         } else {
             this.updateTile(coords, TileType.BASE);
         }
@@ -135,17 +135,17 @@ export class PaintingToolService implements TileInteractionService {
             this.boardService.updateIsPopup(clickEvent.coords, true);
         }
 
-        if (!this.isSwipeEnabled) return;
+        if (!this._isSwipeEnabled) return;
 
         if (clickEvent.button === MouseButton.LEFT) {
-            this.updateTile(clickEvent.coords, this.tool$.value);
+            this.updateTile(clickEvent.coords, this._tool$.value);
         } else if (clickEvent.button === MouseButton.RIGHT) {
             this.updateTile(clickEvent.coords, TileType.BASE);
         }
     }
 
     private handleMouseUp(): void {
-        this.isSwipeEnabled = true;
+        this._isSwipeEnabled = true;
     }
 
     private updateTileType(coords: Coords, type: TileType): void {

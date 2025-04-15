@@ -15,7 +15,7 @@ describe('HeaderComponent', () => {
         socketServiceSpy = jasmine.createSpyObj('SocketClientService', ['emit']);
 
         await TestBed.configureTestingModule({
-            imports: [HeaderComponent], // ✅ Move HeaderComponent to imports
+            imports: [HeaderComponent],
             providers: [
                 { provide: Router, useValue: routerSpy },
                 { provide: SocketClientService, useValue: socketServiceSpy },
@@ -39,7 +39,7 @@ describe('HeaderComponent', () => {
 
         await component.navigateToHome();
 
-        expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.leaveRoom);
+        expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
     });
 });
