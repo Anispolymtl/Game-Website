@@ -38,11 +38,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
     }
 
     @SubscribeMessage(ChatEvents.JoinGameRoom)
-    joinGameRoom(socket: Socket, {
-        playerName
-    }: {
-        playerName: string;
-    }): void {
+    joinGameRoom(socket: Socket,  playerName: string): void {
         const existingRoomId = socket.data.roomId;
         const finalRoomId = existingRoomId;
         this.logger.log(`Socket ${socket.id} a rejoint la salle socket.io ${finalRoomId}`);
@@ -85,12 +81,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
     }
 
     handleConnection(socket: Socket): void {
-        this.logger.log(`Connexion par l'utilisateur avec id : ${socket.id}`);
         socket.emit(ChatEvents.Hello, 'Hello World!');
     }
 
     handleDisconnect(socket: Socket): void {
-        this.logger.log(`Déconnexion par l'utilisateur avec id : ${socket.id}`);
         const gameSessionId = socket.data.roomId || socket.data.gameSessionId;
 
         if (gameSessionId) {

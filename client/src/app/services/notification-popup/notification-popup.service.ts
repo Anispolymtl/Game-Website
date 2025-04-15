@@ -29,6 +29,10 @@ export class NotificationPopupService {
         }, CLOSE_POPUP_DELAY);
     }
 
+    showEndGame(log: Log): void {
+        this.errorLogSubject.next(log);
+    }
+
     showTurnNotification(message: string): void {
         const log: Log = { title: 'Notification', errors: [message] };
         this.errorLogSubject.next(log);

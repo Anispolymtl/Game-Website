@@ -46,7 +46,9 @@
                     [type]="'dice'"
                 ></app-choose-bonus>
                 <label class="name-label">D4 assigné à:</label>
-                <p class="selectedD4">{{ characterForm.get('selectedD4')?.value === 'defense' ? 'Défense' : 'Attaque' }}</p>
+                @if(characterForm.get('selectedD4')?.value) {
+                    <p class="selectedD4">{{ characterForm.get('selectedD4')?.value === 'defense' ? 'Défense' : 'Attaque' }}</p>
+                }
             </div>
         </form>
     </div>

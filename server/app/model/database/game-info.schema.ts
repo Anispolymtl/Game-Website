@@ -4,7 +4,7 @@ import {
     MAX_NAME_CHARACTERS,
     MIN_DESCRIPTION_CHARACTERS,
     MIN_NAME_CHARACTERS,
-    ValidBoardSizes
+    VALID_BOARD_SIZES
 } from '@common/constants';
 import { GameMode } from '@common/enums';
 import { BoardTile } from '@common/interfaces';
@@ -41,7 +41,7 @@ export class GameInfoSchema {
 
     @Prop({
         required: true,
-        enum: Object.keys(ValidBoardSizes),
+        enum: Object.keys(VALID_BOARD_SIZES),
     })
     size: BoardSizeKey;
 

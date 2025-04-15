@@ -305,7 +305,7 @@ describe('CombatService', () => {
             expect(mockDefender.isInCombat).toBe(false);
             expect(mockDefender.score).toBe(1);
 
-            const expectedMessage = `${mockAttacker.name} a quitté le jeu, ${mockDefender.name} remporte la partie!`;
+            const expectedMessage = {message: 'Attacker a quitté le jeu, Defender remporte la partie!'};
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
                 SocketEvent.CombatInfo,
                 expectedMessage,
@@ -521,7 +521,7 @@ describe('CombatService', () => {
 
             const result = testPrivateMethod(combatService, 'evade', mockRoomInfo);
 
-            expect(result).toBe(`${mockAttacker.name} s'évade!`);
+            expect(result).toStrictEqual({evaded: `${mockAttacker.name}`});
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
                 SocketEvent.CombatInfo,
                 'Votre tentative d\'évasion réussit!',
@@ -529,12 +529,12 @@ describe('CombatService', () => {
             );
         });
 
-        it('should return empty message, reduce evade count, and emit failure when evade fails', () => {
+        it('should return undefined message, reduce evade count, and emit failure when evade fails', () => {
             jest.spyOn(Math, 'random').mockReturnValue(EVADE_CHANCE + 0.1);
 
             const result = testPrivateMethod(combatService, 'evade', mockRoomInfo);
 
-            expect(result).toBe('');
+            expect(result).toBe(undefined);
             expect(mockAttacker.attributes.evade).toBe(1);
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
                 SocketEvent.CombatInfo,
@@ -591,7 +591,7 @@ describe('CombatService', () => {
             expect(getPlayerDataSpy).toHaveBeenNthCalledWith(2, attackerId);
         });
 
-        it('should return empty message and emit success message when attack hits but does not kill', () => {
+        it('should return undefined message and emit success message when attack hits but does not kill', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             jest.spyOn(combatService as any, 'calculateAttack').mockReturnValue({
                 attackerRoll: 10,
@@ -600,7 +600,7 @@ describe('CombatService', () => {
 
             const result = testPrivateMethod(combatService, 'attack', mockRoomInfo);
 
-            expect(result).toBe('');
+            expect(result).toBe(undefined);
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
                 SocketEvent.CombatInfo,
                 `Votre attaque contre ${mockDefender.name} a réussit!`,
@@ -618,7 +618,7 @@ describe('CombatService', () => {
 
             const result = testPrivateMethod(combatService, 'attack', mockRoomInfo);
 
-            expect(result).toBe(`${mockAttacker.name} remporte le combat!`);
+            expect(result).toStrictEqual({winner: `${mockAttacker.name}`});
             expect(mockAttacker.score).toBe(1);
             expect(eventEmitter.emit).toHaveBeenCalledWith(
                 GameEvents.PlayerDied,
@@ -635,7 +635,7 @@ describe('CombatService', () => {
 
             const result = testPrivateMethod(combatService, 'attack', mockRoomInfo);
 
-            expect(result).toBe('');
+            expect(result).toBe(undefined);
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
                 SocketEvent.CombatInfo,
                 `${mockDefender.name} évite votre attaque!`,
@@ -1216,7 +1216,7 @@ describe('CombatService', () => {
 
             const result = testPrivateMethod(combatService, 'attack', mockRoomInfo);
 
-            expect(result).toBe('');
+            expect(result).toBe(undefined);
 
             expect(emitAttackFailedSpy).toHaveBeenCalledWith(
                 mockRoomInfo,
@@ -1238,7 +1238,7 @@ describe('CombatService', () => {
 
             const result = testPrivateMethod(combatService, 'attack', mockRoomInfo);
 
-            expect(result).toBe('');
+            expect(result).toBe(undefined);
 
             expect(emitAttackFailedSpy).toHaveBeenCalledWith(
                 mockRoomInfo,

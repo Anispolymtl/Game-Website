@@ -16,14 +16,15 @@ export class MainPageComponent implements OnInit {
     private readonly cdr: ChangeDetectorRef;
 
     constructor() {
+        this.socketService = inject(SocketClientService);
+        this.router = inject(Router);
+        this.cdr = inject(ChangeDetectorRef);
+
         sessionStorage.removeItem('waitPageVisited');
         sessionStorage.removeItem('creationFormVisited');
         sessionStorage.removeItem('gamePageVisited');
 
-        this.socketService = inject(SocketClientService);
-        this.router = inject(Router);
         this.showJoinGamePopup = false;
-        this.cdr = inject(ChangeDetectorRef);
     }
 
     ngOnInit(): void {

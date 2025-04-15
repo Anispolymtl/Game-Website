@@ -85,3 +85,9 @@ export enum ChatFilter {
     ALL = 'all', 
     PLAYER = 'player',
 }
+
+export enum MapSize {
+    SMALL = 'SMALL',
+    MEDIUM = 'MEDIUM',
+    LARGE = 'LARGE'
+}

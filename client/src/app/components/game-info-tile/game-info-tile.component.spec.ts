@@ -3,11 +3,11 @@ import { Router } from '@angular/router';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
 import { BoardService } from '@app/services/board/board.service';
 import { CommunicationService } from '@app/services/communication/communication.service';
-import { ImageService } from '@app/services/image/image.service';
-import { ValidBoardSizes } from '@common/constants';
+import { VALID_BOARD_SIZES } from '@common/constants';
 import { GameMode } from '@common/enums';
 import { GameInfo } from '@common/interfaces';
 import { of, throwError } from 'rxjs';
+import { environment } from 'src/environments/environment';
 import { GameInfoTileComponent } from './game-info-tile.component';
 
 describe('GameInfoTileComponent', () => {
@@ -15,7 +15,6 @@ describe('GameInfoTileComponent', () => {
     let fixture: ComponentFixture<GameInfoTileComponent>;
     let mockBoardService: jasmine.SpyObj<BoardService>;
     let mockRouter: jasmine.SpyObj<Router>;
-    let mockImageService: jasmine.SpyObj<ImageService>;
     let mockCommunicationService: jasmine.SpyObj<CommunicationService>;
     let mockAdminService: jasmine.SpyObj<AdminPageService>;
 
@@ -24,7 +23,6 @@ describe('GameInfoTileComponent', () => {
     beforeEach(async () => {
         mockBoardService = jasmine.createSpyObj('BoardService', ['loadGameInfo']);
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
-        mockImageService = jasmine.createSpyObj('ImageService', ['getGamePreviewImage']);
         mockCommunicationService = jasmine.createSpyObj('CommunicationService', ['getGame']);
         mockAdminService = jasmine.createSpyObj('AdminPageService', ['loadGames']);
 
@@ -33,13 +31,11 @@ describe('GameInfoTileComponent', () => {
             providers: [
                 { provide: Router, useValue: mockRouter },
                 { provide: BoardService, useValue: mockBoardService },
-                { provide: ImageService, useValue: mockImageService },
                 { provide: CommunicationService, useValue: mockCommunicationService },
                 { provide: AdminPageService, useValue: mockAdminService },
             ],
         }).compileComponents();
 
-        mockImageService.getGamePreviewImage.and.returnValue('mock-image-url');
         mockCommunicationService.getGame.and.returnValue(of(mockGame));
         mockGame = {
             _id: '0',
@@ -63,8 +59,14 @@ describe('GameInfoTileComponent', () => {
     });
 
     it('should initialize with correct image URL', () => {
-        expect(mockImageService.getGamePreviewImage).toHaveBeenCalledWith(mockGame._id);
-        expect(component.imageUrl()).toBe('mock-image-url');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        spyOn<any>(component, 'getGamePreviewImage').and.callThrough();
+
+        component.ngOnInit();
+
+        expect(component['getGamePreviewImage']).toHaveBeenCalledWith(mockGame._id);
+
+        expect(component.imageUrl()).toMatch(new RegExp(`${environment.socketUrl}/${mockGame._id}\\.webp\\?t=\\d+`));
     });
 
     it('should not select invalid game', () => {
@@ -145,7 +147,7 @@ describe('GameInfoTileComponent', () => {
     });
 
     it('should format board size correctly', () => {
-        const expectedSize = `${ValidBoardSizes[mockGame.size][0]} x ${ValidBoardSizes[mockGame.size][1]}`;
+        const expectedSize = `${VALID_BOARD_SIZES[mockGame.size][0]} x ${VALID_BOARD_SIZES[mockGame.size][1]}`;
         const result = component.getSizeAsString();
         expect(result).toBe(expectedSize);
     });
@@ -171,4 +173,26 @@ describe('GameInfoTileComponent', () => {
         tick();
         expect(component.gameSelectedInvalid.emit).toHaveBeenCalled();
     }));
+
+    describe('getGamePreviewImage', () => {
+        it('should return correct URL with valid game ID', () => {
+            const gameId = 'game123';
+            const timestamp = new Date().getTime();
+            const expectedUrl = `${environment.socketUrl}/game123.webp?t=${timestamp}`;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const result = component['getGamePreviewImage'](gameId);
+
+            expect(result).toEqual(expectedUrl);
+        });
+
+        it('should handle undefined game ID', () => {
+            const gameId = undefined;
+            const timestamp = new Date().getTime();
+            const expectedUrl = `${environment.socketUrl}/undefined.webp?t=${timestamp}`;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const result = component['getGamePreviewImage'](gameId);
+
+            expect(result).toEqual(expectedUrl);
+        });
+    });
 });

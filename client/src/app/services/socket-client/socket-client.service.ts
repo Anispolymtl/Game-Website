@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { SERVER_TIMEOUT_DELAY, SERVER_URL } from '@common/constants';
+import { SERVER_TIMEOUT_DELAY } from '@common/constants';
 import { JoinRoomResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { io, Socket } from 'socket.io-client';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
     providedIn: 'root',
@@ -48,7 +49,7 @@ export class SocketClientService {
 
     connect(): void {
         if (!this.socket) {
-            this.socket = io(SERVER_URL, { transports: ['websocket'], upgrade: false, reconnection: true, forceNew: false });
+            this.socket = io(environment.socketUrl, { transports: ['websocket'], upgrade: false, reconnection: true, forceNew: false });
         } else if (!this.isConnected()) {
             this.socket.connect();
         }

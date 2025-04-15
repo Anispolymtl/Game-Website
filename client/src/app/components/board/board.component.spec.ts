@@ -30,7 +30,7 @@ describe('BoardComponent', () => {
     const createComponent = () => {
         fixture = TestBed.createComponent(BoardComponent);
         component = fixture.componentInstance;
-        component.captureElement = { nativeElement: document.createElement('div') } as ElementRef;
+        component['_captureElement'] = { nativeElement: document.createElement('div') } as ElementRef;
         fixture.detectChanges();
     };
 

@@ -1,6 +1,6 @@
 import { Timer } from '@app-server/classes/timer/timer';
 import { GameBoardTile, PlayerData } from '@app-server/constants/interfaces';
-import { BoardSizeKey, GameSizeConfig } from '@common/constants';
+import { BoardSizeKey, GAME_SIZE_CONFIG } from '@common/constants';
 import { GameMode } from '@common/enums';
 import { Coords, GameInfo, Player, PlayerAttributes, PlayerCoords, TurnData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
@@ -42,7 +42,7 @@ export class RoomInfo {
         this.gameMode = gameInfo.gameMode;
         this.board = gameInfo.board;
         this.boardSize = gameInfo.size;
-        this.maxPlayers = GameSizeConfig[gameInfo.size].maxPlayers;
+        this.maxPlayers = GAME_SIZE_CONFIG[gameInfo.size].maxPlayers;
         this.players = {};
         this.roomMessages = [];
     }
