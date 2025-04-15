@@ -81,6 +81,10 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.configureSockets(false);
     }
 
+    get maxPlayers(): number {
+    return this._maxPlayers;
+    }
+
     lockRoom(): void {
         if (this.playersList.length < MIN_ROOM_PLAYERS) {
             this.errorService.showError(
