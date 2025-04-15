@@ -195,10 +195,10 @@ describe('RoomStateService', () => {
           const fullRoomId = 'full-room';
           const mockFullRoom = {
             players: {
-              'player1': {},
-              'player2': {},
-              'player3': {},
-              'player4': {},
+              player1: {},
+              player2: {},
+              player3: {},
+              player4: {},
             },
             maxPlayers: 4
           };
@@ -217,8 +217,8 @@ describe('RoomStateService', () => {
           const notFullRoomId = 'not-full-room';
           const mockNotFullRoom = {
             players: {
-              'player1': {},
-              'player2': {},
+              player1: {},
+              player2: {},
             },
             maxPlayers: 4
           };
