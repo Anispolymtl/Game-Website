@@ -1,11 +1,11 @@
 import { RoomInfo } from '@app-server/classes/room-info/room-info';
-import { directions, TILE_COST } from '@app-server/constants/constants';
-import { GameIds } from '@app-server/constants/interfaces';
+import { DIRECTIONS, TILE_COST } from '@app-server/constants/constants';
+import { GameBoardTile, GameIds, PlayerData } from '@app-server/constants/interfaces';
 import { CombatService } from '@app-server/services/combat/combat.service';
 import { HelperService } from '@app-server/services/helper/helper.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { GameMode, ItemType } from '@common/enums';
-import { AvatarWarp, Coords, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
+import { AvatarWarp, Coords, Player, UpdateTileTypeResponse, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 // Getting naming convention error even if it is a class
@@ -33,16 +33,9 @@ export class CharacterMovementService {
 
         let isAction = false;
         if (tile.playerId) {
-            const targetPlayer = roomInfo.getPlayer(tile.playerId);
-
-            if (roomInfo.gameMode === GameMode.CTF && player.team === targetPlayer.team) {
-                roomInfo.emitToPlayer(SocketEvent.TeamCombatError, null, playerId);
+            if (!this.engageCombat(roomInfo, tile, player)) {
                 return false;
             }
-            
-            this.combatService.startCombat(roomId, playerId, tile.playerId);
-            player.attributes.action--;
-            
         } else if (this.helper.isTileDoor(tile.type)) {
             tile.type = this.helper.reverseDoorState(tile.type);
             roomInfo.emitToRoom(SocketEvent.UpdateTileType, { coords, type: tile.type } as UpdateTileTypeResponse);
@@ -58,30 +51,20 @@ export class CharacterMovementService {
     }
 
     movePlayer(roomId: string, playerId: string, coords: Coords): Coords[] {
-
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const validMove = Object.values(roomInfo.turnData.moves)
             .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
         const path: Coords[] = [];
 
+        if (roomInfo.turnOrder[roomInfo.currentTurn] !== playerId) {
+            return path;
+        }
+
         if (validMove) {
             const fullPath = this.helper.reconstructPath(coords, roomInfo.turnData.moves);
-
-            for (const currentCoords of fullPath) {
-                path.push(currentCoords);
-
-                const tile = roomInfo.getBoardTile(currentCoords);
-                if (tile.item !== ItemType.NONE) {
-                    const finalMove = Object.values(roomInfo.turnData.moves)
-                        .find((move: ValidMove) => move.coords.x === currentCoords.x && move.coords.y === currentCoords.y);
-                    this.updateRemainingMovement(roomInfo, playerId, finalMove.cost);
-                    this.updatePlayerBoardPos(roomInfo, playerId, currentCoords);
-
-                    roomInfo.emitToPlayer(SocketEvent.UpdateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
-                    return path;
-                }
+            if (this.checkIfItemOnPath(roomInfo, fullPath, path, playerId)) {
+                return path;
             }
-
             this.updateRemainingMovement(roomInfo, playerId, validMove.cost);
             this.updatePlayerBoardPos(roomInfo, playerId, path[path.length - 1]);
             roomInfo.emitToPlayer(SocketEvent.UpdateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
@@ -109,26 +92,13 @@ export class CharacterMovementService {
 
     processValidActions(roomId: string, playerId: string): Coords[] {
         const roomInfo = this.roomService.getRoomInfo(roomId);
+        if (!roomInfo) return;
         const playerData = roomInfo.getPlayerData(playerId);
-        const actions = [];
-
+        if (!playerData) return;
         const actionsLeft = playerData.player.attributes.action;
-
         const currentCoords = playerData.coords.current;
 
-        for (const direction of Object.values(directions)) {
-            const newCoords = this.helper.addCoords(currentCoords, direction);
-            if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
-
-            const tile = roomInfo.getBoardTile(newCoords);
-            // Items type 3 handling
-            if ((tile.playerId && actionsLeft > 0)
-                || (this.helper.isTileDoor(tile.type) && actionsLeft > 0)
-                || (this.helper.isTileDoor(tile.type) && playerData.player.inventory.includes(ItemType.FUNCTION1))) {
-                actions.push(newCoords);
-            }
-        }
-        return actions;
+        return this.addNewActions(roomInfo, currentCoords, actionsLeft, playerData);
     }
 
     returnPlayerToSpawn(roomInfo: RoomInfo, playerId: string): void {
@@ -143,29 +113,12 @@ export class CharacterMovementService {
     }
 
     warpRequest(ids: GameIds, coords: Coords): boolean {
-        let isValid = false;
-
         const roomInfo = this.roomService.getRoomInfo(ids.room);
-        if (!roomInfo.isDebug) return isValid;
+        if (!roomInfo.isDebug) return false;
 
-        if (roomInfo.turnOrder[roomInfo.currentTurn] !== ids.player) return isValid;
+        if (roomInfo.turnOrder[roomInfo.currentTurn] !== ids.player) return false;
 
-        const tile = roomInfo.getBoardTile(coords);
-        if (this.helper.isGameTileFree(tile) && tile.item !== ItemType.START) {
-            isValid = true;
-            const playerCoords = roomInfo.getPlayerCoords(ids.player);
-
-            delete roomInfo.getBoardTile(playerCoords.current).playerId;
-            tile.playerId = ids.player;
-            playerCoords.current = coords;
-
-            roomInfo.emitToRoom(SocketEvent.WarpPlayer, {
-                avatar: roomInfo.getPlayer(ids.player).avatar,
-                coords
-            } as AvatarWarp);
-        }
-
-        return isValid;
+        return  this.handleWarp(roomInfo, coords, ids);
     }
 
     private findNearestFreeSpot(roomInfo: RoomInfo, coords: Coords, playerId: string): Coords {
@@ -178,20 +131,18 @@ export class CharacterMovementService {
             const posKey = this.helper.toString(position.coords);
 
             if (visited.has(posKey)) continue;
-
             visited.add(posKey);
 
             if (this.helper.isGameTileFree(roomInfo.getBoardTile(position.coords), playerId)) {
                 return position.coords;
             }
-
             this.addDirections(pq, position, roomInfo);
         }
         return null;
     }
 
     private addDirections(pq: FastPriorityQueue<ValidMove>, position: ValidMove, roomInfo: RoomInfo): void {
-        for (const direction of Object.values(directions)) {
+        for (const direction of Object.values(DIRECTIONS)) {
             const newCoords = this.helper.addCoords(position.coords, direction);
             if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
 
@@ -224,7 +175,7 @@ export class CharacterMovementService {
                 roomInfo.turnData.moves[key] = { ...current };
             }
 
-            for (const direction of Object.values(directions)) {
+            for (const direction of Object.values(DIRECTIONS)) {
                 const newMove = this.validateDjikstraDirection(current, direction, roomInfo);
 
                 if (newMove && newMove.cost <= movement) {
@@ -249,5 +200,71 @@ export class CharacterMovementService {
         isValid = isValid && (!roomInfo.turnData.moves[newKey] || newMoveCost < roomInfo.turnData.moves[newKey].cost);
 
         return isValid ? { coords: { ...newCoords }, cost: newMoveCost, previous: { ...current.coords } } : null;
+    }
+
+    private engageCombat(roomInfo: RoomInfo, tile: GameBoardTile, player: Player): boolean {
+        const targetPlayer = roomInfo.getPlayer(tile.playerId);
+
+        if (roomInfo.gameMode === GameMode.CTF && player.team === targetPlayer.team) {
+            roomInfo.emitToPlayer(SocketEvent.TeamCombatError, null, player.id);
+            return false;
+        }
+
+        this.combatService.startCombat(roomInfo.id, player.id, tile.playerId);
+        player.attributes.action--;
+        return true;
+    }
+
+    private checkIfItemOnPath(roomInfo: RoomInfo, fullPath: Coords[], path: Coords[], playerId: string): boolean {
+        for (const currentCoords of fullPath) {
+            path.push(currentCoords);
+
+            const tile = roomInfo.getBoardTile(currentCoords);
+            if (tile.item !== ItemType.NONE) {
+                const finalMove = Object.values(roomInfo.turnData.moves)
+                    .find((move: ValidMove) => move.coords.x === currentCoords.x && move.coords.y === currentCoords.y);
+                this.updateRemainingMovement(roomInfo, playerId, finalMove.cost);
+                this.updatePlayerBoardPos(roomInfo, playerId, currentCoords);
+
+                roomInfo.emitToPlayer(SocketEvent.UpdateCurrentPlayer, roomInfo.getPlayer(playerId), playerId);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private handleWarp(roomInfo: RoomInfo, coords: Coords, ids: GameIds): boolean {
+        const tile = roomInfo.getBoardTile(coords);
+        if (this.helper.isGameTileFree(tile) && tile.item !== ItemType.START) {
+            const playerCoords = roomInfo.getPlayerCoords(ids.player);
+
+            delete roomInfo.getBoardTile(playerCoords.current).playerId;
+            tile.playerId = ids.player;
+            playerCoords.current = coords;
+
+            roomInfo.emitToRoom(SocketEvent.WarpPlayer, {
+                avatar: roomInfo.getPlayer(ids.player).avatar,
+                coords
+            } as AvatarWarp);
+            return true;
+        }
+        return false;
+    }
+
+    private addNewActions(roomInfo: RoomInfo, currentCoords: Coords, actionsLeft: number, playerData: PlayerData): Coords[] {
+        const actions: Coords[] = [];
+        for (const direction of Object.values(DIRECTIONS)) {
+            const newCoords = this.helper.addCoords(currentCoords, direction);
+            if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
+
+            const tile = roomInfo.getBoardTile(newCoords);
+            // Items type 3 handling
+            if ((tile.playerId && actionsLeft > 0)
+                || (this.helper.isTileDoor(tile.type) && actionsLeft > 0)
+                || (this.helper.isTileDoor(tile.type) && playerData.player.inventory.includes(ItemType.FUNCTION1))) {
+                actions.push(newCoords);
+            }
+        }
+        return actions;
     }
 }

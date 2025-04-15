@@ -30,7 +30,7 @@ export class UploadController {
             }),
         }),
     )
-    async uploadImage() {
+    async uploadImage(): Promise<void> {
         Logger.log('Image uploaded');
     }
 }

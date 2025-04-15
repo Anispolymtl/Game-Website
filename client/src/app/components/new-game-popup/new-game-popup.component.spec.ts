@@ -11,6 +11,7 @@ describe('NewGamePopupComponent', () => {
     let fixture: ComponentFixture<NewGamePopupComponent>;
     let mockRouter: jasmine.SpyObj<Router>;
     let mockBoardService: jasmine.SpyObj<BoardService>;
+    let event: Event;
 
     beforeEach(async () => {
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
@@ -44,8 +45,10 @@ describe('NewGamePopupComponent', () => {
     });
 
     describe('handleModeSelection', () => {
+        beforeEach(async () => {
+            event = new Event('change');
+        });
         it('should set mode to CTF when CTF is selected', () => {
-            const event = new Event('change');
             Object.defineProperty(event, 'target', { value: { value: 'CTF' } });
 
             component.handleModeSelection(event);
@@ -54,7 +57,6 @@ describe('NewGamePopupComponent', () => {
         });
 
         it('should set mode to NORMAL when Classic is selected', () => {
-            const event = new Event('change');
             Object.defineProperty(event, 'target', { value: { value: 'Classique' } });
 
             component.handleModeSelection(event);
@@ -63,8 +65,10 @@ describe('NewGamePopupComponent', () => {
     });
 
     describe('handleSizeSelection', () => {
+        beforeEach(async () => {
+            event = new Event('change');
+        });
         it('should set correct values for SMALL size', () => {
-            const event = new Event('change');
             Object.defineProperty(event, 'target', { value: { value: 'SMALL' } });
 
             component.handleSizeSelection(event);
@@ -76,7 +80,6 @@ describe('NewGamePopupComponent', () => {
         });
 
         it('should set correct values for MEDIUM size', () => {
-            const event = new Event('change');
             Object.defineProperty(event, 'target', { value: { value: 'MEDIUM' } });
 
             component.handleSizeSelection(event);
@@ -88,7 +91,6 @@ describe('NewGamePopupComponent', () => {
         });
 
         it('should set correct values for LARGE size', () => {
-            const event = new Event('change');
             Object.defineProperty(event, 'target', { value: { value: 'LARGE' } });
 
             component.handleSizeSelection(event);
@@ -100,7 +102,6 @@ describe('NewGamePopupComponent', () => {
         });
 
         it('should not change values for invalid size', () => {
-            const event = new Event('change');
             Object.defineProperty(event, 'target', { value: { value: 'INVALID' } });
 
             const initialSize = component.boardSize;
@@ -121,8 +122,10 @@ describe('NewGamePopupComponent', () => {
     });
 
     describe('onSubmit', () => {
+        beforeEach(async () => {
+            event = new Event('submit');
+        });
         it('should prevent default event behavior', () => {
-            const event = new Event('submit');
             spyOn(event, 'preventDefault');
 
             component.onSubmit(event);
@@ -131,7 +134,6 @@ describe('NewGamePopupComponent', () => {
         });
 
         it('should load empty board with correct parameters', fakeAsync(() => {
-            const event = new Event('submit');
             mockRouter.navigate.and.returnValue(Promise.resolve(true));
 
             component.onSubmit(event);
@@ -140,7 +142,6 @@ describe('NewGamePopupComponent', () => {
         }));
 
         it('should navigate to edit route on successful board load', fakeAsync(() => {
-            const event = new Event('submit');
             mockRouter.navigate.and.returnValue(Promise.resolve(true));
 
             component.onSubmit(event);
@@ -150,7 +151,6 @@ describe('NewGamePopupComponent', () => {
         }));
 
         it('should call handleCancel on successful navigation', fakeAsync(() => {
-            const event = new Event('submit');
             mockRouter.navigate.and.returnValue(Promise.resolve(true));
             spyOn(component, 'handleCancel');
 
@@ -161,7 +161,6 @@ describe('NewGamePopupComponent', () => {
         }));
 
         it('should throw error on navigation failure', fakeAsync(() => {
-            const event = new Event('submit');
             mockRouter.navigate.and.returnValue(Promise.resolve(false));
             spyOn(component, 'handleCancel');
 
@@ -173,7 +172,6 @@ describe('NewGamePopupComponent', () => {
         }));
 
         it('should handle router navigation error', fakeAsync(async () => {
-            const event = new Event('submit');
             mockRouter.navigate.and.returnValue(Promise.reject('Navigation error'));
 
             try {

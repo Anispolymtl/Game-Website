@@ -351,8 +351,7 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should adjust the index correctly when changing image', () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (component as any).currentImg = 1;
+        component['_currentImg'] = 1;
         component.images = [
             { ownerId: '', isTaken: false, visible: false, link: 'avatar1.png', index: 0 },
             { ownerId: 'fakeId123', isTaken: true, visible: true, link: 'avatar2.png', index: 1 },
@@ -448,8 +447,7 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should release ownership of current image when changing to another', () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (component as any).currentImg = 0;
+        component['_currentImg'] = 0;
         component.images = [
             { ownerId: 'fakeId123', isTaken: true, visible: true, link: 'avatar1.png', index: 0 },
             { ownerId: '', isTaken: false, visible: false, link: 'avatar2.png', index: 1 },
@@ -518,8 +516,7 @@ describe('CreationFormPageComponent', () => {
             { ownerId: '', isTaken: false, visible: false, link: 'avatar1.png', index: 0 },
             { ownerId: '', isTaken: false, visible: false, link: 'avatar2.png', index: 1 },
         ];
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (component as any).currentImg = 1;
+        component['_currentImg'] = 1;
 
         component['setImageAvatar'](1);
 

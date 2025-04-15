@@ -48,7 +48,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     attributes: BasicAttributes[];
     currentPlayer: Player;
 
-    private currentImg: number;
+    private _currentImg: number;
+
     private playerListSubscription: Subscription;
     private fb: FormBuilder;
     private router: Router;
@@ -62,7 +63,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.playerService = inject(PlayerService);
         this.notificationService = inject(NotificationPopupService);
         this.socketService = inject(SocketClientService);
-        this.currentImg = DEFAULT_INDEX;
+        this._currentImg = DEFAULT_INDEX;
         this.images = INITIAL_IMAGES;
         this.attributes = INITIAL_ATTRIBUTES;
         this.currentPlayer = this.playerService.getPlayer;
@@ -80,7 +81,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     get currentImgIndex(): number {
-        return this.currentImg;
+        return this._currentImg;
     }
 
     @HostListener('window:beforeunload', ['$event'])
@@ -95,7 +96,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
                 this.updateAvatarsAvailability();
-                if (!this.images[this.currentImg].isTaken) {
+                if (!this.images[this._currentImg].isTaken) {
                     this.setImageAvatar();
                 }
             });
@@ -112,15 +113,15 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     changeImg(index: number): void {
-        this.images[this.currentImg].visible = false;
-        if (this.images[this.currentImg].ownerId === this.currentPlayer.id) {
-            this.images[this.currentImg].ownerId = '';
-            this.images[this.currentImg].isTaken = false;
+        this.images[this._currentImg].visible = false;
+        if (this.images[this._currentImg].ownerId === this.currentPlayer.id) {
+            this.images[this._currentImg].ownerId = '';
+            this.images[this._currentImg].isTaken = false;
         }
-        this.currentImg = (this.currentImg + index + this.images.length) % this.images.length;
+        this._currentImg = (this._currentImg + index + this.images.length) % this.images.length;
 
-        this.images[this.currentImg].visible = true;
-        this.setImageAvatar(this.currentImg);
+        this.images[this._currentImg].visible = true;
+        this.setImageAvatar(this._currentImg);
     }
 
     onChange(): void {
@@ -241,14 +242,14 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     private setImageAvatar(index: number = 0): void {
-        if (this.images[this.currentImg].ownerId === '' && !this.images[this.currentImg].isTaken && this.currentPlayer.id) {
-            this.images[this.currentImg].ownerId = this.currentPlayer.id;
+        if (this.images[this._currentImg].ownerId === '' && !this.images[this._currentImg].isTaken && this.currentPlayer.id) {
+            this.images[this._currentImg].ownerId = this.currentPlayer.id;
             this.characterForm.patchValue({ avatar: this.images[index].link });
-            this.currentPlayer.avatar = this.images[this.currentImg].index;
-            this.images[this.currentImg].isTaken = true;
+            this.currentPlayer.avatar = this.images[this._currentImg].index;
+            this.images[this._currentImg].isTaken = true;
 
             this.playerService.updateAvatar(this.currentPlayer);
-        } else if (this.images[this.currentImg].ownerId !== this.currentPlayer.id && this.images[this.currentImg].isTaken) {
+        } else if (this.images[this._currentImg].ownerId !== this.currentPlayer.id && this.images[this._currentImg].isTaken) {
             this.characterForm.patchValue({ avatar: undefined });
             delete this.currentPlayer.avatar;
 
