@@ -100,7 +100,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             } else {
                 this.errorService.showError(
                     this.setError(
-                        "Il n'est pas possible de débarrer la salle.",
+                        "Il n'est pas possible de débarré la salle.",
                         `Il faut avoir ${this._maxPlayers - 1} joueurs ou moins pour pouvoir débarrer la salle.`,
                     ),
                 );
