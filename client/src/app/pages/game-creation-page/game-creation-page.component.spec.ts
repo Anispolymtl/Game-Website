@@ -1,11 +1,11 @@
+/* eslint-disable import/no-deprecated */
 /* eslint-disable @typescript-eslint/member-ordering */
 /* eslint-disable max-classes-per-file */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// client/src/app/pages/game-creation-page/game-creation-page.component.spec.ts
-import { provideLocationMocks } from '@angular/common/testing';
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { GameInfoTileComponent } from '@app/components/game-info-tile/game-info-tile.component';
 import { NotificationPopupComponent } from '@app/components/notification-popup/notification-popup.component';
 import { CommunicationService } from '@app/services/communication/communication.service';
@@ -68,6 +68,10 @@ class MockSocketClientService {
 
 class MockPlayerService {
     maxPlayers: number = 0;
+    // eslint-disable-next-line no-unused-vars
+    setCurrentPlayer(player: Player): void {
+        // ne fait rien (lint)
+    }
 }
 
 class MockNotificationPopupService {
@@ -126,10 +130,9 @@ describe('GameCreationPageComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [GameCreationPageComponent],
+            // eslint-disable-next-line import/no-deprecated
+            imports: [GameCreationPageComponent, RouterTestingModule.withRoutes([])],
             providers: [
-                provideRouter([]),
-                provideLocationMocks(),
                 { provide: CommunicationService, useClass: MockCommunicationService },
                 { provide: SocketClientService, useClass: MockSocketClientService },
                 { provide: PlayerService, useClass: MockPlayerService },
