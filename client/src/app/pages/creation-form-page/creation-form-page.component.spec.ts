@@ -110,6 +110,9 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should reset attributes to default values', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const resetSpy = spyOn<any>(component, 'resetAttributes').and.callThrough();
+
         component.characterForm.patchValue({
             health: 10,
             speed: 8,
@@ -120,7 +123,9 @@ describe('CreationFormPageComponent', () => {
             selectedD4: 'attack',
         });
 
-        component.resetAttributes();
+        resetSpy.call(component);
+
+        expect(resetSpy).toHaveBeenCalled();
 
         expect(component.characterForm.get('health')?.value).toBe(VALUE_ATTR);
         expect(component.characterForm.get('speed')?.value).toBe(VALUE_ATTR);
@@ -132,7 +137,8 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should call playerService.checkAvatarAvailability when updateAvatarsAvailability is called', () => {
-        component.updateAvatarsAvailability();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        component['updateAvatarsAvailability']();
         expect(playerService.checkAvatarAvailability).toHaveBeenCalledWith(component.images);
     });
 
@@ -290,6 +296,21 @@ describe('CreationFormPageComponent', () => {
             errors: ['Nom du personnage', 'Avatar non disponible', 'Attribut bonus', 'Dé'],
         };
         expect(notificationPopupService.showError).toHaveBeenCalledWith(expectedErrorLog);
+    });
+
+    it('should return early when keydown event is triggered with a key other than Enter', () => {
+        const keyboardEvent = new KeyboardEvent('keydown', { key: 'Space' });
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const setAttributesSpy = spyOn<any>(component, 'setCurrentPlayerAttributes');
+        playerService.validatePlayer.calls.reset();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const throwErrorSpy = spyOn<any>(component, 'throwFormError');
+
+        component.onConfirm(keyboardEvent);
+
+        expect(setAttributesSpy).not.toHaveBeenCalled();
+        expect(playerService.validatePlayer).not.toHaveBeenCalled();
+        expect(throwErrorSpy).not.toHaveBeenCalled();
     });
 
     it('should show specific errors when form is partially filled', () => {

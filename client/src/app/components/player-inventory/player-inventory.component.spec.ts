@@ -23,7 +23,7 @@ describe('PlayerInventoryComponent', () => {
             inventory: [ItemType.NONE, ItemType.NONE],
         } as Player);
 
-        playerServiceSpy = jasmine.createSpyObj('PlayerService', [], {
+        playerServiceSpy = jasmine.createSpyObj('PlayerService', ['setCurrentPlayer'], {
             currentPlayer$: mockCurrentPlayer$,
         });
 
@@ -88,6 +88,40 @@ describe('PlayerInventoryComponent', () => {
         it('should unsubscribe from inventoryFull event on destroy', () => {
             component.ngOnDestroy();
             expect(socketServiceSpy.off).toHaveBeenCalledWith(SocketEvent.InventoryFull, jasmine.any(Function));
+        });
+    });
+
+    describe('turnEndingListener', () => {
+        it('should reset inventory state and emit ItemRejected event', () => {
+            component.inventoryFull = true;
+            component.itemPickedUp = ItemType.ATTRIBUTE1;
+            component.itemCoords = { x: 3, y: 4 };
+
+            component['turnEndingListener']();
+
+            expect(component.inventoryFull).toBeFalse();
+            expect(component.itemCoords).toEqual({ x: 0, y: 0 });
+            expect(Number(component.itemPickedUp)).toBe(Number(ItemType.NONE));
+
+            expect(socketServiceSpy.emit).toHaveBeenCalledWith(SocketEvent.ItemRejected, ItemType.ATTRIBUTE1);
+        });
+
+        it('should be registered for both EndTurn and EndGame events', () => {
+            const endTurnCalls = socketServiceSpy.on.calls.allArgs().filter((call) => call[0] === SocketEvent.EndTurn);
+            const endGameCalls = socketServiceSpy.on.calls.allArgs().filter((call) => call[0] === SocketEvent.EndGame);
+
+            expect(endTurnCalls.length).toBe(1);
+            expect(endGameCalls.length).toBe(1);
+        });
+
+        it('should unsubscribe from both events on destroy', () => {
+            component.ngOnDestroy();
+
+            const endTurnOffCalls = socketServiceSpy.off.calls.allArgs().filter((call) => call[0] === SocketEvent.EndTurn);
+            const endGameOffCalls = socketServiceSpy.off.calls.allArgs().filter((call) => call[0] === SocketEvent.EndGame);
+
+            expect(endTurnOffCalls.length).toBe(1);
+            expect(endGameOffCalls.length).toBe(1);
         });
     });
 });

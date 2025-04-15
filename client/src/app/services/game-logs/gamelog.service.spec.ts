@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { GameLogEventType } from '@common/enums';
+import { ChatFilter, GameLogEventType } from '@common/enums';
 import { GameLogEntry } from '@common/interfaces';
 import { GameLogService } from './gamelog.service';
 
@@ -43,7 +43,7 @@ describe('GameLogService', () => {
 
         service.resetLogs();
         service.setLogTabActive(true);
-        service.setFilter('all');
+        service.setFilter(ChatFilter.ALL);
         service.setPlayerName('');
     });
 
@@ -61,7 +61,7 @@ describe('GameLogService', () => {
             service.addLogEntry(mockLogEntry1);
             service.addLogEntry(mockLogEntry2);
 
-            service.setFilter('player');
+            service.setFilter(ChatFilter.PLAYER);
 
             service.setPlayerName('Player1');
 
@@ -144,7 +144,7 @@ describe('GameLogService', () => {
         });
 
         it('should show all logs when filter is set to "all"', () => {
-            service.setFilter('all');
+            service.setFilter(ChatFilter.ALL);
 
             let currentLogs: GameLogEntry[] = [];
             service.logs.subscribe((logs) => {
@@ -155,7 +155,7 @@ describe('GameLogService', () => {
         });
 
         it('should filter logs by player when filter is set to "player"', () => {
-            service.setFilter('player');
+            service.setFilter(ChatFilter.PLAYER);
 
             let currentLogs: GameLogEntry[] = [];
             service.logs.subscribe((logs) => {
@@ -170,7 +170,7 @@ describe('GameLogService', () => {
 
         it('should not filter logs when player name is empty', () => {
             service.setPlayerName('');
-            service.setFilter('player');
+            service.setFilter(ChatFilter.PLAYER);
 
             let currentLogs: GameLogEntry[] = [];
             service.logs.subscribe((logs) => {
@@ -255,27 +255,6 @@ describe('GameLogService', () => {
         });
     });
 
-    describe('clearLogs', () => {
-        it('should clear all logs', () => {
-            service.addLogEntry(mockLogEntry1);
-            service.addLogEntry(mockLogEntry2);
-
-            let logsBeforeClear: GameLogEntry[] = [];
-            service.logs.subscribe((logs) => {
-                logsBeforeClear = logs;
-            });
-            expect(logsBeforeClear.length).toBe(2);
-
-            service.clearLogs();
-
-            let logsAfterClear: GameLogEntry[] = [];
-            service.logs.subscribe((logs) => {
-                logsAfterClear = logs;
-            });
-            expect(logsAfterClear.length).toBe(0);
-        });
-    });
-
     describe('resetLogs', () => {
         it('should reset all logs', () => {
             service.addLogEntry(mockLogEntry1);
@@ -306,7 +285,7 @@ describe('GameLogService', () => {
         });
 
         it('should filter logs by player correctly', () => {
-            service.setFilter('player');
+            service.setFilter(ChatFilter.PLAYER);
 
             let filteredLogs: GameLogEntry[] = [];
             service.logs.subscribe((logs) => {
@@ -327,7 +306,7 @@ describe('GameLogService', () => {
             };
 
             service.addLogEntry(logWithoutPlayers);
-            service.setFilter('player');
+            service.setFilter(ChatFilter.PLAYER);
 
             let filteredLogs: GameLogEntry[] = [];
             service.logs.subscribe((logs) => {
@@ -350,7 +329,7 @@ describe('GameLogService', () => {
             };
 
             service.addLogEntry(logWithEmptyPlayers);
-            service.setFilter('player');
+            service.setFilter(ChatFilter.PLAYER);
 
             let filteredLogs: GameLogEntry[] = [];
             service.logs.subscribe((logs) => {
@@ -368,7 +347,7 @@ describe('GameLogService', () => {
             service.addLogEntry(mockLogEntry1);
             service.addLogEntry(mockLogEntry2);
 
-            service.setFilter('player');
+            service.setFilter(ChatFilter.PLAYER);
             let filteredLogs: GameLogEntry[] = [];
             service.logs.subscribe((logs) => {
                 filteredLogs = logs;
@@ -391,13 +370,13 @@ describe('GameLogService', () => {
             expect(reactivatedLogs[0]).toEqual(mockLogEntry1);
         });
 
-        it('should maintain filter state after clearing and adding new logs', () => {
+        it('should maintain filter state after reseting and adding new logs', () => {
             service.setPlayerName('Player1');
-            service.setFilter('player');
+            service.setFilter(ChatFilter.PLAYER);
             service.addLogEntry(mockLogEntry1);
             service.addLogEntry(mockLogEntry2);
 
-            service.clearLogs();
+            service.resetLogs();
 
             service.addLogEntry(mockLogEntry3);
 

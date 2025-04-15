@@ -42,16 +42,16 @@ describe('ItemStateService', () => {
 
     describe('initialize', () => {
         it('should initialize correctly', () => {
-            expect(service['maxPlayers']).toBe(MAX_PLAYERS);
-            expect(service['maxItems']).toBe(MAX_ITEMS);
-            expect(service['gameMode']).toBe(GameMode.NORMAL);
+            expect(service['_maxPlayers']).toBe(MAX_PLAYERS);
+            expect(service['_maxItems']).toBe(MAX_ITEMS);
+            expect(service['_gameMode']).toBe(GameMode.NORMAL);
 
-            expect(service['itemsRequired'][ItemType.RANDOM]).toBe(MAX_ITEMS);
-            expect(service['itemsRequired'][ItemType.START]).toBe(MAX_PLAYERS);
-            expect(service['itemsRequired'][ItemType.FLAG]).toBe(0);
+            expect(service['_itemsRequired'][ItemType.RANDOM]).toBe(MAX_ITEMS);
+            expect(service['_itemsRequired'][ItemType.START]).toBe(MAX_PLAYERS);
+            expect(service['_itemsRequired'][ItemType.FLAG]).toBe(0);
 
-            expect(service['itemCount']).toBeDefined();
-            expect(service['totalItemCount']).toBe(0);
+            expect(service['_itemCount']).toBeDefined();
+            expect(service['_totalItemCount']).toBe(0);
 
             service.getItemCountObservable(ItemType.START)?.subscribe((value) => {
                 expect(value).toBe(MAX_PLAYERS);
@@ -65,7 +65,7 @@ describe('ItemStateService', () => {
         it('should require flag if gameMode is CTF', () => {
             service.initialize(MAX_PLAYERS, MAX_ITEMS, GameMode.CTF);
 
-            expect(service['itemsRequired'][ItemType.FLAG]).toBe(1);
+            expect(service['_itemsRequired'][ItemType.FLAG]).toBe(1);
         });
     });
 
@@ -73,9 +73,9 @@ describe('ItemStateService', () => {
         it('should load items correctly', () => {
             service.loadItems([ItemType.RANDOM, ItemType.START, ItemType.ATTRIBUTE1]);
 
-            expect(service['itemCount'][ItemType.RANDOM]).toBe(1);
-            expect(service['itemCount'][ItemType.START]).toBe(1);
-            expect(service['itemCount'][ItemType.ATTRIBUTE1]).toBe(1);
+            expect(service['_itemCount'][ItemType.RANDOM]).toBe(1);
+            expect(service['_itemCount'][ItemType.START]).toBe(1);
+            expect(service['_itemCount'][ItemType.ATTRIBUTE1]).toBe(1);
 
             expect(service.isItemAtCap(ItemType.RANDOM)).toBeFalse();
             expect(service.isItemAtCap(ItemType.START)).toBeFalse();
@@ -84,9 +84,9 @@ describe('ItemStateService', () => {
         it('should handle loading no items', () => {
             service.loadItems([]);
 
-            expect(service['itemCount'][ItemType.RANDOM]).toBe(0);
-            expect(service['itemCount'][ItemType.START]).toBe(0);
-            expect(service['itemCount'][ItemType.ATTRIBUTE1]).toBe(0);
+            expect(service['_itemCount'][ItemType.RANDOM]).toBe(0);
+            expect(service['_itemCount'][ItemType.START]).toBe(0);
+            expect(service['_itemCount'][ItemType.ATTRIBUTE1]).toBe(0);
         });
         it('should correctly indicate when an item has reached its cap after loading', () => {
             service.loadItems([ItemType.RANDOM, ItemType.START]);
@@ -104,13 +104,13 @@ describe('ItemStateService', () => {
         it('should decrease removed item at coord and increase replacing item', () => {
             service.loadItems([ItemType.RANDOM, ItemType.START]);
 
-            expect(service['itemCount'][ItemType.RANDOM]).toBe(1);
-            expect(service['itemCount'][ItemType.START]).toBe(1);
+            expect(service['_itemCount'][ItemType.RANDOM]).toBe(1);
+            expect(service['_itemCount'][ItemType.START]).toBe(1);
 
             service.updateItemsState(ItemType.RANDOM, ItemType.START);
 
-            expect(service['itemCount'][ItemType.RANDOM]).toBe(0);
-            expect(service['itemCount'][ItemType.START]).toBe(2);
+            expect(service['_itemCount'][ItemType.RANDOM]).toBe(0);
+            expect(service['_itemCount'][ItemType.START]).toBe(2);
         });
 
         it('should update stackable item view', () => {
@@ -118,7 +118,7 @@ describe('ItemStateService', () => {
             service.updateItemsState(ItemType.NONE, ItemType.START);
 
             service.getItemCountObservable(ItemType.START)?.subscribe((count) => {
-                expect(count).toBe(MAX_ITEMS - service['itemCount'][ItemType.START]);
+                expect(count).toBe(MAX_ITEMS - service['_itemCount'][ItemType.START]);
             });
         });
 

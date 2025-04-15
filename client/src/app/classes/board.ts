@@ -65,18 +65,6 @@ export class Board {
         return this._board[coords.y][coords.x].value.avatar;
     }
 
-    getTileIsHighlighted(coords: Coords): boolean {
-        return this._board[coords.y][coords.x].value.isHighlighted;
-    }
-
-    getTileIsPath(coords: Coords): boolean {
-        return this._board[coords.y][coords.x].value.isPath;
-    }
-
-    getTileIsAction(coords: Coords): boolean {
-        return this._board[coords.y][coords.x].value.isAction;
-    }
-
     updateTileType(coords: Coords, type: TileType): void {
         const tile: BehaviorSubject<VisualBoardTile> = this._board[coords.y][coords.x];
         tile.next({

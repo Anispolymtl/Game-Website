@@ -266,7 +266,7 @@ describe('GameplayService', () => {
         expect(gameplayService).toBeDefined();
     });
 
-    it('devrait récupérer les infos de la salle et le joueur', async () => {
+    it('should fetch the room information and the players', async () => {
         const ids = { room: 'room1', player: 'player1' };
         // Mock the room info with proper player data
         const mockRoom = {
@@ -285,7 +285,7 @@ describe('GameplayService', () => {
     });
 
     describe('killPlayer', () => {
-        it('devrait invalider le tour du joueur si c\'est son tour', async () => {
+        it('should invalidate player turn if it is not his turn', async () => {
             const ids = { room: 'room1', player: 'player1' };
             const roomInfoMock = {
                 turnOrder: ['player1', 'player2', 'player3'],
@@ -299,7 +299,7 @@ describe('GameplayService', () => {
             expect(invalidatePlayerTurnMock).toHaveBeenCalledWith(roomInfoMock.getPlayer('player1'));
         });
 
-        it('ne devrait pas invalider le tour du joueur si ce n\'est pas son tour', async () => {
+        it('should not invalidate player turn if it is not his turn', async () => {
             const ids = { room: 'room1', player: 'player2' };
             const roomInfoMock = {
                 turnOrder: ['player1', 'player2', 'player3'],
@@ -315,7 +315,7 @@ describe('GameplayService', () => {
     });
 
     describe('kickLastPlayer', () => {
-        it('devrait envoyer un message au joueur et le retirer de la salle', () => {
+        it('should sens a message to the player and remove him from the room', () => {
             const roomInfo = {
                 id: 'room1',
                 emitToPlayer: jest.fn()
@@ -336,7 +336,7 @@ describe('GameplayService', () => {
     });
 
     describe('updatePlayerLeaving', () => {
-        it('devrait gérer le départ d’un joueur correctement', () => {
+        it('should handle player leaving correctly', () => {
             const roomInfo = {
                 id: 'room1',
                 isDebug: true,
@@ -363,7 +363,7 @@ describe('GameplayService', () => {
     });
 
     describe('finishGame', () => {
-        it('devrait annoncer le gagnant et supprimer la salle', () => {
+        it('should annonce winner and delete the room', () => {
             const roomInfo = {
                 winner: 'player1',
                 getPlayer: jest.fn(() => ({ name: 'Player1' })),
@@ -376,13 +376,13 @@ describe('GameplayService', () => {
 
             gameplayService.finishGame('room1');
 
-            expect(roomInfo.emitToPlayer).toHaveBeenCalledWith(SocketEvent.KickedFromGame, expect.any(Object), 'player1');
+            expect(roomInfo.emitToPlayer).toHaveBeenCalledWith(SocketEvent.EndGame, expect.any(Object), 'player1');
             expect(roomService.deleteRoom).toHaveBeenCalledWith('room1');
         });
     });
 
     describe('warpRequest, evadeAttempt and attackAttempt', () => {
-        it('devrait déléguer les appels aux services correspondants', () => {
+        it('should delegate calls to the corresponding services', () => {
             jest.spyOn(movementService, 'warpRequest').mockReturnValue(true);
             jest.spyOn(combatService, 'evadeAttempt').mockImplementation();
             jest.spyOn(combatService, 'attackAttempt').mockImplementation();

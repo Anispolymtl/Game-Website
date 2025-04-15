@@ -20,11 +20,11 @@ export const MAX_ROOMCODE_NUMBER = 9999;
 export const COMBAT_INFO_TIMER_MS = 3000;
 export const END_OF_COMBAT_MESSAGE_TIMER_MS = 3000;
 
-export const SERVER_URL = environment.production ? 'http://ec2-99-79-59-173.ca-central-1.compute.amazonaws.com:3000' : 'http://localhost:3000';
+export const MOVEMENT_DELAY_MS = 150;
 
-export const API_URL = `${SERVER_URL}/api/game-info`;
-export const API_IMAGE_URL = `${SERVER_URL}/api/public`;
-export const API_URL_TEMP = `${SERVER_URL}/api/upload`;
+export const API_GAME_URL = `${environment.serverUrl}/game-info`;
+export const API_IMAGE_URL = `${environment.serverUrl}/public`;
+export const API_URL_TEMP = `${environment.serverUrl}/upload`;
 
 export const CLOSE_POPUP_DELAY = 8000;
 export const CLOSE_POPUP_DELAY_TURN = 3000;
@@ -41,6 +41,8 @@ export const WINNING_SCORE = 3;
 
 export const TIME_PARTS_COUNT = 3;
 export const MAX_VISIBLE_NOTIFICATIONS = 9;
+
+export const MAX_MESSAGE_LENGTH = 200;
 
 export const TILE_TYPE_DESCRIPTIONS: Record<TileType, string> = {
     0: 'Les joueurs se déplacent normalement sur cette tuile. Coute 1 point de mouvement.',

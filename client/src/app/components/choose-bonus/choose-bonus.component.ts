@@ -21,8 +21,8 @@ export class ChooseBonusComponent implements OnInit {
 
     ngOnInit(): void {
         if (this.type === 'dice') {
-            this.att1Title = "Dé 6 faces pour l'attaque";
-            this.att2Title = 'Dé 6 faces pour la défense';
+            this.att1Title = "Dé 6 faces pour l'Attaque";
+            this.att2Title = 'Dé 6 faces pour la Défense';
         } else {
             this.att1Title = 'Bonus +2 à la Vie';
             this.att2Title = 'Bonus +2 à la Rapidité';

@@ -51,10 +51,11 @@ describe('ChatService', () => {
     });
 
     it('should not leave game room if not in a room', () => {
-        const newService = new ChatService(socketServiceSpy);
+        service['_gameRoomId'] = null;
+        service['_playerName'] = null;
         socketServiceSpy.emit.calls.reset();
 
-        newService.leaveGameRoom();
+        service.leaveGameRoom();
 
         expect(socketServiceSpy.emit).not.toHaveBeenCalled();
     });
@@ -84,10 +85,27 @@ describe('ChatService', () => {
     });
 
     it('should not send message if not in a room', () => {
-        const newService = new ChatService(socketServiceSpy);
+        service['_gameRoomId'] = null;
+        service['_playerName'] = null;
         socketServiceSpy.emit.calls.reset();
 
-        newService.sendMessage('Test message');
+        service.sendMessage('Test message');
+
+        expect(socketServiceSpy.emit).not.toHaveBeenCalled();
+    });
+
+    it('should not send message if content becomes empty after trimming and length limiting', () => {
+        service['_gameRoomId'] = 'game123';
+        service['_playerName'] = 'PlayerTest';
+        socketServiceSpy.emit.calls.reset();
+
+        const messageWithOnlyWhitespace = '    ';
+
+        const trimSpy = spyOn(String.prototype, 'trim').and.callThrough();
+
+        service.sendMessage(messageWithOnlyWhitespace);
+
+        expect(trimSpy).toHaveBeenCalled();
 
         expect(socketServiceSpy.emit).not.toHaveBeenCalled();
     });
@@ -107,48 +125,29 @@ describe('ChatService', () => {
     });
 
     it('should add new messages to the list when received', () => {
-        let messageCallback: ((messages: ChatMessage[]) => void) | undefined;
-
-        socketServiceSpy.on.and.callFake((event: string, callback: unknown) => {
-            if (event === ChatEvents.NewMessage) {
-                messageCallback = callback as (messages: ChatMessage[]) => void;
-            }
-        });
-
-        service = new ChatService(socketServiceSpy);
-
         const testMessages: ChatMessage[] = [{ author: 'Player1', content: 'Hello', timestamp: '10:00:00' }];
 
-        expect(messageCallback).toBeDefined();
-        if (messageCallback) {
-            messageCallback(testMessages);
+        service['newMessageListener'](testMessages);
 
-            service.messages.subscribe((messages) => {
-                expect(messages).toEqual(testMessages);
-            });
-        }
+        service.messages.subscribe((messages) => {
+            expect(messages).toEqual(testMessages);
+        });
     });
 
-    it('should clear messages when calling clearMessages', () => {
-        let messageCallback: ((messages: ChatMessage[]) => void) | undefined;
+    it('should not update messages when newMessageListener receives non-array or empty array', () => {
+        const initialMessages = [{ author: 'Player1', content: 'Initial message', timestamp: '10:00:00' }];
+        service['_messages$'].next(initialMessages);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        service['newMessageListener'](null as any);
 
-        socketServiceSpy.on.and.callFake((event: string, callback: unknown) => {
-            if (event === ChatEvents.NewMessage) {
-                messageCallback = callback as (messages: ChatMessage[]) => void;
-            }
-        });
+        let currentMessages: ChatMessage[] = [];
+        service.messages.subscribe((msgs) => (currentMessages = msgs)).unsubscribe();
+        expect(currentMessages).toEqual(initialMessages);
 
-        service = new ChatService(socketServiceSpy);
+        service['newMessageListener']([]);
 
-        if (messageCallback) {
-            messageCallback([{ author: 'Player1', content: 'Hello', timestamp: '10:00:00' }]);
-
-            service.clearMessages();
-
-            service.messages.subscribe((messages) => {
-                expect(messages).toEqual([]);
-            });
-        }
+        service.messages.subscribe((msgs) => (currentMessages = msgs)).unsubscribe();
+        expect(currentMessages).toEqual(initialMessages);
     });
 
     it('should leave current room before joining a different room', () => {

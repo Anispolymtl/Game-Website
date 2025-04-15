@@ -116,30 +116,6 @@ describe('Board', () => {
             board.removeTileAvatar(ORIGIN_COORDS);
             expect(board.getTileAvatar(ORIGIN_COORDS)).toBeUndefined();
         });
-
-        it('should update tile isHighlighted', () => {
-            board.updateTileIsHighlighted(ORIGIN_COORDS, true);
-            expect(board.getTileIsHighlighted(ORIGIN_COORDS)).toBeTrue();
-
-            board.updateTileIsHighlighted(ORIGIN_COORDS, false);
-            expect(board.getTileIsHighlighted(ORIGIN_COORDS)).toBeFalse();
-        });
-
-        it('should update tile isPath', () => {
-            board.updateTileIsPath(ORIGIN_COORDS, true);
-            expect(board.getTileIsPath(ORIGIN_COORDS)).toBeTrue();
-
-            board.updateTileIsPath(ORIGIN_COORDS, false);
-            expect(board.getTileIsPath(ORIGIN_COORDS)).toBeFalse();
-        });
-
-        it('should update tile isAction', () => {
-            board.updateTileIsAction(ORIGIN_COORDS, true);
-            expect(board.getTileIsAction(ORIGIN_COORDS)).toBeTrue();
-
-            board.updateTileIsAction(ORIGIN_COORDS, false);
-            expect(board.getTileIsAction(ORIGIN_COORDS)).toBeFalse();
-        });
     });
 
     describe('getters', () => {
@@ -162,18 +138,6 @@ describe('Board', () => {
 
         it('should get correct tile avatar', () => {
             expect(board.getTileAvatar(ORIGIN_COORDS)).toBe(TEST_AVATAR_ID);
-        });
-
-        it('should get correct isHighlighted value', () => {
-            expect(board.getTileIsHighlighted(ORIGIN_COORDS)).toBeTrue();
-        });
-
-        it('should get correct isPath value', () => {
-            expect(board.getTileIsPath(ORIGIN_COORDS)).toBeTrue();
-        });
-
-        it('should get correct isAction value', () => {
-            expect(board.getTileIsAction(ORIGIN_COORDS)).toBeTrue();
         });
 
         it('should throw error for out of bounds coordinates', () => {

@@ -33,6 +33,8 @@ export class PlayerInventoryComponent implements OnInit, OnDestroy {
         this.itemPickedUp = ItemType.NONE;
         this.itemCoords = { x: 0, y: 0 };
 
+        this.resetInventory();
+
         this.playerService.currentPlayer$.subscribe((player: Player) => {
             this.inventorySlot1 = player.inventory[0] || ItemType.NONE;
             this.inventorySlot2 = player.inventory[1] || ItemType.NONE;
@@ -41,10 +43,14 @@ export class PlayerInventoryComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.socketService.on(SocketEvent.InventoryFull, this.inventoryFullListener);
+        this.socketService.on(SocketEvent.EndTurn, this.turnEndingListener);
+        this.socketService.on(SocketEvent.EndGame, this.turnEndingListener);
     }
 
     ngOnDestroy(): void {
         this.socketService.off(SocketEvent.InventoryFull, this.inventoryFullListener);
+        this.socketService.off(SocketEvent.EndTurn, this.turnEndingListener);
+        this.socketService.off(SocketEvent.EndGame, this.turnEndingListener);
     }
 
     onItemRejection(item: ItemType): void {
@@ -58,4 +64,22 @@ export class PlayerInventoryComponent implements OnInit, OnDestroy {
         this.itemCoords = item.coords;
         this.inventoryFull = true;
     };
+
+    private turnEndingListener = () => {
+        if (this.itemPickedUp && this.inventoryFull) {
+            this.inventoryFull = false;
+            this.socketService.emit(SocketEvent.ItemRejected, this.itemPickedUp);
+            this.itemCoords = { x: 0, y: 0 };
+            this.itemPickedUp = ItemType.NONE;
+        }
+    };
+
+    private resetInventory(): void {
+        const currentPlayer = this.playerService.getPlayer;
+        const updatedPlayer = {
+            ...currentPlayer,
+            inventory: [ItemType.NONE, ItemType.NONE],
+        };
+        this.playerService.setCurrentPlayer(updatedPlayer);
+    }
 }

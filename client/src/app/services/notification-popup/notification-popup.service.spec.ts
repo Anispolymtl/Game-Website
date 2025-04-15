@@ -1,7 +1,7 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { NotificationPopupService } from './notification-popup.service';
 import { CLOSE_POPUP_DELAY, CLOSE_POPUP_DELAY_TURN } from '@common/constants';
 import { Log } from '@common/interfaces';
+import { NotificationPopupService } from './notification-popup.service';
 
 describe('NotificationPopupService', () => {
     let service: NotificationPopupService;
@@ -107,6 +107,38 @@ describe('NotificationPopupService', () => {
             tick(CLOSE_POPUP_DELAY_TURN);
 
             expect(service.clearError).toHaveBeenCalled();
+        }));
+    });
+
+    describe('showEndGame', () => {
+        it('should update error log with end game message', () => {
+            const mockEndGameLog: Log = {
+                title: 'Game Over',
+                errors: ['Player 1 has won the game!'],
+            };
+            const errorLogSpy = jasmine.createSpy('errorLog subscription');
+
+            service.errorLog$.subscribe(errorLogSpy);
+            errorLogSpy.calls.reset();
+
+            service.showEndGame(mockEndGameLog);
+
+            expect(errorLogSpy).toHaveBeenCalledWith(mockEndGameLog);
+        });
+
+        it('should not automatically clear the end game message', fakeAsync(() => {
+            const mockEndGameLog: Log = {
+                title: 'Game Over',
+                errors: ['Player 1 has won the game!'],
+            };
+            spyOn(service, 'clearError');
+
+            service.showEndGame(mockEndGameLog);
+
+            tick(CLOSE_POPUP_DELAY);
+            tick(CLOSE_POPUP_DELAY_TURN);
+
+            expect(service.clearError).not.toHaveBeenCalled();
         }));
     });
 
