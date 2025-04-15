@@ -397,4 +397,47 @@ describe('PlayerService', () => {
             expect(playerMock4.avatar).toBe(2);
         });
     });
+
+    it('should toggle room lock when not automatically locked', () => {
+        const roomInfoMock = {
+            isFull: jest.fn().mockReturnValue(false),
+            isLocked: false,
+            playerCount: 2,
+            maxPlayers: 4
+        } as unknown as jest.Mocked<RoomInfo>;
+
+        roomServiceMock.getRoomInfo.mockReturnValue(roomInfoMock);
+
+        // Premier appel: verrouilage
+        const firstToggle = playerService.toggleRoomLock('mock-room-id');
+        expect(roomInfoMock.isLocked).toBe(true);
+        expect(firstToggle).toBe(true);
+
+        // Deuxième appel: déverrouillage
+        const secondToggle = playerService.toggleRoomLock('mock-room-id');
+        expect(roomInfoMock.isLocked).toBe(false);
+        expect(secondToggle).toBe(false);
+    });
+
+    it('should return error if room is locked but not full', () => {
+        const currentPlayer = {
+            id: 'player-id',
+            roomId: 'mock-room-id',
+            name: 'player1'
+        } as unknown as jest.Mocked<Player>;
+
+        const roomInfoMock = {
+            isLocked: true,
+            playerCount: 2,
+            maxPlayers: 4,
+            getPlayerList: jest.fn().mockReturnValue([])
+        } as unknown as RoomInfo;
+
+        roomServiceMock.getRoomInfo.mockReturnValue(roomInfoMock);
+
+        const result = playerService.validatePlayerInfo(currentPlayer);
+
+        expect(result.success).toBe(false);
+        expect(result.error).toBe(`La salle ${currentPlayer.roomId} a été vérouillée. Veuillez réessayer ou retourner au menu.`);
+    });
 });

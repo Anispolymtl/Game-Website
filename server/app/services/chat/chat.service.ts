@@ -3,6 +3,11 @@ import { ChatMessage, ChatRepository } from '@app-server/model/database/chat/cha
 import { Injectable, Logger } from '@nestjs/common';
 import { Socket } from 'socket.io';
 
+export interface ParsedMessageContent {
+    content: string;
+    authorName?: string;
+}
+
 @Injectable()
 export class ChatService {
     private gameRooms = new Map<string, Set<string>>();
@@ -28,7 +33,7 @@ export class ChatService {
     }
 
     processMessage(socket: Socket, messageData: string | { content: string; author: string }): ChatMessage | null {
-        const gameSessionId = socket.data.roomId || socket.data.gameSessionId;
+        const gameSessionId = this.getSocketGameSession(socket);
         if (!gameSessionId) {
             this.logger.warn(`Message reçu de ${socket.id} sans ID de salle valide`);
             return null;
@@ -36,15 +41,10 @@ export class ChatService {
 
         this.ensureRoomExists(gameSessionId);
         const parsedMessage = this.parseMessageContent(socket, messageData);
-        if (!parsedMessage || !parsedMessage.content) return null;
+        if (!this.isValidParsedMessage(parsedMessage)) return null;
 
-        const message: ChatMessage = {
-            author: parsedMessage.authorName || socket.data.playerName || socket.id,
-            content: parsedMessage.content.slice(0, MAX_MESSAGE_LENGTH).trim(),
-            timestamp: this.getCurrentFormattedTime(),
-        };
-
-        if (message.content.length === 0) return null;
+        const message = this.createChatMessage(socket, parsedMessage, gameSessionId);
+        if (!message) return null;
 
         this.chatRepository.addMessageToHistory(gameSessionId, message);
         return message;
@@ -58,6 +58,8 @@ export class ChatService {
             }
             this.chatRepository.ensureRoomExists(gameSessionId);
             this.logger.log(`Création automatique d'une salle de chat pour ${gameSessionId}`);
+        } else if (socketId) {
+            this.gameRooms.get(gameSessionId)?.add(socketId);
         }
     }
 
@@ -81,10 +83,29 @@ export class ChatService {
         return this.gameRooms.get(gameSessionId)?.size || 0;
     }
 
+    private getSocketGameSession(socket: Socket): string | null {
+        return socket.data.roomId || socket.data.gameSessionId || null;
+    }
+
+    private isValidParsedMessage(parsedMessage: ParsedMessageContent | null): boolean {
+        return !!parsedMessage && !!parsedMessage.content;
+    }
+
+    private createChatMessage(socket: Socket, parsedMessage: ParsedMessageContent, gameSessionId: string): ChatMessage | null {
+        const trimmedContent = parsedMessage.content.slice(0, MAX_MESSAGE_LENGTH).trim();
+        if (trimmedContent.length === 0) return null;
+
+        return {
+            author: parsedMessage.authorName || socket.data.playerName || socket.id,
+            content: trimmedContent,
+            timestamp: this.getCurrentFormattedTime(),
+        };
+    }
+
     private parseMessageContent(
         socket: Socket,
         messageData: string | { content: string; author: string }
-    ): { content: string; authorName?: string } | null {
+    ): ParsedMessageContent | null {
         if (typeof messageData === 'string') {
             const content = messageData;
             this.logger.log(`Message reçu (format chaîne) de ${socket.data.playerName || socket.id}: ${content}`);

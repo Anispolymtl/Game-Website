@@ -743,4 +743,63 @@ describe('CharacterMovementService', () => {
         ]);
         expect(actions.length).toBe(2);
     });
+
+    it('should not allow combat between players of the same team in CTF mode', () => {
+        const targetPosition = { x: 1, y: 1 };
+
+        // Un joueur attaquant
+        const attackingPlayer = {
+            ...playerMock,
+            team: 'WIZARDS',
+            attributes: {
+                ...playerMock.attributes,
+                action: 1
+            }
+        };
+
+        // Un joueur cible de la même équipe
+        const targetPlayer = {
+            ...playerMock,
+            id: 'target-player',
+            team: 'WIZARDS'
+        };
+
+        const testRoomInfo = {
+            turnOrder: ['player1'],
+            currentTurn: 0,
+            turnData: {
+                actions: [targetPosition],
+            },
+            getBoardTile: jest.fn().mockReturnValue({
+                playerId: 'target-player',
+                type: TileType.BASE
+            }),
+            getPlayer: jest.fn((id) => {
+                if (id === 'player1') return attackingPlayer;
+                if (id === 'target-player') return targetPlayer;
+                return null;
+            }),
+            emitToPlayer: jest.fn(),
+            gameMode: GameMode.CTF,
+            getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 0, y: 0 } }),
+        } as unknown as jest.Mocked<RoomInfo>;
+
+        roomService.getRoomInfo.mockReturnValue(testRoomInfo);
+
+        // Exécuter la méthode
+        const result = movementService.doAction(ROOM_ID, 'player1', targetPosition);
+
+        // Vérifier que l'action est refusée
+        expect(result).toBe(false);
+
+        // Vérifier qu'un message d'erreur est envoyé au joueur
+        expect(testRoomInfo.emitToPlayer).toHaveBeenCalledWith(
+            SocketEvent.TeamCombatError,
+            null,
+            'player1'
+        );
+
+        // Vérifier que le combat n'est pas initié
+        expect(combatService.startCombat).not.toHaveBeenCalled();
+    });
 });

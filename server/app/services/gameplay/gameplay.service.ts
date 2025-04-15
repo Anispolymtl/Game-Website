@@ -180,41 +180,68 @@ export class GameplayService {
     }
 
     private replaceRandomItems(board: GameBoardTile[][]): void {
+        // Phase 1: collecter les items déjà sur le plateau
+        const itemsOnBoard = this.collectItemsOnBoard(board);
+
+        // Phase 2: préparer la liste des items disponibles
+        const availableItems = this.prepareAvailableItems(itemsOnBoard);
+
+        // Phase 3: remplacer les items aléatoires
+        this.applyReplacements(board, availableItems);
+    }
+
+    private collectItemsOnBoard(board: GameBoardTile[][]): Set<ItemType> {
         const itemsOnBoard = new Set<ItemType>();
         board.forEach((row) => {
             row.forEach((tile) => {
-                if (tile.item !== ItemType.RANDOM && tile.item !== ItemType.NONE && tile.item !== ItemType.FLAG && tile.item !== ItemType.START) {
+                if (tile.item !== ItemType.RANDOM && tile.item !== ItemType.NONE &&
+                    tile.item !== ItemType.FLAG && tile.item !== ItemType.START) {
                     itemsOnBoard.add(tile.item);
                 }
             });
         });
+        return itemsOnBoard;
+    }
 
+    private prepareAvailableItems(itemsOnBoard: Set<ItemType>): ItemType[] {
         const availableItems: ItemType[] = [];
-        Object.values(ItemType).filter((item) =>
-            typeof item === 'number' &&
-            item !== ItemType.NONE &&
-            item !== ItemType.RANDOM &&
-            item !== ItemType.START &&
-            item !== ItemType.FLAG
-        ).forEach((item) => {
-            if (!itemsOnBoard.has(item as ItemType)) {
-                availableItems.push(item as ItemType);
-            }
-        });
+        Object.values(ItemType)
+            .filter((item) =>
+                typeof item === 'number' &&
+                item !== ItemType.NONE &&
+                item !== ItemType.RANDOM &&
+                item !== ItemType.START &&
+                item !== ItemType.FLAG
+            )
+            .forEach((item) => {
+                if (!itemsOnBoard.has(item as ItemType)) {
+                    availableItems.push(item as ItemType);
+                }
+            });
+        return availableItems;
+    }
 
+    private applyReplacements(board: GameBoardTile[][], availableItems: ItemType[]): void {
         board.forEach((row) => {
             row.forEach((tile) => {
                 if (tile.item === ItemType.RANDOM) {
-                    if (availableItems.length > 0) {
-                        const randomIndex = Math.floor(Math.random() * availableItems.length);
-                        tile.item = availableItems[randomIndex];
-                        availableItems.splice(randomIndex, 1);
-                    } else {
-                        tile.item = ItemType.NONE;
-                    }
+                    this.replaceRandomTile(tile, availableItems);
                 }
             });
         });
+    }
+
+    private replaceRandomTile(tile: GameBoardTile, availableItems: ItemType[]): void {
+        // Le problème de couverture était sur cette condition
+        const hasAvailableItems = availableItems.length > 0;
+
+        if (hasAvailableItems) {
+            const randomIndex = Math.floor(Math.random() * availableItems.length);
+            tile.item = availableItems[randomIndex];
+            availableItems.splice(randomIndex, 1);
+        } else {
+            tile.item = ItemType.NONE;
+        }
     }
 
     private updatePlayerLeaving(roomInfo: RoomInfo, leavingPlayerData: PlayerData): void {

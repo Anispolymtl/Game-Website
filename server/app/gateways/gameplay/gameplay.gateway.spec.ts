@@ -9,8 +9,8 @@ import { GameIds } from '@app-server/constants/interfaces';
 import { GameplayService } from '@app-server/services/gameplay/gameplay.service';
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { ItemType } from '@common/enums';
-import { Coords, GameStartResponse, Player, PlayerAttributes } from '@common/interfaces';
+import { GameMode, ItemType } from '@common/enums';
+import { Coords, GameStartResponse, ItemPickedUpResponse, Player, PlayerAttributes } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
@@ -51,9 +51,11 @@ describe('GameplayGateway unit tests', () => {
         attributes: undefined,
       }),
       emitToPlayer: jest.fn(),
+      emitToRoom: jest.fn(),
       getBoardTile: jest.fn().mockReturnValue({
         item: ItemType.NONE
-      })
+      }),
+      getPlayerList: jest.fn().mockReturnValue([])
     } as unknown as jest.Mocked<RoomInfo>;
 
     gameplayServiceMock = {
@@ -153,6 +155,52 @@ describe('GameplayGateway unit tests', () => {
       moves: [{ x: 1, y: 1 }],
     });
   });
+
+  it('movePlayer : handles item pickup when item is present on final position', () => {
+    const finalPosition = { x: 3, y: 3 };
+    const mockPath = [{ x: 1, y: 1 }, { x: 2, y: 2 }, finalPosition];
+
+    const mockPlayer = {
+      id: 'client1',
+      name: 'Player1',
+      score: 0,
+      isOrganizer: false,
+      isVirtual: false,
+      isReady: true,
+      isPlaying: true,
+      isWinner: false,
+      isActive: true,
+      avatar: 42,
+      inventory: [],
+      hasFlag: false,
+      attributes: { movement: 5 }
+    };
+
+    const mockRoomInfo = {
+      timer: {
+        hold: jest.fn(),
+        unhold: jest.fn().mockReturnValue(true) // True pour éviter d'appeler sendTurnData
+      },
+      getBoardTile: jest.fn().mockReturnValue({
+        item: ItemType.FLAG
+      }),
+      getPlayer: jest.fn().mockReturnValue(mockPlayer)
+    } as any;
+
+    roomStateServiceMock.getRoomInfo.mockReturnValue(mockRoomInfo);
+    roomStateServiceMock.getPlayer.mockReturnValue({ avatar: 42 } as any);
+    gameplayServiceMock.movePlayer.mockReturnValue(mockPath);
+
+    const result = gateway.movePlayer(clientSocket, { x: 3, y: 3 });
+
+    // Avancer les timers pour déclencher le setTimeout
+    jest.advanceTimersByTime(mockPath.length * 150);
+
+    expect(result).toBe(true);
+    expect(mockRoomInfo.getBoardTile).toHaveBeenCalledWith(finalPosition);
+    expect(itemServiceMock.handleItemPickup).toHaveBeenCalledWith(mockRoomInfo, 'client1', finalPosition);
+  });
+
   describe('startGame', () => {
     beforeEach(() => {
       roomStateServiceMock.getPlayer.mockReturnValue({
@@ -188,6 +236,70 @@ describe('GameplayGateway unit tests', () => {
       jest.advanceTimersByTime(PLAYER_JOIN_WAIT_MS);
       expect(mockRoomInfo.isStarted).toBe(true);
       expect(gateway.nextTurn).toHaveBeenCalledWith('roomA');
+    });
+
+    it('startGame : handles CTF mode with odd number of players', () => {
+      mockRoomInfo.gameMode = GameMode.CTF;
+
+      const mockPlayers: Player[] = [
+        {
+          id: 'player1',
+          name: 'Player 1',
+          score: 0,
+          isOrganizer: false,
+          isVirtual: false,
+          isReady: true,
+          isPlaying: true,
+          isWinner: false,
+          isActive: true,
+          inventory: [],
+          hasFlag: false,
+          attributes: {} as any
+        },
+        {
+          id: 'player2',
+          name: 'Player 2',
+          score: 0,
+          isOrganizer: false,
+          isVirtual: false,
+          isReady: true,
+          isPlaying: true,
+          isWinner: false,
+          isActive: true,
+          inventory: [],
+          hasFlag: false,
+          attributes: {} as any
+        },
+        {
+          id: 'player3',
+          name: 'Player 3',
+          score: 0,
+          isOrganizer: false,
+          isVirtual: false,
+          isReady: true,
+          isPlaying: true,
+          isWinner: false,
+          isActive: true,
+          inventory: [],
+          hasFlag: false,
+          attributes: {} as any
+        }
+      ];
+
+      mockRoomInfo.getPlayerList.mockReturnValue(mockPlayers);
+
+      gateway.startGame(clientSocket, false);
+
+      expect(clientSocket.emit).toHaveBeenCalledWith(
+        SocketEvent.CtfError,
+        expect.objectContaining({
+          title: 'Impossible de commencer la partie',
+          errors: ['Le mode CTF nécessite un nombre pair de joueurs.']
+        })
+      );
+
+      expect(gameplayServiceMock.startGame).not.toHaveBeenCalled();
+      expect(mockServer.to).not.toHaveBeenCalled();
     });
   });
 
@@ -233,6 +345,42 @@ describe('GameplayGateway unit tests', () => {
     expect(mockServer.to).toHaveBeenCalledWith('p2');
     expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.EndTurn);
   });
+
+  describe('updateItemDropped', () => {
+    it('should call itemService.handleItemRejection with correct parameters', () => {
+      const mockItem: ItemPickedUpResponse = {
+        type: ItemType.FLAG,
+        coords: { x: 3, y: 4 },
+        rejected: ItemType.ATTRIBUTE1
+      };
+
+      gateway.updateItemDropped(clientSocket, mockItem);
+
+      expect(roomStateServiceMock.getRoomInfo).toHaveBeenCalledWith('roomA');
+      expect(itemServiceMock.handleItemRejection).toHaveBeenCalledWith(
+        mockRoomInfo,
+        mockItem,
+        'client1'
+      );
+    });
+
+    it('should not proceed if roomId is not defined', () => {
+      const mockSocket = {
+        id: 'socket-id',
+        data: { roomId: undefined },
+      } as unknown as Socket;
+      const mockItem: ItemPickedUpResponse = {
+        type: ItemType.FLAG,
+        coords: { x: 3, y: 4 }
+      };
+
+      gateway.updateItemDropped(mockSocket, mockItem);
+
+      expect(roomStateServiceMock.getRoomInfo).not.toHaveBeenCalled();
+      expect(itemServiceMock.handleItemRejection).not.toHaveBeenCalled();
+    });
+  });
+
   describe('sendturnData', () => {
     beforeEach(() => {});
     it('sendturnData : does nothing if room is missing', () => {
@@ -287,7 +435,18 @@ describe('GameplayGateway unit tests', () => {
       expect(mockServer.to).not.toHaveBeenCalled();
       expect(mockServer.emit).not.toHaveBeenCalled();
     });
+
+    it('sendTurnData : ends timer and returns early if player is not active', () => {
+      mockRoomInfo.getPlayer.mockReturnValue({ isActive: false } as unknown as Player);
+
+      gateway.sendTurnData({ player: 'p1', room: 'roomA' } as unknown as GameIds);
+
+      expect(mockRoomInfo.timer.end).toHaveBeenCalled();
+      expect(gameplayServiceMock.checkCTFWinCondition).not.toHaveBeenCalled();
+      expect(gameplayServiceMock.processValidMoves).not.toHaveBeenCalled();
+    });
   });
+
   describe('evadeAttempt', () => {
     it('should do nothing if roomId is missing', () => {
       const socketWithoutRoom = {
@@ -310,7 +469,6 @@ describe('GameplayGateway unit tests', () => {
 
     const spySendturnData = jest.spyOn(gateway, 'sendTurnData').mockImplementation(() => {});
     gateway.movePlayer(clientSocket, { x: 10, y: 10 });
-    // eslint-disable-next-line @typescript-eslint/no-magic-numbers
     jest.advanceTimersByTime(150);
     expect(spySendturnData).toHaveBeenCalledWith({ player: 'client1', room: 'roomA' });
   });

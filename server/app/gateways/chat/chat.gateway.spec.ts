@@ -134,6 +134,56 @@ describe('ChatGateway', () => {
             expect(logger.log.calledWith(`Déconnexion par l'utilisateur avec id : ${socketId}`)).toBeTruthy();
             expect((chatService as any).leaveGameRoom.called).toBeFalsy();
         });
+
+        it('should handle disconnection with gameSessionId and socket in the room', () => {
+            // Préparation
+            socket.data.gameSessionId = gameSessionId;
+            // Simuler que socket.rooms est un tableau et inclut gameSessionId
+            socket.rooms = [socketId, gameSessionId];
+
+            // Action
+            gateway.handleDisconnect(socket);
+
+            // Vérification
+            expect(logger.log.calledWith(`Déconnexion par l'utilisateur avec id : ${socketId}`)).toBeTruthy();
+            expect(logger.log.calledWith(`Socket ${socketId} est toujours dans la salle socket.io ${gameSessionId} - nettoyage`)).toBeTruthy();
+            expect(socket.leave.calledWith(gameSessionId)).toBeTruthy();
+            expect((chatService as any).leaveGameRoom.calledWith(socket, gameSessionId)).toBeTruthy();
+        });
+
+        it('should handle disconnection with gameSessionId but socket not in the room', () => {
+            // Préparation
+            socket.data.gameSessionId = gameSessionId;
+            // Simuler que socket.rooms est un tableau mais n'inclut pas gameSessionId
+            socket.rooms = [socketId];
+
+            // Action
+            gateway.handleDisconnect(socket);
+
+            // Vérification
+            expect(logger.log.calledWith(`Déconnexion par l'utilisateur avec id : ${socketId}`)).toBeTruthy();
+            // Ne devrait pas appeler socket.leave
+            expect(socket.leave.called).toBeFalsy();
+            // Mais devrait toujours appeler leaveGameRoom
+            expect((chatService as any).leaveGameRoom.calledWith(socket, gameSessionId)).toBeTruthy();
+        });
+
+        it('should handle disconnection with gameSessionId and socket.rooms undefined', () => {
+            // Préparation
+            socket.data.gameSessionId = gameSessionId;
+            // Simuler que socket.rooms est undefined
+            socket.rooms = undefined;
+
+            // Action
+            gateway.handleDisconnect(socket);
+
+            // Vérification
+            expect(logger.log.calledWith(`Déconnexion par l'utilisateur avec id : ${socketId}`)).toBeTruthy();
+            // Ne devrait pas appeler socket.leave
+            expect(socket.leave.called).toBeFalsy();
+            // Mais devrait toujours appeler leaveGameRoom
+            expect((chatService as any).leaveGameRoom.calledWith(socket, gameSessionId)).toBeTruthy();
+        });
     });
 
     describe('broadcastAll', () => {
@@ -199,6 +249,37 @@ describe('ChatGateway', () => {
             expect((chatService as any).joinGameRoom.calledWith(socket, gameSessionId, playerName)).toBeTruthy();
             expect((chatService as any).getGameRoomHistory.calledWith(gameSessionId)).toBeTruthy();
             expect(socket.emit.calledWith(ChatEvents.NewMessage, [testMessage])).toBeTruthy();
+        });
+
+        it('should handle join with empty history', () => {
+            // Préparation
+            const params = { playerName };
+            socket.data.roomId = gameSessionId;
+            // Surcharger le stub pour retourner un historique vide
+            (chatService as any).getGameRoomHistory.returns([]);
+
+            // Action
+            gateway.joinGameRoom(socket, params);
+
+            // Vérification
+            expect((chatService as any).joinGameRoom.calledWith(socket, gameSessionId, playerName)).toBeTruthy();
+            expect((chatService as any).getGameRoomHistory.calledWith(gameSessionId)).toBeTruthy();
+            expect(socket.emit.calledWith(ChatEvents.NewMessage, [])).toBeFalsy();
+        });
+
+        it('should handle join when room does not exist', () => {
+            // Préparation
+            const params = { playerName };
+            socket.data.roomId = gameSessionId;
+            // Surcharger le stub pour indiquer que la salle n'existe pas
+            (chatService as any).hasGameRoom.returns(false);
+
+            // Action
+            gateway.joinGameRoom(socket, params);
+
+            // Vérification
+            expect((chatService as any).joinGameRoom.calledWith(socket, gameSessionId, playerName)).toBeTruthy();
+            expect(logger.log.calledWith(`Salles de chat actives: `)).toBeTruthy(); // La liste sera vide
         });
     });
 
