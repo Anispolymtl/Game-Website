@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { ITEM_BONUS_ONE, ITEM_BONUS_TWO } from '@app-server/constants/constants';
 import { HelperService } from '@app-server/services/helper/helper.service';
@@ -12,6 +13,8 @@ const DEFAULT_MOVEMENT = DEFAULT_ATTRIBUTE_VALUE;
 const DEFAULT_ATTACK = DEFAULT_ATTRIBUTE_VALUE;
 const DEFAULT_DEFENSE = DEFAULT_ATTRIBUTE_VALUE;
 const DEFAULT_EVADE = DEFAULT_ATTRIBUTE_VALUE;
+const TOTAL_NEIGHBOURS = 4;
+const MAX_DISTANCE = 10;
 
 describe('ItemService', () => {
     let service: ItemService;
@@ -198,7 +201,7 @@ describe('ItemService', () => {
             mockPlayer.inventory = [ItemType.ATTRIBUTE1, ItemType.NONE];
             const itemResponse: ItemPickedUpResponse = {
                 type: ItemType.FLAG,
-                rejected: null,  // No item rejected
+                rejected: null,
                 coords,
             };
             const tile = { item: ItemType.FLAG };
@@ -217,7 +220,7 @@ describe('ItemService', () => {
             mockPlayer.inventory = [ItemType.ATTRIBUTE2, ItemType.NONE];
             const itemResponse: ItemPickedUpResponse = {
                 type: ItemType.FLAG,
-                rejected: ItemType.ATTRIBUTE1, // Not in inventory
+                rejected: ItemType.ATTRIBUTE1,
                 coords,
             };
             const tile = { item: ItemType.FLAG };
@@ -307,7 +310,6 @@ describe('ItemService', () => {
             mockPlayer.inventory = [ItemType.FLAG];
             mockPlayer.hasFlag = true;
 
-            // Mock that the current tile is free
             helperService.isGameTileFree = jest.fn().mockReturnValue(true);
             const tile = { item: ItemType.NONE };
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
@@ -370,7 +372,6 @@ describe('ItemService', () => {
 
             expect(mockPlayer.inventory).toHaveLength(0);
             expect(mockPlayer.hasFlag).toBe(false);
-            // Vérifier que findNearestFreeTile n'est appelé qu'une fois (pour le FLAG)
             expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(
                 SocketEvent.ItemAdded,
                 expect.objectContaining({ type: ItemType.FLAG })
@@ -430,83 +431,71 @@ describe('ItemService', () => {
         it('should find the nearest free tile', () => {
             const currentCoords = { x: 0, y: 0 };
             helperService.isGameTileFree = jest.fn()
-                .mockReturnValueOnce(false) // (0,0) is not free
-                .mockReturnValueOnce(true);  // A neighbour is free
-            // Mock the sequence of neighbours explored
+                .mockReturnValueOnce(false)
+                .mockReturnValueOnce(true);
             helperService.addCoords = jest.fn()
-                .mockReturnValueOnce({ x: 0, y: 1 }) // First neighbour
-                .mockReturnValueOnce({ x: 1, y: 0 }) // Second neighbour (won't be reached if first is free)
+                .mockReturnValueOnce({ x: 0, y: 1 })
+                .mockReturnValueOnce({ x: 1, y: 0 })
                 .mockReturnValueOnce({ x: 0, y: -1 })
                 .mockReturnValueOnce({ x: -1, y: 0 });
-            // Ensure toString returns unique keys for coordinates
             helperService.toString = jest.fn()
-                .mockReturnValueOnce('0,0') // For initial coords
-                .mockReturnValueOnce('0,1') // For neighbour 1
-                .mockReturnValueOnce('1,0') // For neighbour 2
+                .mockReturnValueOnce('0,0')
+                .mockReturnValueOnce('0,1')
+                .mockReturnValueOnce('1,0')
                 .mockReturnValueOnce('0,-1')
                 .mockReturnValueOnce('-1,0');
-            helperService.isValidCoord = jest.fn().mockReturnValue(true); // Assume all neighbours are valid
+            helperService.isValidCoord = jest.fn().mockReturnValue(true);
 
             const result = service['findNearestFreeTile'](mockRoomInfo, currentCoords, 'player-id');
 
-            expect(result).toEqual({ x: 0, y: 1 }); // Should find the first free neighbour
-            expect(helperService.isGameTileFree).toHaveBeenCalledTimes(2); // Called for (0,0) and (0,1)
-            // It checks validity for all 4 neighbours of (0,0) before checking if (0,1) is free
-            expect(helperService.isValidCoord).toHaveBeenCalledTimes(4);
-            expect(helperService.isValidCoord).toHaveBeenCalledWith({ x: 0, y: 1 }, 10);
-            expect(helperService.isValidCoord).toHaveBeenCalledWith({ x: 1, y: 0 }, 10);
-            expect(helperService.isValidCoord).toHaveBeenCalledWith({ x: 0, y: -1 }, 10);
-            expect(helperService.isValidCoord).toHaveBeenCalledWith({ x: -1, y: 0 }, 10);
-
+            expect(result).toEqual({ x: 0, y: 1 });
+            expect(helperService.isGameTileFree).toHaveBeenCalledTimes(2);
+            expect(helperService.isValidCoord).toHaveBeenCalledTimes(TOTAL_NEIGHBOURS);
+            expect(helperService.isValidCoord).toHaveBeenCalledWith({ x: 0, y: 1 }, MAX_DISTANCE);
+            expect(helperService.isValidCoord).toHaveBeenCalledWith({ x: 1, y: 0 }, MAX_DISTANCE);
+            expect(helperService.isValidCoord).toHaveBeenCalledWith({ x: 0, y: -1 }, MAX_DISTANCE);
+            expect(helperService.isValidCoord).toHaveBeenCalledWith({ x: -1, y: 0 }, MAX_DISTANCE);
         });
 
         it('should return null if no free tile is found', () => {
             const currentCoords = { x: 0, y: 0 };
-            helperService.isGameTileFree = jest.fn().mockReturnValue(false); // No tile is free
-            helperService.addCoords = jest.fn().mockReturnValue({ x: 0, y: 1 }); // Simplistic mock, doesn't matter much here
-            helperService.toString = jest.fn().mockReturnValue('some_key'); // Ensure different keys
-            helperService.isValidCoord = jest.fn().mockReturnValue(false); // No neighbours are valid
+            helperService.isGameTileFree = jest.fn().mockReturnValue(false);
+            helperService.addCoords = jest.fn().mockReturnValue({ x: 0, y: 1 });
+            helperService.toString = jest.fn().mockReturnValue('some_key');
+            helperService.isValidCoord = jest.fn().mockReturnValue(false);
 
             const result = service['findNearestFreeTile'](mockRoomInfo, currentCoords, 'player-id');
 
             expect(result).toBeNull();
-            // Corrected expectation: isGameTileFree is called only for the starting node (0,0) 
-            // because isValidCoord is mocked to return false for most neighbours, 
-            // and the ones returning true are also marked as not free.
-            // The BFS stops early as it can't find valid/free neighbours to explore further.
             expect(helperService.isGameTileFree).toHaveBeenCalledTimes(1);
-            // Called for the 4 neighbours of (0,0)
-            expect(helperService.isValidCoord).toHaveBeenCalledTimes(4);
+            expect(helperService.isValidCoord).toHaveBeenCalledTimes(TOTAL_NEIGHBOURS);
         });
 
         it('should handle valid coords that are not free', () => {
             const currentCoords = { x: 0, y: 0 };
-            helperService.isGameTileFree = jest.fn().mockReturnValue(false); // No tile is free
+            helperService.isGameTileFree = jest.fn().mockReturnValue(false);
             helperService.toString = jest.fn()
-                .mockReturnValue('0,0') // Start
-                .mockReturnValue('0,1') // Neigh 1
-                .mockReturnValue('1,0') // Neigh 2
-                .mockReturnValue('0,-1')// Neigh 3
-                .mockReturnValue('-1,0');// Neigh 4
+                .mockReturnValue('0,0')
+                .mockReturnValue('0,1')
+                .mockReturnValue('1,0')
+                .mockReturnValue('0,-1')
+                .mockReturnValue('-1,0');
             helperService.addCoords = jest.fn()
-                .mockReturnValueOnce({ x: 0, y: 1 })  // Neigh 1
-                .mockReturnValueOnce({ x: 1, y: 0 })  // Neigh 2
-                .mockReturnValueOnce({ x: 0, y: -1 }) // Neigh 3
-                .mockReturnValueOnce({ x: -1, y: 0 }) // Neigh 4
-                // Mock further neighbours if needed, depends on board size and BFS depth
-                .mockReturnValue({ x: 99, y: 99 }); // Default for deeper BFS levels
+                .mockReturnValueOnce({ x: 0, y: 1 })
+                .mockReturnValueOnce({ x: 1, y: 0 })
+                .mockReturnValueOnce({ x: 0, y: -1 })
+                .mockReturnValueOnce({ x: -1, y: 0 })
+                .mockReturnValue({ x: 99, y: 99 });
             helperService.isValidCoord = jest.fn()
-                .mockReturnValueOnce(true) // Neighbour (0,1) is valid
-                .mockReturnValueOnce(true) // Neighbour (1,0) is valid
-                .mockReturnValue(false); // Other neighbours/deeper levels are invalid
+                .mockReturnValueOnce(true)
+                .mockReturnValueOnce(true)
+                .mockReturnValue(false);
 
             const result = service['findNearestFreeTile'](mockRoomInfo, currentCoords, 'player-id');
 
             expect(result).toBeNull();
-            // Called for (0,0), then explores neighbours (0,1) and (1,0) before stopping
             expect(helperService.isGameTileFree).toHaveBeenCalledTimes(1);
-            // Called for the 4 neighbours of (0,0)
-            expect(helperService.isValidCoord).toHaveBeenCalledTimes(4);
+            expect(helperService.isValidCoord).toHaveBeenCalledTimes(TOTAL_NEIGHBOURS);
         });
     });
 });

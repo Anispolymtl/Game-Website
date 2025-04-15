@@ -43,7 +43,7 @@ export class ChatService {
         const parsedMessage = this.parseMessageContent(socket, messageData);
         if (!this.isValidParsedMessage(parsedMessage)) return null;
 
-        const message = this.createChatMessage(socket, parsedMessage, gameSessionId);
+        const message = this.createChatMessage(socket, parsedMessage);
         if (!message) return null;
 
         this.chatRepository.addMessageToHistory(gameSessionId, message);
@@ -91,7 +91,7 @@ export class ChatService {
         return !!parsedMessage && !!parsedMessage.content;
     }
 
-    private createChatMessage(socket: Socket, parsedMessage: ParsedMessageContent, gameSessionId: string): ChatMessage | null {
+    private createChatMessage(socket: Socket, parsedMessage: ParsedMessageContent): ChatMessage | null {
         const trimmedContent = parsedMessage.content.slice(0, MAX_MESSAGE_LENGTH).trim();
         if (trimmedContent.length === 0) return null;
 

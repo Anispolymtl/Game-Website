@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ChatRepository } from '@app-server/model/database/chat/chat.repository';
 import { Logger } from '@nestjs/common';

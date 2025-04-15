@@ -279,7 +279,7 @@ describe('ChatGateway', () => {
 
             // Vérification
             expect((chatService as any).joinGameRoom.calledWith(socket, gameSessionId, playerName)).toBeTruthy();
-            expect(logger.log.calledWith(`Salles de chat actives: `)).toBeTruthy(); // La liste sera vide
+            expect(logger.log.calledWith('Salles de chat actives: ')).toBeTruthy(); // La liste sera vide
         });
     });
 
