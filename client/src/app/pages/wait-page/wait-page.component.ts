@@ -61,6 +61,10 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         }
     }
 
+    get maxPlayers(): number {
+        return this._maxPlayers;
+    }
+
     ngOnInit(): void {
         if (!this.accessCode) {
             this.loadAccessCode();
@@ -79,10 +83,6 @@ export class WaitPageComponent implements OnInit, OnDestroy {
             this.playerListSubscription.unsubscribe();
         }
         this.configureSockets(false);
-    }
-
-    get maxPlayers(): number {
-    return this._maxPlayers;
     }
 
     lockRoom(): void {
