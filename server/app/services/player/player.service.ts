@@ -1,5 +1,6 @@
+import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { emptyPlayer } from '@common/constants';
+import { EMPTY_PLAYER } from '@common/constants';
 import { JoinRoomResponse, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
@@ -29,38 +30,16 @@ export class PlayerService {
     removePlayer(socket: Socket): boolean {
         const roomId = socket.data.roomId;
         const roomInfo = this.roomService.getRoomInfo(socket.data.roomId);
-
         const playerRemoved = roomInfo.removePlayer(socket.id);
 
         if (playerRemoved && roomInfo.playerCount === 0) {
             this.roomService.deleteRoom(roomId);
         }
-
         return playerRemoved;
-    }
-
-    updatePlayer(playerUpdate: Partial<Player>, playerId: string, roomId: string): Player {
-        const roomInfo = this.roomService.getRoomInfo(roomId);
-
-        if (!roomInfo) return null;
-
-        const playerData = roomInfo.getPlayerData(playerId);
-
-        if (!playerData) return null;
-
-        const updatedPlayer = {
-            ...playerData.player,
-            ...playerUpdate,
-        };
-
-        playerData.player = updatedPlayer;
-
-        return updatedPlayer;
     }
 
     roomAutoLock(roomId: string): boolean {
         const roomInfo = this.roomService.getRoomInfo(roomId);
-
         if (!roomInfo) return null;
 
         return roomInfo.isFull() ? (roomInfo.isLocked = true, true) : false;
@@ -68,19 +47,16 @@ export class PlayerService {
 
     toggleRoomLock(roomId: string): boolean {
         const roomInfo = this.roomService.getRoomInfo(roomId);
-
         if (!roomInfo) return null;
-
         if (this.roomAutoLock(roomId)) return true;
 
         roomInfo.isLocked = !roomInfo.isLocked;
-
         return roomInfo.isLocked;
     }
 
     getPlayer(playerId: string, roomId: string): Player {
         const roomInfo = this.roomService.getRoomInfo(roomId);
-        return roomInfo ? roomInfo.getPlayer(playerId) : emptyPlayer;
+        return roomInfo ? roomInfo.getPlayer(playerId) : EMPTY_PLAYER;
     }
 
     validatePlayerInfo(currentPlayer: Player): JoinRoomResponse {
@@ -91,34 +67,17 @@ export class PlayerService {
                 error: `La salle ${currentPlayer.roomId} n'existe plus. Veuillez vous reconnecter.`
             };
         }
-
         if (roomInfo.isLocked && roomInfo.playerCount !== roomInfo.maxPlayers) {
             return {
                 success: false, roomId: currentPlayer.roomId,
                 error: `La salle ${currentPlayer.roomId} a été vérouillée. Veuillez réessayer ou retourner au menu.`
             };
         }
-
-        let isNameTaken = roomInfo.getPlayerList()
+        const isNameTaken = roomInfo.getPlayerList()
             .some((p) => p.name.toLowerCase() === currentPlayer.name.toLowerCase() && p.id !== currentPlayer.id);
 
         if (isNameTaken) {
-            let count = 2;
-            let newPlayerName = currentPlayer.name + '-' + count;
-
-            while (isNameTaken) {
-                isNameTaken = roomInfo.getPlayerList()
-                    .some((p) => p.name.toLowerCase() === newPlayerName.toLowerCase() && p.id !== currentPlayer.id);
-                if (isNameTaken) {
-                    newPlayerName = currentPlayer.name + '-' + ++count;
-                }
-            }
-
-            this.updatePlayer({ ...currentPlayer, name: newPlayerName, isReady: true }, currentPlayer.id, currentPlayer.roomId);
-            return {
-                success: true, roomId: currentPlayer.roomId,
-                error: `La salle ${currentPlayer.roomId} contient déja ce nom. Votre nom sera ${newPlayerName}.`
-            };
+            return this.assignNewName(roomInfo, currentPlayer, isNameTaken);
         } else {
             const playerReady = { ...currentPlayer, isReady: true };
             this.updatePlayer(playerReady, currentPlayer.id, currentPlayer.roomId);
@@ -135,10 +94,45 @@ export class PlayerService {
 
         const avatarCurrentlyUsed = roomInfo.getPlayerList()
             .some((otherPlayer) => otherPlayer.id !== socket.id && otherPlayer.avatar === player.avatar);
-
         if (avatarCurrentlyUsed) return true;
 
         currentPlayer.avatar = player.avatar;
         return false;
+    }
+
+    private updatePlayer(playerUpdate: Partial<Player>, playerId: string, roomId: string): Player {
+        const roomInfo = this.roomService.getRoomInfo(roomId);
+        if (!roomInfo) return null;
+        const playerData = roomInfo.getPlayerData(playerId);
+        if (!playerData) return null;
+
+        const updatedPlayer = {
+            ...playerData.player,
+            ...playerUpdate,
+        };
+
+        playerData.player = updatedPlayer;
+
+        return updatedPlayer;
+    }
+
+    private assignNewName(roomInfo: RoomInfo, currentPlayer: Player, nameTaken: boolean): JoinRoomResponse {
+        let count = 2;
+        let newPlayerName = currentPlayer.name + '-' + count;
+        let isNameTaken = nameTaken;
+
+        while (isNameTaken) {
+            isNameTaken = roomInfo.getPlayerList()
+                .some((p) => p.name.toLowerCase() === newPlayerName.toLowerCase() && p.id !== currentPlayer.id);
+            if (isNameTaken) {
+                newPlayerName = currentPlayer.name + '-' + ++count;
+            }
+        }
+
+        this.updatePlayer({ ...currentPlayer, name: newPlayerName, isReady: true }, currentPlayer.id, currentPlayer.roomId);
+        return {
+            success: true, roomId: currentPlayer.roomId,
+            error: `La salle ${currentPlayer.roomId} contient déja ce nom. Votre nom sera ${newPlayerName}.`
+        };
     }
 }

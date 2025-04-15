@@ -1,6 +1,6 @@
 import { GameBoardTile } from '@app-server/constants/interfaces';
 import { BoardTile } from '@app-server/model/database/board-tile.schema';
-import { BoardSizeKey, ValidBoardSizes } from '@common/constants';
+import { BoardSizeKey, VALID_BOARD_SIZES } from '@common/constants';
 import { ItemType, TileType } from '@common/enums';
 import { Coords, ValidMove } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
@@ -29,7 +29,7 @@ export class HelperService {
     }
 
     isValidCoord(coords: Coords, sizeKey: BoardSizeKey): boolean {
-        const size = ValidBoardSizes[sizeKey];
+        const size = VALID_BOARD_SIZES[sizeKey];
         return coords.x >= 0 && coords.x < size[0] && coords.y >= 0 && coords.y < size[0];
     }
 
@@ -44,15 +44,6 @@ export class HelperService {
         }
 
         return path.reverse();
-    }
-
-    shuffleArray<T>(arr: T[]): T[] {
-        for (let i = arr.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-
-        return arr;
     }
 
     addCoords(coords: Coords, other: Coords): Coords {

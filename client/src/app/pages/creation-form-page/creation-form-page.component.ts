@@ -13,9 +13,9 @@ import { SocketClientService } from '@app/services/socket-client/socket-client.s
 import {
     BONUS_ATTRIBUTE_VALUE,
     DEFAULT_ATTRIBUTE_VALUE,
-    DEFAULT_IMAGE_INDEX,
-    initialAttributes,
-    initialImages,
+    DEFAULT_INDEX,
+    INITIAL_ATTRIBUTES,
+    INITIAL_IMAGES,
     KICK_REDIRECT_DELAY,
     MAX_NAME_CHARACTERS,
     MIN_NAME_CHARACTERS,
@@ -48,7 +48,8 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     attributes: BasicAttributes[];
     currentPlayer: Player;
 
-    private currentImg: number;
+    private _currentImg: number;
+
     private playerListSubscription: Subscription;
     private fb: FormBuilder;
     private router: Router;
@@ -62,9 +63,9 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.playerService = inject(PlayerService);
         this.notificationService = inject(NotificationPopupService);
         this.socketService = inject(SocketClientService);
-        this.currentImg = DEFAULT_IMAGE_INDEX;
-        this.images = initialImages;
-        this.attributes = initialAttributes;
+        this._currentImg = DEFAULT_INDEX;
+        this.images = INITIAL_IMAGES;
+        this.attributes = INITIAL_ATTRIBUTES;
         this.currentPlayer = this.playerService.getPlayer;
         this.setupSocketListener();
 
@@ -80,7 +81,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     get currentImgIndex(): number {
-        return this.currentImg;
+        return this._currentImg;
     }
 
     @HostListener('window:beforeunload', ['$event'])
@@ -95,7 +96,7 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         if (!this.playerListSubscription) {
             this.playerListSubscription = this.playerService.playerList$.subscribe(() => {
                 this.updateAvatarsAvailability();
-                if (!this.images[this.currentImg].isTaken) {
+                if (!this.images[this._currentImg].isTaken) {
                     this.setImageAvatar();
                 }
             });
@@ -111,32 +112,16 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.socketService.off(SocketEvent.PlayerRemoved, this.hasBeenKickedListener);
     }
 
-    resetAttributes(): void {
-        this.characterForm.patchValue({
-            health: DEFAULT_ATTRIBUTE_VALUE,
-            speed: DEFAULT_ATTRIBUTE_VALUE,
-            attack: DEFAULT_ATTRIBUTE_VALUE,
-            defense: DEFAULT_ATTRIBUTE_VALUE,
-            selectedBonusAttribute: '',
-            selectedDiceAttribute: '',
-            selectedD4: '',
-        });
-    }
-
     changeImg(index: number): void {
-        this.images[this.currentImg].visible = false;
-        if (this.images[this.currentImg].ownerId === this.currentPlayer.id) {
-            this.images[this.currentImg].ownerId = '';
-            this.images[this.currentImg].isTaken = false;
+        this.images[this._currentImg].visible = false;
+        if (this.images[this._currentImg].ownerId === this.currentPlayer.id) {
+            this.images[this._currentImg].ownerId = '';
+            this.images[this._currentImg].isTaken = false;
         }
-        this.currentImg = (this.currentImg + index + this.images.length) % this.images.length;
+        this._currentImg = (this._currentImg + index + this.images.length) % this.images.length;
 
-        this.images[this.currentImg].visible = true;
-        this.setImageAvatar(this.currentImg);
-    }
-
-    updateAvatarsAvailability(): void {
-        this.images = this.playerService.checkAvatarAvailability(this.images);
+        this.images[this._currentImg].visible = true;
+        this.setImageAvatar(this._currentImg);
     }
 
     onChange(): void {
@@ -159,25 +144,45 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             this.setCurrentPlayerAttributes();
             this.playerService.validatePlayer(this.currentPlayer);
         } else {
-            const errors: string[] = [];
-            if (!this.characterForm.get('name')?.value) {
-                errors.push('Nom du personnage');
-            }
-            if (!this.characterForm.get('avatar')?.value) {
-                errors.push('Avatar non disponible');
-            }
-            if (!this.characterForm.get('selectedBonusAttribute')?.value) {
-                errors.push('Attribut bonus');
-            }
-            if (!this.characterForm.get('selectedDiceAttribute')?.value) {
-                errors.push('Dé');
-            }
-            const errorLog: Log = {
-                title: 'Veuillez remplir tous les champs requis :',
-                errors,
-            };
-            this.notificationService.showError(errorLog);
+            this.throwFormError();
         }
+    }
+
+    private throwFormError(): void {
+        const errors: string[] = [];
+        if (!this.characterForm.get('name')?.value) {
+            errors.push('Nom du personnage');
+        }
+        if (!this.characterForm.get('avatar')?.value) {
+            errors.push('Avatar non disponible');
+        }
+        if (!this.characterForm.get('selectedBonusAttribute')?.value) {
+            errors.push('Attribut bonus');
+        }
+        if (!this.characterForm.get('selectedDiceAttribute')?.value) {
+            errors.push('Dé');
+        }
+        const errorLog: Log = {
+            title: 'Veuillez remplir tous les champs requis :',
+            errors,
+        };
+        this.notificationService.showError(errorLog);
+    }
+
+    private updateAvatarsAvailability(): void {
+        this.images = this.playerService.checkAvatarAvailability(this.images);
+    }
+
+    private resetAttributes(): void {
+        this.characterForm.patchValue({
+            health: DEFAULT_ATTRIBUTE_VALUE,
+            speed: DEFAULT_ATTRIBUTE_VALUE,
+            attack: DEFAULT_ATTRIBUTE_VALUE,
+            defense: DEFAULT_ATTRIBUTE_VALUE,
+            selectedBonusAttribute: '',
+            selectedDiceAttribute: '',
+            selectedD4: '',
+        });
     }
 
     private setupCharacterForm(): void {
@@ -205,16 +210,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
         this.socketService.on(SocketEvent.PlayerRemoved, this.hasBeenKickedListener);
     }
 
-    private setError(title: string, error: string): Log {
-        const errors: string[] = [];
-        errors.push(error);
-        const errorLog: Log = {
-            title,
-            errors,
-        };
-        return errorLog;
-    }
-
     private changeAttributeValue(attribute: string): void {
         if (attribute) {
             this.characterForm.patchValue({
@@ -222,40 +217,6 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
             });
         }
     }
-
-    private validatePlayerListener = (response?: JoinRoomResponse) => {
-        if (response && response.error) {
-            this.notificationService.showError(this.setError('Erreur lors de la validation', response.error));
-        }
-        if (response && response.success) {
-            this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
-        }
-    };
-
-    private roomLockedListener = (isLocked?: boolean) => {
-        if (isLocked) {
-            this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
-            this.notificationService.showLockError(this.setError('La salle a été vérouillé.', 'Veuillez réessayer ou quitter vers le menu.'));
-        }
-    };
-
-    private hasBeenKickedListener = (playerId?: string) => {
-        let errorLog: Log = { title: '', errors: [] };
-        if (playerId && playerId === this.currentPlayer.id) {
-            this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
-            errorLog = this.setError('Vous allez être redirigé vers le menu.', 'Raison: Vous avez été exclu de la partie.');
-            setTimeout(() => {
-                this.router.navigate(['/home']);
-            }, KICK_REDIRECT_DELAY);
-        } else if (playerId && playerId === 'allPlayers') {
-            this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
-            errorLog = this.setError('Vous allez être redirigé vers le menu.', "Raison: L'hôte s'est déconnecté de la partie.");
-            setTimeout(() => {
-                this.router.navigate(['/home']);
-            }, KICK_REDIRECT_DELAY);
-        }
-        this.notificationService.showError(errorLog);
-    };
 
     private setCurrentPlayerAttributes() {
         const playerName = this.characterForm.get('name')?.value;
@@ -281,18 +242,57 @@ export class CreationFormPageComponent implements OnInit, OnDestroy {
     }
 
     private setImageAvatar(index: number = 0): void {
-        if (this.images[this.currentImg].ownerId === '' && !this.images[this.currentImg].isTaken && this.currentPlayer.id) {
-            this.images[this.currentImg].ownerId = this.currentPlayer.id;
+        if (this.images[this._currentImg].ownerId === '' && !this.images[this._currentImg].isTaken && this.currentPlayer.id) {
+            this.images[this._currentImg].ownerId = this.currentPlayer.id;
             this.characterForm.patchValue({ avatar: this.images[index].link });
-            this.currentPlayer.avatar = this.images[this.currentImg].index;
-            this.images[this.currentImg].isTaken = true;
+            this.currentPlayer.avatar = this.images[this._currentImg].index;
+            this.images[this._currentImg].isTaken = true;
 
             this.playerService.updateAvatar(this.currentPlayer);
-        } else if (this.images[this.currentImg].ownerId !== this.currentPlayer.id && this.images[this.currentImg].isTaken) {
+        } else if (this.images[this._currentImg].ownerId !== this.currentPlayer.id && this.images[this._currentImg].isTaken) {
             this.characterForm.patchValue({ avatar: undefined });
             delete this.currentPlayer.avatar;
 
             this.playerService.updateAvatar(this.currentPlayer);
         }
+    }
+
+    private validatePlayerListener = (response?: JoinRoomResponse) => {
+        if (response && response.error) {
+            this.notificationService.showError(this.setError('Erreur lors de la validation', response.error));
+        }
+        if (response && response.success) {
+            this.router.navigate([`/wait/${this.currentPlayer.roomId}`]);
+        }
+    };
+
+    private roomLockedListener = () => {
+        this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
+        this.notificationService.showLockError(this.setError('La salle a été vérouillé.', 'Veuillez réessayer ou quitter vers le menu.'));
+    };
+
+    private hasBeenKickedListener = (playerId?: string) => {
+        let errorLog: Log = { title: '', errors: [] };
+        if (playerId && playerId === this.currentPlayer.id) {
+            this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
+            errorLog = this.setError('Vous allez être redirigé vers le menu.', 'Raison: Vous avez été exclu de la partie.');
+        } else if (playerId && playerId === 'allPlayers') {
+            this.socketService.emit(SocketEvent.LeaveRoom, this.currentPlayer.roomId);
+            errorLog = this.setError('Vous allez être redirigé vers le menu.', "Raison: L'hôte s'est déconnecté de la partie.");
+        }
+        setTimeout(() => {
+            this.router.navigate(['/home']);
+        }, KICK_REDIRECT_DELAY);
+        this.notificationService.showError(errorLog);
+    };
+
+    private setError(title: string, error: string): Log {
+        const errors: string[] = [];
+        errors.push(error);
+        const errorLog: Log = {
+            title,
+            errors,
+        };
+        return errorLog;
     }
 }

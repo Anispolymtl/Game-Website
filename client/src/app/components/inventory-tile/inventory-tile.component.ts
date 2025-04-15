@@ -10,7 +10,7 @@ import { ItemType } from '@common/enums';
     styleUrl: './inventory-tile.component.scss',
 })
 export class InventoryTileComponent implements OnInit, OnChanges {
-    @Input() type: ItemType;
+    @Input() type: ItemType = ItemType.NONE;
 
     itemType = ItemType;
     hoveredItemType: ItemType | null;

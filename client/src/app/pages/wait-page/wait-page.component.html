@@ -5,6 +5,10 @@
         <strong>{{ accessCode }}</strong>
     </p>
 
+    <div class="player-counter">
+        <p>Players in the lobby: <strong>{{ playersList.length }}</strong>@if(currentPlayer.isOrganizer){ <strong>/ {{ maxPlayers }}</strong>}</p>
+    </div>
+
     <div class="containers">
         <div class="player-container">
             <div class="player-header">

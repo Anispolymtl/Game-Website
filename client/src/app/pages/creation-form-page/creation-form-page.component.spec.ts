@@ -110,6 +110,9 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should reset attributes to default values', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const resetSpy = spyOn<any>(component, 'resetAttributes').and.callThrough();
+
         component.characterForm.patchValue({
             health: 10,
             speed: 8,
@@ -120,7 +123,9 @@ describe('CreationFormPageComponent', () => {
             selectedD4: 'attack',
         });
 
-        component.resetAttributes();
+        resetSpy.call(component);
+
+        expect(resetSpy).toHaveBeenCalled();
 
         expect(component.characterForm.get('health')?.value).toBe(VALUE_ATTR);
         expect(component.characterForm.get('speed')?.value).toBe(VALUE_ATTR);
@@ -132,7 +137,7 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should call playerService.checkAvatarAvailability when updateAvatarsAvailability is called', () => {
-        component.updateAvatarsAvailability();
+        component['updateAvatarsAvailability']();
         expect(playerService.checkAvatarAvailability).toHaveBeenCalledWith(component.images);
     });
 
@@ -228,7 +233,7 @@ describe('CreationFormPageComponent', () => {
             roomId: 'testRoomId',
         };
 
-        component['roomLockedListener'](true);
+        component['roomLockedListener']();
 
         expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom, 'testRoomId');
         expect(notificationPopupService.showLockError).toHaveBeenCalled();
@@ -292,6 +297,21 @@ describe('CreationFormPageComponent', () => {
         expect(notificationPopupService.showError).toHaveBeenCalledWith(expectedErrorLog);
     });
 
+    it('should return early when keydown event is triggered with a key other than Enter', () => {
+        const keyboardEvent = new KeyboardEvent('keydown', { key: 'Space' });
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const setAttributesSpy = spyOn<any>(component, 'setCurrentPlayerAttributes');
+        playerService.validatePlayer.calls.reset();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const throwErrorSpy = spyOn<any>(component, 'throwFormError');
+
+        component.onConfirm(keyboardEvent);
+
+        expect(setAttributesSpy).not.toHaveBeenCalled();
+        expect(playerService.validatePlayer).not.toHaveBeenCalled();
+        expect(throwErrorSpy).not.toHaveBeenCalled();
+    });
+
     it('should show specific errors when form is partially filled', () => {
         component.characterForm.patchValue({
             name: 'PlayerName',
@@ -331,8 +351,7 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should adjust the index correctly when changing image', () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (component as any).currentImg = 1;
+        component['_currentImg'] = 1;
         component.images = [
             { ownerId: '', isTaken: false, visible: false, link: 'avatar1.png', index: 0 },
             { ownerId: 'fakeId123', isTaken: true, visible: true, link: 'avatar2.png', index: 1 },
@@ -428,8 +447,7 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should release ownership of current image when changing to another', () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (component as any).currentImg = 0;
+        component['_currentImg'] = 0;
         component.images = [
             { ownerId: 'fakeId123', isTaken: true, visible: true, link: 'avatar1.png', index: 0 },
             { ownerId: '', isTaken: false, visible: false, link: 'avatar2.png', index: 1 },
@@ -439,12 +457,6 @@ describe('CreationFormPageComponent', () => {
 
         expect(component.images[0].ownerId).toBe('');
         expect(component.images[0].isTaken).toBeFalse();
-    });
-
-    it('should handle roomLockedListener with undefined parameter', () => {
-        component['roomLockedListener'](undefined);
-        expect(socketService.emit).not.toHaveBeenCalled();
-        expect(notificationPopupService.showLockError).not.toHaveBeenCalled();
     });
 
     it('should handle hasBeenKickedListener with undefined playerId', () => {
@@ -504,8 +516,7 @@ describe('CreationFormPageComponent', () => {
             { ownerId: '', isTaken: false, visible: false, link: 'avatar1.png', index: 0 },
             { ownerId: '', isTaken: false, visible: false, link: 'avatar2.png', index: 1 },
         ];
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (component as any).currentImg = 1;
+        component['_currentImg'] = 1;
 
         component['setImageAvatar'](1);
 

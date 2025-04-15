@@ -384,7 +384,6 @@ describe('GameplayGateway unit tests', () => {
   describe('sendturnData', () => {
     beforeEach(() => {});
     it('sendturnData : does nothing if room is missing', () => {
-      roomStateServiceMock.getPlayerAttributes.mockReturnValue({ movement: 0 } as any);
       gateway.sendTurnData({ playerId: 'p1', roomId: 'roomA' } as unknown as GameIds);
       expect(mockServer.to).not.toHaveBeenCalled();
     });
@@ -612,15 +611,11 @@ describe('GameplayGateway unit tests', () => {
         emitToPlayer: jest.fn(),
         getPlayerAttoributes: jest.fn().mockReturnValue({ movement: 5 }),
       } as Partial<RoomInfo> as RoomInfo);
-      roomStateServiceMock.getPlayerAttributes.mockReturnValue({
-        movement: 5,
-      } as Partial<PlayerAttributes> as PlayerAttributes);
       const roomId = 'roomTest';
       const originalNextTurn = gateway.nextTurn;
       const mockNextTurn = jest.fn();
       gateway.nextTurn = mockNextTurn;
       gameplayServiceMock.beginTurn.mockReturnValue('player1');
-      roomStateServiceMock.getPlayerAttributes.mockReturnValue({ movement: 5 } as any);
       roomStateServiceMock.getPlayer.mockReturnValue({ name: 'Alice' } as any);
       originalNextTurn.call(gateway, roomId);
       expect(mockNextTurn).toHaveBeenCalledWith(roomId);

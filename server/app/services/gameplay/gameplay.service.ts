@@ -3,11 +3,10 @@ import { GameEvents } from '@app-server/constants/enums';
 import { GameBoardTile, GameIds, PlayerData } from '@app-server/constants/interfaces';
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { CombatService } from '@app-server/services/combat/combat.service';
-import { HelperService } from '@app-server/services/helper/helper.service';
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { GameMode, ItemType } from '@common/enums';
-import { Coords, GameStartResponse, Log, Player, PlayerLeftResponse } from '@common/interfaces';
+import { Coords, GameStartResponse, GameWinner, Log, Player, PlayerLeftResponse } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
@@ -15,11 +14,8 @@ import { Server, Socket } from 'socket.io';
 
 @Injectable()
 export class GameplayService {
-    // 5 Depencendy + 1 router, need all 6.
-    // eslint-disable-next-line max-params
     constructor(
         private readonly roomService: RoomStateService,
-        private readonly helper: HelperService,
         private readonly movementService: CharacterMovementService,
         private readonly combatService: CombatService,
         private readonly eventEmitter: EventEmitter2,
@@ -27,7 +23,7 @@ export class GameplayService {
     ) {}
 
     @OnEvent(GameEvents.PlayerDied)
-    killPlayer(ids: GameIds) {
+    killPlayer(ids: GameIds): void {
         const roomInfo = this.roomService.getRoomInfo(ids.room);
         const player = roomInfo.getPlayer(ids.player);
 
@@ -88,6 +84,7 @@ export class GameplayService {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         roomInfo.currentTurn = (roomInfo.currentTurn + 1) % roomInfo.turnOrder.length;
 
+
         let playerId = roomInfo.turnOrder[roomInfo.currentTurn];
         let player = roomInfo.getPlayer(playerId);
 
@@ -133,26 +130,28 @@ export class GameplayService {
         return this.movementService.warpRequest(ids, coords);
     }
 
-    evadeAttempt(roomId: string, playerId: string) {
+    evadeAttempt(roomId: string, playerId: string): void {
         this.combatService.evadeAttempt(roomId, playerId);
     }
 
-    attackAttempt(roomId: string, playerId: string) {
+    attackAttempt(roomId: string, playerId: string): void {
         this.combatService.attackAttempt(roomId, playerId);
     }
 
-    finishGame(roomId: string) {
+    finishGame(roomId: string): void {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const winner = roomInfo.winner;
-
+        const gameWinner: GameWinner = {};
         let endGameLog: Log;
+
         if (roomInfo.gameMode === GameMode.CTF) {
-            const winningTeam = roomInfo.getPlayer(winner).team;
+            gameWinner.team = roomInfo.getPlayer(winner).team;
             endGameLog = {
-                title: `L'équipe ${winningTeam} remporte la partie!`,
+                title: `L'équipe ${gameWinner.team} remporte la partie!`,
                 errors: [`${roomInfo.getPlayer(winner).name} a réussi à ramener le drapeau à sa base!`]
             };
         } else {
+            gameWinner.name = roomInfo.getPlayer(winner).name;
             endGameLog = {
                 title: `${roomInfo.getPlayer(winner).name} remporte la partie!`,
                 errors: ['Vous serez maintenant redirigé au menu principal.']
@@ -160,9 +159,11 @@ export class GameplayService {
         }
 
         roomInfo.getPlayerList().forEach((player: Player) => {
-            if (player.isActive) roomInfo.emitToPlayer(SocketEvent.KickedFromGame, endGameLog, player.id);
+            if (player.isActive) {
+                roomInfo.emitToPlayer(SocketEvent.EndGame, endGameLog, player.id);
+                roomInfo.emitToPlayer(SocketEvent.GameWinner, gameWinner, player.id);
+            }
         });
-
         this.roomService.deleteRoom(roomId);
     }
 
@@ -180,13 +181,9 @@ export class GameplayService {
     }
 
     private replaceRandomItems(board: GameBoardTile[][]): void {
-        // Phase 1: collecter les items déjà sur le plateau
         const itemsOnBoard = this.collectItemsOnBoard(board);
-
-        // Phase 2: préparer la liste des items disponibles
         const availableItems = this.prepareAvailableItems(itemsOnBoard);
 
-        // Phase 3: remplacer les items aléatoires
         this.applyReplacements(board, availableItems);
     }
 
@@ -232,7 +229,6 @@ export class GameplayService {
     }
 
     private replaceRandomTile(tile: GameBoardTile, availableItems: ItemType[]): void {
-        // Le problème de couverture était sur cette condition
         const hasAvailableItems = availableItems.length > 0;
 
         if (hasAvailableItems) {
@@ -259,13 +255,13 @@ export class GameplayService {
             name: leavingPlayerData.player.name,
             hasItems: leavingPlayerData.player.inventory.some((item) => item !== ItemType.NONE),
         } as PlayerLeftResponse);
-        this.itemService.handleItemsDrop(roomInfo, leavingPlayerData.player.id);
 
+        this.itemService.handleItemsDrop(roomInfo, leavingPlayerData.player.id);
         delete leavingPlayerData.coords;
         this.eventEmitter.emit(GameEvents.SendData, { room: roomInfo.id, player: roomInfo.turnOrder[roomInfo.currentTurn] } as GameIds);
     }
 
-    private kickLastPlayer(roomInfo: RoomInfo, playerId: string, server: Server) {
+    private kickLastPlayer(roomInfo: RoomInfo, playerId: string, server: Server): void {
         const kickedLog: Log = {
             title: 'Vous allez être redirigé à l\'accueil',
             errors: ['Il ne reste plus assez de joueurs pour continuer la partie']
@@ -288,7 +284,7 @@ export class GameplayService {
         const removeCount = roomInfo.maxPlayers - roomInfo.turnOrder.length;
         const startingPos = this.findStartingPos(roomInfo.board);
 
-        const shuffledStartingPos = this.helper.shuffleArray(startingPos);
+        const shuffledStartingPos = this.shuffleArray(startingPos);
         const [posToRemove, remainingPos] = [shuffledStartingPos.slice(0, removeCount), shuffledStartingPos.slice(removeCount)];
 
         posToRemove.forEach((pos: Coords) => roomInfo.getBoardTile(pos).item = ItemType.NONE);
@@ -315,7 +311,7 @@ export class GameplayService {
         return startingPositions;
     }
 
-    private invalidatePlayerTurn(player: Player) {
+    private invalidatePlayerTurn(player: Player): void {
         player.attributes.action = 0;
         player.attributes.movement = 0;
     }
@@ -324,13 +320,21 @@ export class GameplayService {
         if (roomInfo.gameMode !== GameMode.CTF) return;
 
         const players = roomInfo.turnOrder;
-        const shuffledPlayers = this.helper.shuffleArray([...players]);
+        const shuffledPlayers = this.shuffleArray([...players]);
         const halfLength = players.length / 2;
 
-        // Assigne les équipes
         shuffledPlayers.forEach((playerId, index) => {
             const player = roomInfo.getPlayer(playerId);
             player.team = index < halfLength ? 'WIZARDS' : 'WARRIORS';
         });
+    }
+
+    private shuffleArray<T>(arr: T[]): T[] {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+
+        return arr;
     }
 }

@@ -49,22 +49,18 @@ describe('Timer', () => {
     });
 
     test('should initialize with default values', () => {
-        expect(timer.isComplete).toBe(true);
-        // @ts-ignore
-        expect(timer.isSecondary).toBe(false);
-        // @ts-ignore
-        expect(timer.isOnHold).toBe(false);
+        expect(timer['_isComplete']).toBe(true);
+        expect(timer['_isSecondary']).toBe(false);
+        expect(timer['_isOnHold']).toBe(false);
     });
 
     test('should set timer correctly', () => {
         const callback = jest.fn();
         timer.set(callback, 5);
 
-        expect(timer.isComplete).toBe(false);
-        // @ts-ignore
-        expect(timer.count).toBe(5);
-        // @ts-ignore
-        expect(timer.isSecondary).toBe(false);
+        expect(timer['_isComplete']).toBe(false);
+        expect(timer['_count']).toBe(5);
+        expect(timer['_isSecondary']).toBe(false);
     });
 
     test('should decrement count and emit updates', () => {
@@ -94,7 +90,7 @@ describe('Timer', () => {
         advanceTimersByMs(TIMER_REFRESH_MS * 3);
 
         expect(callback).toHaveBeenCalledWith(testData);
-        expect(timer.isComplete).toBe(true);
+        expect(timer['_isComplete']).toBe(true);
     });
 
     test('should pause timer', () => {
@@ -106,8 +102,7 @@ describe('Timer', () => {
         advanceTimersByMs(TIMER_REFRESH_MS * 10);
 
         expect(callback).not.toHaveBeenCalled();
-        // @ts-ignore
-        expect(timer.count).toBe(4);
+        expect(timer['_count']).toBe(4);
     });
 
     test('should end timer immediately', () => {
@@ -119,9 +114,8 @@ describe('Timer', () => {
         timer.end(newData);
 
         expect(callback).toHaveBeenCalledWith(newData);
-        expect(timer.isComplete).toBe(true);
-        // @ts-ignore
-        expect(timer.count).toBe(0);
+        expect(timer['_isComplete']).toBe(true);
+        expect(timer['_count']).toBe(0);
     });
 
     test('should hold timer and prevent callback', () => {
@@ -132,7 +126,7 @@ describe('Timer', () => {
         advanceTimersByMs(TIMER_REFRESH_MS * 3);
 
         expect(callback).not.toHaveBeenCalled();
-        expect(timer.isComplete).toBe(false);
+        expect(timer['_isComplete']).toBe(false);
     });
 
     test('should unhold timer and trigger callback if count <= 0', () => {
@@ -146,7 +140,7 @@ describe('Timer', () => {
 
         expect(result).toBe(true);
         expect(callback).toHaveBeenCalled();
-        expect(timer.isComplete).toBe(true);
+        expect(timer['_isComplete']).toBe(true);
     });
 
     test('should unhold timer without triggering callback if count > 0', () => {
@@ -167,11 +161,9 @@ describe('Timer', () => {
         const clients = ['client1', 'client2'];
         timer.setSecondary(callback, 3, clients);
 
-        expect(timer.isComplete).toBe(false);
-        // @ts-ignore
-        expect(timer.isSecondary).toBe(true);
-        // @ts-ignore
-        expect(timer.secondaryClients).toEqual(clients);
+        expect(timer['_isComplete']).toBe(false);
+        expect(timer['_isSecondary']).toBe(true);
+        expect(timer['_secondaryClients']).toEqual(clients);
 
         advanceTimersByMs(TIMER_REFRESH_MS);
 
@@ -191,17 +183,13 @@ describe('Timer', () => {
         const clients = ['client1'];
         timer.setSecondary(secondaryCallback, 2, clients);
 
-        // @ts-ignore
-        expect(timer.isSecondary).toBe(true);
+        expect(timer['_isSecondary']).toBe(true);
 
         timer.loadPrimary();
 
-        // @ts-ignore
-        expect(timer.isSecondary).toBe(false);
-        // @ts-ignore
-        expect(timer.count).toBe(5);
-        // @ts-ignore
-        expect(timer.data).toBe(primaryData);
+        expect(timer['_isSecondary']).toBe(false);
+        expect(timer['_count']).toBe(5);
+        expect(timer['_data']).toBe(primaryData);
 
         advanceTimersByMs(TIMER_REFRESH_MS * 6);
 
@@ -215,11 +203,9 @@ describe('Timer', () => {
 
         timer.shutDown();
 
-        expect(timer.isComplete).toBe(true);
-        // @ts-ignore
-        expect(timer.isSecondary).toBe(false);
-        // @ts-ignore
-        expect(timer.count).toBe(0);
+        expect(timer['_isComplete']).toBe(true);
+        expect(timer['_isSecondary']).toBe(false);
+        expect(timer['_count']).toBe(0);
 
         advanceTimersByMs(TIMER_REFRESH_MS * 10);
         expect(callback).not.toHaveBeenCalled();
@@ -229,16 +215,14 @@ describe('Timer', () => {
         const callback = jest.fn();
         timer.set(callback, 5);
 
-        // Premier événement émis lors du set
         advanceTimersByMs(TIMER_REFRESH_MS);
         timer.pause();
 
-        // @ts-ignore - accessing private property for testing
-        expect(timer.isPaused).toBe(true);
+        expect(timer['_isPaused']).toBe(true);
         const events = mockServer.getEmittedEvents(roomId);
         expect(events[1]).toEqual({
             event: SocketEvent.TimerUpdate,
-            data: 4  // Le compte est décrémenté après le premier TIMER_REFRESH_MS
+            data: 4
         });
     });
 
@@ -246,12 +230,10 @@ describe('Timer', () => {
         const callback = jest.fn();
         timer.set(callback, 5);
 
-        // Premier événement émis lors du set
         advanceTimersByMs(TIMER_REFRESH_MS);
         timer.resume();
 
-        // @ts-ignore - accessing private property for testing
-        expect(timer.isPaused).toBe(false);
+        expect(timer['_isPaused']).toBe(false);
         const events = mockServer.getEmittedEvents(roomId);
         expect(events).toHaveLength(1);
         expect(events[0]).toEqual({
@@ -268,23 +250,21 @@ describe('Timer', () => {
 
         timer.resume();
 
-        // @ts-ignore - accessing private property for testing
-        expect(timer.isPaused).toBe(false);
+        expect(timer['_isPaused']).toBe(false);
         expect(callback).toHaveBeenCalled();
     });
 
     test('should resume timer correctly when paused', () => {
         const callback = jest.fn();
-        timer.set(callback, 5);  // Premier événement (5)
+        timer.set(callback, 5); 
 
-        advanceTimersByMs(TIMER_REFRESH_MS);  // Deuxième événement (4)
-        timer.pause();  // Troisième événement (4)
+        advanceTimersByMs(TIMER_REFRESH_MS);
+        timer.pause();
 
         timer.resume();
-        advanceTimersByMs(TIMER_REFRESH_MS);  // Quatrième événement (3)
+        advanceTimersByMs(TIMER_REFRESH_MS);
 
-        // @ts-ignore - accessing private property for testing
-        expect(timer.isPaused).toBe(false);
+        expect(timer['_isPaused']).toBe(false);
         const events = mockServer.getEmittedEvents(roomId);
         expect(events).toHaveLength(3);
         expect(events.map((e) => e.data)).toEqual([5, 4, 4]);

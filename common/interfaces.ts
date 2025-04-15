@@ -71,13 +71,15 @@ export interface Player {
     isPlaying: boolean;
     isWinner: boolean;
     isActive: boolean;
+    isInventoryFull?: boolean;
+    isInCombat?: boolean;
+    hasFlag?: boolean;
+    isAttacker?: boolean;
     attributes: PlayerAttributes;
     inventory: ItemType[];
     team?: 'WIZARDS' | 'WARRIORS';
-    isInCombat?: boolean;
     startPosition?: Coords;
-    hasFlag?: boolean;
-    isAttacker?: boolean;
+
 }
 
 export interface PlayerAttributes {
@@ -195,4 +197,15 @@ export interface TileUpdateData {
 export interface EvadeData {
     player: string;
     success?: boolean;
+}
+
+export interface GameWinner {
+    name?: string;
+    team?: string;
+}
+
+export interface CombatDone {
+    message?: string;
+    winner?: string;
+    evaded?: string;
 }

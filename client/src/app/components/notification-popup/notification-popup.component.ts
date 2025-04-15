@@ -16,11 +16,12 @@ import { Observable, Subscription } from 'rxjs';
 export class NotificationPopupComponent implements OnDestroy {
     isVisible: boolean;
     isLockError: boolean;
+    isEndGame: boolean;
     errorLog: Log;
 
-    private errorLog$: Observable<Log>;
-    private isLockErrorSubscription: Subscription;
+    private _errorLog$: Observable<Log>;
 
+    private isLockErrorSubscription: Subscription;
     private readonly notificationService: NotificationPopupService;
     private readonly router: Router;
     private readonly socketService: SocketClientService;
@@ -34,10 +35,11 @@ export class NotificationPopupComponent implements OnDestroy {
 
         this.isVisible = false;
         this.isLockError = false;
+        this.isEndGame = false;
         this.errorLog = { title: '', errors: [] };
 
-        this.errorLog$ = this.notificationService.errorLog$;
-        this.errorLog$.subscribe((log) => {
+        this._errorLog$ = this.notificationService.errorLog$;
+        this._errorLog$.subscribe((log) => {
             this.isVisible = log.errors.length > 0;
             this.errorLog = log;
         });
@@ -47,6 +49,8 @@ export class NotificationPopupComponent implements OnDestroy {
                 this.isLockError = bool;
             });
         }
+
+        this.socketService.on(SocketEvent.EndGame, () => (this.isEndGame = true));
     }
 
     ngOnDestroy(): void {
@@ -55,8 +59,10 @@ export class NotificationPopupComponent implements OnDestroy {
         }
     }
 
-    async navigateToHome(): Promise<void> {
-        this.socketService.emit(SocketEvent.LeaveRoom, this.playerService.getPlayer.roomId);
+    async navigateToHome(disconnect: boolean): Promise<void> {
+        if (disconnect) {
+            this.socketService.emit(SocketEvent.LeaveRoom, this.playerService.getPlayer.roomId);
+        }
         await this.router.navigate(['/home']);
         this.notificationService.clearError();
     }

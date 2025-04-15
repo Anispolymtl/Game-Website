@@ -194,7 +194,7 @@ describe('NotificationPopupComponent', () => {
         it('should emit leaveRoom event, navigate to home, and clear errors', async () => {
             socketSpy.emit.and.returnValue(undefined);
 
-            await component.navigateToHome();
+            await component.navigateToHome(true);
 
             expect(socketSpy.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom, playerMock.roomId);
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);

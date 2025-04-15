@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { BoardService } from '@app/services//board/board.service';
 import { GameplayHelperService } from '@app/services/gameplay-helper/gameplay-helper.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
+import { MOVEMENT_DELAY_MS } from '@common/constants';
 import { AvatarMoves, AvatarWarp, Coords, TurnData, ValidMove } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 import { concatMap, delay, from, of } from 'rxjs';
@@ -12,45 +13,49 @@ import { concatMap, delay, from, of } from 'rxjs';
 export class GameActionsService {
     isMoving: boolean;
 
-    private currentPath: Coords[];
-    private turnData: TurnData;
-    private validMovesArray: Coords[];
-    private avatarCoords: Record<number, Coords>;
+    private _currentPath: Coords[];
+    private _turnData: TurnData;
+    private _validMovesArray: Coords[];
+    private _avatarCoords: Record<number, Coords>;
 
-    constructor(
-        private socketService: SocketClientService,
-        private boardService: BoardService,
-        private helper: GameplayHelperService,
-    ) {
+    private socketService: SocketClientService;
+    private boardService: BoardService;
+    private helper: GameplayHelperService;
+
+    constructor() {
+        this.socketService = inject(SocketClientService);
+        this.boardService = inject(BoardService);
+        this.helper = inject(GameplayHelperService);
+
         this.isMoving = false;
-        this.currentPath = [];
-        this.validMovesArray = [];
-        this.turnData = {};
-        this.avatarCoords = {} as Record<number, Coords>;
+        this._currentPath = [];
+        this._validMovesArray = [];
+        this._turnData = {};
+        this._avatarCoords = {} as Record<number, Coords>;
     }
 
     removeAvatarCoords(avatar: number): void {
-        delete this.avatarCoords[avatar];
+        delete this._avatarCoords[avatar];
     }
 
     placeAvatars(avatarPos: [number, Coords][]): void {
         avatarPos.forEach(([avatar, coords]) => {
-            this.avatarCoords[avatar] = coords;
+            this._avatarCoords[avatar] = coords;
             this.boardService.updateAvatar(coords, avatar);
         });
     }
 
     processTurnData(data: TurnData): void {
-        this.turnData = data;
+        this._turnData = data;
 
-        if (this.turnData.moves) this.updateValidMoves(this.turnData.moves);
+        if (this._turnData.moves) this.updateValidMoves(this._turnData.moves);
     }
 
     updateMoveAction(isActionMode: boolean): void {
         if (!isActionMode) {
-            if (!this.turnData.moves) return;
+            if (!this._turnData.moves) return;
             this.updateValidActions(false);
-            this.updateValidMoves(this.turnData.moves);
+            this.updateValidMoves(this._turnData.moves);
         } else {
             this.removeValidMoves();
             this.updateValidActions(true);
@@ -60,39 +65,37 @@ export class GameActionsService {
     endTurn(): void {
         this.updateValidActions(false);
         this.removeValidMoves();
-        this.validMovesArray = [];
-        this.turnData = {};
+        this._validMovesArray = [];
+        this._turnData = {};
     }
 
     requestAction(coords: Coords): void {
-        if (!this.turnData.actions || !this.turnData.actions.some((validAction: Coords) => this.helper.isEqual(coords, validAction))) return;
+        if (!this._turnData.actions || !this._turnData.actions.some((validAction: Coords) => this.helper.isEqual(coords, validAction))) return;
 
         this.socketService.emit(SocketEvent.RequestAction, coords);
         this.updateValidActions(false);
     }
 
     requestMove(coords: Coords): void {
-        if (this.validMovesArray.some((move) => this.helper.isEqual(move, coords))) {
+        if (this._validMovesArray.some((move) => this.helper.isEqual(move, coords))) {
             this.socketService.emit(SocketEvent.MovePlayer, coords, (isValid: boolean) => {
                 if (isValid) {
                     this.removeValidMoves();
-                    this.validMovesArray = [];
+                    this._validMovesArray = [];
                 }
             });
         }
     }
 
     moveSequence(avatarMoves?: AvatarMoves): void {
-        const MOVEMENT_DELAY_MS = 150;
-
         this.isMoving = true;
         if (avatarMoves) {
             from(avatarMoves.moves)
                 .pipe(concatMap((move) => of(move).pipe(delay(MOVEMENT_DELAY_MS))))
                 .subscribe({
                     next: (move: Coords) => {
-                        this.boardService.moveAvatar(this.avatarCoords[avatarMoves.avatar], move, avatarMoves.avatar);
-                        this.avatarCoords[avatarMoves.avatar] = move;
+                        this.boardService.moveAvatar(this._avatarCoords[avatarMoves.avatar], move, avatarMoves.avatar);
+                        this._avatarCoords[avatarMoves.avatar] = move;
                         this.boardService.updateIsPath(move, false);
                     },
                     complete: () => {
@@ -103,57 +106,57 @@ export class GameActionsService {
     }
 
     renderPath(coords: Coords): void {
-        if (this.turnData.moves && this.validMovesArray.some((move) => this.helper.isEqual(move, coords))) {
-            this.reconstructPath(coords, this.turnData.moves).forEach((path: Coords) => {
+        if (this._turnData.moves && this._validMovesArray.some((move) => this.helper.isEqual(move, coords))) {
+            this.reconstructPath(coords, this._turnData.moves).forEach((path: Coords) => {
                 this.boardService.updateIsPath(path, true);
             });
         }
     }
 
     removePath(): void {
-        this.currentPath.forEach((path: Coords) => {
+        this._currentPath.forEach((path: Coords) => {
             this.boardService.updateIsPath(path, false);
         });
     }
 
     warpPlayer(avatarWarp: AvatarWarp): void {
-        this.boardService.moveAvatar(this.avatarCoords[avatarWarp.avatar], avatarWarp.coords, avatarWarp.avatar);
-        this.avatarCoords[avatarWarp.avatar] = avatarWarp.coords;
+        this.boardService.moveAvatar(this._avatarCoords[avatarWarp.avatar], avatarWarp.coords, avatarWarp.avatar);
+        this._avatarCoords[avatarWarp.avatar] = avatarWarp.coords;
 
         this.removeValidMoves();
         this.updateValidActions(false);
-        this.validMovesArray = [];
-        this.currentPath = [];
-        this.turnData = {};
+        this._validMovesArray = [];
+        this._currentPath = [];
+        this._turnData = {};
     }
 
     private removeValidMoves(): void {
-        if (!this.validMovesArray) return;
-        this.validMovesArray.forEach((move: Coords) => {
+        if (!this._validMovesArray) return;
+        this._validMovesArray.forEach((move: Coords) => {
             this.boardService.updateIsHighlighted(move, false);
         });
 
-        if (!this.currentPath) return;
-        this.currentPath.forEach((path: Coords) => {
+        if (!this._currentPath) return;
+        this._currentPath.forEach((path: Coords) => {
             this.boardService.updateIsPath(path, false);
         });
-        this.currentPath = [];
+        this._currentPath = [];
     }
 
     private updateValidMoves(validMoves: Record<string, ValidMove>): void {
-        this.validMovesArray = [];
+        this._validMovesArray = [];
         this.helper.getValidMovesArray(validMoves).forEach((coords: Coords) => {
             this.boardService.updateIsHighlighted(coords, true);
-            this.validMovesArray.push(coords);
+            this._validMovesArray.push(coords);
         });
     }
 
     private updateValidActions(isAction: boolean): void {
-        if (!this.turnData || !this.turnData.actions) return;
+        if (!this._turnData || !this._turnData.actions) return;
 
-        this.turnData.actions.forEach((coords: Coords) => {
+        this._turnData.actions.forEach((coords: Coords) => {
             this.boardService.updateIsAction(coords, isAction);
-            this.currentPath.push(coords);
+            this._currentPath.push(coords);
         });
     }
 
@@ -166,7 +169,7 @@ export class GameActionsService {
             if (validMove.previous) validMove = validMoves[this.helper.toString(validMove.previous)];
             else break;
         }
-        this.currentPath = path;
+        this._currentPath = path;
         return path;
     }
 }
