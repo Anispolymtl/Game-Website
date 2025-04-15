@@ -1,11 +1,11 @@
 <div [formGroup]="form">
     <div class="radioButton">
-        <label [for]="att1">{{ att1 }}</label
+        <label [for]="att1">{{ att1Title }}</label
         ><br />
         <input [formControlName]="controlName" type="radio" [id]="att1" [name]="controlName" [value]="att1" (change)="onChange()" />
     </div>
     <div class="radioButton">
-        <label [for]="att2">{{ att2 }}</label
+        <label [for]="att2">{{ att2Title }}</label
         ><br />
         <input [formControlName]="controlName" type="radio" [id]="att2" [name]="controlName" [value]="att2" (change)="onChange()" />
     </div>

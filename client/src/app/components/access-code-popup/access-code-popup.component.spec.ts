@@ -39,7 +39,6 @@ describe('AccessCodePopupComponent', () => {
     it('should initialize with default values', () => {
         expect(component.accessCode).toBe('');
         expect(component.errorMessage).toBe('');
-        expect(component.hasJoined).toBeFalse();
     });
 
     it('should setup socket event listeners on construction', () => {
@@ -106,21 +105,21 @@ describe('AccessCodePopupComponent', () => {
 
     describe('isAccessCodeValid', () => {
         it('should return true for valid access code', () => {
-            expect(component.isAccessCodeValid('1234')).toBeTrue();
+            expect(component.isAccessCodeValidForTesting('1234')).toBeTrue();
             expect(component.errorMessage).toBe('');
         });
 
         it('should return false for access code with incorrect length', () => {
-            expect(component.isAccessCodeValid('123')).toBeFalse();
+            expect(component.isAccessCodeValidForTesting('123')).toBeFalse();
             expect(component.errorMessage).toBe("Le code d'accès doit être un nombre à 4 chiffres.");
 
             component.errorMessage = '';
-            expect(component.isAccessCodeValid('12345')).toBeFalse();
+            expect(component.isAccessCodeValidForTesting('12345')).toBeFalse();
             expect(component.errorMessage).toBe("Le code d'accès doit être un nombre à 4 chiffres.");
         });
 
         it('should return false for access code with non-numeric characters', () => {
-            expect(component.isAccessCodeValid('123A')).toBeFalse();
+            expect(component.isAccessCodeValidForTesting('123A')).toBeFalse();
             expect(component.errorMessage).toBe("Le code d'accès doit être un nombre à 4 chiffres.");
         });
     });
@@ -145,7 +144,6 @@ describe('AccessCodePopupComponent', () => {
         it('should navigate to /creation-form if response is successful and on /home', () => {
             const response: JoinRoomResponse = { success: true, roomId: '1234', error: '' };
 
-            // @ts-ignore to access private function
             component['roomJoinedListener'](response);
 
             expect(mockRouter.navigate).toHaveBeenCalledWith(['/creation-form']);
@@ -179,14 +177,12 @@ describe('AccessCodePopupComponent', () => {
         it('should update the current player if player is provided', () => {
             const player: Player = { id: '1', name: 'John Doe' } as Partial<Player> as Player;
 
-            // @ts-ignore to access private function
             component['playerUpdateListener'](player);
 
             expect(mockPlayerService.setCurrentPlayer).toHaveBeenCalledWith(player);
         });
 
         it('should do nothing if player is undefined', () => {
-            // @ts-ignore to access private function
             component['playerUpdateListener'](undefined);
 
             expect(mockPlayerService.setCurrentPlayer).not.toHaveBeenCalled();

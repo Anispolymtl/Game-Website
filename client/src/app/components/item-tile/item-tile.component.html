@@ -9,17 +9,12 @@
     (mouseenter)="onHover(itemId)"
     (mouseleave)="onLeave()"
 >
-    @if (hoveredItemId === itemId && !isInactive && !isBeingDragged) { @if(itemId % 2 === 0) {
-    <div class="description-popup right-side">
-        <p class="item-title">{{ itemTitle }}</p>
-        <p>{{ itemDescription }}</p>
-    </div>
-    } @else {
-    <div class="description-popup left-side">
-        <p class="item-title">{{ itemTitle }}</p>
-        <p>{{ itemDescription }}</p>
-    </div>
-    } }
+    @if (hoveredItemId === itemId && !isInactive && !isBeingDragged) { 
+        <div class="description-popup" [class]="itemId % 2 === 0 ? 'right-side' : 'left-side'">
+            <p class="item-title">{{ itemTitle }}</p>
+            <p>{{ itemDescription }}</p>
+        </div>
+    }
     <div class="image-container">
         @if (count() > 0) {
         <div class="count-container">

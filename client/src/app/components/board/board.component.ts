@@ -20,7 +20,7 @@ import { Subscription } from 'rxjs';
     standalone: true,
 })
 export class BoardComponent implements OnInit, OnDestroy {
-    @ViewChild('capture', { static: false }) captureElement: ElementRef;
+    @ViewChild('capture', { static: false }) private _captureElement: ElementRef;
 
     boardVisualHeight: string;
     boardVisualWidth: string;
@@ -28,9 +28,9 @@ export class BoardComponent implements OnInit, OnDestroy {
     tileVisualHeight: string;
     tileVisualWidth: string;
 
-    readonly boardService = inject(BoardService);
-
     isEditMode: boolean;
+
+    readonly boardService: BoardService;
     private screenshotSubscription: Subscription;
     private handlingService: TileInteractionService;
 
@@ -42,7 +42,7 @@ export class BoardComponent implements OnInit, OnDestroy {
             this.isEditMode = false;
             this.handlingService = inject(GameplayManagerService);
         }
-
+        this.boardService = inject(BoardService);
         this.handlePreLoad();
         this.boardVisualHeight = BOARD_VISUAL_HEIGHT;
         this.boardVisualWidth = BOARD_VISUAL_WIDTH;
@@ -75,8 +75,8 @@ export class BoardComponent implements OnInit, OnDestroy {
     private screenShot(): void {
         const QUALITY_PERCENTAGE = 0.8;
 
-        if (!this.captureElement) return;
-        html2canvas(this.captureElement.nativeElement).then((canvas: HTMLCanvasElement) => {
+        if (!this._captureElement) return;
+        html2canvas(this._captureElement.nativeElement).then((canvas: HTMLCanvasElement) => {
             canvas.toBlob(
                 (blob: Blob | null) => {
                     if (!blob) return;

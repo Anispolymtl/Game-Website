@@ -10,7 +10,7 @@ import { ItemType } from '@common/enums';
     styleUrl: './inventory-tile.component.scss',
 })
 export class InventoryTileComponent implements OnInit, OnChanges {
-    @Input() type: ItemType;
+    @Input() type: ItemType = ItemType.NONE;
 
     itemType = ItemType;
     hoveredItemType: ItemType | null;
@@ -23,7 +23,7 @@ export class InventoryTileComponent implements OnInit, OnChanges {
         this.itemTitle = '';
     }
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.onNewItem();
     }
 
@@ -42,7 +42,7 @@ export class InventoryTileComponent implements OnInit, OnChanges {
         this.hoveredItemType = null;
     }
 
-    onNewItem(): void {
+    private onNewItem(): void {
         this.itemDescription = ITEM_TYPE_DESCRIPTIONS[this.type];
         this.itemTitle = ITEM_TYPE_TITLE[this.type];
     }

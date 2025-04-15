@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { ChatFilter } from '@common/enums';
 import { GameLogEntry } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 
@@ -6,32 +7,40 @@ import { BehaviorSubject, Observable } from 'rxjs';
     providedIn: 'root',
 })
 export class GameLogService {
-    private logs$ = new BehaviorSubject<GameLogEntry[]>([]);
-    private allLogs: GameLogEntry[] = [];
-    private playerName: string = '';
-    private isLogTabActive: boolean = false;
-    private currentFilter: 'all' | 'player' = 'all';
+    private _logs$ = new BehaviorSubject<GameLogEntry[]>([]);
+    private _allLogs: GameLogEntry[];
+    private _playerName: string;
+    private _isLogTabActive: boolean;
+    private _currentFilter: ChatFilter;
+
+    constructor() {
+        this._logs$.next([]);
+        this._allLogs = [];
+        this._playerName = '';
+        this._isLogTabActive = false;
+        this._currentFilter = ChatFilter.ALL;
+    }
 
     get logs(): Observable<GameLogEntry[]> {
-        return this.logs$.asObservable();
+        return this._logs$.asObservable();
     }
 
     setPlayerName(name: string): void {
-        this.playerName = name;
+        this._playerName = name;
         this.updateFilteredLogs();
     }
 
     getPlayerName(): string {
-        return this.playerName;
+        return this._playerName;
     }
 
     setLogTabActive(active: boolean): void {
-        this.isLogTabActive = active;
+        this._isLogTabActive = active;
         this.updateFilteredLogs();
     }
 
-    setFilter(filter: 'all' | 'player'): void {
-        this.currentFilter = filter;
+    setFilter(filter: ChatFilter): void {
+        this._currentFilter = filter;
         this.updateFilteredLogs();
     }
 
@@ -47,38 +56,34 @@ export class GameLogService {
             });
         }
 
-        this.allLogs = [...this.allLogs, entry];
-        this.updateFilteredLogs();
-    }
-
-    clearLogs(): void {
-        this.allLogs = [];
+        this._allLogs = [...this._allLogs, entry];
         this.updateFilteredLogs();
     }
 
     resetLogs(): void {
-        this.allLogs = [];
-        this.logs$.next([]);
+        this._allLogs = [];
+        this._logs$.next([]);
+        this.updateFilteredLogs();
     }
 
     private updateFilteredLogs(): void {
-        let filteredLogs = [...this.allLogs];
+        let filteredLogs = [...this._allLogs];
 
-        if (this.currentFilter === 'player' && this.playerName) {
+        if (this._currentFilter === 'player' && this._playerName) {
             filteredLogs = this.filterLogsByPlayer(filteredLogs);
         }
 
-        if (!this.isLogTabActive) {
+        if (!this._isLogTabActive) {
             filteredLogs = [];
         }
 
-        this.logs$.next(filteredLogs);
+        this._logs$.next(filteredLogs);
     }
 
     private filterLogsByPlayer(logs: GameLogEntry[]): GameLogEntry[] {
         return logs.filter((log) => {
             if (log.playersInvolved && log.playersInvolved.length > 0) {
-                return log.playersInvolved.some((name) => name === this.playerName);
+                return log.playersInvolved.some((name) => name === this._playerName);
             }
             return false;
         });

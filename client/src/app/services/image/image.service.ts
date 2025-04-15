@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { SERVER_URL } from '@common/constants';
 import { ItemType, TileType } from '@common/enums';
 
 @Injectable({
@@ -16,10 +15,5 @@ export class ImageService {
 
     getAvatarImage(avatar: number | undefined): string {
         return avatar !== undefined ? `./assets/avatars/${avatar}.png` : '';
-    }
-
-    getGamePreviewImage(id: string | undefined): string {
-        const timestamp = new Date().getTime();
-        return `${SERVER_URL}/${id}.webp?t=${timestamp}`;
     }
 }

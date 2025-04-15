@@ -66,7 +66,6 @@ export class ConnectionService {
         if (isPlayerRemoved) {
             socket.leave(roomId);
             socket.data.roomId = null;
-
             const roomInfo = this.roomService.getRoomInfo(roomId);
 
             if (isOrganizer) {

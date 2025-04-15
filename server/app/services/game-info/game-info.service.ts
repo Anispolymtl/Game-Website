@@ -15,15 +15,6 @@ export class GameInfoService {
         private readonly validationService: BoardValidationService,
         private readonly previewService: PreviewImageService) {}
 
-    async isNameTaken(name: string, exludeId: string = ''): Promise<boolean> {
-        try {
-            const game = await this.gameInfoModel.findOne({ name }).exec();
-            return game !== null && game._id.toString() !== exludeId;
-        } catch (error) {
-            throw new Error(`Impossible de trouver le nom: ${error.message}`);
-        }
-    }
-
     async addGameInfo(gameInfoDto: GameInfoDto): Promise<GameInfoHttpResponse> {
         try {
             let id = '';
@@ -97,6 +88,15 @@ export class GameInfoService {
 
         } catch (error) {
             throw new Error(`Impossible de trouver le jeux: ${error.message}`);
+        }
+    }
+
+    private async isNameTaken(name: string, exludeId: string = ''): Promise<boolean> {
+        try {
+            const game = await this.gameInfoModel.findOne({ name }).exec();
+            return game !== null && game._id.toString() !== exludeId;
+        } catch (error) {
+            throw new Error(`Impossible de trouver le nom: ${error.message}`);
         }
     }
 }

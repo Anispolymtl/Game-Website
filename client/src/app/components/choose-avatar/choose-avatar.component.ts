@@ -1,5 +1,6 @@
-import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, Input } from '@angular/core';
+import { EMPTY_PLAYER } from '@common/constants';
 import { AvatarImage, Player } from '@common/interfaces';
 
 @Component({
@@ -10,5 +11,5 @@ import { AvatarImage, Player } from '@common/interfaces';
 })
 export class ChooseAvatarComponent {
     @Input() images: AvatarImage[] = [];
-    @Input() currentPlayer: Player;
+    @Input() currentPlayer: Player = EMPTY_PLAYER;
 }

@@ -76,9 +76,9 @@ describe('CreationFormPageComponent', () => {
         });
 
         playerService.getAttributes.and.returnValue({
-            vie: VALUE_ATTR,
-            rapidite: VALUE_ATTR,
-            attaque: VALUE_ATTR,
+            health: VALUE_ATTR,
+            speed: VALUE_ATTR,
+            attack: VALUE_ATTR,
             defense: VALUE_ATTR,
         });
 
@@ -110,21 +110,26 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should reset attributes to default values', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const resetSpy = spyOn<any>(component, 'resetAttributes').and.callThrough();
+
         component.characterForm.patchValue({
-            vie: 10,
-            rapidite: 8,
-            attaque: 9,
+            health: 10,
+            speed: 8,
+            attack: 9,
             defense: 7,
-            selectedBonusAttribute: 'attaque',
+            selectedBonusAttribute: 'health',
             selectedDiceAttribute: 'defense',
-            selectedD4: 'attaque',
+            selectedD4: 'attack',
         });
 
-        component.resetAttributes();
+        resetSpy.call(component);
 
-        expect(component.characterForm.get('vie')?.value).toBe(VALUE_ATTR);
-        expect(component.characterForm.get('rapidite')?.value).toBe(VALUE_ATTR);
-        expect(component.characterForm.get('attaque')?.value).toBe(VALUE_ATTR);
+        expect(resetSpy).toHaveBeenCalled();
+
+        expect(component.characterForm.get('health')?.value).toBe(VALUE_ATTR);
+        expect(component.characterForm.get('speed')?.value).toBe(VALUE_ATTR);
+        expect(component.characterForm.get('attack')?.value).toBe(VALUE_ATTR);
         expect(component.characterForm.get('defense')?.value).toBe(VALUE_ATTR);
         expect(component.characterForm.get('selectedBonusAttribute')?.value).toBe('');
         expect(component.characterForm.get('selectedDiceAttribute')?.value).toBe('');
@@ -132,28 +137,28 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should call playerService.checkAvatarAvailability when updateAvatarsAvailability is called', () => {
-        component.updateAvatarsAvailability();
+        component['updateAvatarsAvailability']();
         expect(playerService.checkAvatarAvailability).toHaveBeenCalledWith(component.images);
     });
 
     it('should set current player attributes correctly when form is submitted', () => {
         const formInput = {
             name: 'PlayerName',
-            vie: 8,
-            rapidite: 6,
-            attaque: 7,
+            health: 8,
+            speed: 6,
+            attack: 7,
             defense: 5,
-            selectedDiceAttribute: 'attaque',
+            selectedDiceAttribute: 'attack',
         };
         component.characterForm.patchValue(formInput);
 
         component['setCurrentPlayerAttributes']();
 
         expect(component.currentPlayer.name).toBe('PlayerName');
-        expect(component.currentPlayer.attributes.health).toBe(formInput.vie);
-        expect(component.currentPlayer.attributes.maxHealth).toBe(formInput.vie);
-        expect(component.currentPlayer.attributes.speed).toBe(formInput.rapidite);
-        expect(component.currentPlayer.attributes.attack).toBe(formInput.attaque);
+        expect(component.currentPlayer.attributes.health).toBe(formInput.health);
+        expect(component.currentPlayer.attributes.maxHealth).toBe(formInput.health);
+        expect(component.currentPlayer.attributes.speed).toBe(formInput.speed);
+        expect(component.currentPlayer.attributes.attack).toBe(formInput.attack);
         expect(component.currentPlayer.attributes.defense).toBe(formInput.defense);
         expect(component.currentPlayer.attributes.d6).toBe(DiceOption.ATTACK);
         expect(component.currentPlayer.attributes.d4).toBe(DiceOption.DEFENSE);
@@ -162,9 +167,9 @@ describe('CreationFormPageComponent', () => {
     it('should set current player attributes correctly with defense dice', () => {
         component.characterForm.patchValue({
             name: 'PlayerName',
-            vie: 8,
-            rapidite: 6,
-            attaque: 7,
+            health: 8,
+            speed: 7,
+            attack: 6,
             defense: 5,
             selectedDiceAttribute: 'defense',
         });
@@ -228,7 +233,7 @@ describe('CreationFormPageComponent', () => {
             roomId: 'testRoomId',
         };
 
-        component['roomLockedListener'](true);
+        component['roomLockedListener']();
 
         expect(socketService.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom, 'testRoomId');
         expect(notificationPopupService.showLockError).toHaveBeenCalled();
@@ -292,11 +297,26 @@ describe('CreationFormPageComponent', () => {
         expect(notificationPopupService.showError).toHaveBeenCalledWith(expectedErrorLog);
     });
 
+    it('should return early when keydown event is triggered with a key other than Enter', () => {
+        const keyboardEvent = new KeyboardEvent('keydown', { key: 'Space' });
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const setAttributesSpy = spyOn<any>(component, 'setCurrentPlayerAttributes');
+        playerService.validatePlayer.calls.reset();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const throwErrorSpy = spyOn<any>(component, 'throwFormError');
+
+        component.onConfirm(keyboardEvent);
+
+        expect(setAttributesSpy).not.toHaveBeenCalled();
+        expect(playerService.validatePlayer).not.toHaveBeenCalled();
+        expect(throwErrorSpy).not.toHaveBeenCalled();
+    });
+
     it('should show specific errors when form is partially filled', () => {
         component.characterForm.patchValue({
             name: 'PlayerName',
             avatar: '',
-            selectedBonusAttribute: 'vie',
+            selectedBonusAttribute: 'health',
             selectedDiceAttribute: '',
         });
 
@@ -331,8 +351,7 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should adjust the index correctly when changing image', () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (component as any).currentImg = 1;
+        component['_currentImg'] = 1;
         component.images = [
             { ownerId: '', isTaken: false, visible: false, link: 'avatar1.png', index: 0 },
             { ownerId: 'fakeId123', isTaken: true, visible: true, link: 'avatar2.png', index: 1 },
@@ -381,40 +400,40 @@ describe('CreationFormPageComponent', () => {
         expect(playerService.updateAvatar).not.toHaveBeenCalled();
     });
 
-    it('should set vie to default and rapidite to bonus when rapidite is selected', () => {
+    it('should set health to default and speed to bonus when speed is selected', () => {
         component.characterForm.patchValue({
-            selectedBonusAttribute: 'rapidite',
-            vie: 10,
-            rapidite: 5,
+            selectedBonusAttribute: 'speed',
+            health: 10,
+            speed: 5,
         });
 
         component.onChange();
 
-        expect(component.characterForm.get('vie')?.value).toBe(VALUE_ATTR);
-        expect(component.characterForm.get('rapidite')?.value).toBe(BONUS_ATTR);
+        expect(component.characterForm.get('health')?.value).toBe(VALUE_ATTR);
+        expect(component.characterForm.get('speed')?.value).toBe(BONUS_ATTR);
     });
 
-    it('should set rapidité to default and vie to bonus when vie is selected', () => {
+    it('should set speed to default and health to bonus when health is selected', () => {
         component.characterForm.patchValue({
-            selectedBonusAttribute: 'vie',
-            vie: 10,
-            rapidite: 5,
+            selectedBonusAttribute: 'health',
+            health: 10,
+            speed: 5,
         });
 
         component.onChange();
 
-        expect(component.characterForm.get('rapidite')?.value).toBe(VALUE_ATTR);
-        expect(component.characterForm.get('vie')?.value).toBe(BONUS_ATTR);
+        expect(component.characterForm.get('speed')?.value).toBe(VALUE_ATTR);
+        expect(component.characterForm.get('health')?.value).toBe(BONUS_ATTR);
     });
 
     it('should handle attaque as bonus attribute correctly', () => {
         component.characterForm.patchValue({
-            selectedBonusAttribute: 'attaque',
+            selectedBonusAttribute: 'attack',
         });
 
         component.onChange();
 
-        expect(component.characterForm.get('attaque')?.value).toBe(BONUS_ATTR);
+        expect(component.characterForm.get('attack')?.value).toBe(BONUS_ATTR);
     });
 
     it('should handle defense as bonus attribute correctly', () => {
@@ -428,8 +447,7 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should release ownership of current image when changing to another', () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (component as any).currentImg = 0;
+        component['_currentImg'] = 0;
         component.images = [
             { ownerId: 'fakeId123', isTaken: true, visible: true, link: 'avatar1.png', index: 0 },
             { ownerId: '', isTaken: false, visible: false, link: 'avatar2.png', index: 1 },
@@ -441,12 +459,6 @@ describe('CreationFormPageComponent', () => {
         expect(component.images[0].isTaken).toBeFalse();
     });
 
-    it('should handle roomLockedListener with undefined parameter', () => {
-        component['roomLockedListener'](undefined);
-        expect(socketService.emit).not.toHaveBeenCalled();
-        expect(notificationPopupService.showLockError).not.toHaveBeenCalled();
-    });
-
     it('should handle hasBeenKickedListener with undefined playerId', () => {
         component['hasBeenKickedListener'](undefined);
         expect(socketService.emit).not.toHaveBeenCalled();
@@ -454,7 +466,7 @@ describe('CreationFormPageComponent', () => {
     });
 
     it('should apply attack to dice correctly', () => {
-        component.characterForm.patchValue({ selectedDiceAttribute: 'attaque' });
+        component.characterForm.patchValue({ selectedDiceAttribute: 'attack' });
 
         component.applyDice();
 
@@ -466,15 +478,15 @@ describe('CreationFormPageComponent', () => {
 
         component.applyDice();
 
-        expect(component.characterForm.get('selectedD4')?.value).toBe('attaque');
+        expect(component.characterForm.get('selectedD4')?.value).toBe('attack');
     });
 
     it('should show error when name is too long', () => {
         component.characterForm.patchValue({
             name: 'ThisNameIsTooLongForTheFormValidation',
             avatar: 'avatar.png',
-            selectedBonusAttribute: 'vie',
-            selectedDiceAttribute: 'attaque',
+            selectedBonusAttribute: 'health',
+            selectedDiceAttribute: 'attack',
         });
 
         component.onConfirm();
@@ -489,8 +501,8 @@ describe('CreationFormPageComponent', () => {
         component.characterForm.patchValue({
             name: 'ValidName',
             avatar: 'avatar.png',
-            selectedBonusAttribute: 'vie',
-            selectedDiceAttribute: 'attaque',
+            selectedBonusAttribute: 'health',
+            selectedDiceAttribute: 'attack',
         });
 
         component.onConfirm();
@@ -504,8 +516,7 @@ describe('CreationFormPageComponent', () => {
             { ownerId: '', isTaken: false, visible: false, link: 'avatar1.png', index: 0 },
             { ownerId: '', isTaken: false, visible: false, link: 'avatar2.png', index: 1 },
         ];
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (component as any).currentImg = 1;
+        component['_currentImg'] = 1;
 
         component['setImageAvatar'](1);
 

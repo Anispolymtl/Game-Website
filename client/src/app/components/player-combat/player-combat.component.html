@@ -27,11 +27,11 @@
             </div>
             @if(combatService.diceRolled) {
                 <div class="dice-container current"> 
-                    <p class="dice-text"> Résultat du dé: {{ combatService.attacker.name }} </p>
+                    <p class="dice-text"> Résultat de l'attaque: {{ combatService.attacker.name }} </p>
                     <span class="dice-result">{{ combatService.attackerRoll }}</span>
                 </div>
                 <div class="dice-container enemy"> 
-                    <p class="dice-text"> Résultat du dé: {{ combatService.defender.name }}</p>
+                    <p class="dice-text"> Résultat de la défense: {{ combatService.defender.name }}</p>
                     <span class="dice-result">{{ combatService.defenderRoll }}</span>
                 </div>
             }
@@ -44,7 +44,7 @@
             <div class="combat-timer">
                 <app-timer></app-timer>
             </div>
-            @if (combatService.isTurn) {
+            @if (combatService.isPlayerTurn) {
                 <button type="button" class="custom-button attack" (click)="combatService.attack()">Attaquer</button>
                 <button type="button" class="custom-button evade" [disabled]="!isEvade()" (click)="combatService.evade()">Évader ({{playerService.getPlayer.attributes.evade}})</button>
             }

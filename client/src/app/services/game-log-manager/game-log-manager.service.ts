@@ -1,21 +1,23 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { GameLogService } from '@app/services/game-logs/gamelog.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
-import { WINNING_SCORE } from '@common/constants';
 import { GameLogEventType, TileType } from '@common/enums';
-import { CombatResponse, EvadeData, GameLogEntry, Log, Player, PlayerLeftResponse, TileUpdateData } from '@common/interfaces';
+import { CombatResponse, EvadeData, GameLogEntry, GameWinner, Player, PlayerLeftResponse, TileUpdateData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
 @Injectable({
     providedIn: 'root',
 })
 export class GameLogManagerService {
-    constructor(
-        private gameLogService: GameLogService,
-        private socketService: SocketClientService,
-        private playerService: PlayerService,
-    ) {
+    private readonly gameLogService: GameLogService;
+    private readonly socketService: SocketClientService;
+    private readonly playerService: PlayerService;
+
+    constructor() {
+        this.gameLogService = inject(GameLogService);
+        this.socketService = inject(SocketClientService);
+        this.playerService = inject(PlayerService);
         this.setupSocketListeners();
     }
 
@@ -36,164 +38,33 @@ export class GameLogManagerService {
         this.gameLogService.addLogEntry(logEntry);
     }
 
-    private logGameEnd(winner: Player): void {
+    private logPlayerGameEnd(winner: string): void {
         this.createLog({
-            content: `Fin de partie. ${winner.name} remporte la victoire!`,
+            content: `Fin de partie. ${winner} remporte la victoire!`,
             eventType: GameLogEventType.GameEnd,
-            playersInvolved: [winner.name],
+            playersInvolved: [winner],
+        });
+    }
+
+    private logTeamGameEnd(winner: string): void {
+        this.createLog({
+            content: `Fin de partie. L'équipe ${winner} remporte la victoire!`,
+            eventType: GameLogEventType.GameEnd,
+            playersInvolved: [winner],
         });
     }
 
     private setupSocketListeners(): void {
-        this.socketService.on<{ player: string; itemType: string; itemName: string }>(SocketEvent.ItemPickedUp, (data) => {
-            if (!data || data.itemType === '0') return;
-
-            this.createLog({
-                content: `${data.player} a ramassé ${data.itemName || 'un item'}`,
-                eventType: GameLogEventType.ItemPickup,
-                playersInvolved: [data.player],
-                itemName: data.itemType,
-            });
-        });
-
-        this.socketService.on<string>(SocketEvent.NextTurn, (playerName: string) => {
-            if (!playerName) return;
-            this.createLog({
-                content: `Début du tour de ${playerName}`,
-                eventType: GameLogEventType.TurnStart,
-                playersInvolved: [playerName],
-            });
-        });
-
-        this.socketService.on<CombatResponse>(SocketEvent.CombatStarted, (data) => {
-            if (!data?.attacker || !data?.defender) return;
-            this.createLog({
-                content: `Un combat a commencé entre ${data.attacker.name} et ${data.defender.name}!`,
-                eventType: GameLogEventType.CombatStart,
-                author: 'Combat',
-                playersInvolved: [data.attacker.name, data.defender.name],
-            });
-        });
-
-        this.socketService.on<EvadeData>(SocketEvent.EvadeAttempt, (data) => {
-            if (!data?.player) return;
-
-            const success = data.success ? 'réussit' : 'échoue';
-            this.createLog({
-                content: `${data.player} tente de s'évader et ${success}!`,
-                eventType: GameLogEventType.EscapeAttempt,
-                author: 'Combat',
-                playersInvolved: [data.player],
-            });
-        });
-
-        this.socketService.on<TileUpdateData>(SocketEvent.UpdateTileType, (data) => {
-            if (!data?.coords || !data?.type) return;
-
-            if (data.type === TileType.OPENED_DOOR || data.type === TileType.DOOR) {
-                const action = data.type === TileType.OPENED_DOOR ? 'ouverte' : 'fermée';
-                const activePlayer = this.playerService.getPlayerList.find((player) => player.isPlaying);
-                const playerName = activePlayer ? activePlayer.name : 'Un joueur';
-
-                this.createLog({
-                    content: `Une porte a été ${action} par ${playerName}`,
-                    eventType: GameLogEventType.DoorAction,
-                    playersInvolved: activePlayer ? [activePlayer.name] : undefined,
-                    actionDetail: data.type === TileType.OPENED_DOOR ? 'opened' : 'closed',
-                });
-            }
-        });
-
-        this.socketService.on<boolean>(SocketEvent.UpdateDebugMode, (isEnabled) => {
-            const debugEnabled = Boolean(isEnabled);
-            const organizer = this.playerService.getPlayerList.find((player) => player.isOrganizer);
-            const organizerName = organizer ? organizer.name : "L'organisateur";
-
-            this.createLog({
-                content: `${organizerName} a ${debugEnabled ? 'activé' : 'désactivé'} le mode débogage`,
-                eventType: GameLogEventType.DebugMode,
-                playersInvolved: organizer ? [organizerName] : [],
-            });
-        });
-
-        this.socketService.on<PlayerLeftResponse>(SocketEvent.PlayerLeft, (data) => {
-            if (!data?.name) return;
-
-            this.createLog({
-                content: `${data.name} a abandonné la partie`,
-                eventType: GameLogEventType.PlayerLeave,
-                playersInvolved: [data.name],
-            });
-
-            const winnerPlayer = this.playerService.getPlayerList.find((p) => p.score >= WINNING_SCORE);
-            if (winnerPlayer) {
-                this.logGameEnd(winnerPlayer);
-            }
-        });
-
-        this.socketService.on<{ isFinished?: boolean; playerList?: Player[] }>(SocketEvent.StartGame, (data) => {
-            if (!data?.isFinished) return;
-
-            const winner = data.playerList?.find((p) => p.score >= WINNING_SCORE);
-            if (winner) {
-                this.logGameEnd(winner);
-            }
-        });
-
-        this.socketService.on<string>(SocketEvent.CombatInfo, (message) => {
-            if (!message) return;
-
-            const playerMatches = [...this.playerService.getPlayerList].filter((name) => message.includes(name.name)).map((player) => player.name);
-
-            const formattedMessage = this.formatCombatMessage(message, playerMatches);
-
-            this.createLog({
-                content: formattedMessage,
-                eventType: GameLogEventType.PlayerAttack,
-                author: 'Combat',
-                playersInvolved: playerMatches.length > 0 ? playerMatches : undefined,
-            });
-        });
-
-        this.socketService.on<string | { winner?: Player }>(SocketEvent.CombatDone, (data) => {
-            let winnerName = '';
-            let content = '';
-
-            if (typeof data === 'string') {
-                content = data.replace(/\s+\d+$/, '');
-                const match = content.match(/^([^\s]+) remporte le combat/);
-                winnerName = match?.[1] || '';
-            } else {
-                winnerName = data?.winner?.name || '';
-                content = winnerName ? `${winnerName} remporte le combat!` : '';
-            }
-
-            if (!winnerName || !content) return;
-
-            this.createLog({
-                content,
-                eventType: GameLogEventType.CombatEnd,
-                author: 'Combat',
-                playersInvolved: [winnerName],
-            });
-
-            const potentialWinner = this.playerService.getPlayerList.find((p) => p.name === winnerName && p.score >= WINNING_SCORE);
-
-            if (potentialWinner) {
-                this.logGameEnd(potentialWinner);
-            }
-        });
-
-        this.socketService.on<Log>(SocketEvent.KickedFromGame, (kickedLog) => {
-            const winnerMatch = kickedLog.title.match(/(.+) remporte la partie!/);
-            if (winnerMatch && winnerMatch[1]) {
-                const winnerName = winnerMatch[1];
-                const winner = this.playerService.getPlayerList.find((p) => p.name === winnerName);
-                if (winner) {
-                    this.logGameEnd(winner);
-                }
-            }
-        });
+        this.socketService.on(SocketEvent.ItemPickedUp, this.itemPickedUpListener);
+        this.socketService.on(SocketEvent.NextTurn, this.nextTurnListener);
+        this.socketService.on(SocketEvent.CombatStarted, this.combatStartedListener);
+        this.socketService.on(SocketEvent.EvadeAttempt, this.evadeAttemptListener);
+        this.socketService.on(SocketEvent.UpdateTileType, this.updateTileTypeListener);
+        this.socketService.on(SocketEvent.UpdateDebugMode, this.updateDebugModeListener);
+        this.socketService.on(SocketEvent.PlayerLeft, this.playerLeftListener);
+        this.socketService.on(SocketEvent.GameWinner, this.endGameListener);
+        this.socketService.on(SocketEvent.CombatInfo, this.combatInfoListener);
+        this.socketService.on(SocketEvent.CombatDone, this.combatDoneListener);
     }
 
     private formatCombatMessage(message: string, playerMatches: string[]): string {
@@ -233,4 +104,133 @@ export class GameLogManagerService {
 
         return formattedMessage;
     }
+
+    private itemPickedUpListener = (data: { player: string; itemType: string; itemName: string }) => {
+        if (!data || data.itemType === '0') return;
+
+        this.createLog({
+            content: `${data.player} a ramassé ${data.itemName || 'un item'}`,
+            eventType: GameLogEventType.ItemPickup,
+            playersInvolved: [data.player],
+            itemName: data.itemType,
+        });
+    };
+
+    private nextTurnListener = (playerName: string) => {
+        if (!playerName) return;
+        this.createLog({
+            content: `Début du tour de ${playerName}`,
+            eventType: GameLogEventType.TurnStart,
+            playersInvolved: [playerName],
+        });
+    };
+
+    private combatStartedListener = (data: CombatResponse) => {
+        if (!data?.attacker || !data?.defender) return;
+        this.createLog({
+            content: `Un combat a commencé entre ${data.attacker.name} et ${data.defender.name}!`,
+            eventType: GameLogEventType.CombatStart,
+            author: 'Combat',
+            playersInvolved: [data.attacker.name, data.defender.name],
+        });
+    };
+
+    private evadeAttemptListener = (data: EvadeData) => {
+        if (!data?.player) return;
+
+        const success = data.success ? 'réussit' : 'échoue';
+        this.createLog({
+            content: `${data.player} tente de s'évader et ${success}!`,
+            eventType: GameLogEventType.EscapeAttempt,
+            author: 'Combat',
+            playersInvolved: [data.player],
+        });
+    };
+
+    private updateTileTypeListener = (data: TileUpdateData) => {
+        if (!data?.coords || !data?.type) return;
+
+        if (data.type === TileType.OPENED_DOOR || data.type === TileType.DOOR) {
+            const action = data.type === TileType.OPENED_DOOR ? 'ouverte' : 'fermée';
+            const activePlayer = this.playerService.getPlayerList.find((player) => player.isPlaying);
+            const playerName = activePlayer ? activePlayer.name : 'Un joueur';
+
+            this.createLog({
+                content: `Une porte a été ${action} par ${playerName}`,
+                eventType: GameLogEventType.DoorAction,
+                playersInvolved: activePlayer ? [activePlayer.name] : undefined,
+                actionDetail: data.type === TileType.OPENED_DOOR ? 'opened' : 'closed',
+            });
+        }
+    };
+
+    private updateDebugModeListener = (isEnabled: boolean) => {
+        const debugEnabled = Boolean(isEnabled);
+        const organizer = this.playerService.getPlayerList.find((player) => player.isOrganizer);
+        const organizerName = organizer ? organizer.name : "L'organisateur";
+
+        this.createLog({
+            content: `${organizerName} a ${debugEnabled ? 'activé' : 'désactivé'} le mode débogage`,
+            eventType: GameLogEventType.DebugMode,
+            playersInvolved: organizer ? [organizerName] : [],
+        });
+    };
+
+    private playerLeftListener = (data: PlayerLeftResponse) => {
+        if (!data?.name) return;
+
+        this.createLog({
+            content: `${data.name} a abandonné la partie`,
+            eventType: GameLogEventType.PlayerLeave,
+            playersInvolved: [data.name],
+        });
+    };
+
+    private endGameListener = (gameWinner?: GameWinner) => {
+        if (!gameWinner) return;
+
+        if (gameWinner.name) {
+            this.logPlayerGameEnd(gameWinner.name);
+        } else if (gameWinner.team) {
+            this.logTeamGameEnd(gameWinner.team);
+        }
+    };
+
+    private combatInfoListener = (message: string) => {
+        if (!message) return;
+
+        const playerMatches = [...this.playerService.getPlayerList].filter((name) => message.includes(name.name)).map((player) => player.name);
+
+        const formattedMessage = this.formatCombatMessage(message, playerMatches);
+
+        this.createLog({
+            content: formattedMessage,
+            eventType: GameLogEventType.PlayerAttack,
+            author: 'Combat',
+            playersInvolved: playerMatches.length > 0 ? playerMatches : undefined,
+        });
+    };
+
+    private combatDoneListener = (data: string | { winner?: Player }) => {
+        let winnerName = '';
+        let content = '';
+
+        if (typeof data === 'string') {
+            content = data.replace(/\s+\d+$/, '');
+            const match = content.match(/^([^\s]+) remporte le combat/);
+            winnerName = match?.[1] || '';
+        } else {
+            winnerName = data?.winner?.name || '';
+            content = winnerName ? `${winnerName} remporte le combat!` : '';
+        }
+
+        if (!winnerName || !content) return;
+
+        this.createLog({
+            content,
+            eventType: GameLogEventType.CombatEnd,
+            author: 'Combat',
+            playersInvolved: [winnerName],
+        });
+    };
 }

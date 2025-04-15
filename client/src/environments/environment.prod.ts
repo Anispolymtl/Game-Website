@@ -1,7 +1,5 @@
-import { SERVER_URL } from '@common/constants';
-
 export const environment = {
     production: true,
-    serverUrl: `${SERVER_URL}/api`,
-    socketUrl: `${SERVER_URL}`,
+    serverUrl: 'http://ec2-99-79-59-173.ca-central-1.compute.amazonaws.com:3000/api',
+    socketUrl: 'http://ec2-99-79-59-173.ca-central-1.compute.amazonaws.com:3000',
 };

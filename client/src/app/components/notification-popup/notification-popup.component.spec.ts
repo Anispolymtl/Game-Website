@@ -9,33 +9,6 @@ import { SocketEvent } from '@common/socket-events';
 import { BehaviorSubject, of } from 'rxjs';
 import { NotificationPopupComponent } from './notification-popup.component';
 
-const playerMock: Player = {
-    id: 'someId',
-    name: 'Alice',
-    avatar: 1,
-    score: 0,
-    roomId: '123',
-    isOrganizer: false,
-    isVirtual: false,
-    isReady: false,
-    isPlaying: false,
-    isActive: false,
-    isWinner: false,
-    attributes: {
-        attack: 0,
-        defense: 0,
-        speed: 0,
-        health: 0,
-        maxHealth: 0,
-        movement: 0,
-        action: 0,
-        evade: 0,
-        d4: DiceOption.NONE,
-        d6: DiceOption.NONE,
-    },
-    inventory: [],
-};
-
 describe('NotificationPopupComponent', () => {
     let component: NotificationPopupComponent;
     let fixture: ComponentFixture<NotificationPopupComponent>;
@@ -44,6 +17,33 @@ describe('NotificationPopupComponent', () => {
     let routerSpy: jasmine.SpyObj<Router>;
     let socketSpy: jasmine.SpyObj<SocketClientService>;
     let playerServiceSpy: jasmine.SpyObj<PlayerService>;
+
+    const playerMock: Player = {
+        id: 'someId',
+        name: 'Alice',
+        avatar: 1,
+        score: 0,
+        roomId: '123',
+        isOrganizer: false,
+        isVirtual: false,
+        isReady: false,
+        isPlaying: false,
+        isActive: false,
+        isWinner: false,
+        attributes: {
+            attack: 0,
+            defense: 0,
+            speed: 0,
+            health: 0,
+            maxHealth: 0,
+            movement: 0,
+            action: 0,
+            evade: 0,
+            d4: DiceOption.NONE,
+            d6: DiceOption.NONE,
+        },
+        inventory: [],
+    };
 
     beforeEach(async () => {
         playerServiceSpy = jasmine.createSpyObj<PlayerService>('PlayerService', ['setPlayerList', 'setCurrentPlayer'], {
@@ -191,10 +191,10 @@ describe('NotificationPopupComponent', () => {
     });
 
     describe('navigateToHome', () => {
-        it('should emit leaveRoom event, navigate to home, and clear errors', () => {
+        it('should emit leaveRoom event, navigate to home, and clear errors', async () => {
             socketSpy.emit.and.returnValue(undefined);
 
-            component.navigateToHome();
+            await component.navigateToHome(true);
 
             expect(socketSpy.emit).toHaveBeenCalledWith(SocketEvent.LeaveRoom, playerMock.roomId);
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);

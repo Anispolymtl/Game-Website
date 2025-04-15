@@ -628,14 +628,28 @@ describe('CharacterMovementService', () => {
         const midCoords = { x: 1, y: 0 };
         const endCoords = { x: 2, y: 0 };
 
-        const validMove = {
-            coords: endCoords,
-            cost: 2,
-            previous: midCoords
+        const validMoves = {
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            '0-0': {
+                coords: startCoords,
+                cost: 0,
+            },
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            '1-0': {
+                coords: midCoords,
+                cost: 1,
+                previous: startCoords
+            },
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            '2-0': {
+                coords: endCoords,
+                cost: 2,
+                previous: midCoords
+            }
         };
 
         const mockRoom = createBasicRoomInfoMock({
-            turnData: { moves: { movePos2x0y: validMove } },
+            turnData: { moves: { movePos2x0y: validMoves } },
             getBoardTile: jest.fn().mockImplementation((pos: Coords) => {
                 if (pos.x === 0 && pos.y === 0) {
                     return { playerId: 'test-player', item: ItemType.NONE, type: TileType.BASE };
@@ -650,7 +664,7 @@ describe('CharacterMovementService', () => {
         });
 
         roomService.getRoomInfo.mockReturnValue(mockRoom);
-        helperService.reconstructPath.mockReturnValue([startCoords, midCoords]);
+        helperService.reconstructPath.mockReturnValue([startCoords, midCoords, endCoords]);
 
         const result = movementService.movePlayer(ROOM_ID, PLAYER_ID, endCoords);
 
