@@ -144,7 +144,6 @@ describe('AccessCodePopupComponent', () => {
         it('should navigate to /creation-form if response is successful and on /home', () => {
             const response: JoinRoomResponse = { success: true, roomId: '1234', error: '' };
 
-            // @ts-ignore to access private function
             component['roomJoinedListener'](response);
 
             expect(mockRouter.navigate).toHaveBeenCalledWith(['/creation-form']);
@@ -178,14 +177,12 @@ describe('AccessCodePopupComponent', () => {
         it('should update the current player if player is provided', () => {
             const player: Player = { id: '1', name: 'John Doe' } as Partial<Player> as Player;
 
-            // @ts-ignore to access private function
             component['playerUpdateListener'](player);
 
             expect(mockPlayerService.setCurrentPlayer).toHaveBeenCalledWith(player);
         });
 
         it('should do nothing if player is undefined', () => {
-            // @ts-ignore to access private function
             component['playerUpdateListener'](undefined);
 
             expect(mockPlayerService.setCurrentPlayer).not.toHaveBeenCalled();

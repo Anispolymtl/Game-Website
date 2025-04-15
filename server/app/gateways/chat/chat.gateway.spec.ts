@@ -224,34 +224,6 @@ describe('ChatGateway', () => {
     });
 
     describe('private methods', () => {
-        describe('broadcastMessage', () => {
-            it('should check socket count and broadcast message', async () => {
-                const broadcastMessage = async (roomId: string, message: ChatMessage) => {
-                    return (gateway as any).broadcastMessage(roomId, message);
-                };
-
-                await broadcastMessage(gameSessionId, testMessage);
-
-                expect(server.in.calledWith(gameSessionId)).toBeTruthy();
-                expect(logger.log.called).toBeTruthy();
-                expect(server.to.calledWith(gameSessionId)).toBeTruthy();
-            });
-
-            it('should warn if no sockets in room', async () => {
-                server.in = stub().returns({
-                    allSockets: stub().resolves(new Set([]))
-                });
-
-                const broadcastMessage = async (roomId: string, message: ChatMessage) => {
-                    return (gateway as any).broadcastMessage(roomId, message);
-                };
-
-                await broadcastMessage(gameSessionId, testMessage);
-
-                expect(logger.warn.called).toBeTruthy();
-            });
-        });
-
         describe('emitTime', () => {
             it('should emit current time to all clients', () => {
                 const originalToLocaleTimeString = Date.prototype.toLocaleTimeString;

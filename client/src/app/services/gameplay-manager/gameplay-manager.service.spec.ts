@@ -62,7 +62,7 @@ describe('GameplayManagerService', () => {
             'getTileType',
             'updateIsPopup',
         ]);
-        errorServiceSpy = jasmine.createSpyObj('NotificationPopupService', ['showError', 'showTurnNotification', 'showEndGame']);
+        errorServiceSpy = jasmine.createSpyObj('NotificationPopupService', ['showError', 'showTurnNotification', 'showEndGame', 'clearError']);
         gameActionsServiceSpy = jasmine.createSpyObj('GameActionsService', [
             'processTurnData',
             'updateMoveAction',
@@ -85,7 +85,9 @@ describe('GameplayManagerService', () => {
             maxPlayers: 6,
         });
 
-        routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+        routerSpy = jasmine.createSpyObj('Router', ['navigate'], {
+            url: '/game/123',
+        });
 
         socketServiceSpy.on.and.callFake((event: string, callback: any) => {
             mockSocketCallbacks[event] = callback;
@@ -157,13 +159,11 @@ describe('GameplayManagerService', () => {
     });
 
     it('should toggle debug mode when user is organizer', () => {
-        // Modifier le mock pour que le joueur soit organisateur
         const organizerMockPlayer = {
             ...mockPlayer,
             isOrganizer: true,
         };
 
-        // Mettre à jour le mock du service
         Object.defineProperty(playerServiceSpy, 'getPlayer', {
             get: () => organizerMockPlayer,
         });
@@ -230,7 +230,6 @@ describe('GameplayManagerService', () => {
             expect(service.isDebug).toBeFalse();
             jasmine.clock().tick(TICK_DELAY);
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
-
             jasmine.clock().uninstall();
         });
 
