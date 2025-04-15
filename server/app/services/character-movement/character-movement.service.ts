@@ -26,7 +26,7 @@ export class CharacterMovementService {
 
         if (roomInfo.turnOrder[roomInfo.currentTurn] !== playerId) return true;
 
-        if (!roomInfo.turnData.actions.some((validAction: Coords) => coords.x === validAction.x && coords.y === validAction.y)) return true;
+        if (!this.isValidAction(roomInfo, coords)) return true;
 
         const tile = roomInfo.getBoardTile(coords);
         const player = roomInfo.getPlayer(playerId);
@@ -130,10 +130,11 @@ export class CharacterMovementService {
             const position = pq.poll();
             const posKey = this.helper.toString(position.coords);
 
-            if (visited.has(posKey)) continue;
+            if (this.isNodeVisited(visited, posKey)) continue;
+
             visited.add(posKey);
 
-            if (this.helper.isGameTileFree(roomInfo.getBoardTile(position.coords), playerId)) {
+            if (this.isFreeTile(roomInfo, position.coords, playerId)) {
                 return position.coords;
             }
             this.addDirections(pq, position, roomInfo);
@@ -146,9 +147,14 @@ export class CharacterMovementService {
             const newCoords = this.helper.addCoords(position.coords, direction);
             if (!this.helper.isValidCoord(newCoords, roomInfo.boardSize)) continue;
 
-            const newDistance = Math.abs(position.coords.x - newCoords.x) + Math.abs(position.coords.y - newCoords.y);
-            pq.add({ coords: newCoords, cost: newDistance });
+                const newDistance = this.calculateManhattanDistance(position.coords, newCoords);
+                pq.add({ coords: newCoords, cost: newDistance });
+            }
         }
+  
+
+    private isNodeVisited(visited: Set<string>, nodeKey: string): boolean {
+        return visited.has(nodeKey);
     }
 
     private updateRemainingMovement(roomInfo: RoomInfo, playerId: string, cost: number): void {
@@ -200,6 +206,19 @@ export class CharacterMovementService {
         isValid = isValid && (!roomInfo.turnData.moves[newKey] || newMoveCost < roomInfo.turnData.moves[newKey].cost);
 
         return isValid ? { coords: { ...newCoords }, cost: newMoveCost, previous: { ...current.coords } } : null;
+    }
+
+    private isValidAction(roomInfo: RoomInfo, coords: Coords): boolean {
+        return roomInfo.turnData.actions.some(
+            (validAction: Coords) => coords.x === validAction.x && coords.y === validAction.y
+        );
+    }
+    private calculateManhattanDistance(from: Coords, to: Coords): number {
+        return Math.abs(from.x - to.x) + Math.abs(from.y - to.y);
+    }
+
+    private isFreeTile(roomInfo: RoomInfo, coords: Coords, playerId: string): boolean {
+        return this.helper.isGameTileFree(roomInfo.getBoardTile(coords), playerId);
     }
 
     private engageCombat(roomInfo: RoomInfo, tile: GameBoardTile, player: Player): boolean {
