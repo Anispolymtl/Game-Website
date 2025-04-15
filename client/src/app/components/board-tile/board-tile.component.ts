@@ -21,7 +21,7 @@ export class BoardTileComponent implements OnInit, OnDestroy {
     @Input() tile$: Observable<VisualBoardTile>;
     @Input() x: number = 0;
     @Input() y: number = 0;
-    @Input() tileVisualSize: [string, string] = ['',''];
+    @Input() tileVisualSize: [string, string] = ['', ''];
     @Input() isEditMode: boolean = false;
 
     @Output() clickEvent = new EventEmitter<TileClickEvent>();

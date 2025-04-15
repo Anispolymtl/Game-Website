@@ -1,5 +1,5 @@
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
-import { emptyPlayer } from '@common/constants';
+import { EMPTY_PLAYER } from '@common/constants';
 import { JoinRoomResponse, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
@@ -80,7 +80,7 @@ export class PlayerService {
 
     getPlayer(playerId: string, roomId: string): Player {
         const roomInfo = this.roomService.getRoomInfo(roomId);
-        return roomInfo ? roomInfo.getPlayer(playerId) : emptyPlayer;
+        return roomInfo ? roomInfo.getPlayer(playerId) : EMPTY_PLAYER;
     }
 
     validatePlayerInfo(currentPlayer: Player): JoinRoomResponse {
