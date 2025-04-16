@@ -1,6 +1,6 @@
 import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { GameInfoService } from '@app-server/services/game-info/game-info.service';
-import { GameInfo, Player, PlayerAttributes } from '@common/interfaces';
+import { GameInfo, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
 
@@ -36,31 +36,13 @@ export class RoomStateService {
         delete this.roomInfos[roomId];
     }
 
-    joinRoom(roomId: string, socketId: string, player: Player): void {
-        const roomInfo = this.getRoomInfo(roomId);
-        if (roomInfo === undefined) {
-            throw Error('Room does not exist');
-        }
-
-        if (roomInfo.maxPlayers <= roomInfo.playerCount) {
-            throw Error('Room is full');
-        }
-
-        roomInfo.setPlayer(socketId, player);
-    }
-
     getPlayerList(roomId: string): Player[] {
         const roomInfo = this.roomInfos[roomId];
         return roomInfo ? roomInfo.getPlayerList() : [];
     }
 
-
     getPlayer(socketId: string, roomId: string): Player {
         return this.getRoomInfo(roomId).getPlayer(socketId);
-    }
-
-    getPlayerAttributes(socketId: string, roomId: string): PlayerAttributes {
-        return this.getRoomInfo(roomId).getPlayerAttributes(socketId);
     }
 
     getRoomInfo(roomId: string): RoomInfo | undefined {
@@ -74,11 +56,6 @@ export class RoomStateService {
     isRoomFull(roomId: string): boolean {
         const roomInfo = this.roomInfos[roomId];
         return Object.keys(roomInfo.players).length >= roomInfo.maxPlayers;
-    }
-
-    isRoomEmpty(roomId: string): boolean {
-        const roomInfo = this.roomInfos[roomId];
-        return roomInfo ? roomInfo.playerCount === 0 : true;
     }
 
     isRoomLocked(roomId: string): boolean {

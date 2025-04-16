@@ -27,7 +27,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     isRoomLocked: boolean;
     currentPlayer: Player;
 
-    private maxPlayers: number;
+    private _maxPlayers: number;
     private playerListSubscription: Subscription;
 
     private readonly gameplayService: GameplayManagerService;
@@ -46,7 +46,7 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         this.playersList = [];
         this.isRoomLocked = false;
         this.currentPlayer = this.playerService.getPlayer;
-        this.maxPlayers = this.playerService.maxPlayers;
+        this._maxPlayers = this.playerService.maxPlayers;
 
         if (this.currentPlayer.roomId) {
             this.accessCode = this.currentPlayer.roomId;
@@ -59,6 +59,10 @@ export class WaitPageComponent implements OnInit, OnDestroy {
         } else {
             this.router.navigate(['/home']);
         }
+    }
+
+    get maxPlayers(): number {
+        return this._maxPlayers;
     }
 
     ngOnInit(): void {
@@ -94,14 +98,14 @@ export class WaitPageComponent implements OnInit, OnDestroy {
     }
 
     unlockRoom(): void {
-        if (this.playersList.length === this.maxPlayers) {
+        if (this.playersList.length === this._maxPlayers) {
             if (!this.playerService.isAllPlayersReady()) {
                 this.socketService.emit(SocketEvent.ToggleRoomLock);
             } else {
                 this.errorService.showError(
                     this.setError(
                         "Il n'est pas possible de débarrer la salle.",
-                        `Il faut avoir ${this.maxPlayers - 1} joueurs ou moins pour pouvoir débarrer la salle.`,
+                        `Il faut avoir ${this._maxPlayers - 1} joueurs ou moins pour pouvoir débarrer la salle.`,
                     ),
                 );
             }

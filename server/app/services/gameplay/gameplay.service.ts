@@ -3,7 +3,6 @@ import { GameEvents } from '@app-server/constants/enums';
 import { GameBoardTile, GameIds, PlayerData } from '@app-server/constants/interfaces';
 import { CharacterMovementService } from '@app-server/services/character-movement/character-movement.service';
 import { CombatService } from '@app-server/services/combat/combat.service';
-import { HelperService } from '@app-server/services/helper/helper.service';
 import { ItemService } from '@app-server/services/item/item.service';
 import { RoomStateService } from '@app-server/services/room-state/room-state.service';
 import { GameMode, ItemType } from '@common/enums';
@@ -15,11 +14,8 @@ import { Server, Socket } from 'socket.io';
 
 @Injectable()
 export class GameplayService {
-    // 5 Depencendy + 1 router, need all 6.
-    // eslint-disable-next-line max-params
     constructor(
         private readonly roomService: RoomStateService,
-        private readonly helper: HelperService,
         private readonly movementService: CharacterMovementService,
         private readonly combatService: CombatService,
         private readonly eventEmitter: EventEmitter2,
@@ -27,7 +23,7 @@ export class GameplayService {
     ) {}
 
     @OnEvent(GameEvents.PlayerDied)
-    killPlayer(ids: GameIds) {
+    killPlayer(ids: GameIds): void {
         const roomInfo = this.roomService.getRoomInfo(ids.room);
         const player = roomInfo.getPlayer(ids.player);
 
@@ -134,20 +130,20 @@ export class GameplayService {
         return this.movementService.warpRequest(ids, coords);
     }
 
-    evadeAttempt(roomId: string, playerId: string) {
+    evadeAttempt(roomId: string, playerId: string): void {
         this.combatService.evadeAttempt(roomId, playerId);
     }
 
-    attackAttempt(roomId: string, playerId: string) {
+    attackAttempt(roomId: string, playerId: string): void {
         this.combatService.attackAttempt(roomId, playerId);
     }
 
-    finishGame(roomId: string) {
+    finishGame(roomId: string): void {
         const roomInfo = this.roomService.getRoomInfo(roomId);
         const winner = roomInfo.winner;
         const gameWinner: GameWinner = {};
-
         let endGameLog: Log;
+
         if (roomInfo.gameMode === GameMode.CTF) {
             gameWinner.team = roomInfo.getPlayer(winner).team;
             endGameLog = {
@@ -168,7 +164,6 @@ export class GameplayService {
                 roomInfo.emitToPlayer(SocketEvent.GameWinner, gameWinner, player.id);
             }
         });
-
         this.roomService.deleteRoom(roomId);
     }
 
@@ -186,41 +181,63 @@ export class GameplayService {
     }
 
     private replaceRandomItems(board: GameBoardTile[][]): void {
+        const itemsOnBoard = this.collectItemsOnBoard(board);
+        const availableItems = this.prepareAvailableItems(itemsOnBoard);
+
+        this.applyReplacements(board, availableItems);
+    }
+
+    private collectItemsOnBoard(board: GameBoardTile[][]): Set<ItemType> {
         const itemsOnBoard = new Set<ItemType>();
         board.forEach((row) => {
             row.forEach((tile) => {
-                if (tile.item !== ItemType.RANDOM && tile.item !== ItemType.NONE && tile.item !== ItemType.FLAG && tile.item !== ItemType.START) {
+                if (tile.item !== ItemType.RANDOM && tile.item !== ItemType.NONE &&
+                    tile.item !== ItemType.FLAG && tile.item !== ItemType.START) {
                     itemsOnBoard.add(tile.item);
                 }
             });
         });
+        return itemsOnBoard;
+    }
 
+    private prepareAvailableItems(itemsOnBoard: Set<ItemType>): ItemType[] {
         const availableItems: ItemType[] = [];
-        Object.values(ItemType).filter((item) =>
-            typeof item === 'number' &&
-            item !== ItemType.NONE &&
-            item !== ItemType.RANDOM &&
-            item !== ItemType.START &&
-            item !== ItemType.FLAG
-        ).forEach((item) => {
-            if (!itemsOnBoard.has(item as ItemType)) {
-                availableItems.push(item as ItemType);
-            }
-        });
+        Object.values(ItemType)
+            .filter((item) =>
+                typeof item === 'number' &&
+                item !== ItemType.NONE &&
+                item !== ItemType.RANDOM &&
+                item !== ItemType.START &&
+                item !== ItemType.FLAG
+            )
+            .forEach((item) => {
+                if (!itemsOnBoard.has(item as ItemType)) {
+                    availableItems.push(item as ItemType);
+                }
+            });
+        return availableItems;
+    }
 
+    private applyReplacements(board: GameBoardTile[][], availableItems: ItemType[]): void {
         board.forEach((row) => {
             row.forEach((tile) => {
                 if (tile.item === ItemType.RANDOM) {
-                    if (availableItems.length > 0) {
-                        const randomIndex = Math.floor(Math.random() * availableItems.length);
-                        tile.item = availableItems[randomIndex];
-                        availableItems.splice(randomIndex, 1);
-                    } else {
-                        tile.item = ItemType.NONE;
-                    }
+                    this.replaceRandomTile(tile, availableItems);
                 }
             });
         });
+    }
+
+    private replaceRandomTile(tile: GameBoardTile, availableItems: ItemType[]): void {
+        const hasAvailableItems = availableItems.length > 0;
+
+        if (hasAvailableItems) {
+            const randomIndex = Math.floor(Math.random() * availableItems.length);
+            tile.item = availableItems[randomIndex];
+            availableItems.splice(randomIndex, 1);
+        } else {
+            tile.item = ItemType.NONE;
+        }
     }
 
     private updatePlayerLeaving(roomInfo: RoomInfo, leavingPlayerData: PlayerData): void {
@@ -238,13 +255,13 @@ export class GameplayService {
             name: leavingPlayerData.player.name,
             hasItems: leavingPlayerData.player.inventory.some((item) => item !== ItemType.NONE),
         } as PlayerLeftResponse);
-        this.itemService.handleItemsDrop(roomInfo, leavingPlayerData.player.id);
 
+        this.itemService.handleItemsDrop(roomInfo, leavingPlayerData.player.id);
         delete leavingPlayerData.coords;
         this.eventEmitter.emit(GameEvents.SendData, { room: roomInfo.id, player: roomInfo.turnOrder[roomInfo.currentTurn] } as GameIds);
     }
 
-    private kickLastPlayer(roomInfo: RoomInfo, playerId: string, server: Server) {
+    private kickLastPlayer(roomInfo: RoomInfo, playerId: string, server: Server): void {
         const kickedLog: Log = {
             title: 'Vous allez être redirigé à l\'accueil',
             errors: ['Il ne reste plus assez de joueurs pour continuer la partie']
@@ -267,7 +284,7 @@ export class GameplayService {
         const removeCount = roomInfo.maxPlayers - roomInfo.turnOrder.length;
         const startingPos = this.findStartingPos(roomInfo.board);
 
-        const shuffledStartingPos = this.helper.shuffleArray(startingPos);
+        const shuffledStartingPos = this.shuffleArray(startingPos);
         const [posToRemove, remainingPos] = [shuffledStartingPos.slice(0, removeCount), shuffledStartingPos.slice(removeCount)];
 
         posToRemove.forEach((pos: Coords) => roomInfo.getBoardTile(pos).item = ItemType.NONE);
@@ -294,7 +311,7 @@ export class GameplayService {
         return startingPositions;
     }
 
-    private invalidatePlayerTurn(player: Player) {
+    private invalidatePlayerTurn(player: Player): void {
         player.attributes.action = 0;
         player.attributes.movement = 0;
     }
@@ -303,13 +320,21 @@ export class GameplayService {
         if (roomInfo.gameMode !== GameMode.CTF) return;
 
         const players = roomInfo.turnOrder;
-        const shuffledPlayers = this.helper.shuffleArray([...players]);
+        const shuffledPlayers = this.shuffleArray([...players]);
         const halfLength = players.length / 2;
 
-        // Assigne les équipes
         shuffledPlayers.forEach((playerId, index) => {
             const player = roomInfo.getPlayer(playerId);
             player.team = index < halfLength ? 'WIZARDS' : 'WARRIORS';
         });
+    }
+
+    private shuffleArray<T>(arr: T[]): T[] {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+
+        return arr;
     }
 }

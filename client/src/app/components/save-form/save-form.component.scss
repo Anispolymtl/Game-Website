@@ -36,6 +36,34 @@
     height: 100%;
     border-left: solid 0.2em black;
     background-color: rgba(32, 30, 30, 0.815);
+
+    .buttons-container {
+        display: flex;
+        justify-content: center;
+        gap: 20px; 
+    }
+
+    button {
+        width: 180px; 
+        height: 50px; 
+        background-color: black;
+        color: white;
+        border: 2px solid white;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+
+        &:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+
+        &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: #444;
+        }
+    }
 }
 
 .save-form-container textarea {

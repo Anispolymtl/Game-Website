@@ -1,8 +1,8 @@
 import { RoomInfo } from '@app-server/classes/room-info/room-info';
 import { Timer } from '@app-server/classes/timer/timer';
 import { GameInfoService } from '@app-server/services/game-info/game-info.service';
-import { DiceOption, GameMode } from '@common/enums';
-import { GameInfo, Player } from '@common/interfaces';
+import { GameMode } from '@common/enums';
+import { GameInfo } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { RoomStateService } from './room-state.service';
@@ -10,40 +10,12 @@ import { RoomStateService } from './room-state.service';
 const ROOM_ID = '8888';
 const WRONG_ROOM_ID = '9999';
 const GAME_INFO_ID = 'game1';
-const SOCKET_ID = '777';
 const WRONG_SOCKET_ID = '555';
 
 describe('RoomStateService', () => {
     let service: RoomStateService;
     let gameInfoServiceMock: GameInfoService;
     let mockServer: Server;
-
-    const mockPlayer: Player = {
-        id: 'string',
-        name: 'string',
-        avatar: 1,
-        score: 0,
-        roomId: 'string',
-        isOrganizer: false,
-        isVirtual: false,
-        isReady: true,
-        isPlaying: true,
-        isActive: true,
-        isWinner: false,
-        attributes: {
-            attack: 1,
-            defense: 1,
-            speed: 1,
-            health: 10,
-            maxHealth: 10,
-            movement: 0,
-            action: 0,
-            evade: 2,
-            d4: DiceOption.ATTACK,
-            d6: DiceOption.DEFENSE
-        },
-        inventory: [],
-    };
 
     beforeEach(async () => {
         mockServer = new Server();
@@ -111,79 +83,12 @@ describe('RoomStateService', () => {
         expect(service.has(roomId)).toBe(false);
     });
 
-    it('should throw error if room does not exist when joining', () => {
-        const player = mockPlayer;
-
-        expect(() => service.joinRoom(WRONG_ROOM_ID, SOCKET_ID, player)).toThrowError('Room does not exist');
-    });
-
-    it('should join a room and set player', async () => {
-        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
-
-        const roomInfo = service.getRoomInfo(ROOM_ID);
-        expect(roomInfo.playerCount).toBe(1);
-        expect(roomInfo.getPlayer(SOCKET_ID)).toEqual(mockPlayer);
-    });
-
-    it('should throw error if room is full', async () => {
-        const player = mockPlayer;
-
-        service.getRoomInfo(ROOM_ID).maxPlayers = 1;
-        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
-
-        expect(() => service.joinRoom(ROOM_ID, WRONG_SOCKET_ID, player)).toThrowError('Room is full');
-    });
-
-    it('should get player attributes', async () => {
-        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
-
-        const playerAttributes = service.getPlayerAttributes(SOCKET_ID, ROOM_ID);
-        expect(playerAttributes).toEqual(mockPlayer.attributes);
-    });
-
-    it('should get the player', async () => {
-        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
-
-        const playerFetched = service.getPlayer(SOCKET_ID, ROOM_ID);
-        expect(playerFetched).toEqual(mockPlayer);
-    });
-
     it('should return true if the room exists', async () => {
         expect(service.has(ROOM_ID)).toBe(true);
     });
 
     it('should return false if the room does not exists', async () => {
         expect(service.has(WRONG_ROOM_ID)).toBe(false);
-    });
-
-    it('should return true if the room does not exist', async () => {
-        expect(service.isRoomEmpty('nonexistent-room')).toBe(true);
-    });
-
-    it('should return true if the room is full', async () => {
-        const roomInfo = service.getRoomInfo(ROOM_ID);
-        roomInfo.maxPlayers = 1;
-        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
-
-        expect(service.isRoomFull(ROOM_ID)).toBe(true);
-    });
-
-    it('should return false if the room is not full', async () => {
-        const roomInfo = service.getRoomInfo(ROOM_ID);
-        roomInfo.maxPlayers = 2;
-        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
-
-        expect(service.isRoomFull(ROOM_ID)).toBe(false);
-    });
-
-    it('should return true if the room is empty', async () => {
-        expect(service.isRoomEmpty(ROOM_ID)).toBe(true);
-    });
-
-    it('should return false if the room has players', async () => {
-        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
-
-        expect(service.isRoomEmpty(ROOM_ID)).toBe(false);
     });
 
     it('should return true if the room is locked', async () => {
@@ -200,27 +105,8 @@ describe('RoomStateService', () => {
         expect(service.isRoomLocked(ROOM_ID)).toBe(false);
     });
 
-    it('should return true if the player is in the room', async () => {
-        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
-
-        expect(service.isPlayerInRoom(ROOM_ID, SOCKET_ID)).toBe(true);
-    });
-
     it('should return false if the player is not in the room', async () => {
         expect(service.isPlayerInRoom(ROOM_ID, WRONG_SOCKET_ID)).toBe(false);
-    });
-
-    it('should return the list of players in the room', async () => {
-        service.joinRoom(ROOM_ID, SOCKET_ID, mockPlayer);
-
-        const playerList = service.getPlayerList(ROOM_ID);
-        expect(playerList).toHaveLength(1);
-        expect(playerList[0]).toEqual(mockPlayer);
-    });
-
-    it('should return an empty list if the room does not exist', async () => {
-        const playerList = service.getPlayerList(WRONG_ROOM_ID);
-        expect(playerList).toEqual([]);
     });
 
     it('should delete a room if conditions are met', () => {
@@ -258,5 +144,152 @@ describe('RoomStateService', () => {
         expect(result).toBe(false);
         expect(deleteRoomSpy).toHaveBeenCalledTimes(0);
     });
+
+    describe('getPlayer', () => {
+        it('should return the player from the room when player exists', async () => {
+          const socketId = 'test-socket-123';
+          const mockPlayer = {
+            id: socketId,
+            name: 'Test Player',
+            isReady: true,
+          };
+          
+          const mockRoomInfo = service.getRoomInfo(ROOM_ID);
+          mockRoomInfo.getPlayer = jest.fn().mockReturnValue(mockPlayer);
+          
+          const result = service.getPlayer(socketId, ROOM_ID);
+          
+          expect(result).toEqual(mockPlayer);
+          expect(mockRoomInfo.getPlayer).toHaveBeenCalledWith(socketId);
+        });
+        
+        it('should return undefined when player does not exist', async () => {
+          const nonExistentSocketId = 'non-existent-socket';
+          
+          const mockRoomInfo = service.getRoomInfo(ROOM_ID);
+          mockRoomInfo.getPlayer = jest.fn().mockReturnValue(undefined);
+          
+          const result = service.getPlayer(nonExistentSocketId, ROOM_ID);
+          
+          expect(result).toBeUndefined();
+          expect(mockRoomInfo.getPlayer).toHaveBeenCalledWith(nonExistentSocketId);
+        });
+        
+        it('should throw an error when room does not exist', () => {
+          const socketId = 'test-socket-123';
+          
+          jest.spyOn(service, 'getRoomInfo').mockImplementation(() => {
+            throw new Error('Room not found');
+          });
+          
+          expect(() => {
+            service.getPlayer(socketId, WRONG_ROOM_ID);
+          }).toThrow('Room not found');
+          
+          expect(service.getRoomInfo).toHaveBeenCalledWith(WRONG_ROOM_ID);
+        });
+      });
+
+      describe('isRoomFull', () => {
+        it('should return true when room is at maximum capacity', () => {
+          const fullRoomId = 'full-room';
+          const mockFullRoom = {
+            players: {
+              player1: {},
+              player2: {},
+              player3: {},
+              player4: {},
+            },
+            maxPlayers: 4
+          };
+          
+          service['roomInfos'] = {
+            ...service['roomInfos'],
+            [fullRoomId]: mockFullRoom as unknown as RoomInfo
+          };
+          
+          const result = service.isRoomFull(fullRoomId);
+          
+          expect(result).toBe(true);
+        });
+        
+        it('should return false when room has available spots', () => {
+          const notFullRoomId = 'not-full-room';
+          const mockNotFullRoom = {
+            players: {
+              player1: {},
+              player2: {},
+            },
+            maxPlayers: 4
+          };
+          
+          service['roomInfos'] = {
+            ...service['roomInfos'],
+            [notFullRoomId]: mockNotFullRoom as unknown as RoomInfo
+          };
+          
+          const result = service.isRoomFull(notFullRoomId);
+          
+          expect(result).toBe(false);
+        });
+        
+        it('should return false when room is empty', () => {
+          const emptyRoomId = 'empty-room';
+          const mockEmptyRoom = {
+            players: {},
+            maxPlayers: 4
+          };
+          
+          service['roomInfos'] = {
+            ...service['roomInfos'],
+            [emptyRoomId]: mockEmptyRoom as unknown as RoomInfo
+          };
+          
+          const result = service.isRoomFull(emptyRoomId);
+          
+          expect(result).toBe(false);
+        });
+        
+        it('should handle edge case where maxPlayers is zero', () => {
+          const edgeCaseRoomId = 'edge-case-room';
+          const mockEdgeCaseRoom = {
+            players: {},
+            maxPlayers: 0
+          };
+          
+          service['roomInfos'] = {
+            ...service['roomInfos'],
+            [edgeCaseRoomId]: mockEdgeCaseRoom as unknown as RoomInfo
+          };
+          
+          const result = service.isRoomFull(edgeCaseRoomId);
+          
+          expect(result).toBe(true);
+        });
+      });
+
+      describe('getPlayerList', () => {
+        it('should return player list when room exists', () => {
+          const mockPlayerList = [
+            { id: 'player1', name: 'Player 1' },
+            { id: 'player2', name: 'Player 2' }
+          ];
+          
+          const mockRoomInfo = service.getRoomInfo(ROOM_ID);
+          mockRoomInfo.getPlayerList = jest.fn().mockReturnValue(mockPlayerList);
+          
+          const result = service.getPlayerList(ROOM_ID);
+          
+          expect(result).toEqual(mockPlayerList);
+          expect(mockRoomInfo.getPlayerList).toHaveBeenCalled();
+        });
+        
+        it('should return empty array when room does not exist', () => {
+          const result = service.getPlayerList(WRONG_ROOM_ID);
+          expect(result).toEqual([]);
+          
+          expect(service.has(WRONG_ROOM_ID)).toBe(false);
+        });
+      });
 
 });
