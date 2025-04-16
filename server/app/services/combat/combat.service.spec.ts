@@ -1012,55 +1012,113 @@ describe('CombatService', () => {
 
     });
 
-    describe('rollDie', () => {
-        it('should roll a random number between 1 and the number of faces plus bonus', () => {
-            jest.spyOn(Math, 'random').mockRestore();
-            jest.spyOn(Math, 'ceil').mockRestore();
-            jest.spyOn(Math, 'random').mockReturnValue(0.5);
-
-            const result = testPrivateMethod(combatService, 'rollDie', DiceSides.D6, 2, false);
-
-            expect(result).toBe(5);
+    describe('rollDie method', () => {
+        it('should roll a die with the correct number of faces plus bonus in normal mode', () => {
+          jest.spyOn(Math, 'random').mockReturnValue(0.5);
+          jest.spyOn(Math, 'ceil').mockReturnValue(3);
+      
+          const bonus = 2;
+          const faces = DiceSides.D6;
+          
+          const result = testPrivateMethod(combatService, 'rollDie', faces, bonus, false);
+          
+          expect(result).toBe(5);
+          expect(Math.random).toHaveBeenCalled();
+          expect(Math.ceil).toHaveBeenCalled();
         });
-
-        it('should return max roll plus bonus in debug mode', () => {
-            const result = testPrivateMethod(combatService, 'rollDie', DiceSides.D6, 2, true, DiceOption.ATTACK);
-            expect(result).toBe(8);
+      
+        it('should return maximum value plus bonus when in debug mode with ATTACK dice option', () => {
+          const bonus = 3;
+          const faces = DiceSides.D6;
+          
+          const result = testPrivateMethod(
+            combatService, 
+            'rollDie', 
+            faces, 
+            bonus, 
+            true, 
+            DiceOption.ATTACK
+          );
+          
+          expect(result).toBe(faces + bonus);
+          expect(Math.random).not.toHaveBeenCalled();
         });
-
-        it('should handle dice options in debug mode differently for attack vs defense', () => {
-            let result = testPrivateMethod(
-                combatService,
-                'rollDie',
-                DiceSides.D6,
-                3,
-                true,
-                DiceOption.ATTACK
-            );
-            expect(result).toBe(DiceSides.D6 + 3);
-
-            result = testPrivateMethod(
-                combatService,
-                'rollDie',
-                DiceSides.D6,
-                3,
-                true,
-                DiceOption.DEFENSE
-            );
-            expect(result).toBe(1 + 3);
-
-            result = testPrivateMethod(
-                combatService,
-                'rollDie',
-                DiceSides.D6,
-                3,
-                true,
-                undefined
-            );
-            expect(result).not.toBe(DiceSides.D6 + 3);
-            expect(result).not.toBe(1 + 3);
+      
+        it('should return minimum value plus bonus when in debug mode with DEFENSE dice option', () => {
+          const bonus = 3;
+          const faces = DiceSides.D6;
+          
+          const result = testPrivateMethod(
+            combatService, 
+            'rollDie', 
+            faces, 
+            bonus, 
+            true, 
+            DiceOption.DEFENSE
+          );
+          
+          expect(result).toBe(1 + bonus);
+          expect(Math.random).not.toHaveBeenCalled();
         });
-    });
+      
+        it('should use random roll when in debug mode but no dice option is provided', () => {
+          jest.spyOn(Math, 'random').mockReturnValue(0.5);
+          jest.spyOn(Math, 'ceil').mockReturnValue(3);
+          
+          const bonus = 2;
+          const faces = DiceSides.D6;
+          
+          const result = testPrivateMethod(
+            combatService, 
+            'rollDie', 
+            faces, 
+            bonus, 
+            true, 
+            undefined
+          );
+          
+          expect(result).toBe(5);
+          expect(Math.random).toHaveBeenCalled();
+          expect(Math.ceil).toHaveBeenCalled();
+        });
+      
+        it('should handle D4 dice correctly', () => {
+          jest.spyOn(Math, 'random').mockReturnValue(0.75);
+          jest.spyOn(Math, 'ceil').mockReturnValue(3);
+          
+          const bonus = 1;
+          const faces = DiceSides.D4;
+          
+          const result = testPrivateMethod(combatService, 'rollDie', faces, bonus, false);
+          expect(result).toBe(4);
+          expect(Math.random).toHaveBeenCalled();
+          expect(Math.ceil).toHaveBeenCalled();
+        });
+      
+        it('should work with zero bonus', () => {
+          jest.spyOn(Math, 'random').mockReturnValue(0.5);
+          jest.spyOn(Math, 'ceil').mockReturnValue(3);
+          
+          const bonus = 0;
+          const faces = DiceSides.D6;
+          
+          const result = testPrivateMethod(combatService, 'rollDie', faces, bonus, false);
+          
+          expect(result).toBe(3);
+        });
+      
+        it('should work with negative bonus', () => {
+          jest.spyOn(Math, 'random').mockReturnValue(0.5);
+          jest.spyOn(Math, 'ceil').mockReturnValue(3);
+          
+          const bonus = -2;
+          const faces = DiceSides.D6;
+          
+          const result = testPrivateMethod(combatService, 'rollDie', faces, bonus, false);
+          
+          expect(result).toBe(1);
+        });
+      });
 
     describe('damagePlayer', () => {
         it('should reduce player health by damage amount', () => {
@@ -1068,7 +1126,7 @@ describe('CombatService', () => {
 
             const isDead = testPrivateMethod(combatService, 'damagePlayer', mockDefender, 3);
 
-            expect(mockDefender.attributes.health).toBe(7); // 10 - 3 = 7
+            expect(mockDefender.attributes.health).toBe(7);
             expect(isDead).toBe(false);
         });
 
@@ -1108,24 +1166,19 @@ describe('CombatService', () => {
             mockRoomInfo.gameMode = GameMode.NORMAL;
             mockAttacker.score = WINNING_SCORE - 1;
             testPrivateMethod(combatService, 'increaseScore', mockRoomInfo, mockAttacker);
-            // The actual result was 'player-1', so let's expect that
             expect(mockRoomInfo.winner).toBe(attackerId);
         });
 
         it('should not set winner in CTF mode regardless of score', () => {
-            // Configurer le mode CTF
             mockRoomInfo.gameMode = GameMode.CTF;
             mockAttacker.score = WINNING_SCORE - 1;
 
             testPrivateMethod(combatService, 'increaseScore', mockRoomInfo, mockAttacker);
 
-            // Le score doit augmenter
             expect(mockAttacker.score).toBe(WINNING_SCORE);
 
-            // Mais le gagnant ne doit pas être défini en mode CTF
             expect(mockRoomInfo.winner).toBeUndefined();
 
-            // L'événement de score augmenté doit toujours être émis
             expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(
                 SocketEvent.ScoreIncreased,
                 mockAttacker.name
@@ -1293,4 +1346,46 @@ describe('CombatService', () => {
             );
         });
     });
+
+    it('should start combat between players of different teams in CTF mode', () => {
+        mockRoomInfo.gameMode = GameMode.CTF;
+        mockAttacker.team = 'WIZARDS';
+        mockDefender.team = 'WARRIORS';
+      
+        combatService.startCombat(roomId, attackerId, defenderId);
+      
+        expect(mockAttacker.isInCombat).toBe(true);
+        expect(mockDefender.isInCombat).toBe(true);
+        expect(mockRoomInfo.combatOrder).toEqual([attackerId, defenderId]);
+        expect(mockRoomInfo.timer.savePrimary).toHaveBeenCalled();
+        expect(mockRoomInfo.emitToCombat).toHaveBeenCalledWith(
+          SocketEvent.CombatStarted,
+          { attacker: mockAttacker, defender: mockDefender }
+        );
+      });
+
+      it('should handle attack that exactly ties (resultDifference = 0)', () => {
+        mockRoomInfo.combatOrder = [attackerId, defenderId];
+        mockRoomInfo.currentAttacker = 0;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        jest.spyOn(combatService as any, 'calculateAttack').mockReturnValue({
+          attackerRoll: 7,
+          defenderRoll: 7
+        });
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const emitAttackFailedSpy = jest.spyOn(combatService as any, 'emitAttackFailedMessage');
+        
+        const result = testPrivateMethod(combatService, 'attack', mockRoomInfo);
+        
+        expect(result).toBe(undefined);
+        
+        expect(mockDefender.attributes.health).toBe(mockDefender.attributes.maxHealth);
+        
+        expect(emitAttackFailedSpy).toHaveBeenCalledWith(
+          mockRoomInfo,
+          expect.objectContaining({ id: attackerId }),
+          expect.objectContaining({ id: defenderId })
+        );
+      });
+
 });

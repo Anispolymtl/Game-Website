@@ -799,6 +799,106 @@ describe('CharacterMovementService', () => {
         expect(combatService.startCombat).not.toHaveBeenCalled();
     });
 
+    it('should return false when tile is not free in handleWarp', () => {
+        const targetCoords: Coords = { x: 3, y: 3 };
+        const ids: GameIds = { room: 'test-room', player: 'test-player' };
+
+        const mockTile = {
+            playerId: 'another-player',
+            item: ItemType.NONE
+        };
+
+        const mockRoom = createBasicRoomInfoMock({
+            getBoardTile: jest.fn().mockReturnValue(mockTile),
+            getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 1, y: 1 } })
+        });
+
+        helperService.isGameTileFree.mockReturnValue(false);
+
+        roomService.getRoomInfo.mockReturnValue(mockRoom);
+
+        const result = movementService['handleWarp'](mockRoom, targetCoords, ids);
+
+        expect(result).toBe(false);
+
+        expect(mockTile.playerId).toBe('another-player');
+        expect(mockRoom.emitToRoom).not.toHaveBeenCalled();
+    });
+
+    it('should return false when tile contains a START item in handleWarp', () => {
+        const targetCoords: Coords = { x: 3, y: 3 };
+        const ids: GameIds = { room: 'test-room', player: 'test-player' };
+
+        const mockTile = {
+            playerId: null,
+            item: ItemType.START
+        };
+
+        const mockRoom = createBasicRoomInfoMock({
+            getBoardTile: jest.fn().mockReturnValue(mockTile),
+            getPlayerCoords: jest.fn().mockReturnValue({ current: { x: 1, y: 1 } })
+        });
+
+        helperService.isGameTileFree.mockReturnValue(true);
+
+        roomService.getRoomInfo.mockReturnValue(mockRoom);
+
+        const result = movementService['handleWarp'](mockRoom, targetCoords, ids);
+
+        expect(result).toBe(false);
+        expect(mockTile.playerId).toBeNull();
+        expect(mockRoom.emitToRoom).not.toHaveBeenCalled();
+    });
+
+    it('should return empty path when not player\'s turn in movePlayer', () => {
+        const coords: Coords = { x: 2, y: 2 };
+        const mockRoom = createBasicRoomInfoMock({
+            turnOrder: ['different-player', 'test-player'],
+            currentTurn: 0,
+            turnData: {
+                moves: {
+                    // eslint-disable-next-line @typescript-eslint/naming-convention
+                    '2-2': { coords: { x: 2, y: 2 }, cost: 1, previous: { x: 1, y: 1 } }
+                }
+            }
+        });
+
+        roomService.getRoomInfo.mockReturnValue(mockRoom);
+
+        const result = movementService.movePlayer(ROOM_ID, 'test-player', coords);
+
+        expect(result).toEqual([]);
+
+        expect(helperService.reconstructPath).not.toHaveBeenCalled();
+        expect(mockRoom.emitToPlayer).not.toHaveBeenCalled();
+    });
+
+    it('should return undefined when roomInfo is null in processValidActions', () => {
+        roomService.getRoomInfo.mockReturnValue(null);
+        const result = movementService.processValidActions(ROOM_ID, PLAYER_ID);
+
+        expect(result).toBeUndefined();
+
+        expect(roomService.getRoomInfo).toHaveBeenCalledWith(ROOM_ID);
+        expect(roomService.getRoomInfo).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return undefined when playerData is null in processValidActions', () => {
+        const mockRoom = createBasicRoomInfoMock({
+            getPlayerData: jest.fn().mockReturnValue(null)
+        });
+        roomService.getRoomInfo.mockReturnValue(mockRoom);
+        const result = movementService.processValidActions(ROOM_ID, PLAYER_ID);
+
+        expect(result).toBeUndefined();
+        expect(roomService.getRoomInfo).toHaveBeenCalledWith(ROOM_ID);
+        expect(mockRoom.getPlayerData).toHaveBeenCalledWith(PLAYER_ID);
+
+        const addNewActionsSpy = jest.spyOn(movementService as any, 'addNewActions');
+        expect(addNewActionsSpy).not.toHaveBeenCalled();
+        addNewActionsSpy.mockRestore();
+    });
+
     describe('processValidActions Specific Cases', () => {
         it('should add action for adjacent player tile when actionsLeft > 0', () => {
             const mockRoom = createBasicRoomInfoMock({

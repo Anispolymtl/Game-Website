@@ -950,6 +950,49 @@ describe('GameplayService', () => {
         });
     });
 
+    it('should add non-RANDOM, non-NONE, non-FLAG, non-START items to the set', () => {
+        jest.restoreAllMocks();
+        
+        const addSpy = jest.spyOn(Set.prototype, 'add');
+        
+        const testBoard: GameBoardTile[][] = [
+            [
+                { item: ItemType.RANDOM, type: 0 },
+                { item: ItemType.NONE, type: 0 },
+                { item: ItemType.FLAG, type: 0 },
+                { item: ItemType.START, type: 0 }
+            ],
+            [
+                { item: 1 as ItemType, type: 0 },
+                { item: 2 as ItemType, type: 0 },
+                { item: 3 as ItemType, type: 0 },
+                { item: 4 as ItemType, type: 0 }
+            ]
+        ];
+        
+        const result = (service as any).collectItemsOnBoard(testBoard);
+        
+        expect(addSpy).toHaveBeenCalledTimes(4);
+        
+        expect(addSpy).toHaveBeenCalledWith(1);
+        expect(addSpy).toHaveBeenCalledWith(2);
+        expect(addSpy).toHaveBeenCalledWith(3);
+        expect(addSpy).toHaveBeenCalledWith(4);
+        
+        expect(result.size).toBe(4);
+        expect(result.has(1)).toBe(true);
+        expect(result.has(2)).toBe(true);
+        expect(result.has(3)).toBe(true);
+        expect(result.has(4)).toBe(true);
+        
+        expect(result.has(ItemType.RANDOM)).toBe(false);
+        expect(result.has(ItemType.NONE)).toBe(false);
+        expect(result.has(ItemType.FLAG)).toBe(false);
+        expect(result.has(ItemType.START)).toBe(false);
+        
+        addSpy.mockRestore();
+    });
+
     describe('shuffleArray', () => {
         const ARRAY_ELEMENT = 42;
         const SHUFFLE_TIME = 10;
