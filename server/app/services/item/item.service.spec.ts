@@ -82,10 +82,15 @@ describe('ItemService', () => {
     });
 
     describe('handleItemPickup', () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const pickupItemSpy = jest.spyOn(service as any, 'pickupItem');
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const handleInventoryFullSpy = jest.spyOn(service as any, 'handleInventoryFull');
+        let pickupItemSpy: jest.SpyInstance;
+        let handleInventoryFullSpy: jest.SpyInstance;
+
+        beforeEach(() => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            pickupItemSpy = jest.spyOn(service as any, 'pickupItem');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            handleInventoryFullSpy = jest.spyOn(service as any, 'handleInventoryFull');
+        });
         it('should handle flag pickup', () => {
             const tile = { item: ItemType.FLAG };
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
@@ -139,70 +144,70 @@ describe('ItemService', () => {
 
         it('should return early if tile is not found', () => {
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(null);
-            
+
             service.handleItemPickup(mockRoomInfo, playerId, coords);
-            
+
             expect(pickupItemSpy).not.toHaveBeenCalled();
             expect(handleInventoryFullSpy).not.toHaveBeenCalled();
         });
-        
+
         it('should return early if player is not found', () => {
             const tile = { item: ItemType.FLAG };
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
             mockRoomInfo.getPlayer = jest.fn().mockReturnValue(null);
-            
+
             service.handleItemPickup(mockRoomInfo, playerId, coords);
-            
+
             expect(pickupItemSpy).not.toHaveBeenCalled();
             expect(handleInventoryFullSpy).not.toHaveBeenCalled();
         });
-        
+
         it('should proceed with pickup when both tile and player are valid', () => {
             const tile = { item: ItemType.FLAG };
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
             mockRoomInfo.getPlayer = jest.fn().mockReturnValue(mockPlayer);
-            
+
             service.handleItemPickup(mockRoomInfo, playerId, coords);
-            
+
             expect(pickupItemSpy).toHaveBeenCalledWith(mockRoomInfo, mockPlayer, tile, coords);
         });
-        
+
         it('should not call item processing when tile item is NONE', () => {
             const tile = { item: ItemType.NONE };
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
-            
+
             service.handleItemPickup(mockRoomInfo, playerId, coords);
-            
+
             expect(pickupItemSpy).not.toHaveBeenCalled();
             expect(handleInventoryFullSpy).not.toHaveBeenCalled();
         });
-        
+
         it('should not call item processing when tile item is START', () => {
             const tile = { item: ItemType.START };
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
-            
+
             service.handleItemPickup(mockRoomInfo, playerId, coords);
-            
+
             expect(pickupItemSpy).not.toHaveBeenCalled();
             expect(handleInventoryFullSpy).not.toHaveBeenCalled();
         });
 
         it('should return early if tile is not found in handleInventoryFull', () => {
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(null);
-            
+
             const emitSpy = jest.spyOn(mockRoomInfo, 'emitToPlayer');
-            
+
             service['handleInventoryFull'](mockRoomInfo, playerId, coords);
-            
+
             expect(emitSpy).not.toHaveBeenCalled();
         });
-        
+
         it('should emit InventoryFull event when tile is valid in handleInventoryFull', () => {
             const tile = { item: ItemType.FLAG };
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
-            
+
             service['handleInventoryFull'](mockRoomInfo, playerId, coords);
-            
+
             expect(mockRoomInfo.emitToPlayer).toHaveBeenCalledWith(
                 SocketEvent.InventoryFull,
                 { type: ItemType.FLAG, coords },
@@ -212,9 +217,15 @@ describe('ItemService', () => {
     });
 
     describe('handleItemRejection', () => {
-         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const rejectItemSpy = jest.spyOn(service as any, 'rejectItem');
-        const emitSpy = jest.spyOn(mockRoomInfo, 'emitToRoom');
+        let rejectItemSpy: jest.SpyInstance;
+        let emitSpy: jest.SpyInstance;
+        
+        beforeEach(() => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            rejectItemSpy = jest.spyOn(service as any, 'rejectItem');
+            emitSpy = jest.spyOn(mockRoomInfo, 'emitToRoom');
+        });
+   
         it('should handle item swap', () => {
             mockPlayer.attributes = {
                 ...mockPlayer.attributes,
@@ -342,58 +353,58 @@ describe('ItemService', () => {
         });
         it('should return early if tile is not found in handleItemRejection', () => {
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(null);
-            
+
             const itemResponse: ItemPickedUpResponse = {
                 type: ItemType.FLAG,
                 rejected: ItemType.ATTRIBUTE1,
                 coords
             };
-            
+
             service.handleItemRejection(mockRoomInfo, itemResponse, playerId);
-            
+
             expect(rejectItemSpy).not.toHaveBeenCalled();
             expect(emitSpy).not.toHaveBeenCalled();
         });
-        
+
         it('should return early if player is not found in handleItemRejection', () => {
             const tile = { item: ItemType.FLAG };
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
             mockRoomInfo.getPlayer = jest.fn().mockReturnValue(null);
-            
+
             const itemResponse: ItemPickedUpResponse = {
                 type: ItemType.FLAG,
                 rejected: ItemType.ATTRIBUTE1,
                 coords
             };
-            
+
             service.handleItemRejection(mockRoomInfo, itemResponse, playerId);
-            
+
             expect(rejectItemSpy).not.toHaveBeenCalled();
         });
-        
+
         it('should call rejectItem and update tile when both tile and player are valid', () => {
             const tile = { item: ItemType.FLAG };
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
             mockRoomInfo.getPlayer = jest.fn().mockReturnValue(mockPlayer);
-            
+
             const itemResponse: ItemPickedUpResponse = {
                 type: ItemType.FLAG,
                 rejected: ItemType.ATTRIBUTE1,
                 coords
             };
-            
+
             service.handleItemRejection(mockRoomInfo, itemResponse, playerId);
-            
+
             expect(rejectItemSpy).toHaveBeenCalledWith(
-                mockRoomInfo, 
-                mockPlayer, 
-                itemResponse, 
-                expect.objectContaining({ 
-                    type: ItemType.ATTRIBUTE1, 
-                    coords: itemResponse.coords 
+                mockRoomInfo,
+                mockPlayer,
+                itemResponse,
+                expect.objectContaining({
+                    type: ItemType.ATTRIBUTE1,
+                    coords: itemResponse.coords
                 })
             );
-            
+
             expect(tile.item).toBe(ItemType.ATTRIBUTE1);
             expect(mockRoomInfo.emitToRoom).toHaveBeenCalledWith(
                 SocketEvent.ItemAdded,
@@ -409,31 +420,31 @@ describe('ItemService', () => {
                 expect.anything()
             );
         });
-        
+
         it('should not call rejectItem when rejected item is null or same as type', () => {
             const tile = { item: ItemType.FLAG };
             mockRoomInfo.getBoardTile = jest.fn().mockReturnValue(tile);
             mockRoomInfo.getPlayer = jest.fn().mockReturnValue(mockPlayer);
-            
+
             const itemResponse1: ItemPickedUpResponse = {
                 type: ItemType.FLAG,
                 rejected: null,
                 coords
             };
-            
+
             service.handleItemRejection(mockRoomInfo, itemResponse1, playerId);
             expect(rejectItemSpy).not.toHaveBeenCalled();
-            
+
             const itemResponse2: ItemPickedUpResponse = {
                 type: ItemType.FLAG,
                 rejected: ItemType.FLAG,
                 coords
             };
-            
+
             service.handleItemRejection(mockRoomInfo, itemResponse2, playerId);
             expect(rejectItemSpy).not.toHaveBeenCalled();
         });
-        
+
     });
 
     describe('handleItemsDrop', () => {
