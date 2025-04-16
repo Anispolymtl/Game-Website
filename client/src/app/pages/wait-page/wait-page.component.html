@@ -1,23 +1,23 @@
 <div class="wait-page-container wait-page">
-    <h2>Lobby</h2>
-    <p>Access code :</p>
+    <h2>Salle d'attente</h2>
+    <p>Code d'accès :</p>
     <p>
         <strong>{{ accessCode }}</strong>
     </p>
 
     <div class="player-counter">
-        <p>Players in the lobby: <strong>{{ playersList.length }}</strong>@if(currentPlayer.isOrganizer){ <strong> / {{ maxPlayers }}</strong>}</p>
+        <p>Nombre de joueurs dans la salle d'attente: <strong>{{ playersList.length }}</strong>@if(currentPlayer.isOrganizer){ <strong> / {{ maxPlayers }}</strong>}</p>
     </div>
 
     <div class="containers">
         <div class="player-container">
             <div class="player-header">
-                <h3>Player list</h3>
+                <h3>Liste des joueurs</h3>
                 @if (currentPlayer.isOrganizer) {
-                    <button class="add-virtual-player-button">+ Virtual player</button>
-                    <button class="lock-room" (click)="isRoomLocked ? unlockRoom() : lockRoom()">{{ isRoomLocked ? 'Unlock Room' : 'Lock Room' }}</button>
+                    <button class="add-virtual-player-button">+ Joueur Virtuel</button>
+                    <button class="lock-room" (click)="isRoomLocked ? unlockRoom() : lockRoom()">{{ isRoomLocked ? 'Débarrer la salle' : 'Barrer la salle' }}</button>
                     @if(isRoomLocked){
-                        <button class="start-game-button" (click)="startGame()">Start game</button>
+                        <button class="start-game-button" (click)="startGame()">Commencer la partie</button>
                         <svg class="lock-icon" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24">
                         <path d="M0 0h24v24H0z" fill="none"/>
                         <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
