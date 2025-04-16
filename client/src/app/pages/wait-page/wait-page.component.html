@@ -6,7 +6,7 @@
     </p>
 
     <div class="player-counter">
-        <p>Players in the lobby: <strong>{{ playersList.length }}</strong>@if(currentPlayer.isOrganizer){ <strong>/ {{ maxPlayers }}</strong>}</p>
+        <p>Players in the lobby: <strong>{{ playersList.length }}</strong>@if(currentPlayer.isOrganizer){ <strong> / {{ maxPlayers }}</strong>}</p>
     </div>
 
     <div class="containers">
@@ -28,18 +28,21 @@
                     }
                 }
             </div>
-            <ul class="player-list">
-                @for (player of playersList; track $index) {
-                    <app-wait-room-player [isOrganizer]="currentPlayer.isOrganizer" [player]="player" [isCurrentPlayer]="currentPlayer.id === player.id" />
-                }
-            </ul>
+            <div class="player-list-container">
+                <ul class="player-list">
+                    @for (player of playersList; track $index) {
+                        <app-wait-room-player [isOrganizer]="currentPlayer.isOrganizer" [player]="player" [isCurrentPlayer]="currentPlayer.id === player.id" />
+                    }
+                </ul>
+            </div>
         </div>
-
+        <div class="chat-container wait-chat">
             <app-player-chat 
-                [gameSessionId]="accessCode" 
-                [playerName]="currentPlayer.name" 
-                class="chat-container wait-chat">
-            </app-player-chat>
+            [gameSessionId]="accessCode" 
+            [playerName]="currentPlayer.name"
+            class="wait-chat">
+        </app-player-chat>
         </div>
+    </div>
     <app-notification-popup></app-notification-popup>
 </div>

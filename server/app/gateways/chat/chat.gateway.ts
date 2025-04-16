@@ -1,4 +1,5 @@
 import { DELAY_BEFORE_EMITTING_TIME, PRIVATE_ROOM_ID } from '@app-server/constants/constants';
+import { ChatMessage } from '@app-server/model/database/chat/chat.repository';
 import { ChatService } from '@app-server/services/chat/chat.service';
 import { ChatEvents } from '@common/socket-events';
 import { Injectable, Logger } from '@nestjs/common';
@@ -34,7 +35,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
         const message = this.chatService.processMessage(socket, messageData);
 
         if (message) {
-            this.server.to(gameSessionId).emit(ChatEvents.NewMessage, message);
+            this.broadcastMessage(gameSessionId, message);
         }
     }
 
@@ -93,6 +94,24 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect, On
             this.chatService.leaveGameRoom(socket, gameSessionId);
         }
     }
+
+    private broadcastMessage(gameSessionId: string, message: ChatMessage): void {
+        const roomSize = this.chatService.getRoomSize(gameSessionId);
+
+        const connectedSockets = this.server.in(gameSessionId).allSockets();
+        connectedSockets.then((sockets) => {
+            const socketCount = sockets.size;
+            this.logger.log(`Il y a ${socketCount} sockets dans la salle socket.io ${gameSessionId}`);
+            if (socketCount === 0) {
+                this.logger.warn(`Aucun socket dans la salle socket.io ${gameSessionId} - le message ne sera reçu par personne!`);
+            }
+        });
+
+        this.logger.log(`Diffusion du message à la salle ${gameSessionId} (${roomSize} joueurs): ${JSON.stringify(message)}`);
+
+        this.server.to(gameSessionId).emit(ChatEvents.NewMessage, [message]);
+    }
+
 
     private emitTime(): void {
         this.server.emit(ChatEvents.Clock, new Date().toLocaleTimeString());
