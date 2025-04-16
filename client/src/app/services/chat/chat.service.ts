@@ -63,7 +63,6 @@ export class ChatService {
     }
 
     private newMessageListener = (newMessages: ChatMessage[]) => {
-        console.log("Receiving new messages");
         if (!Array.isArray(newMessages) || newMessages.length === 0) return;
 
         this._messages$.next([...this._messages$.value, ...newMessages]);
