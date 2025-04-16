@@ -3,7 +3,7 @@ import { GameLogService } from '@app/services/game-logs/gamelog.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketClientService } from '@app/services/socket-client/socket-client.service';
 import { GameLogEventType, TileType } from '@common/enums';
-import { CombatResponse, EvadeData, GameLogEntry, GameWinner, Player, PlayerLeftResponse, TileUpdateData } from '@common/interfaces';
+import { AttackResult, CombatResponse, EvadeData, GameLogEntry, GameWinner, Player, PlayerLeftResponse, TileUpdateData } from '@common/interfaces';
 import { SocketEvent } from '@common/socket-events';
 
 @Injectable({
@@ -13,6 +13,7 @@ export class GameLogManagerService {
     private readonly gameLogService: GameLogService;
     private readonly socketService: SocketClientService;
     private readonly playerService: PlayerService;
+    private latestDiceResults: AttackResult | null = null;
 
     constructor() {
         this.gameLogService = inject(GameLogService);
@@ -65,44 +66,83 @@ export class GameLogManagerService {
         this.socketService.on(SocketEvent.GameWinner, this.endGameListener);
         this.socketService.on(SocketEvent.CombatInfo, this.combatInfoListener);
         this.socketService.on(SocketEvent.CombatDone, this.combatDoneListener);
+        this.socketService.on(SocketEvent.UpdateDiceResults, this.updateDiceResultsListener);
     }
+
+    private updateDiceResultsListener = (diceResults: AttackResult) => {
+        this.latestDiceResults = diceResults;
+    };
 
     private formatCombatMessage(message: string, playerMatches: string[]): string {
         let formattedMessage = message;
+
+        if (this.isAttackMessage(message)) {
+            formattedMessage = this.formatAttackMessage(message, playerMatches);
+        } else if (this.isCombatResultMessage(message)) {
+            formattedMessage = this.formatCombatResultMessage(message);
+        }
+
+        this.latestDiceResults = null;
+
+        return formattedMessage;
+    }
+
+    private isAttackMessage(message: string): boolean {
+        return (
+            message.includes('évite votre attaque') ||
+            message.includes('vous attaque et réussit') ||
+            message.includes('manque son coup') ||
+            message.includes('Votre attaque contre')
+        );
+    }
+
+    private isCombatResultMessage(message: string): boolean {
+        return message.includes('remportez le combat') || message.includes('perdu le combat');
+    }
+
+    private formatAttackMessage(message: string, playerMatches: string[]): string {
+        const diceInfo = this.latestDiceResults
+            ? ` (Attaque: ${this.latestDiceResults.attackerRoll}, Défense: ${this.latestDiceResults.defenderRoll})`
+            : '';
 
         if (message.includes('évite votre attaque')) {
             const target = playerMatches.find((name) => message.includes(`${name} évite`));
             const attacker = this.gameLogService.getPlayerName();
             if (target && attacker) {
-                formattedMessage = `${target} évite l'attaque lancée par ${attacker}`;
+                return `${target} évite l'attaque lancée par ${attacker}${diceInfo}`;
             }
         } else if (message.includes('vous attaque et réussit')) {
             const attacker = playerMatches.find((name) => message.includes(`${name} vous attaque`));
             const target = this.gameLogService.getPlayerName();
             if (attacker && target) {
-                formattedMessage = `${attacker} réussit son attaque contre ${target}`;
+                return `${attacker} réussit son attaque contre ${target}${diceInfo}`;
             }
         } else if (message.includes('manque son coup')) {
             const attacker = playerMatches.find((name) => message.includes(`${name} vous attaque`));
             const target = this.gameLogService.getPlayerName();
             if (attacker && target) {
-                formattedMessage = `${attacker} attaque ${target} mais manque son coup`;
+                return `${attacker} attaque ${target} mais manque son coup${diceInfo}`;
             }
         } else if (message.includes('Votre attaque contre')) {
             const attacker = this.gameLogService.getPlayerName();
             const target = playerMatches.find((name) => message.includes(`contre ${name}`));
             if (attacker && target) {
-                formattedMessage = `${attacker} frappe avec succès ${target}`;
+                return `${attacker} frappe avec succès ${target}${diceInfo}`;
             }
-        } else if (message.includes('remportez le combat')) {
-            const currentPlayer = this.gameLogService.getPlayerName();
-            formattedMessage = `${currentPlayer} remporte le combat!`;
-        } else if (message.includes('perdu le combat')) {
-            const currentPlayer = this.gameLogService.getPlayerName();
-            formattedMessage = `${currentPlayer} a perdu le combat`;
         }
 
-        return formattedMessage;
+        return message;
+    }
+
+    private formatCombatResultMessage(message: string): string {
+        if (message.includes('remportez le combat')) {
+            const currentPlayer = this.gameLogService.getPlayerName();
+            return `${currentPlayer} remporte le combat!`;
+        } else if (message.includes('perdu le combat')) {
+            const currentPlayer = this.gameLogService.getPlayerName();
+            return `${currentPlayer} a perdu le combat`;
+        }
+        return message;
     }
 
     private itemPickedUpListener = (data: { player: string; itemType: string; itemName: string }) => {
@@ -200,16 +240,35 @@ export class GameLogManagerService {
         if (!message) return;
 
         const playerMatches = [...this.playerService.getPlayerList].filter((name) => message.includes(name.name)).map((player) => player.name);
+        const currentPlayer = this.gameLogService.getPlayerName();
 
         const formattedMessage = this.formatCombatMessage(message, playerMatches);
+        const playersInvolved = [...new Set([...playerMatches, ...this.extractInvolvedPlayers(message, formattedMessage, currentPlayer)])];
 
         this.createLog({
             content: formattedMessage,
             eventType: GameLogEventType.PlayerAttack,
             author: 'Combat',
-            playersInvolved: playerMatches.length > 0 ? playerMatches : undefined,
+            playersInvolved: playersInvolved.length > 0 ? playersInvolved : undefined,
         });
     };
+
+    private extractInvolvedPlayers(originalMessage: string, formattedMessage: string, currentPlayer: string): string[] {
+        const involved: string[] = [];
+
+        if (
+            originalMessage.includes('vous attaque') ||
+            originalMessage.includes('votre attaque') ||
+            originalMessage.includes('vous évade') ||
+            originalMessage.includes('évite votre') ||
+            originalMessage.includes('remportez') ||
+            formattedMessage.includes(currentPlayer)
+        ) {
+            involved.push(currentPlayer);
+        }
+
+        return involved;
+    }
 
     private combatDoneListener = (data: string | { winner?: Player }) => {
         let winnerName = '';
