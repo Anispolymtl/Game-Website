@@ -52,13 +52,13 @@ export class CharacterMovementService {
 
     movePlayer(roomId: string, playerId: string, coords: Coords): Coords[] {
         const roomInfo = this.roomService.getRoomInfo(roomId);
-        const validMove = Object.values(roomInfo.turnData.moves)
-            .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
         const path: Coords[] = [];
-
         if (roomInfo.turnOrder[roomInfo.currentTurn] !== playerId) {
             return path;
         }
+
+        const validMove = Object.values(roomInfo.turnData.moves)
+        .find((move: ValidMove) => move.coords.x === coords.x && move.coords.y === coords.y);
 
         if (validMove) {
             const fullPath = this.helper.reconstructPath(coords, roomInfo.turnData.moves);
