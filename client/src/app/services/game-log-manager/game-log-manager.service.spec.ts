@@ -506,7 +506,7 @@ describe('GameLogManagerService', () => {
                         content: "Player1 évite l'attaque lancée par CurrentPlayer",
                         eventType: GameLogEventType.PlayerAttack,
                         author: 'Combat',
-                        playersInvolved: ['Player1'],
+                        playersInvolved: ['Player1', 'CurrentPlayer'],
                     }),
                 );
             });
@@ -521,7 +521,7 @@ describe('GameLogManagerService', () => {
                         content: 'Player1 réussit son attaque contre CurrentPlayer',
                         eventType: GameLogEventType.PlayerAttack,
                         author: 'Combat',
-                        playersInvolved: ['Player1'],
+                        playersInvolved: ['Player1', 'CurrentPlayer'],
                     }),
                 );
             });
@@ -536,7 +536,7 @@ describe('GameLogManagerService', () => {
                         content: 'Player1 attaque CurrentPlayer mais manque son coup',
                         eventType: GameLogEventType.PlayerAttack,
                         author: 'Combat',
-                        playersInvolved: ['Player1'],
+                        playersInvolved: ['Player1', 'CurrentPlayer'],
                     }),
                 );
             });
@@ -551,7 +551,7 @@ describe('GameLogManagerService', () => {
                         content: 'CurrentPlayer frappe avec succès Player1',
                         eventType: GameLogEventType.PlayerAttack,
                         author: 'Combat',
-                        playersInvolved: ['Player1'],
+                        playersInvolved: ['Player1', 'CurrentPlayer'],
                     }),
                 );
             });
@@ -566,7 +566,7 @@ describe('GameLogManagerService', () => {
                         content: 'CurrentPlayer remporte le combat!',
                         eventType: GameLogEventType.PlayerAttack,
                         author: 'Combat',
-                        playersInvolved: undefined,
+                        playersInvolved: ['CurrentPlayer'],
                     }),
                 );
             });
@@ -581,7 +581,7 @@ describe('GameLogManagerService', () => {
                         content: 'CurrentPlayer a perdu le combat',
                         eventType: GameLogEventType.PlayerAttack,
                         author: 'Combat',
-                        playersInvolved: undefined,
+                        playersInvolved: ['CurrentPlayer'],
                     }),
                 );
             });
