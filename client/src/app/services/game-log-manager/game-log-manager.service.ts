@@ -39,17 +39,25 @@ export class GameLogManagerService {
         this.gameLogService.addLogEntry(logEntry);
     }
 
-    private logPlayerGameEnd(winner: string): void {
+    private logPlayerGameEnd(winner: string, playersListText?: string): void {
+        const content = playersListText
+            ? `Fin de partie. ${winner} remporte la victoire! ${playersListText}`
+            : `Fin de partie. ${winner} remporte la victoire!`;
+
         this.createLog({
-            content: `Fin de partie. ${winner} remporte la victoire!`,
+            content,
             eventType: GameLogEventType.GameEnd,
             playersInvolved: [winner],
         });
     }
 
-    private logTeamGameEnd(winner: string): void {
+    private logTeamGameEnd(winner: string, playersListText?: string): void {
+        const content = playersListText
+            ? `Fin de partie. L'équipe ${winner} remporte la victoire! ${playersListText}`
+            : `Fin de partie. L'équipe ${winner} remporte la victoire!`;
+
         this.createLog({
-            content: `Fin de partie. L'équipe ${winner} remporte la victoire!`,
+            content,
             eventType: GameLogEventType.GameEnd,
             playersInvolved: [winner],
         });
@@ -228,11 +236,13 @@ export class GameLogManagerService {
 
     private endGameListener = (gameWinner?: GameWinner) => {
         if (!gameWinner) return;
+        const playersList = this.playerService.getPlayerList;
+        const playersListText = playersList.length > 0 ? `Joueurs présents : ${playersList.map((p) => p.name).join(', ')}` : '';
 
         if (gameWinner.name) {
-            this.logPlayerGameEnd(gameWinner.name);
+            this.logPlayerGameEnd(gameWinner.name, playersListText);
         } else if (gameWinner.team) {
-            this.logTeamGameEnd(gameWinner.team);
+            this.logTeamGameEnd(gameWinner.team, playersListText);
         }
     };
 

@@ -403,7 +403,7 @@ describe('GameLogManagerService', () => {
 
                 expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
                     jasmine.objectContaining({
-                        content: 'Fin de partie. PlayerOne remporte la victoire!',
+                        content: jasmine.stringMatching(/Fin de partie\. PlayerOne remporte la victoire!.*/),
                         eventType: GameLogEventType.GameEnd,
                         playersInvolved: ['PlayerOne'],
                     }),
@@ -420,7 +420,7 @@ describe('GameLogManagerService', () => {
 
                 expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
                     jasmine.objectContaining({
-                        content: "Fin de partie. L'équipe Red remporte la victoire!",
+                        content: jasmine.stringMatching(/Fin de partie\. L'équipe Red remporte la victoire!.*/),
                         eventType: GameLogEventType.GameEnd,
                         playersInvolved: ['Red'],
                     }),
@@ -437,7 +437,7 @@ describe('GameLogManagerService', () => {
 
                 expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
                     jasmine.objectContaining({
-                        content: 'Fin de partie. PlayerOne remporte la victoire!',
+                        content: jasmine.stringMatching(/Fin de partie\. PlayerOne remporte la victoire!.*/),
                         eventType: GameLogEventType.GameEnd,
                         playersInvolved: ['PlayerOne'],
                     }),
@@ -471,6 +471,20 @@ describe('GameLogManagerService', () => {
                 );
             });
 
+            it('should create log entry for team victory with players list', () => {
+                const winningTeam = 'Red';
+                const playersList = 'Joueurs présents : Player1, Player2';
+                service['logTeamGameEnd'](winningTeam, playersList);
+
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: `Fin de partie. L'équipe Red remporte la victoire! ${playersList}`,
+                        eventType: GameLogEventType.GameEnd,
+                        playersInvolved: ['Red'],
+                    }),
+                );
+            });
+
             it('should create log entries for different winning teams', () => {
                 const teams = ['Red', 'Blue', 'Green'];
 
@@ -488,6 +502,35 @@ describe('GameLogManagerService', () => {
 
                     expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledTimes(1);
                 });
+            });
+        });
+
+        describe('logPlayerGameEnd', () => {
+            it('should create log entry for player victory', () => {
+                const winner = 'Player1';
+                service['logPlayerGameEnd'](winner);
+
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: `Fin de partie. ${winner} remporte la victoire!`,
+                        eventType: GameLogEventType.GameEnd,
+                        playersInvolved: [winner],
+                    }),
+                );
+            });
+
+            it('should create log entry for player victory with players list', () => {
+                const winner = 'Player1';
+                const playersList = 'Joueurs présents : Player1, Player2';
+                service['logPlayerGameEnd'](winner, playersList);
+
+                expect(gameLogServiceSpy.addLogEntry).toHaveBeenCalledWith(
+                    jasmine.objectContaining({
+                        content: `Fin de partie. ${winner} remporte la victoire! ${playersList}`,
+                        eventType: GameLogEventType.GameEnd,
+                        playersInvolved: [winner],
+                    }),
+                );
             });
         });
 
