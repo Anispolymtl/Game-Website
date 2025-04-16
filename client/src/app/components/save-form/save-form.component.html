@@ -12,6 +12,6 @@
         <app-error-log [log]="log" />
         }
     </div>
-    <button type="button" (click)="resetBoard()" [disabled]="this.adminPageService.isSaving || isResetting">{{ this.isResetting ? 'Resetting...' : 'Reset Board' }}</button>
-    <button type="submit" [disabled]="this.adminPageService.isSaving || isResetting">{{ this.adminPageService.isSaving ? 'Saving...' : 'Save Board' }}</button>
+    <button type="button" class="reset-button" (click)="resetBoard()" [disabled]="this.adminPageService.isSaving || isResetting">{{ this.isResetting ? 'Resetting...' : 'Reset Board' }}</button>
+    <button type="submit" class="submit-button" [disabled]="this.adminPageService.isSaving || isResetting">{{ this.adminPageService.isSaving ? 'Saving...' : 'Save Board' }}</button>
 </form>
