@@ -1,3 +1,44 @@
+# Aperçu du site web
+<img width="1003" height="705" alt="Screenshot 2026-01-14 at 10 41 56 AM" src="https://github.com/user-attachments/assets/ef3a23a6-e7db-4ea1-8e2e-79c4d500ea70" />
+
+<img width="976" height="690" alt="Screenshot 2026-01-14 at 10 42 37 AM" src="https://github.com/user-attachments/assets/8aad2ca6-e508-4030-b343-2f61b8f860e4" />
+
+<img width="1422" height="736" alt="Screenshot 2026-01-14 at 10 43 22 AM" src="https://github.com/user-attachments/assets/a8f473d0-9234-4c78-8481-629429fab412" />
+
+<img width="1424" height="736" alt="Screenshot 2026-01-14 at 10 44 14 AM" src="https://github.com/user-attachments/assets/1a7eef00-a9cb-4a18-b69d-ed34bbb5245c" />
+
+<img width="1066" height="767" alt="Screenshot 2026-01-14 at 10 46 06 AM" src="https://github.com/user-attachments/assets/9023e6fe-e28a-4444-9635-40b615521b98" />
+
+<img width="1412" height="762" alt="Screenshot 2026-01-14 at 10 46 37 AM" src="https://github.com/user-attachments/assets/feff82dc-fcc7-4c80-b935-5f25f7b1c8ae" />
+
+# Fonctionnalités principales 
+	•	Système de combats en tour par tour basé sur une grille de jeu configurable
+	•	Mode multijoueur en temps réel reposant sur Socket.io
+	•	Présence de joueurs artificiels contrôlés par des algorithmes aux comportements distincts (agressif ou défensif)
+	•	Éditeur de cartes intégré, incluant des règles de validation côté client et côté serveur
+	•	Module de création de personnages avec personnalisation du nom, de l’avatar et des avantages
+	•	Système de messagerie instantanée accessible dans la salle d’attente et durant les parties
+	•	Mécaniques de jeu avancées : lancers de dés, types de tuiles variés, obstacles et portes interactives
+	•	Suivi et affichage de statistiques détaillées pour chaque joueur
+	•	Mode de jeu Capture the Flag
+	•	Journalisation complète des événements se produisant en cours de partie
+
+# Interface utilisateur
+	•	Page d’accueil : point d’entrée principal permettant d’accéder aux différentes fonctionnalités du jeu.
+	•	Liste des cartes : vue regroupant toutes les cartes disponibles, avec la possibilité d’en créer de nouvelles ou d’en modifier.
+	•	Éditeur de cartes : outil de conception offrant la personnalisation des cartes selon différentes dimensions et règles spécifiques.
+	•	Création de personnage : interface permettant aux joueurs de sélectionner leur avatar, leur nom et leurs atouts, avec synchronisation en temps réel.
+	•	Salle d’attente : affichage des joueurs connectés, accès au chat et choix entre lancer une partie ou affronter des joueurs virtuels.
+	•	Vue principale du jeu : déplacements calculés à l’aide de l’algorithme de Dijkstra, intégrant la gestion des points de mouvement, des tuiles et des collisions.
+	•	Système de combat : actions limitées dans le temps et influencées par des jets de dés, renforçant l’aspect stratégique.
+
+# Détails techniques
+	•	Frontend : Angular
+	•	Backend : NestJS
+	•	Communication temps réel : Socket.io
+	•	Architecture : approche modulaire et orientée composants, assurant une séparation claire des responsabilités
+	•	Méthodologie : développement Agile (Scrum), incluant planification des sprints, rencontres hebdomadaires et rétrospectives
+
 # LOG2990 - Code de base
 
 Code de base à utiliser pour démarrer le développement de votre projet.
